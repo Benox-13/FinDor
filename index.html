@@ -440,6 +440,34 @@ body.modal-open #bottom-nav{display:none !important}
   .bn-item.on{color:var(--act)}
   .bn-fab{flex-shrink:0;width:56px;height:56px;border-radius:50%;background:var(--acg);color:#0a1a12;font-size:32px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:-22px;box-shadow:0 4px 16px rgba(var(--ac-rgb),.4);cursor:pointer;line-height:1}
 }
+
+/* ============ r17: DISEÑO «LIBRO DE CUENTAS» (Dashboard y Cuentas) ============
+   Solo presentación: no toca datos ni cálculos. Los montos son lo que se ve;
+   lo demás se queda callado: sin círculos ni brillos decorativos, etiquetas en
+   minúsculas normales, dígitos alineados y una sola franja para las métricas
+   del mes en lugar de cuatro tarjetas iguales. */
+body{font-variant-numeric:tabular-nums}
+.nw::before,.m_::after,.dgrid>.card.dcard-half::before,.nw-hero-glow{display:none}
+.slbl{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--t2)}
+.m_ .ml,.m_-inc .ml,.m_-exp .ml,.m_-bal .ml,.m_-sav .ml{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;opacity:1;color:var(--t2)}
+.nw-hero-label{text-transform:none;letter-spacing:0;font-size:13px}
+.nw-hero{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:none}
+.card-click:hover,.dgrid>.card.card-click:hover{transform:none;box-shadow:none;border-color:var(--bdr2)}
+#d-metrics{gap:0;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+#d-metrics .m_{background:none;border:0;border-radius:0;box-shadow:none;padding:16px 20px}
+#d-metrics .m_+.m_{border-left:1px solid var(--bdr)}
+.acc-loan-line{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--bdr);border-radius:var(--r2);cursor:pointer;font-size:12px;color:var(--t3)}
+.acc-loan-line:hover{border-color:var(--bdr2)}
+.acc-loan-line b{color:var(--act);font-weight:600}
+@media (max-width:680px){
+  #d-metrics{grid-template-columns:1fr 1fr}
+  #d-metrics .m_{padding:14px 16px}
+  #d-metrics .m_:nth-child(odd){border-left:0}
+  #d-metrics .m_:nth-child(n+3){border-top:1px solid var(--bdr)}
+  .ph{flex-direction:row;align-items:center;gap:10px;margin-bottom:18px}
+  .ph .btn{white-space:nowrap}
+  .acc-recent{display:none}
+}
 </style>
 </head>
 <body>
@@ -1832,7 +1860,7 @@ body.modal-open #bottom-nav{display:none !important}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-19 · r15'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r17'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5143,7 +5171,7 @@ function renderDash(){
   // .dgrid>.card en el CSS) para poder moverlos todos libremente sin que
   // uno quede gigante y otro chiquito.
   const buildTxs=()=>{
-    const r=[...S.transactions].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+    const r=[...S.transactions].sort((a,b)=>(b.date+' '+(b.time||'00:00:00')).localeCompare(a.date+' '+(a.time||'00:00:00'))).slice(0,6); // mismo orden que Transacciones: fecha y hora, lo más nuevo primero
     return[`<div class="card"><div class="slbl">${slblBadge('💸','#4e9eff')} Últimas transacciones</div>${r.length?r.map(t=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:12px">${getCatIcon(t.category)}</div><div><div style="font-size:13px">${esc(t.description)}</div><div style="font-size:11px;color:var(--t3)">${fmtDate(t.date)} · ${esc(t.category)||'—'}</div></div></div><div style="font-family:'DM Mono',monospace;font-size:13px;color:${t.type==='income'?'var(--inc)':t.type==='expense'?'var(--exp)':'var(--blu)'};">${t.type==='expense'?'-':''}${fmt(t.amount)}</div></div>`).join(''):emptyState('💸','Aún no hay movimientos','Tu actividad reciente va a aparecer aquí en cuanto registres tu primera transacción.','+ Nueva transacción',"openTxM()")}</div>`];
   };
   let _dashCatsData=null;
@@ -7358,12 +7386,12 @@ function msiBillingForPeriod(acc,periodStartStr){
     const st=msiStatus(t);
     const idx=pSel-periodKeyForDate(t.date,cut); // 0 = periodo de la compra
     if(idx<0||idx>=st.effectiveMonths)return;
-    const monthly=M(t.msi.monthly);
+    const monthly=msiPeriodAmount(t,periodStartStr,cut);
     // Un adelanto solo acorta lo que viene: en periodos ya cerrados no cuenta.
     const adv=idx>=st.elapsed?st.advancePaid:0;
     rows.push({t,monthly,n:idx+1,months:t.msi.months,
       leftMonths:Math.max(0,st.effectiveMonths-(idx+1)),
-      balanceAfter:Math.max(0,M(t.amount)-(idx+1)*monthly-adv)});
+      balanceAfter:(idx+1>=t.msi.months)?0:Math.max(0,M(t.amount)-(idx+1)*M(t.msi.monthly)-adv)});
   });
   rows.sort((a,b)=>a.t.date<b.t.date?1:a.t.date>b.t.date?-1:0);
   return{rows,total:rows.reduce((s,r)=>M(s+r.monthly),0),open:pSel>=pToday,hasAdv:rows.some(r=>M(r.t.msi.advancePaid||0)>0)};
@@ -7372,9 +7400,9 @@ function renderTxMsiCard(acc,periodStartStr){
   const el=$('tx-msi-card');if(!el)return;
   if(!acc||!acc.cutDay||!periodStartStr){el.innerHTML='';return}
   const r=msiBillingForPeriod(acc,periodStartStr);
-  const head=(extra)=>`<div class="slbl" id="txmsi-head" role="button" tabindex="0" aria-expanded="${_txMsiOpen}" style="cursor:pointer;user-select:none;margin-bottom:0" onclick="toggleTxMsiCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTxMsiCard()}"><span>MSI QUE SE FACTURAN EN ESTE PERIODO (${r.rows.length})</span>${extra}<span id="txmsi-arrow" style="font-size:13px">${_txMsiOpen?'▾':'▸'}</span></div>`;
+  const head=(extra)=>`<div class="slbl" id="txmsi-head" role="button" tabindex="0" aria-expanded="${_txMsiOpen}" style="cursor:pointer;user-select:none;margin-bottom:0" onclick="toggleTxMsiCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTxMsiCard()}"><span>MSI que se facturan en este periodo (${r.rows.length})</span>${extra}<span id="txmsi-arrow" style="font-size:13px">${_txMsiOpen?'▾':'▸'}</span></div>`;
   if(!r.rows.length){
-    el.innerHTML=`<div style="border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"><div class="slbl" style="margin-bottom:0"><span>MSI QUE SE FACTURAN EN ESTE PERIODO</span></div><div style="color:var(--t3);font-size:12px;margin-top:6px">Ninguna compra a MSI cobra mensualidad en este periodo.</div></div>`;
+    el.innerHTML=`<div style="border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;margin-bottom:14px"><div class="slbl" style="margin-bottom:0"><span>MSI que se facturan en este periodo</span></div><div style="color:var(--t3);font-size:12px;margin-top:6px">Ninguna compra a MSI cobra mensualidad en este periodo.</div></div>`;
     return;
   }
   const items=r.rows.map(x=>`<div class="msi-r" style="margin-bottom:8px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px"><span style="font-weight:500;font-size:13px">${esc(x.t.description)}</span><span style="color:var(--pur);font-family:'DM Mono',monospace;font-size:13px">${fmt(x.monthly)}</span></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--t3);flex-wrap:wrap"><span>Compra ${esc(x.t.date)} · total ${fmt(x.t.amount)}</span><span>Mes ${x.n} de ${x.months} · ${x.leftMonths} restante${x.leftMonths===1?'':'s'}</span></div><div style="font-size:11px;color:var(--t3);margin-top:3px">Por facturar después de esta mensualidad: <span style="font-family:'DM Mono',monospace;color:var(--txt)">${fmt(x.balanceAfter)}</span></div></div>`).join('');
@@ -7694,7 +7722,7 @@ function renderAccounts(){
   if(ls){
     const owedTotal=S.debts_owed.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
     const ioweTotal=S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
-    ls.innerHTML=`<div class="m_ m_-inc" style="cursor:pointer" onclick="go('loans')"><div class="ml">Me deben (pendiente)</div><div class="mv">${fmt(owedTotal)}</div><div class="ms">${S.debts_owed.length} préstamo(s) activo(s)</div></div><div class="m_ m_-exp" style="cursor:pointer" onclick="go('loans')"><div class="ml">Debo (pendiente)</div><div class="mv">${fmt(ioweTotal)}</div><div class="ms">${S.debts_iowe.length} préstamo(s) activo(s)</div></div>`;
+    ls.innerHTML=(!S.debts_owed.length&&!S.debts_iowe.length)?`<div class="acc-loan-line" role="button" tabindex="0" onclick="go('loans')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('loans')}"><span>Préstamos: nadie te debe y no debes nada</span><b>Abrir</b></div>`:`<div class="m_ m_-inc" style="cursor:pointer" onclick="go('loans')"><div class="ml">Me deben (pendiente)</div><div class="mv">${fmt(owedTotal)}</div><div class="ms">${S.debts_owed.length} préstamo(s) activo(s)</div></div><div class="m_ m_-exp" style="cursor:pointer" onclick="go('loans')"><div class="ml">Debo (pendiente)</div><div class="mv">${fmt(ioweTotal)}</div><div class="ms">${S.debts_iowe.length} préstamo(s) activo(s)</div></div>`;
   }
   const g=$('acc-grid');
   const activeAccounts=S.accounts.filter(a=>!a.archived);
@@ -7895,19 +7923,18 @@ function accountCardHTML(a){
     // recientes de esta cuenta, para no tener que entrar a Transacciones
     // solo para ver "¿qué pasó aquí últimamente?".
     const recent=Store.queryTransactions({accountId:a.id,sortBy:'date',sortDir:'desc'}).slice(0,2);
-    const recentHtml=recent.length?`<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--bdr)">${recent.map(t=>{
+    const recentHtml=recent.length?`<div class="acc-recent" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--bdr)">${recent.map(t=>{
       const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':'-'):'';
       const clr=t.type==='expense'?'var(--exp)':t.type==='income'?'var(--inc)':'var(--blu)';
       return`<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--t3);padding:2px 0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.description)}${t.type==='transfer'?' <span style="color:var(--blu)">· Transf.</span>':''}</span><span style="font-family:'DM Mono',monospace;color:${clr};flex-shrink:0">${sign}${fmt(t.amount)}</span></div>`;
     }).join('')}</div>`:'';
     return`<div class="card-click" style="background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:15px;position:relative;border-left:3px solid ${a.color||'var(--ac)'}${a.locked?';opacity:.85':''}" onclick="openAccountDetail('${a.id}')">
       <div style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px" onclick="event.stopPropagation()">
-        <span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>
-        <button class="btn bg_ ico sm" title="${a.locked?'Desbloquear cuenta':'Bloquear cuenta (no permite crear/editar movimientos)'}" onclick="toggleAccLocked('${a.id}')">${a.locked?'🔒':'🔓'}</button>
+        ${a.archived?`<span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>`:''}
         <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${a.balanceHidden?'🙈':'👁'}</button>
-        <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>
+        <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'${a.locked?'Desbloquear movimientos':'Bloquear movimientos'}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${a.id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>
       </div>
-      <div style="font-size:15px;font-weight:500;margin-bottom:4px">${esc(a.name)}${a.locked?' 🔒':''}</div>
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px;padding-right:76px">${esc(a.name)}${a.locked?' 🔒':''}</div>
       <div style="font-family:'DM Mono',monospace;font-size:19px;color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
       ${a.type==='credit'&&!a.locked?`<button class="btn bp sm" style="margin-top:10px;width:100%" onclick="event.stopPropagation();openBillingPay('${a.id}')">💳 Pagar tarjeta</button>`:''}
       ${extra}${recentHtml}
@@ -7986,7 +8013,8 @@ function msiStatus(t){
   const pToday=periodKeyForDate(td_(),acc.cutDay);
   const pPurchase=periodKeyForDate(t.date,acc.cutDay);
   const elapsed=Math.max(0,Math.min(months,pToday-pPurchase));
-  const owedBeforeAdvance=Math.max(0,total-elapsed*monthly);
+  // Al llegar al último mes la compra queda saldada: la última mensualidad absorbe el residuo de centavos (antes quedaba $0.01 'por pagar' para siempre).
+  const owedBeforeAdvance=elapsed>=months?0:Math.max(0,total-elapsed*monthly);
   const remainingBalance=Math.max(0,owedBeforeAdvance-advancePaid);
   const remainingMonths=monthly>0?Math.ceil(remainingBalance/monthly):0;
   const effectiveMonths=Math.min(months,elapsed+remainingMonths);
@@ -8001,7 +8029,11 @@ function msiStatus(t){
 function msiPeriodAmount(t,periodDateStr,cutDay){
   if(!t.msi||!cutDay)return M(t.amount);
   const pIdx=periodKeyForDate(periodDateStr,cutDay)-periodKeyForDate(t.date,cutDay);
-  return(pIdx>=0&&pIdx<msiStatus(t).effectiveMonths)?M(t.msi.monthly):0;
+  const st=msiStatus(t);
+  if(!(pIdx>=0&&pIdx<st.effectiveMonths))return 0;
+  // Última mensualidad (sin adelantos): lo que falta para sumar exactamente el total.
+  if(pIdx===st.months-1&&!st.advancePaid)return Math.max(0,M(M(t.amount)-(st.months-1)*st.monthly));
+  return M(t.msi.monthly);
 }
 // Lista de MSI desplegable: empieza CERRADA (la pantalla de Cuentas queda
 // más corta) y recuerda lo que elijas en este dispositivo. Es solo preferencia
@@ -8018,7 +8050,7 @@ function toggleMsiList(){
 function renderMSI(){
   const activeTx=S.transactions.filter(t=>t.msi&&msiStatus(t).remainingBalance>0);
   const el=$('msi-list');
-  if(!activeTx.length){el.innerHTML='<div class="slbl">MESES SIN INTERESES ACTIVOS</div><div style="color:var(--t3);font-size:13px">Sin MSI activos</div>';return}
+  if(!activeTx.length){el.innerHTML='<div class="slbl">Meses sin intereses activos</div><div style="color:var(--t3);font-size:13px">Sin MSI activos</div>';return}
   let totalThisMonth=0,totalRemaining=0;
   const rows=activeTx.map(t=>{
     const st=msiStatus(t);
@@ -8038,7 +8070,7 @@ function renderMSI(){
   </div>`;
   // Encabezado clicable (también con teclado): muestra cuántos MSI hay y
   // cuánto falta por pagar aun con la lista cerrada.
-  const head=`<div class="slbl" id="msi-head" role="button" tabindex="0" aria-expanded="${_msiOpen}" style="cursor:pointer;user-select:none" onclick="toggleMsiList()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMsiList()}"><span>MESES SIN INTERESES ACTIVOS (${activeTx.length})</span><span style="color:var(--pur)">· Por pagar ${fmt(totalRemaining)}</span><span id="msi-arrow" style="font-size:13px">${_msiOpen?'▾':'▸'}</span></div>`;
+  const head=`<div class="slbl" id="msi-head" role="button" tabindex="0" aria-expanded="${_msiOpen}" style="cursor:pointer;user-select:none" onclick="toggleMsiList()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMsiList()}"><span>Meses sin intereses activos (${activeTx.length})</span><span style="color:var(--pur)">· Por pagar ${fmt(totalRemaining)}</span><span id="msi-arrow" style="font-size:13px">${_msiOpen?'▾':'▸'}</span></div>`;
   el.innerHTML=head+`<div id="msi-body" style="display:${_msiOpen?'block':'none'}">${summary+rows}</div>`;
 }
 function openMsiAdvanceM(txId){
