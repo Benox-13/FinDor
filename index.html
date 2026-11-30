@@ -557,6 +557,18 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   .an-stats{grid-template-columns:1fr 1fr}
 }
 .an-nodata{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;text-align:center;font-size:13px;color:var(--t3)}
+
+/* ============ r22: correcciones de presentación ============ */
+.mlbl{display:inline-block;text-transform:none}
+.mlbl::first-letter{text-transform:uppercase}
+@media (max-width:680px){
+  /* Dashboard en el teléfono: las tarjetas crecen con su contenido (antes
+     alto fijo con scroll interno, que cortaba listas y la dona a la mitad). */
+  .dgrid>.card,.dgrid>.card.dcard-half{height:auto;min-height:0;overflow:visible}
+  .m2c{grid-template-columns:1fr 1fr;gap:10px}
+  .m2c .m_{padding:12px 14px}
+  .m2c .mv{font-size:18px}
+}
 </style>
 </head>
 <body>
@@ -689,7 +701,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
       <!-- Visual month nav -->
       <div id="tx-month-nav" style="display:flex;align-items:center;gap:6px">
         <button class="btn bg_ sm" onclick="txMonthNav(-1)" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0">&#8249;</button>
-        <span id="tx-month-lbl" style="font-size:13px;font-weight:600;min-width:130px;text-align:center;text-transform:capitalize;cursor:pointer" onclick="txMonthToday()" title="Ir a hoy"></span>
+        <span id="tx-month-lbl" class="mlbl" style="font-size:13px;font-weight:600;min-width:130px;text-align:center;cursor:pointer" onclick="txMonthToday()" title="Ir a hoy"></span>
         <button class="btn bg_ sm" onclick="txMonthNav(1)" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0">&#8250;</button>
         <button class="btn bg_ sm" onclick="txMonthToday()" style="font-size:11px;padding:3px 9px;border-radius:20px;margin-left:2px">Hoy</button>
       </div>
@@ -834,7 +846,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   <div id="budget-view">
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px">
       <button class="btn bg_ sm" onclick="budgetMonthNav(-1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">‹</button>
-      <span id="budget-month-lbl" style="font-size:14px;font-weight:600;min-width:150px;text-align:center;text-transform:capitalize"></span>
+      <span id="budget-month-lbl" class="mlbl" style="font-size:14px;font-weight:600;min-width:150px;text-align:center"></span>
       <button class="btn bg_ sm" onclick="budgetMonthNav(1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">›</button>
       <button class="btn bg_ sm" onclick="budgetGoToday()" style="font-size:11px;padding:4px 10px;border-radius:20px">Hoy</button>
     </div>
@@ -864,7 +876,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 <!-- SUBSCRIPTIONS -->
 <div id="page-subscriptions" class="page">
   <div class="ph"><div><div class="pt">Suscripciones</div><div class="ps">Gastos recurrentes</div></div><button class="btn bp" onclick="openSubM()">+ Agregar</button></div>
-  <div class="g4" style="margin-bottom:16px">
+  <div class="g4 m2c" style="margin-bottom:16px">
     <div class="m_ m_-exp"><div class="ml">Mensual</div><div class="mv" id="sub-mon">$0</div></div>
     <div class="m_ m_-exp"><div class="ml">Anual</div><div class="mv" id="sub-yr">$0</div></div>
     <div class="m_ m_-bal"><div class="ml">Activas</div><div class="mv" id="sub-cnt">0</div></div>
@@ -880,7 +892,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <button class="btn bp" id="loans-add-btn" onclick="openDebtTypePicker()">+ Agregar</button>
   </div>
   <!-- Métricas resumen -->
-  <div class="g2" style="margin-bottom:16px">
+  <div class="g2 m2c" style="margin-bottom:16px">
     <div class="m_ m_-inc"><div class="ml">Me deben (pendiente)</div><div class="mv" id="loans-owed-total">$0</div></div>
     <div class="m_ m_-exp"><div class="ml">Debo (pendiente)</div><div class="mv" id="loans-iowe-total">$0</div></div>
   </div>
@@ -1125,7 +1137,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div class="g4" style="margin-bottom:16px" id="id-stats"></div>
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px">
       <button class="btn bg_ sm" onclick="invMonthNav(-1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">‹</button>
-      <span id="id-month-lbl" style="font-size:14px;font-weight:600;min-width:150px;text-align:center;text-transform:capitalize"></span>
+      <span id="id-month-lbl" class="mlbl" style="font-size:14px;font-weight:600;min-width:150px;text-align:center"></span>
       <button class="btn bg_ sm" onclick="invMonthNav(1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">›</button>
       <button class="btn bg_ sm" onclick="invMonthToday()" style="font-size:12px">Hoy</button>
     </div>
@@ -1962,7 +1974,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r21'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r22'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6454,7 +6466,7 @@ function childBudgetHTML(c){
   const canEdit=c.status!=='archived';
   const bar=(pct)=>`<div style="height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:${Math.min(100,pct)}%;height:100%;background:${pct>=100?'var(--red)':pct>=80?'var(--yel)':'var(--act)'}"></div></div>`;
   const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-    <div style="display:flex;align-items:center;gap:6px"><button class="btn bg_ sm" onclick="shiftChildBudMonth(-1)" aria-label="Mes anterior">‹</button><div style="font-weight:600;font-size:13px;min-width:130px;text-align:center;text-transform:capitalize">Presupuesto · ${esc(childPeriodLabel(P))}</div><button class="btn bg_ sm" onclick="shiftChildBudMonth(1)" aria-label="Mes siguiente">›</button>${P!==td_().slice(0,7)?'<button class="btn bg_ sm" style="font-size:11px" onclick="goChildBudToday()">Hoy</button>':''}</div>
+    <div style="display:flex;align-items:center;gap:6px"><button class="btn bg_ sm" onclick="shiftChildBudMonth(-1)" aria-label="Mes anterior">‹</button><div style="font-weight:600;font-size:13px;min-width:130px;text-align:center;">Presupuesto · ${esc(childPeriodLabel(P))}</div><button class="btn bg_ sm" onclick="shiftChildBudMonth(1)" aria-label="Mes siguiente">›</button>${P!==td_().slice(0,7)?'<button class="btn bg_ sm" style="font-size:11px" onclick="goChildBudToday()">Hoy</button>':''}</div>
     ${canEdit?`<button class="btn bp sm" onclick="openChildBudM('${c.id}')">${(total>0||cats.length)?'Editar presupuesto':'Crear presupuesto'}</button>`:''}</div>`;
   let body='';
   if(!(total>0)&&!cats.length){
@@ -6485,7 +6497,7 @@ function childBudgetHTML(c){
   const mx=Math.max(1,...hist.map(h=>Math.max(h.pl,h.re)));
   const bar2=(lbl,v,col,txt)=>`<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10px;color:var(--t3)"><span style="width:50px;flex:none">${lbl}</span><div style="flex:1;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden"><div style="width:${Math.min(100,v/mx*100)}%;height:100%;background:${col}"></div></div><span style="min-width:84px;text-align:right;font-family:'DM Mono',monospace">${txt}</span></div>`;
   const histRows=hist.map(h=>{const over=h.pl>0&&h.re>h.pl;
-    return`<div style="padding:8px 0;border-top:1px solid var(--bdr)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span style="text-transform:capitalize">${esc(childPeriodLabel(h.q))}</span><span style="font-family:'DM Mono',monospace;color:${over?'var(--red)':'var(--t3)'}">${h.pl>0?Math.round(h.re/h.pl*100)+'%':'—'}</span></div>${bar2('Planeado',h.pl,'var(--t3)',h.pl>0?fmt(h.pl):'—')}${bar2('Real',h.re,over?'var(--red)':'var(--act)',fmt(h.re))}</div>`}).join('');
+    return`<div style="padding:8px 0;border-top:1px solid var(--bdr)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span class="mlbl">${esc(childPeriodLabel(h.q))}</span><span style="font-family:'DM Mono',monospace;color:${over?'var(--red)':'var(--t3)'}">${h.pl>0?Math.round(h.re/h.pl*100)+'%':'—'}</span></div>${bar2('Planeado',h.pl,'var(--t3)',h.pl>0?fmt(h.pl):'—')}${bar2('Real',h.re,over?'var(--red)':'var(--act)',fmt(h.re))}</div>`}).join('');
   const conLimite=hist.filter(h=>h.pl>0),excedidos=conLimite.filter(h=>h.re>h.pl).length;
   const resumenEvol=conLimite.length?`<div style="font-size:11px;color:${excedidos?'var(--red)':'var(--inc)'};margin:2px 0 4px">${excedidos?`Te pasaste del presupuesto en ${excedidos} de ${conLimite.length} meses con presupuesto`:`Dentro del presupuesto en los ${conLimite.length} meses con presupuesto`}</div>`:'';
   const evol=`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-size:11px;color:var(--t3)">Evolución (últimos ${_childChartMonths} meses)</div>${childMonthsToggleHTML()}</div>${resumenEvol}${histRows}</div>`;
@@ -7096,7 +7108,7 @@ function childSummaryTabHTML(c){
   }else{
     bBody=empty(`Sin presupuesto definido para ${esc(childPeriodLabel(period))}. Gasto real: <strong style="color:var(--t1)">${fmt(spent)}</strong>.`)+(canAct?`<button class="btn bp sm" style="margin-top:10px" onclick="openChildBudM('${c.id}')">Crear presupuesto</button>`:'');
   }
-  const budCard=card(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><div style="font-weight:600;font-size:13px;text-transform:capitalize">Presupuesto · ${esc(childPeriodLabel(period))}</div><button class="btn bg_ sm" style="font-size:11px" onclick="setChildTab('presupuesto')">Ver todo →</button></div>${bBody}`);
+  const budCard=card(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><div style="font-weight:600;font-size:13px;">Presupuesto · ${esc(childPeriodLabel(period))}</div><button class="btn bg_ sm" style="font-size:11px" onclick="setChildTab('presupuesto')">Ver todo →</button></div>${bBody}`);
   // 2) Dónde más se gasta este mes (top 3)
   const byCat=childSpendByCat(c.id,period),limMap=new Map(childBudgetCats(c,period).map(x=>[x.cat,x.limit]));
   const top=[...byCat.entries()].filter(e=>e[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,3);
@@ -10617,7 +10629,7 @@ function goSection(id){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   $('page-custom-section').classList.add('on');
   const ni=$(`ni-sec-${id}`);if(ni)ni.classList.add('on');
-  renderSecPage();
+  renderSecPage();syncBottomNav('custom-section');
 }
 
 function renderSecPage(){
@@ -10863,7 +10875,22 @@ function goInvestments(){
 
 // Patch go() to include vehicles
 const _goOrig=go;
+// Resalta en la barra inferior la sección actual; si la pantalla no está en
+// la barra (Objetivos, Hijos, Vehículos...), se resalta "Menú". Antes los
+// atajos de Préstamos/Vehículos/Inversiones no actualizaban la barra y
+// se quedaba "Inicio" encendido.
+function syncBottomNav(page){
+  try{
+    const items=[...document.querySelectorAll('.bn-item')];
+    items.forEach(n=>n.classList.remove('on'));
+    const own=items.find(n=>n.dataset.page===page);
+    (own||items.find(n=>(n.getAttribute('onclick')||'').includes('toggleSidebar')))?.classList.add('on');
+  }catch(e){}
+}
 window.go=function(page){
+  _goWrapped(page);syncBottomNav(page);
+};
+function _goWrapped(page){
   if(page==='vehicles'){goVehicles();return}
   if(page==='investments'){goInvestments();return}
   if(page==='loans'){
@@ -10874,7 +10901,7 @@ window.go=function(page){
     renderLoans();updateNW();return;
   }
   _goOrig(page);
-};
+}
 
 // ==================== DEBT PAYMENT (modal) ====================
 function openDPayM(k,id){
