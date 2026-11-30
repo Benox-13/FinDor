@@ -580,6 +580,34 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ic-badge-g{color:#30d693}.ic-badge-r{color:#ff5f6d}.ic-badge-b{color:#4e9eff}.ic-badge-y{color:#ffb340}.ic-badge-p{color:#a855f7}
 .empty-state .es-icon{font-size:inherit;opacity:1;color:var(--t3);margin-bottom:16px;width:72px;height:72px;border-radius:22px;background:var(--bg3);display:flex;align-items:center;justify-content:center}
 .empty-state .es-icon .ic{width:32px;height:32px}
+
+/* ============ r24: Transacciones, escritorio y detalles ============ */
+.tx-date-hdr{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--t2)}
+.tx-row .ico{background:none;border-color:transparent;color:var(--t3)}
+.tx-row:hover .ico,.tx-row .ico:focus-visible{background:var(--bg4);color:var(--txt)}
+.tx-filt-btn{display:none;align-items:center;gap:7px}
+.tx-filt-btn.has{border-color:var(--ac);color:var(--act)}
+@media (max-width:680px){
+  .tx-filt-btn{display:inline-flex}
+  .tx-filter-row .search-wrap{min-width:0}
+  .tx-filter-row select{display:none}
+  .tx-filter-row.open select{display:block}
+  .tx-filter-row #txft{width:100%!important;flex:1 1 100%}
+  .tx-filter-row #txacc,.tx-filter-row #txcat{width:auto!important;flex:1 1 calc(50% - 4px);min-width:0}
+  .tx-row .ico{background:var(--bg3)}
+}
+@media (min-width:681px){
+  /* En pantallas grandes el contenido no se estira de lado a lado. */
+  .page{max-width:1240px;margin-left:auto;margin-right:auto}
+  #txft{width:140px!important}#txacc,#txcat{width:200px!important}
+}
+/* Respuesta al tocar */
+button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-color:transparent}
+.btn:active,.p2b:active,.tab:active{transform:scale(.97)}
+.bn-item:active{opacity:.6}
+.ni:active,.tx-row:active,.card-click:active{background:var(--bg3)}
+.btn,.p2b,.tab,.bn-item{transition-property:background,color,border-color,transform,opacity,box-shadow;transition-duration:.15s}
+@media (prefers-reduced-motion:reduce){.btn:active,.p2b:active,.tab:active{transform:none}}
 </style>
 </head>
 <body>
@@ -699,8 +727,9 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <button class="btn bp" onclick="openTxM()">+ Nueva</button>
   </div>
   <div class="card">
-    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+    <div id="tx-filters" class="tx-filter-row" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
       <div class="search-wrap" style="flex:1;min-width:160px"><span class="si">⌕</span><input class="fc" type="text" id="tx-search" placeholder="Buscar..." oninput="renderTxP()" style="padding-left:32px"></div>
+      <button type="button" class="btn bg_ tx-filt-btn" id="tx-filt-btn" onclick="toggleTxFilters()" aria-expanded="false" aria-controls="tx-filters"><span data-ic="sliders" data-size="16"></span><span id="tx-filt-lbl">Filtros</span></button>
       <select class="fc" id="txft" onchange="renderTxP()" style="width:125px"><option value="">Tipo: todos</option><option value="income">Ingresos</option><option value="expense">Gastos</option><option value="transfer">Transferencias</option><option value="tp">Terceros</option><option value="ch">Hijos</option></select>
       <select class="fc" id="txacc" onchange="onTxAccChange()" style="width:160px"><option value="">Todas las cuentas</option></select>
       <select class="fc" id="txcat" onchange="renderTxP()" style="width:160px"><option value="">Todas las categorías</option></select>
@@ -1985,7 +2014,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r23'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r24'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7596,7 +7625,23 @@ function renderTxMsiCard(acc,periodStartStr){
   el.innerHTML=`<div style="border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;margin-bottom:14px">${head(`<span style="color:var(--pur)">· ${fmt(r.total)}</span>`)}<div id="txmsi-body" style="display:${_txMsiOpen?'block':'none'};margin-top:10px">${items}<div style="font-size:11px;line-height:1.5;color:var(--t3)">ⓘ ${nota}${notaAdv}</div></div></div>`;
 }
 
+// Filtros de Transacciones en el teléfono: detrás de un botón "Filtros"
+// (con el número de filtros activos) para que la lista quede más arriba.
+function updateTxFilterBadge(){
+  try{
+    const n=['txft','txacc','txcat'].filter(id=>{const e=document.getElementById(id);return e&&e.value}).length;
+    const l=document.getElementById('tx-filt-lbl');if(l)l.textContent=n?('Filtros · '+n):'Filtros';
+    const b=document.getElementById('tx-filt-btn');if(b)b.classList.toggle('has',n>0);
+    if(n>0)document.getElementById('tx-filters')?.classList.add('open'); // si hay filtros activos, que se vean
+  }catch(e){}
+}
+function toggleTxFilters(){
+  const f=document.getElementById('tx-filters');if(!f)return;
+  const open=f.classList.toggle('open');
+  document.getElementById('tx-filt-btn')?.setAttribute('aria-expanded',open?'true':'false');
+}
 function renderTxP(){
+  updateTxFilterBadge();
   renderTpOps();
   if(document.getElementById('page-children')&&document.getElementById('page-children').classList.contains('on'))renderChildren(); // un cambio en un movimiento se refleja en Hijos
   // Repopulate account/category filter options if empty
@@ -7725,7 +7770,10 @@ function txGroupLabel(dateStr){
   const diff=Math.round((today-d)/86400000);
   if(diff===0)return 'Hoy';
   if(diff===1)return 'Ayer';
-  return fmtDate(dateStr);
+  // "Sáb 28 nov" (con el año solo si no es el actual); antes "28/11/2026".
+  const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const yr=d.getFullYear()!==today.getFullYear()?' '+d.getFullYear():'';
+  return dias[d.getDay()]+' '+d.getDate()+' '+meses[d.getMonth()]+yr;
 }
 
 async function delTx(id){
