@@ -569,6 +569,17 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   .m2c .m_{padding:12px 14px}
   .m2c .mv{font-size:18px}
 }
+
+/* ============ r23: íconos en Configuración, pantallas vacías y títulos ============ */
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ss h3{display:flex;align-items:center;gap:8px}
+.slbl .ic,.ss h3 .ic{opacity:.9}
+.h-ic{display:inline-flex;flex-shrink:0}
+.pt-i{display:flex;align-items:center;gap:10px}
+.ic-badge{color:var(--t2)}
+.ic-badge-g{color:#30d693}.ic-badge-r{color:#ff5f6d}.ic-badge-b{color:#4e9eff}.ic-badge-y{color:#ffb340}.ic-badge-p{color:#a855f7}
+.empty-state .es-icon{font-size:inherit;opacity:1;color:var(--t3);margin-bottom:16px;width:72px;height:72px;border-radius:22px;background:var(--bg3);display:flex;align-items:center;justify-content:center}
+.empty-state .es-icon .ic{width:32px;height:32px}
 </style>
 </head>
 <body>
@@ -652,7 +663,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div style="font-size:11px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.8px">Alertas</div>
       <button id="notif-bell" onclick="toggleNotifPanel()" style="background:none;border:none;cursor:pointer;font-size:18px;position:relative;padding:4px" title="Alertas">
-        🔔<span id="notif-badge" style="display:none;position:absolute;top:0;right:0;width:10px;height:10px;background:var(--red);border-radius:50%;font-size:0"></span>
+        <span data-ic="bell" data-size="18" style="display:inline-flex"></span><span id="notif-badge" style="display:none;position:absolute;top:0;right:0;width:10px;height:10px;background:var(--red);border-radius:50%;font-size:0"></span>
       </button>
     </div>
     <div id="notif-panel" style="display:none;margin-bottom:10px;max-height:200px;overflow-y:auto">
@@ -861,7 +872,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
       <button class="btn bg_ sm" onclick="closeBudgetWizard()">← Cancelar</button>
       <div class="pt" id="budget-wizard-title" style="font-size:18px"></div>
     </div>
-    <div class="ss"><h3>💰 Ingreso y ahorro esperados</h3>
+    <div class="ss"><h3><span class="h-ic" data-ic="coins" data-size="15"></span>Ingreso y ahorro esperados</h3>
       <div class="g2">
         <div class="fg" style="margin-bottom:0"><label class="fl">Ingreso esperado este mes</label><input class="fc" type="number" id="bw-income" min="0" step="0.01" placeholder="0.00"></div>
         <div class="fg" style="margin-bottom:0"><label class="fl">% de ahorro esperado</label><input class="fc" type="number" id="bw-savings-pct" min="0" max="100" step="1" placeholder="0"></div>
@@ -929,12 +940,12 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 <div id="page-settings" class="page">
   <div class="ph"><div><div class="pt">Configuración</div><div class="ps">Tu perfil, apariencia y datos de la app</div></div></div>
   <div class="tabs" id="cfg-tabs">
-    <button class="tab on" onclick="cfgTab('perfil',this)">👤 Perfil</button>
-    <button class="tab" onclick="cfgTab('aspecto',this)">🎨 Aspecto</button>
-    <button class="tab" onclick="cfgTab('dashboard',this)">📊 Dashboard</button>
-    <button class="tab" onclick="cfgTab('categorias',this)">🏷️ Categorías</button>
-    <button class="tab" onclick="cfgTab('notif',this)">🔔 Notificaciones</button>
-    <button class="tab" onclick="cfgTab('historial',this)">📈 Historial NW</button>
+    <button class="tab on" onclick="cfgTab('perfil',this)"><span class="t-ic" data-ic="user" data-size="15"></span>Perfil</button>
+    <button class="tab" onclick="cfgTab('aspecto',this)"><span class="t-ic" data-ic="palette" data-size="15"></span>Aspecto</button>
+    <button class="tab" onclick="cfgTab('dashboard',this)"><span class="t-ic" data-ic="layout" data-size="15"></span>Dashboard</button>
+    <button class="tab" onclick="cfgTab('categorias',this)"><span class="t-ic" data-ic="tag" data-size="15"></span>Categorías</button>
+    <button class="tab" onclick="cfgTab('notif',this)"><span class="t-ic" data-ic="bell" data-size="15"></span>Notificaciones</button>
+    <button class="tab" onclick="cfgTab('historial',this)"><span class="t-ic" data-ic="trend" data-size="15"></span>Historial NW</button>
   </div>
   <div id="cfg-perfil">
     <!-- PERFIL CARD -->
@@ -961,7 +972,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     </div>
     <!-- EDICIÓN CAMPOS -->
     <div id="prof-edit-fields" style="display:none">
-      <div class="ss"><h3>👤 Información personal</h3>
+      <div class="ss"><h3><span class="h-ic" data-ic="user" data-size="15"></span>Información personal</h3>
         <div class="g2">
           <div class="fg"><label class="fl">Nombre</label><input class="fc" id="cfg-name" placeholder="Tu nombre"></div>
           <div class="fg"><label class="fl">Correo</label><input class="fc" id="cfg-email" type="email" placeholder="tu@correo.com"></div>
@@ -974,19 +985,19 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
       </div>
     </div>
     <!-- DATOS section (always visible) -->
-    <div class="ss"><h3>🗂️ Datos</h3>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b">📤</div><div><div class="si-l">Exportar datos</div><div class="si-s">Backup en JSON</div></div></div><button class="btn bg_ sm" onclick="exportData()">Exportar</button></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b">📥</div><div><div class="si-l">Importar datos</div><div class="si-s">Restaurar desde backup</div></div></div><label class="btn bg_ sm" style="cursor:pointer">Importar<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g">📊</div><div><div class="si-l">Importar transacciones desde Excel</div><div class="si-s">Sube un .xlsx/.xls/.csv con tu historial</div></div></div><button class="btn bg_ sm" onclick="openImportM()">Importar Excel</button></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b">🩺</div><div><div class="si-l">Diagnóstico</div><div class="si-s">Último error y estado de sincronización</div></div></div><button class="btn bg_ sm" onclick="openDiag()">Ver</button></div>
+    <div class="ss"><h3><span class="h-ic" data-ic="folder" data-size="15"></span>Datos</h3>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="upload"></div><div><div class="si-l">Exportar datos</div><div class="si-s">Backup en JSON</div></div></div><button class="btn bg_ sm" onclick="exportData()">Exportar</button></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="download"></div><div><div class="si-l">Importar datos</div><div class="si-s">Restaurar desde backup</div></div></div><label class="btn bg_ sm" style="cursor:pointer">Importar<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="sheet"></div><div><div class="si-l">Importar transacciones desde Excel</div><div class="si-s">Sube un .xlsx/.xls/.csv con tu historial</div></div></div><button class="btn bg_ sm" onclick="openImportM()">Importar Excel</button></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="pulse"></div><div><div class="si-l">Diagnóstico</div><div class="si-s">Último error y estado de sincronización</div></div></div><button class="btn bg_ sm" onclick="openDiag()">Ver</button></div>
     </div>
     <!-- ZONA DE RIESGO — separada del resto para que una acción
          irreversible nunca quede al mismo nivel visual que exportar/
          importar, siguiendo el mismo principio que usan apps como YNAB. -->
     <div class="card" style="border:1px solid rgba(255,95,109,.25);background:rgba(255,95,109,.05);margin-bottom:20px">
-      <div style="font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">⚠️ Zona de riesgo</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px"><span class="h-ic" data-ic="alert" data-size="15"></span>Zona de riesgo</div>
       <div class="sr" style="border:none;padding:0">
-        <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r">🗑️</div><div><div class="si-l" style="color:var(--red)">Borrar todo</div><div class="si-s">Acción irreversible</div></div></div>
+        <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="trash"></div><div><div class="si-l" style="color:var(--red)">Borrar todo</div><div class="si-s">Acción irreversible</div></div></div>
         <button class="btn bd sm" onclick="oM('mo-nuke')">Borrar</button>
       </div>
     </div>
@@ -1048,10 +1059,10 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   </div>
 </div>
   <div id="cfg-aspecto" style="display:none">
-    <div class="ss"><h3>🌙 Tema</h3>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n">🌙</div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" checked onchange="applyTheme()"><span class="sl"></span></label></div>
+    <div class="ss"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="moon"></div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" checked onchange="applyTheme()"><span class="sl"></span></label></div>
     </div>
-    <div class="ss"><h3>🎨 Color de acento</h3>
+    <div class="ss"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Color de acento</h3>
       <div style="display:flex;gap:10px;padding:4px 0">
         <div class="swatch sel" data-a="green" style="background:#6ee7b7" onclick="setAccent('green',this)"></div>
         <div class="swatch" data-a="blue" style="background:#60a5fa" onclick="setAccent('blue',this)"></div>
@@ -1060,15 +1071,15 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
         <div class="swatch" data-a="pink" style="background:#f472b6" onclick="setAccent('pink',this)"></div>
       </div>
     </div>
-    <div class="ss"><h3>💳 Transacciones</h3>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n">📆</div><div><div class="si-l">Balance por día</div><div class="si-s">Muestra el balance de la cuenta al final de cada día — solo cuando filtras la lista a una sola cuenta</div></div></div><label class="sw"><input type="checkbox" id="cfg-daily-balance" onchange="setShowDailyBalance(this.checked)"><span class="sl"></span></label></div>
+    <div class="ss"><h3><span class="h-ic" data-ic="card" data-size="15"></span>Transacciones</h3>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="calendar"></div><div><div class="si-l">Balance por día</div><div class="si-s">Muestra el balance de la cuenta al final de cada día — solo cuando filtras la lista a una sola cuenta</div></div></div><label class="sw"><input type="checkbox" id="cfg-daily-balance" onchange="setShowDailyBalance(this.checked)"><span class="sl"></span></label></div>
     </div>
     <button class="btn bp sm" onclick="saveAspecto()">Guardar cambios</button>
   </div>
   <div id="cfg-dashboard" style="display:none">
     <div class="ss">
-      <h3>📊 Widgets del dashboard</h3>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n">📌</div><div><div class="si-l">Métricas del mes</div><div class="si-s">Ingreso, gasto, balance y tasa de ahorro — siempre visibles</div></div></div></div>
+      <h3><span class="h-ic" data-ic="layout" data-size="15"></span>Widgets del dashboard</h3>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="pin"></div><div><div class="si-l">Métricas del mes</div><div class="si-s">Ingreso, gasto, balance y tasa de ahorro — siempre visibles</div></div></div></div>
       <div style="font-size:12px;color:var(--t3);margin:12px 0 10px">Usa las flechas para moverlas, y la casilla para mostrarlas/ocultarlas — el orden y las que estén activas se reflejan tal cual en el Dashboard.</div>
       <div id="dash-order-list"></div>
     </div>
@@ -1076,23 +1087,23 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   <div id="cfg-categorias" style="display:none">
     <div class="ph" style="margin-bottom:12px"><div style="font-size:13px;color:var(--t2)">Categorías de ingresos y gastos</div><button class="btn bp sm" onclick="openCatM()">+ Nueva categoría</button></div>
     <div class="g2">
-      <div><div class="slbl" style="margin-bottom:8px">💰 Ingresos</div><div id="cats-income"></div></div>
-      <div><div class="slbl" style="margin-bottom:8px">💸 Gastos</div><div id="cats-expense"></div></div>
+      <div><div class="slbl" style="margin-bottom:8px"><span class="h-ic" data-ic="arrowIn" data-size="15"></span>Ingresos</div><div id="cats-income"></div></div>
+      <div><div class="slbl" style="margin-bottom:8px"><span class="h-ic" data-ic="arrowOut" data-size="15"></span>Gastos</div><div id="cats-expense"></div></div>
     </div>
   </div>
   <div id="cfg-historial" style="display:none">
-    <div class="ss"><h3>📈 Historial de patrimonio neto</h3>
+    <div class="ss"><h3><span class="h-ic" data-ic="trend" data-size="15"></span>Historial de patrimonio neto</h3>
       <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Snapshot automático mensual de tu patrimonio. Se guarda al abrir la app cada mes.</div>
       <div id="nw-history-list"></div>
       <div class="cht" style="height:200px;margin-top:16px"><canvas id="ch-nw"></canvas></div>
     </div>
   </div>
   <div id="cfg-notif" style="display:none">
-    <div class="ss"><h3>🔔 Alertas</h3>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-y">📊</div><div><div class="si-l">Presupuesto excedido</div></div></div><label class="sw"><input type="checkbox" id="n-bgt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r">💳</div><div><div class="si-l">Deudas próximas a vencer</div></div></div><label class="sw"><input type="checkbox" id="n-dbt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b">🔁</div><div><div class="si-l">Suscripciones por cobrar (3 días)</div></div></div><label class="sw"><input type="checkbox" id="n-sub" checked onchange="saveNotif()"><span class="sl"></span></label></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g">🎯</div><div><div class="si-l">Objetivos completados</div></div></div><label class="sw"><input type="checkbox" id="n-gol" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+    <div class="ss"><h3><span class="h-ic" data-ic="bell" data-size="15"></span>Alertas</h3>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-y" data-ic="chart"></div><div><div class="si-l">Presupuesto excedido</div></div></div><label class="sw"><input type="checkbox" id="n-bgt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="card"></div><div><div class="si-l">Deudas próximas a vencer</div></div></div><label class="sw"><input type="checkbox" id="n-dbt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="repeat"></div><div><div class="si-l">Suscripciones por cobrar (3 días)</div></div></div><label class="sw"><input type="checkbox" id="n-sub" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="target"></div><div><div class="si-l">Objetivos completados</div></div></div><label class="sw"><input type="checkbox" id="n-gol" checked onchange="saveNotif()"><span class="sl"></span></label></div>
     </div>
   </div>
 </div>
@@ -1100,7 +1111,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 <!-- VEHICLES -->
 <div id="page-vehicles" class="page">
   <div class="ph">
-    <div><div class="pt">🚗 Mis Vehículos</div><div class="ps">Control por vehículo y tipo de combustible</div></div>
+    <div><div class="pt pt-i"><span class="h-ic" data-ic="car" data-size="24"></span>Mis Vehículos</div><div class="ps">Control por vehículo y tipo de combustible</div></div>
     <button class="btn bp" onclick="openVehicleM()">+ Agregar vehículo</button>
   </div>
   <div id="vehicles-list" class="g3" style="margin-bottom:24px"></div>
@@ -1122,7 +1133,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 <!-- INVESTMENTS PAGE (misma estructura que vehículos) -->
 <div id="page-investments" class="page">
   <div class="ph">
-    <div><div class="pt">📈 Mis Inversiones</div><div class="ps">Apuestas, cripto y negocios</div></div>
+    <div><div class="pt pt-i"><span class="h-ic" data-ic="trend" data-size="24"></span>Mis Inversiones</div><div class="ps">Apuestas, cripto y negocios</div></div>
     <button class="btn bp" onclick="openInvestmentM()">+ Agregar inversión</button>
   </div>
   <div id="investments-list" class="g3" style="margin-bottom:24px"></div>
@@ -1974,7 +1985,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r22'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r23'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3497,8 +3508,29 @@ const ICONS={
   card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/>',
   bank:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8"/><path d="M10 10v8"/><path d="M14 10v8"/><path d="M19 10v8"/><path d="M3 20h18"/>',
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
+  users:'<circle cx="9" cy="8.5" r="3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.8a3 3 0 0 1 0 5.4"/><path d="M17.5 14.6c1.8.5 3 2.2 3.5 4.9"/>',
+  palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.5-1.8-.3-1 .2-2 1.4-2H17a3.5 3.5 0 0 0 3.5-3.5C20.5 8 16.7 3.5 12 3.5z"/><path d="M7.5 11h.01"/><path d="M10 7.5h.01"/><path d="M14.5 7.5h.01"/>',
+  layout:'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/>',
+  tag:'<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l7.3 7.3a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0l-7.3-7.3a1 1 0 0 1-.3-.7z"/><path d="M8 8h.01"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  trend:'<path d="M3.5 17 9 11.5l4 4 7.5-8"/><path d="M15 7.5h5.5V13"/>',
+  folder:'<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  upload:'<path d="M12 16V4.5"/><path d="m7.5 9 4.5-4.5L16.5 9"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+  download:'<path d="M12 4.5V16"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+  sheet:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9.5h16"/><path d="M4 15h16"/><path d="M10 9.5v11"/>',
+  pulse:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+  alert:'<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5"/><path d="M12 17.2h.01"/>',
+  trash:'<path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12"/><path d="M10 11v5"/><path d="M14 11v5"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  pin:'<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>',
+  car:'<path d="M5 16.5V13l1.8-5a2 2 0 0 1 1.9-1.3h6.6a2 2 0 0 1 1.9 1.3L19 13v3.5"/><path d="M3.5 13h17"/><path d="M5 16.5v2h2.5v-2"/><path d="M16.5 16.5v2H19v-2"/><path d="M7.5 15.2h.01"/><path d="M16.5 15.2h.01"/>',
+  coins:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1 1.7 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.3 0-2.3-.4-2.8-1.2"/><path d="M12 6.5V8"/><path d="M12 16v1.5"/>',
+  arrowIn:'<path d="M12 4.5v12"/><path d="m7 11.5 5 5 5-5"/><path d="M5 20h14"/>',
+  arrowOut:'<path d="M12 19.5v-12"/><path d="m7 12.5 5-5 5 5"/><path d="M5 4h14"/>',
   heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'
 };
+function icon_(name,size){return icon(name,size)}
 function icon(name,size){
   const p=ICONS[name];if(!p)return '';
   const z=size||18;
@@ -5507,8 +5539,10 @@ function renderDash(){
 // Estado vacío reutilizable — ícono + título + mensaje explicando qué
 // puede hacer el usuario + botón de acción opcional. Reemplaza los textos
 // grises genéricos ("Sin transacciones") que había en cada lista.
+const _ES_IC={'💸':'swap','▣':'wallet','📅':'calendar','📊':'chart','↻':'repeat','⇅':'loans','◎':'target','🚗':'car','📈':'trend','📁':'folder'};
 function emptyState(icon,title,msg,ctaLabel,ctaOnclick){
-  return`<div class="empty-state"><div class="es-icon">${icon}</div><div class="es-title">${esc(title)}</div><div class="es-msg">${esc(msg)}</div>${ctaLabel?`<button class="btn bp sm" onclick="${ctaOnclick}">${esc(ctaLabel)}</button>`:''}</div>`;
+  const _ic=_ES_IC[icon]?icon_(_ES_IC[icon],40):icon;
+  return`<div class="empty-state"><div class="es-icon">${_ic}</div><div class="es-title">${esc(title)}</div><div class="es-msg">${esc(msg)}</div>${ctaLabel?`<button class="btn bp sm" onclick="${ctaOnclick}">${esc(ctaLabel)}</button>`:''}</div>`;
 }
 // Cuentas elegibles para un movimiento NUEVO — excluye las bloqueadas (🔒)
 // y las archivadas. Se usa en TODOS los selectores de cuenta donde se crea
@@ -6779,7 +6813,7 @@ function childListHTML(){
   const kids=Store.getChildren(),active=kids.filter(c=>c.status!=='archived'),arch=kids.filter(c=>c.status==='archived');
   if(!kids.length){
     return childPageHead('')+`<div class="card" style="padding:32px 20px;text-align:center">
-      <div style="font-size:42px;margin-bottom:8px">👨‍👩‍👧</div>
+      <div style="margin-bottom:10px;color:var(--t3);display:flex;justify-content:center">${icon('users',42)}</div>
       <div style="font-size:16px;font-weight:600;margin-bottom:6px">Aún no hay perfiles de hijos</div>
       <div style="font-size:13px;color:var(--t3);line-height:1.6;max-width:420px;margin:0 auto 16px">Aquí puedes llevar el control de lo que gastas y ahorras por cada hijo, desde antes de que nazca hasta que es adulto. Es opcional: el resto de la app funciona igual sin esto.</div>
       <button class="btn bp" onclick="openChildM()">+ Agregar mi primer hijo</button>
@@ -8556,9 +8590,9 @@ function renderAnalysisCashflow(){
     </div>
     <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Ya comprometido: ${fmt(totalComprometido)}</div>
     <div style="display:flex;flex-direction:column;gap:6px">
-      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2)">↻ Suscripciones</span><span style="font-family:'DM Mono',monospace">${fmt(subsMonthly)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2)">💳 Mensualidades de deudas</span><span style="font-family:'DM Mono',monospace">${fmt(debtsMonthly)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2)">🛍️ Mensualidades MSI</span><span style="font-family:'DM Mono',monospace">${fmt(msiMonthly)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);display:inline-flex;align-items:center;gap:7px">${icon('repeat',15)}Suscripciones</span><span style="font-family:'DM Mono',monospace">${fmt(subsMonthly)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);display:inline-flex;align-items:center;gap:7px">${icon('card',15)}Mensualidades de deudas</span><span style="font-family:'DM Mono',monospace">${fmt(debtsMonthly)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);display:inline-flex;align-items:center;gap:7px">${icon('wallet',15)}Mensualidades MSI</span><span style="font-family:'DM Mono',monospace">${fmt(msiMonthly)}</span></div>
     </div>`;
 }
 
@@ -8690,7 +8724,7 @@ function renderAnalysisCommitments(){
     const ov=dl<0;
     return`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr)"><div style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.person)}<span style="color:var(--t3)"> · ${d.kind==='owed'?'te debe':'debes'}</span></div><span class="bdg ${ov?'bdg-r':dl<7?'bdg-y':'bdg-n'}" style="flex-shrink:0;margin-left:8px">${ov?'Vencida':dl+'d'}</span></div>`;
   }).join(''):'<div style="font-size:12px;color:var(--t3);padding:8px 0">Sin vencimientos próximos</div>';
-  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">💳 Deudas</div>
+  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">${icon('card',15)}Deudas</div>
     <div style="display:flex;justify-content:space-between;margin-bottom:12px">
       <div><div style="font-size:11px;color:var(--t3)">Te deben</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--inc)">${fmt(totalOwed)}</div></div>
       <div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Debes</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--exp)">${fmt(totalIowe)}</div></div>
@@ -8708,7 +8742,7 @@ function renderAnalysisCommitments(){
   const grandTotalSubs=subsWithTotal.reduce((a,s)=>a+s.totalPaid,0);
   const topSubs=subsWithTotal.slice().sort((a,b)=>b.totalPaid-a.totalPaid).slice(0,4);
   const subRows=topSubs.length?topSubs.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr)"><div style="font-size:12px;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.icon)} ${esc(s.name)}</div><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--t2);flex-shrink:0;margin-left:8px">${fmt(s.totalPaid)}</span></div>`).join(''):'<div style="font-size:12px;color:var(--t3);padding:8px 0">Sin suscripciones todavía</div>';
-  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">↻ Suscripciones</div>
+  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">${icon('repeat',15)}Suscripciones</div>
     <div style="margin-bottom:12px"><div style="font-size:11px;color:var(--t3)">Pagado en total, desde siempre</div><div style="font-family:'DM Mono',monospace;font-size:22px;color:var(--exp)">${fmt(grandTotalSubs)}</div></div>
     <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Las que más te han costado</div>
     ${subRows}
@@ -8735,7 +8769,7 @@ function renderAnalysisCommitments(){
     }
     return`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr)"><div style="font-size:12px;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.icon)} ${esc(g.name)}</div><span style="font-size:11px;color:var(--t3);flex-shrink:0;margin-left:8px">${etaLabel}</span></div>`;
   }).join(''):'<div style="font-size:12px;color:var(--t3);padding:8px 0">Sin metas activas</div>';
-  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">🎯 Metas</div>
+  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">${icon('target',15)}Metas</div>
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="font-family:'DM Mono',monospace;color:var(--inc)">${fmt(totalSaved)}</span><span style="font-family:'DM Mono',monospace;color:var(--t2)">${fmt(totalTarget)}</span></div>
     <div class="pw" style="margin-bottom:12px"><div class="pb" style="width:${overallPct}%;background:var(--acg)"></div></div>
     <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Tiempo estimado (a tu ritmo actual)</div>
