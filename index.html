@@ -742,6 +742,74 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .skin-prev i{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:4px;opacity:.9}
 .skin-prev u{position:absolute;left:10px;top:10px;width:46%;height:12px;border-radius:3px;opacity:.95;text-decoration:none}
 [data-skin] .ss-clasico{display:none}
+
+/* ============ r27: Dashboard con otra composición ============ */
+.nw-hero.v2{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch;padding:24px 24px 18px}
+.nw-hero.v2 .nw-hero-val{font-size:44px;letter-spacing:-1px}
+.nwh-note{font-size:11px;color:var(--t3);margin-top:6px}
+.nwh-chart{position:relative;min-width:0}
+.flow{position:relative;height:96px}
+.flow svg{width:100%;height:100%;display:block;overflow:visible}
+.flow .fz{stroke:var(--hero-grid,var(--bdr2));stroke-width:1;stroke-dasharray:3 4}
+.flow .fa{fill:var(--hero-area,rgba(var(--ac-rgb),.16));stroke:none}
+.flow .fl{fill:none;stroke:var(--hero-line,var(--ac));stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.flow-dot{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--hero-line,var(--ac));box-shadow:0 0 0 5px var(--hero-halo,rgba(var(--ac-rgb),.22))}
+.nwh-foot{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--t2);margin-top:10px}
+.nwh-foot b{font-family:var(--f-num,'DM Mono',monospace);font-size:14px;font-weight:600}
+@media (min-width:900px){
+  .nw-hero.v2{grid-template-columns:minmax(260px,380px) 1fr;gap:36px;padding:30px 34px;align-items:center}
+  .nw-hero.v2 .nw-hero-val{font-size:54px}
+  .flow{height:120px}
+}
+@keyframes flowdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dotin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){
+  .flow .fl{animation:flowdraw 1.1s cubic-bezier(.4,0,.2,1) both}
+  .flow .fa{animation:fadein .9s .5s ease both}
+  .flow-dot{animation:dotin .35s 1s ease both}
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* Acciones rápidas */
+.qa-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);color:var(--txt);cursor:pointer;font-size:12px;font-weight:600;transition:transform .12s,border-color .15s,background .15s}
+.qa:hover{border-color:var(--bdr2);background:var(--bg3)}
+.qa:active{transform:scale(.96)}
+.qa-ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--ac-rgb),.14);color:var(--act)}
+.qa-row .qa:nth-child(1) .qa-ic{background:rgba(255,95,109,.14);color:var(--exp)}
+.qa-row .qa:nth-child(2) .qa-ic{background:rgba(48,214,147,.14);color:var(--inc)}
+/* Carrusel de cuentas */
+.rail-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px;font-size:13px;font-weight:600;color:var(--t2)}
+.rail-head button{background:none;border:0;color:var(--act);font-size:12px;font-weight:600;cursor:pointer}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px 18px;padding:2px 14px 6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail-chip{flex:0 0 auto;width:188px;min-height:128px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px;border-radius:var(--r);border:1px solid var(--bdr);background:var(--bg2);color:var(--txt);cursor:pointer;position:relative;transition:transform .12s,border-color .15s}
+.rail-chip:hover{border-color:var(--bdr2)}
+.rail-chip:active{transform:scale(.98)}
+.rail-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;background:var(--bg4);color:var(--t2)}
+.rail-chip.t-cash .rail-ic{background:rgba(48,214,147,.14);color:var(--inc)}
+.rail-chip.t-debit .rail-ic{background:rgba(78,158,255,.14);color:var(--blu)}
+.rail-chip.t-credit .rail-ic{background:rgba(168,85,247,.16);color:var(--pur)}
+.rail-t{font-size:11px;color:var(--t3)}
+.rail-n{font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-v{font-family:var(--f-num,'DM Mono',monospace);font-size:19px;font-weight:600;margin-top:auto;padding-top:8px;font-variant-numeric:tabular-nums}
+.rail-bar{height:4px;border-radius:2px;background:var(--bg4);width:100%;margin-top:8px;overflow:hidden}
+.rail-bar i{display:block;height:100%;border-radius:2px;background:var(--pur)}
+@media (min-width:681px){.rail{margin:0 0 18px;padding:2px 0 6px}.rail-chip{width:210px}}
+/* Barra inferior flotante en el teléfono */
+@media (max-width:680px){
+  #bottom-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid var(--bdr2);border-radius:26px;padding:10px 4px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 34px -12px rgba(0,0,0,.55)}
+  .page{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+/* Cada estilo le da su carácter a la tarjeta de patrimonio */
+[data-skin=papel] .nw-hero.v2{--hero-line:#0E6B63;--hero-area:rgba(14,107,99,.13);--hero-halo:rgba(14,107,99,.2)}
+[data-skin=titanio] .nw-hero.v2{--hero-line:#D2B878;--hero-area:rgba(210,184,120,.14);--hero-halo:rgba(210,184,120,.22);--hero-grid:rgba(255,255,255,.14)}
+[data-skin=cobalto] .nw-hero.v2{--hero-line:#fff;--hero-area:rgba(255,255,255,.2);--hero-halo:rgba(255,255,255,.3);--hero-grid:rgba(255,255,255,.35)}
+[data-skin=cobalto] .nw-hero.v2 .nwh-foot{color:rgba(255,255,255,.85)}
+[data-skin=cobalto] .nw-hero.v2 .nwh-foot b,[data-skin=cobalto] .nw-hero.v2 .nwh-note{color:#fff!important}
+[data-skin=cobalto] .qa-ic{background:#EEF1FF}
+[data-skin=cobalto] .rail-chip,[data-skin=cobalto] .qa{border-color:transparent;box-shadow:var(--sha2)}
+[data-skin=papel] .rail-chip,[data-skin=papel] .qa{box-shadow:var(--sha2)}
+[data-skin=titanio] .rail-chip{background:linear-gradient(160deg,#1c1e24,#14151a)}
 </style>
 </head>
 <body>
@@ -841,7 +909,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 <!-- DASHBOARD -->
 <div id="page-dashboard" class="page on">
   <div class="ph">
-    <div><div class="pt">Dashboard</div><div class="ps" id="ddate"></div></div>
+    <div><div class="pt" id="dtitle">Dashboard</div><div class="ps" id="ddate"></div></div>
     <button class="btn bp" onclick="openTxM()">+ Nueva transacción</button>
   </div>
   <div id="d-nw-hero"></div>
@@ -2157,7 +2225,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r26'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r27'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5460,8 +5528,69 @@ function healthGaugeSVG(score){
     <circle cx="80" cy="82" r="5" fill="var(--txt)"/>
   </svg>`;
 }
+// ==================== DASHBOARD V2 (r27) ====================
+// Gráfica del mes: flujo acumulado día a día (ingresos − gastos) desde el
+// día 1 hasta hoy. Son datos reales del mes; se dibuja en SVG sin librerías.
+function monthFlowSeries(mtxs,today){
+  const byDay=new Array(today).fill(0);
+  mtxs.forEach(t=>{const d=dateLocal(t.date).getDate();if(d<=today){if(t.type==='income')byDay[d-1]+=M(t.amount);else if(t.type==='expense')byDay[d-1]-=M(t.amount)}});
+  let acc=0;return byDay.map(v=>(acc+=v));
+}
+function flowChartHTML(vals,daysInMonth){
+  if(!vals.length)return '';
+  const n=daysInMonth,W=300,H=100,pad=10;
+  const mn=Math.min(0,...vals),mx=Math.max(0,...vals),rng=(mx-mn)||1;
+  const X=i=>(i/(n-1))*W,Y=v=>pad+(1-(v-mn)/rng)*(H-pad*2);
+  const pts=vals.map((v,i)=>[X(i),Y(v)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const last=pts[pts.length-1],zy=Y(0);
+  const area=line+` L${last[0].toFixed(1)} ${zy.toFixed(1)} L0 ${zy.toFixed(1)} Z`;
+  return`<div class="flow"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <line class="fz" x1="0" y1="${zy.toFixed(1)}" x2="${W}" y2="${zy.toFixed(1)}" vector-effect="non-scaling-stroke"/>
+    <path class="fa" d="${area}"/><path class="fl" pathLength="1" d="${line}" vector-effect="non-scaling-stroke"/></svg>
+    <span class="flow-dot" style="left:${(last[0]/W*100).toFixed(2)}%;top:${last[1].toFixed(2)}%"></span></div>`;
+}
+function dashGreeting(){
+  const h=new Date().getHours();
+  const g=h<6?'Buenas noches':h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+  const nm=(S.settings&&S.settings.name||'').trim().split(/\s+/)[0];
+  return nm?`${g}, ${esc(nm)}`:g;
+}
+function quickActionsHTML(){
+  const cc=S.accounts.filter(a=>a.type==='credit'&&!a.archived);
+  const pay=cc.length===1?`openBillingPay('${cc[0].id}')`:`go('accounts')`;
+  const b=(ic,lbl,on)=>`<button type="button" class="qa" onclick="${on}"><span class="qa-ic">${icon(ic,20)}</span><span class="qa-l">${lbl}</span></button>`;
+  return`<div class="qa-row">${b('arrowOut','Gasto',"openTxM();setTxT('expense')")}${b('arrowIn','Ingreso',"openTxM();setTxT('income')")}${b('swap','Transferir',"openTxM();setTxT('transfer')")}${cc.length?b('card','Pagar tarjeta',pay):b('wallet','Cuentas',"go('accounts')")}</div>`;
+}
+function accountsRailHTML(){
+  const accs=S.accounts.filter(a=>!a.archived);
+  if(!accs.length)return '';
+  const tl={cash:'Efectivo',debit:'Débito',credit:'Crédito'},ti={cash:'wallet',debit:'bank',credit:'card'};
+  const chip=a=>{
+    const t=a.type||'debit';let sub='',bar='';
+    if(t==='credit'){
+      const lim=M(a.limit||0);sub='Disponible';
+      if(lim>0){const used=Math.max(0,Math.min(100,(lim-M(a.balance))/lim*100));bar=`<div class="rail-bar"><i style="width:${used.toFixed(0)}%"></i></div>`}
+    }
+    return`<button type="button" class="rail-chip t-${t}" onclick="go('accounts');openAccountDetail('${a.id}')"><span class="rail-ic">${icon(ti[t]||'wallet',18)}</span><span class="rail-t">${tl[t]||''}${sub?' · '+sub:''}</span><span class="rail-n">${esc(a.name)}</span><span class="rail-v">${accBalanceLabel(a)}</span>${bar}</button>`;
+  };
+  return`<div class="rail-head"><span>Mis cuentas</span><button type="button" onclick="go('accounts')">Ver todas</button></div><div class="rail">${accs.map(chip).join('')}</div>`;
+}
+// El número del patrimonio "sube" una sola vez al abrir la app (no en cada visita).
+function heroCountUp(){
+  try{
+    if(window._heroCounted)return;window._heroCounted=true;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const el=document.querySelector('.nw-hero-val[data-v]');if(!el)return;
+    const to=parseFloat(el.getAttribute('data-v'));if(!isFinite(to))return;
+    const t0=performance.now(),D=900;
+    const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(step);else el.textContent=fmt(to)};
+    requestAnimationFrame(step);
+  }catch(e){}
+}
 function renderDash(){
   const now=new Date();
+  const _dt=$('dtitle');if(_dt)_dt.innerHTML=dashGreeting();
   $('ddate').textContent=now.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   const mo=now.getMonth(),yr=now.getFullYear();
   const mtxs=S.transactions.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr});
@@ -5490,16 +5619,23 @@ function renderDash(){
     const pct=prevSnap.nw!==0?Math.round(delta/Math.abs(prevSnap.nw)*100):0;
     deltaHTML=`<div class="nw-hero-delta" style="color:${delta>=0?'var(--inc)':'var(--exp)'}">${delta>=0?'↑':'↓'} ${fmt(Math.abs(delta))} (${pct>=0?'+':''}${pct}%) vs. mes pasado</div>`;
   }
-  $('d-nw-hero').innerHTML=`<div class="nw-hero">
-    <div class="nw-hero-glow"></div>
-    <div class="nw-hero-main">
+  const daysInMonth=new Date(yr,mo+1,0).getDate();
+  const flowVals=monthFlowSeries(mtxs,now.getDate());
+  const flowEnd=flowVals.length?flowVals[flowVals.length-1]:0;
+  const monthName=now.toLocaleDateString('es-MX',{month:'long'});
+  $('d-nw-hero').innerHTML=`<div class="nw-hero v2">
+    <div class="nwh-main">
       <div class="nw-hero-label">Patrimonio neto</div>
-      <div class="nw-hero-val">${fmt(nw)}</div>
+      <div class="nw-hero-val" data-v="${nw}">${fmt(nw)}</div>
       ${deltaHTML}
-      ${nwp.cards>0?`<div style="font-size:11px;color:var(--t3);margin-top:4px">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
+      ${nwp.cards>0?`<div class="nwh-note">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
     </div>
-    <div class="nw-hero-chart">${sparklineSVG(nwSpark,nwSpark.length>=2&&nwSpark[nwSpark.length-1]>=nwSpark[0]?'#30d693':'#ff5f6d',220,64)}</div>
-  </div>`;
+    <div class="nwh-chart">
+      ${flowChartHTML(flowVals,daysInMonth)}
+      <div class="nwh-foot"><span>Flujo de ${esc(monthName)}</span><b style="color:${flowEnd>=0?'var(--inc)':'var(--exp)'}">${flowEnd>=0?'+':'−'}${fmt(Math.abs(flowEnd))}</b></div>
+    </div>
+  </div>${quickActionsHTML()}${accountsRailHTML()}`;
+  heroCountUp();
   // Las 4 métricas del mes son fijas — siempre visibles, ya no se pueden
   // ocultar desde Ajustes (antes sí se podía, pero se pidió que fueran
   // permanentes).
