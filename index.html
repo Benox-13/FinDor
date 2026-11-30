@@ -512,6 +512,51 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ni.on .ic-wrap,.ni:hover .ic-wrap{color:var(--act)}
 .bn-ic{display:flex;align-items:center;justify-content:center;height:24px}
 .logo-icon{color:#06281c}
+
+/* ============ r21: Análisis rediseñado ============
+   Solo presentación. Mismos datos y cálculos; gráficas con estilo común. */
+#page-analysis>.card{margin-bottom:14px}
+.an-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:3px;background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;margin-bottom:16px}
+.an-seg .p2b{border:0;border-radius:9px;padding:9px 4px;font-size:12px;box-shadow:none;white-space:nowrap}
+.an-seg .p2b.on{background:var(--bg5);color:var(--txt);box-shadow:none}
+.an-hero{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.an-hero-top{padding:22px 24px 18px}
+.an-hero-lbl{font-size:13px;color:var(--t2);margin-bottom:6px}
+.an-hero-val{font-family:'DM Serif Display',serif;font-size:42px;line-height:1.1;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.an-hero-sub{font-size:12px;color:var(--t3);margin-top:6px}
+.an-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--bdr)}
+.an-strip .m_{background:none;border:0;border-radius:0;box-shadow:none;padding:14px 20px}
+.an-strip .m_+.m_{border-left:1px solid var(--bdr)}
+.an-strip .mv{font-size:18px}
+.an-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:4px}
+.an-stat{padding:12px 16px 12px 0}
+.an-stat-l{font-size:12px;color:var(--t2);margin-bottom:3px}
+.an-stat-v{font-family:'DM Mono',monospace;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.an-stat-s{font-size:11px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-h{font-family:'DM Serif Display',serif;font-size:20px;margin:30px 0 12px;color:var(--txt);display:flex;align-items:center;gap:12px}
+.an-h::after{content:"";flex:1;height:1px;background:var(--bdr)}
+.an-donut{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
+.an-donut .cht{height:200px}
+.an-rank{display:flex;flex-direction:column;gap:12px}
+.an-rk{display:grid;grid-template-columns:10px 1fr auto 40px;column-gap:10px;row-gap:5px;align-items:center;font-size:13px}
+.an-dot{width:8px;height:8px;border-radius:50%}
+.an-rk-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-rk-v{font-family:'DM Mono',monospace;font-variant-numeric:tabular-nums;color:var(--t2);font-size:12px}
+.an-rk-p{text-align:right;color:var(--t3);font-size:12px;font-variant-numeric:tabular-nums}
+.an-rk-bar{grid-column:2/-1;height:3px;border-radius:2px;background:var(--bg4);overflow:hidden}
+.an-rk-bar i{display:block;height:100%;border-radius:2px}
+.an-empty{font-size:13px;color:var(--t3)}
+@media (max-width:680px){
+  .an-donut{grid-template-columns:1fr;gap:18px}
+  .an-donut .cht{height:190px}
+  .an-hero-top{padding:18px 18px 14px}
+  .an-hero-val{font-size:38px}
+  .an-strip .m_{padding:12px 12px}
+  .an-strip .mv{font-size:15px}
+  .an-strip .ml{font-size:11px}
+  .an-stats{grid-template-columns:1fr 1fr}
+}
+.an-nodata{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;text-align:center;font-size:13px;color:var(--t3)}
 </style>
 </head>
 <body>
@@ -706,38 +751,51 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
       <button class="btn bg_ sm" onclick="exportReport()">↓ Reporte</button>
     </div>
   </div>
-  <div class="pb2">
-    <button class="p2b on" onclick="setPeriod('month',this)">Este mes</button>
+  <div class="pb2 an-seg" role="tablist" aria-label="Periodo">
+    <button class="p2b on" onclick="setPeriod('month',this)">Mes</button>
     <button class="p2b" onclick="setPeriod('3m',this)">3 meses</button>
     <button class="p2b" onclick="setPeriod('6m',this)">6 meses</button>
-    <button class="p2b" onclick="setPeriod('year',this)">Este año</button>
+    <button class="p2b" onclick="setPeriod('year',this)">Año</button>
     <button class="p2b" onclick="setPeriod('all',this)">Todo</button>
   </div>
-  <div class="g4" style="margin-bottom:14px">
-    <div class="m_ m_-inc"><div class="ml">Total ingresos</div><div class="mv" id="an-inc">$0</div></div>
-    <div class="m_ m_-exp"><div class="ml">Total gastos</div><div class="mv" id="an-exp">$0</div></div>
-    <div class="m_ m_-bal"><div class="ml">Balance</div><div class="mv" id="an-bal">$0</div></div>
-    <div class="m_ m_-sav"><div class="ml">Tasa ahorro</div><div class="mv" id="an-sav">0%</div></div>
+
+  <!-- Resumen: balance como cifra principal + tres datos en una franja -->
+  <div class="an-hero">
+    <div class="an-hero-top">
+      <div class="an-hero-lbl">Balance del periodo</div>
+      <div class="mv an-hero-val" id="an-bal">$0</div>
+      <div class="an-hero-sub" id="an-hero-sub"></div>
+    </div>
+    <div class="an-strip">
+      <div class="m_ m_-inc"><div class="ml">Ingresos</div><div class="mv" id="an-inc">$0</div></div>
+      <div class="m_ m_-exp"><div class="ml">Gastos</div><div class="mv" id="an-exp">$0</div></div>
+      <div class="m_ m_-sav"><div class="ml">Tasa de ahorro</div><div class="mv" id="an-sav">0%</div></div>
+    </div>
   </div>
-  <!-- Comparación vs periodo anterior + datos rápidos -->
-  <div class="card" style="margin-bottom:14px">
-    <div class="slbl">Comparado con el periodo anterior</div>
-    <div id="an-insights" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"></div>
+
+  <div class="card an-keys">
+    <div class="slbl">Datos clave</div>
+    <div id="an-insights" class="an-stats"></div>
   </div>
-  <div class="g2" style="margin-bottom:14px">
-    <div class="card"><div class="slbl">Ingresos vs Gastos (mensual)</div><div class="cht"><canvas id="ch-ie"></canvas></div></div>
-    <div class="card"><div class="slbl">Gastos por categoría</div><div class="cht"><canvas id="ch-cat"></canvas></div></div>
+
+  <div class="an-h">Flujo de dinero</div>
+  <div class="card"><div class="slbl">Ingresos y gastos por mes</div><div class="cht"><canvas id="ch-ie"></canvas></div></div>
+  <div class="card"><div class="slbl">Tendencia de balance</div><div class="cht" style="height:200px"><canvas id="ch-trend"></canvas></div></div>
+
+  <div class="an-h">En qué gastas</div>
+  <div class="card"><div class="slbl">Gastos por categoría</div>
+    <div class="an-donut"><div class="cht"><canvas id="ch-cat"></canvas></div><div class="an-rank" id="an-cat-rank"></div></div>
   </div>
-  <div class="g2" style="margin-bottom:14px">
-    <div class="card"><div class="slbl">Top categorías de gasto</div><div class="cht"><canvas id="ch-topcat"></canvas></div></div>
-    <div class="card"><div class="slbl">Ingresos por categoría</div><div class="cht"><canvas id="ch-inccat"></canvas></div></div>
+  <div class="card"><div class="slbl">Ingresos por categoría</div>
+    <div class="an-donut"><div class="cht"><canvas id="ch-inccat"></canvas></div><div class="an-rank" id="an-inc-rank"></div></div>
   </div>
-  <div class="card" style="margin-bottom:14px"><div class="slbl">Gasto por día de la semana</div><div class="cht" style="height:180px"><canvas id="ch-weekday"></canvas></div></div>
-  <div class="card"><div class="slbl">Tendencia de balance</div><div class="cht" style="height:180px"><canvas id="ch-trend"></canvas></div></div>
-  <div class="card" style="margin-top:14px"><div class="slbl">Evolución del patrimonio</div><div class="cht" style="height:180px"><canvas id="ch-nw-report"></canvas></div><div id="nw-chart-note" style="display:none;font-size:11px;color:var(--t3);margin-top:8px;line-height:1.5">Desde nov 2026 el patrimonio incluye la deuda de tarjetas de crédito; los meses anteriores no la incluyen, por eso puede verse un escalón en ese mes.</div></div>
+  <div class="card"><div class="slbl">Gasto por día de la semana</div><div class="cht" style="height:200px"><canvas id="ch-weekday"></canvas></div></div>
+
+  <div class="an-h">Patrimonio</div>
+  <div class="card"><div class="slbl">Evolución del patrimonio</div><div class="cht" style="height:180px"><canvas id="ch-nw-report"></canvas></div><div id="nw-chart-note" style="display:none;font-size:11px;color:var(--t3);margin-top:8px;line-height:1.5">Desde nov 2026 el patrimonio incluye la deuda de tarjetas de crédito; los meses anteriores no la incluyen, por eso puede verse un escalón en ese mes.</div></div>
 
   <!-- TENDENCIAS MÁS PROFUNDAS -->
-  <div class="slbl" style="margin:24px 0 10px">TENDENCIAS</div>
+  <div class="an-h">Tendencias</div>
   <div class="card" style="margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
       <div class="slbl" style="margin:0">Evolución de una categoría</div>
@@ -748,18 +806,18 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   <div class="card" style="margin-bottom:14px"><div class="slbl">Gasto por cuenta</div><div class="cht"><canvas id="ch-acc-spend"></canvas></div></div>
 
   <!-- VEHÍCULOS E INVERSIONES — datos que Money Coach ni maneja. -->
-  <div class="slbl" style="margin:24px 0 10px">VEHÍCULOS E INVERSIONES</div>
+  <div class="an-h">Vehículos e inversiones</div>
   <div class="g2" id="an-vehicles-investments"></div>
 
   <!-- PROYECCIÓN DE FLUJO DE CAJA -->
-  <div class="slbl" style="margin:24px 0 10px">PROYECCIÓN DEL PRÓXIMO MES</div>
+  <div class="an-h">Proyección del próximo mes</div>
   <div class="card" id="an-cashflow" style="margin-bottom:14px"></div>
 
   <!-- RESUMEN CONSOLIDADO DE COMPROMISOS — estilo MoneyCoach: hoy Deudas,
        Suscripciones y Metas viven cada una en su propia sección, sin una
        vista de conjunto que responda "¿cómo van TODOS mis compromisos
        juntos?" de un vistazo. -->
-  <div class="slbl" style="margin:24px 0 10px">RESUMEN DE COMPROMISOS</div>
+  <div class="an-h">Resumen de compromisos</div>
   <div class="g3" id="an-commitments"></div>
 </div>
 
@@ -1904,7 +1962,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r20'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r21'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -8242,6 +8300,52 @@ function getPreviousPeriodTxs(){
   return [];
 }
 
+
+// ---- Estilo común de las gráficas de Análisis (r21) ----
+// Solo apariencia: ejes sin rejilla vertical, cifras compactas ($12k),
+// tooltips con el formato de dinero de la app y leyendas pequeñas.
+function fmtCompact(v){const a=Math.abs(v);const sg=v<0?'-':'';
+  if(a>=1e6)return sg+'$'+(a/1e6).toFixed(a%1e6?1:0)+'M';
+  if(a>=1e3)return sg+'$'+(a/1e3).toFixed(a%1e3?1:0)+'k';
+  return sg+'$'+Math.round(a)}
+function anChartTheme(dark){
+  const D=Chart.defaults;
+  D.font.size=11;
+  if(D.plugins&&D.plugins.tooltip){
+    Object.assign(D.plugins.tooltip,{backgroundColor:dark?'#181b24':'#ffffff',titleColor:dark?'#f2f4f8':'#1a1d26',bodyColor:dark?'#c9ced8':'#3a4054',
+      borderColor:dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)',borderWidth:1,padding:10,cornerRadius:10,boxPadding:4,usePointStyle:true});
+  }
+}
+// Mensaje "sin datos" como texto normal (antes se dibujaba dentro del canvas y se cortaba).
+function anNoData(id,msg){
+  const c=$(id);if(!c||!c.parentNode)return;
+  let n=c.parentNode.querySelector('.an-nodata[data-for="'+id+'"]');
+  if(!msg){if(n)n.remove();c.style.display='';return}
+  c.style.display='none';
+  if(!n){n=document.createElement('div');n.className='an-nodata';n.setAttribute('data-for',id);c.parentNode.appendChild(n)}
+  n.textContent=msg;
+}
+function anOpts(o){
+  o=o||{};const dark=!S.settings.theme||S.settings.theme==='dark';
+  const grid=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
+  const horiz=o.horizontal;
+  const money={callback:v=>fmtCompact(v),maxTicksLimit:5};
+  return{responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:o.legend?{position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:7,boxHeight:7,padding:14,font:{size:11}}}:{display:false},
+      tooltip:{callbacks:{label:c=>' '+(c.dataset.label?c.dataset.label+': ':'')+fmt(c.parsed.y!==undefined&&!horiz?c.parsed.y:c.parsed.x)}}},
+    scales:horiz?{x:{grid:{color:grid},ticks:money,border:{display:false}},y:{grid:{display:false},border:{display:false}}}
+      :{x:{grid:{display:false},border:{display:false}},y:{grid:{color:grid},ticks:money,border:{display:false},beginAtZero:!o.noZero}}};
+}
+// Lista de categorías con barra, monto y % (reemplaza la leyenda de la dona
+// y el gráfico "Top categorías": mismos datos, más fáciles de leer en el teléfono).
+function anRankHTML(entries,palette,total){
+  if(!entries.length)return '<div class="an-empty">Sin datos en el periodo</div>';
+  return entries.map(([k,v],i)=>{
+    const p=total>0?v/total*100:0,c=palette[i%palette.length];
+    return`<div class="an-rk"><span class="an-dot" style="background:${c}"></span><span class="an-rk-n">${esc(k)}</span><span class="an-rk-v">${fmt(v)}</span><span class="an-rk-p">${p<1&&p>0?'<1':Math.round(p)}%</span><span class="an-rk-bar"><i style="width:${Math.max(2,p)}%;background:${c}"></i></span></div>`;
+  }).join('');
+}
 function renderAnalysis(){
   const txs=getPeriodTxs();
   const inc=txs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
@@ -8269,10 +8373,10 @@ function renderAnalysis(){
   const avgExp=expTxs.length?exp/expTxs.length:0;
   const insightsEl=$('an-insights');
   if(insightsEl){
-    const chip=(label,value,color,sub)=>`<div style="background:var(--bg4);border-radius:12px;padding:8px 14px;min-width:120px">
-      <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">${label}</div>
-      <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${color||'var(--txt)'}">${value}</div>
-      ${sub?`<div style="font-size:10px;color:var(--t3);margin-top:1px">${sub}</div>`:''}
+    const chip=(label,value,color,sub)=>`<div class="an-stat">
+      <div class="an-stat-l">${label}</div>
+      <div class="an-stat-v" style="${color?'color:'+color:''}">${value}</div>
+      ${sub?`<div class="an-stat-s">${sub}</div>`:''}
     </div>`;
     let html='';
     if(anPeriod==='all'){
@@ -8294,11 +8398,15 @@ function renderAnalysis(){
   const dark=!S.settings.theme||S.settings.theme==='dark';
   const textC=dark?'#9ca3b0':'#4a5068';const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   Chart.defaults.color=textC;Chart.defaults.font.family='Sora';
+  anChartTheme(dark);
+  // Frase bajo el balance (solo texto; no cambia ningún cálculo)
+  const subEl=$('an-hero-sub');
+  if(subEl)subEl.textContent=inc>0?(bal>=0?`Ahorras ${sav}% de lo que ingresas`:`Gastas ${Math.abs(sav)}% más de lo que ingresas`):(exp>0?'Sin ingresos en el periodo':'Sin movimientos en el periodo');
 
   // Bar chart: dynamic months based on selected period
   let months,labels;
   if(anPeriod==='month'||anPeriod==='3m'||anPeriod==='6m'){
-    const n=anPeriod==='month'?1:anPeriod==='3m'?3:6;
+    const n=anPeriod==='month'?6:anPeriod==='3m'?3:6; // 'Mes' muestra 6 meses de contexto (con 1 solo punto no hay gráfica que leer)
     months=[];for(let i=n-1;i>=0;i--){const x=monthsAgo(i);months.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))};
     labels=months.map(m=>{const d=dateLocal(m+'-01');return d.toLocaleDateString('es-MX',{month:'short',year:'2-digit'})});
   } else if(anPeriod==='year'){
@@ -8311,60 +8419,65 @@ function renderAnalysis(){
   const incM=months.map(m=>S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
   const expM=months.map(m=>S.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
   if(ch1)ch1.destroy();
-  ch1=new Chart($('ch-ie'),{type:'bar',data:{labels,datasets:[{label:'Ingresos',data:incM,backgroundColor:'rgba(110,231,183,0.5)',borderColor:'#6ee7b7',borderWidth:1.5,borderRadius:4},{label:'Gastos',data:expM,backgroundColor:'rgba(248,113,113,0.45)',borderColor:'#f87171',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{x:{grid:{color:gridC}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
+  ch1=new Chart($('ch-ie'),{type:'bar',data:{labels,datasets:[{label:'Ingresos',data:incM,backgroundColor:'#34d399',borderRadius:6,maxBarThickness:26},{label:'Gastos',data:expM,backgroundColor:'#f87171',borderRadius:6,maxBarThickness:26}]},options:anOpts({legend:true})});
 
   // Donut — uses selected period
   const catExp={};txs.filter(t=>t.type==='expense').forEach(t=>{const k=getCatParent(t.category)||t.category||'Otros';catExp[k]=(catExp[k]||0)+M(t.amount)});
   const cLabels=Object.keys(catExp);const cVals=Object.values(catExp);
   const palette=['#6ee7b7','#60a5fa','#f87171','#fbbf24','#a78bfa','#fb923c','#f472b6','#34d399','#38bdf8','#e879f9'];
-  if(ch2)ch2.destroy();
+  if(ch2)ch2.destroy();anNoData('ch-cat');
   if(cLabels.length){
-    ch2=new Chart($('ch-cat'),{type:'doughnut',data:{labels:cLabels,datasets:[{data:cVals,backgroundColor:palette.slice(0,cLabels.length),borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+    ch2=new Chart($('ch-cat'),{type:'doughnut',data:{labels:cLabels,datasets:[{data:cVals,backgroundColor:palette.slice(0,cLabels.length),borderWidth:2,borderColor:dark?'#111318':'#ffffff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.parsed)}}}}});
   } else {
-    const ctx=$('ch-cat').getContext('2d');ctx.clearRect(0,0,$('ch-cat').width,$('ch-cat').height);ctx.fillStyle=textC;ctx.textAlign='center';ctx.font='13px Sora';ctx.fillText('Sin gastos en el período',150,110);
+    anNoData('ch-cat','Sin gastos en el período');
   }
 
   // Line trend — balance per month
   if(ch3)ch3.destroy();
   const balM=months.map((_,i)=>incM[i]-expM[i]);
-  ch3=new Chart($('ch-trend'),{type:'line',data:{labels,datasets:[{label:'Balance',data:balM,borderColor:'#6ee7b7',backgroundColor:'rgba(110,231,183,0.07)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#6ee7b7'},{label:'Gastos',data:expM,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.05)',fill:false,tension:0.4,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11}}}},scales:{x:{grid:{color:gridC}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
+  ch3=new Chart($('ch-trend'),{type:'line',data:{labels,datasets:[{label:'Balance',data:balM,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.10)',fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:'#34d399'},{label:'Gastos',data:expM,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.05)',fill:false,tension:0.35,borderWidth:2,pointRadius:2}]},options:anOpts({legend:true,noZero:true})});
 
   // Evolución del patrimonio — responde una pregunta distinta a
   // "Tendencia de balance" (que es flujo mensual): aquí se ve el
   // PATRIMONIO ACUMULADO mes a mes, usando el mismo historial que ya se
   // guarda automáticamente cada mes (S.nwHistory) y que también alimenta
   // la comparación del hero del Dashboard.
-  if(ch4)ch4.destroy();
+  if(ch4)ch4.destroy();anNoData('ch-nw-report');
   const nwHist=[...(S.nwHistory||[])].sort((a,b)=>a.k.localeCompare(b.k));
   nwChartNote(nwHist);
   if(nwHist.length>=2){
     const nwLabels=nwHist.map(h=>{const d=dateLocal(h.k+'-01');return d.toLocaleDateString('es-MX',{month:'short',year:'2-digit'})});
     const nwVals=nwHist.map(h=>h.nw);
-    ch4=new Chart($('ch-nw-report'),{type:'line',data:{labels:nwLabels,datasets:[{label:'Patrimonio neto',data:nwVals,borderColor:'#60a5fa',backgroundColor:'rgba(96,165,250,0.08)',fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:'#60a5fa'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridC}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
+    ch4=new Chart($('ch-nw-report'),{type:'line',data:{labels:nwLabels,datasets:[{label:'Patrimonio neto',data:nwVals,borderColor:'#60a5fa',backgroundColor:'rgba(96,165,250,0.08)',fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:'#60a5fa'}]},options:anOpts({noZero:true})});
   } else {
-    const ctx=$('ch-nw-report').getContext('2d');ctx.clearRect(0,0,$('ch-nw-report').width,$('ch-nw-report').height);ctx.fillStyle=textC;ctx.textAlign='center';ctx.font='13px Sora';ctx.fillText('Necesitas al menos 2 meses de historial — se guarda automáticamente',150,90);
+    anNoData('ch-nw-report','Necesitas al menos 2 meses de historial — se guarda automáticamente');
   }
 
-  // ---- Top categorías de gasto (barra horizontal) ----
-  // Complementa la dona: en una dona es difícil comparar valores exactos
-  // entre rebanadas parecidas — un ranking en barra es más fácil de leer.
-  if(ch5)ch5.destroy();
-  const topCatsSorted=Object.entries(catExp).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  if(topCatsSorted.length){
-    ch5=new Chart($('ch-topcat'),{type:'bar',data:{labels:topCatsSorted.map(c=>c[0]),datasets:[{data:topCatsSorted.map(c=>c[1]),backgroundColor:topCatsSorted.map((_,i)=>palette[i%palette.length]),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}},y:{grid:{display:false}}}}});
-  } else {
-    const ctx=$('ch-topcat').getContext('2d');ctx.clearRect(0,0,$('ch-topcat').width,$('ch-topcat').height);ctx.fillStyle=textC;ctx.textAlign='center';ctx.font='13px Sora';ctx.fillText('Sin gastos en el período',150,90);
-  }
+  // ---- Ranking de categorías de gasto (lista con barra, monto y %) ----
+  // Sustituye al gráfico "Top categorías" y a la leyenda de la dona: mismos
+  // datos, pero con montos exactos y porcentaje, y legible en el teléfono.
+  if(ch5){ch5.destroy();ch5=null}
+  const rankOf=(map)=>{
+    const all=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+    const top=all.slice(0,8),rest=all.slice(8).reduce((a,e)=>a+e[1],0);
+    if(rest>0)top.push(['Otras',rest]);
+    return top;
+  };
+  const rkEl=$('an-cat-rank');
+  if(rkEl)rkEl.innerHTML=anRankHTML(rankOf(catExp),palette,exp);
 
   // ---- Ingresos por categoría (dona, simétrico al de gastos) ----
-  if(ch6)ch6.destroy();
+  if(ch6)ch6.destroy();anNoData('ch-inccat');
   const catInc={};txs.filter(t=>t.type==='income').forEach(t=>{const k=getCatParent(t.category)||t.category||'Otros';catInc[k]=(catInc[k]||0)+M(t.amount)});
   const iLabels=Object.keys(catInc);const iVals=Object.values(catInc);
   if(iLabels.length){
-    ch6=new Chart($('ch-inccat'),{type:'doughnut',data:{labels:iLabels,datasets:[{data:iVals,backgroundColor:palette.slice(0,iLabels.length),borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+    ch6=new Chart($('ch-inccat'),{type:'doughnut',data:{labels:iLabels,datasets:[{data:iVals,backgroundColor:palette.slice(0,iLabels.length),borderWidth:2,borderColor:dark?'#111318':'#ffffff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
   } else {
-    const ctx=$('ch-inccat').getContext('2d');ctx.clearRect(0,0,$('ch-inccat').width,$('ch-inccat').height);ctx.fillStyle=textC;ctx.textAlign='center';ctx.font='13px Sora';ctx.fillText('Sin ingresos en el período',150,110);
+    anNoData('ch-inccat','Sin ingresos en el período');
   }
+
+  const rkInc=$('an-inc-rank');
+  if(rkInc)rkInc.innerHTML=anRankHTML(rankOf(catInc),palette,inc);
 
   // ---- Gasto por día de la semana ----
   // Revela patrones que ningún otro gráfico muestra (ej. "gasto más los
@@ -8378,7 +8491,7 @@ function renderAnalysis(){
   txs.filter(t=>t.type==='expense').forEach(t=>{const d=dateLocal(t.date);wdSums[d.getDay()]+=M(t.amount)});
   const wdLabels=wdOrder.map(i=>wdNames[i]);
   const wdVals=wdOrder.map(i=>wdSums[i]);
-  ch7=new Chart($('ch-weekday'),{type:'bar',data:{labels:wdLabels,datasets:[{data:wdVals,backgroundColor:'rgba(248,113,113,0.45)',borderColor:'#f87171',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridC}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
+  ch7=new Chart($('ch-weekday'),{type:'bar',data:{labels:wdLabels,datasets:[{data:wdVals,backgroundColor:'#f87171',borderRadius:6,maxBarThickness:30}]},options:anOpts()});
 
   renderAnalysisTrends();
   renderAnalysisCommitments();
@@ -8525,7 +8638,7 @@ function renderCatTrendChart(){
   const dark=!S.settings.theme||S.settings.theme==='dark';
   const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   if(ch8)ch8.destroy();
-  ch8=new Chart($('ch-cat-trend'),{type:'line',data:{labels,datasets:[{label:catName,data:vals,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#f87171'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridC}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
+  ch8=new Chart($('ch-cat-trend'),{type:'line',data:{labels,datasets:[{label:catName,data:vals,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.08)',fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:'#f87171'}]},options:anOpts()});
 }
 function renderAccSpendChart(){
   const txs=getPeriodTxs().filter(t=>t.type==='expense'&&t.accountId);
@@ -8541,7 +8654,7 @@ function renderAccSpendChart(){
     const ctx=$('ch-acc-spend').getContext('2d');ctx.clearRect(0,0,$('ch-acc-spend').width,$('ch-acc-spend').height);ctx.fillStyle=textC;ctx.textAlign='center';ctx.font='13px Sora';ctx.fillText('Sin gastos en el período',150,90);
     return;
   }
-  ch9=new Chart($('ch-acc-spend'),{type:'bar',data:{labels:rows.map(r=>r.name),datasets:[{data:rows.map(r=>r.total),backgroundColor:rows.map((_,i)=>palette[i%palette.length]),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}},y:{grid:{display:false}}}}});
+  ch9=new Chart($('ch-acc-spend'),{type:'bar',data:{labels:rows.map(r=>r.name),datasets:[{data:rows.map(r=>r.total),backgroundColor:rows.map((_,i)=>palette[i%palette.length]),borderRadius:6,maxBarThickness:22}]},options:Object.assign(anOpts({horizontal:true}),{indexAxis:'y'})});
 }
 
 // ---- Resumen consolidado de compromisos (Deudas + Suscripciones +
