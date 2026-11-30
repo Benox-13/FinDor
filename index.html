@@ -468,6 +468,32 @@ body{font-variant-numeric:tabular-nums}
   .ph .btn{white-space:nowrap}
   .acc-recent{display:none}
 }
+
+/* ============ r18: toque, foco, formularios y Transacciones ============
+   Solo presentación y accesibilidad (no toca datos ni cálculos):
+   - Con pantalla táctil los botones de ícono miden 44 px (antes 30).
+   - Foco visible con teclado en botones, enlaces y selectores.
+   - Se respeta «reducir movimiento» del sistema.
+   - Etiquetas de formularios y encabezados de tabla en minúsculas normales.
+   - Monto del formulario con más peso; filtros de Transacciones más compactos. */
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.fc:focus-visible{outline:none}
+.fl{text-transform:none;letter-spacing:0;font-size:12px;color:var(--t2);font-weight:600}
+th{text-transform:none;letter-spacing:0;font-size:12px}
+#tx-amt{font-family:'DM Mono',monospace;font-size:22px;padding:12px 14px}
+.acc-name{padding-right:76px}
+@media (pointer:coarse){
+  .ico{width:44px;height:44px}
+  .btn.sm{min-height:36px}
+  #tx-month-nav .btn{width:40px!important;height:40px!important}
+  .acc-name{padding-right:112px}
+}
+@media (max-width:680px){
+  #txacc,#txcat{width:auto!important;flex:1 1 calc(50% - 4px);min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -1860,7 +1886,7 @@ body{font-variant-numeric:tabular-nums}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r17'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r18'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7934,7 +7960,7 @@ function accountCardHTML(a){
         <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${a.balanceHidden?'🙈':'👁'}</button>
         <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'${a.locked?'Desbloquear movimientos':'Bloquear movimientos'}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${a.id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>
       </div>
-      <div style="font-size:15px;font-weight:500;margin-bottom:4px;padding-right:76px">${esc(a.name)}${a.locked?' 🔒':''}</div>
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px" class="acc-name">${esc(a.name)}${a.locked?' 🔒':''}</div>
       <div style="font-family:'DM Mono',monospace;font-size:19px;color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
       ${a.type==='credit'&&!a.locked?`<button class="btn bp sm" style="margin-top:10px;width:100%" onclick="event.stopPropagation();openBillingPay('${a.id}')">💳 Pagar tarjeta</button>`:''}
       ${extra}${recentHtml}
@@ -10958,6 +10984,33 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
   });
 }
 
+
+// ==================== ACCESIBILIDAD (r18) ====================
+// Liga cada etiqueta de formulario con su campo (tocar la etiqueta enfoca el
+// campo y los lectores de pantalla la relacionan) y le da nombre a los botones
+// que solo tienen ícono (usan su «title»). Solo agrega atributos: no cambia
+// datos ni comportamiento. Se repite tras cada cambio de pantalla (agrupado).
+function mejorarAccesibilidad(){
+  try{
+    document.querySelectorAll('label.fl:not([for])').forEach(l=>{
+      const g=l.closest('.fg');if(!g)return;
+      const c=g.querySelector('input:not([type=hidden]),select,textarea');
+      if(c&&c.id)l.setAttribute('for',c.id);
+    });
+    document.querySelectorAll('button[title]:not([aria-label])').forEach(b=>{
+      if(!(b.textContent||'').trim().replace(/[\u2022\u22EE\u2715]/g,'')||b.classList.contains('ico'))b.setAttribute('aria-label',b.getAttribute('title'));
+    });
+  }catch(e){}
+}
+(function(){
+  let pend=false;
+  const run=()=>{pend=false;mejorarAccesibilidad()};
+  const arrancar=()=>{
+    mejorarAccesibilidad();
+    try{new MutationObserver(()=>{if(!pend){pend=true;setTimeout(run,250)}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
+})();
 </script>
 
 </body>
