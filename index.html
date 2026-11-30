@@ -856,6 +856,32 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .acard-face{min-height:140px}
 .tx-day .tx-row .ico{background:transparent}
 @media (max-width:680px){.acard-body:not(:has(>:not(.acc-recent))){display:none}.acard-face{min-height:132px}}
+
+/* ============ r29: Meses de vida ============ */
+.rw{display:block;width:100%;text-align:left;margin:0 0 16px;padding:18px 20px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);color:var(--txt);cursor:pointer;font:inherit;display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:end;transition:border-color .15s,transform .12s}
+.rw:hover{border-color:var(--bdr2)}.rw:active{transform:scale(.99)}
+.rw-k{font-size:12px;color:var(--t2)}
+.rw-n{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.rw-n b{font-family:var(--f-disp,var(--f-num,'DM Mono',monospace));font-size:46px;line-height:1;letter-spacing:-1.5px;font-weight:var(--w-disp,700)}
+.rw-n span{font-size:14px;color:var(--t2)}
+.rw-cmp{display:flex;gap:18px;text-align:right}
+.rw-cmp div{display:flex;flex-direction:column;gap:2px}.rw-cmp span{font-size:11px;color:var(--t3)}
+.rw-cmp b{font-family:var(--f-num,'DM Mono',monospace);font-size:16px;font-weight:600}
+.rw-bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--bg4);overflow:hidden;margin-top:8px}
+.rw-bar i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.rw-foot{grid-column:1/-1;font-size:12px;color:var(--t2)}
+@media (max-width:680px){.rw{grid-template-columns:1fr}.rw-cmp{text-align:left}.rw-n b{font-size:40px}}
+.rw-m-top{padding:2px 0 12px}.rw-m-v{font-family:var(--f-num,'DM Mono',monospace);font-size:28px;font-weight:600;margin-top:2px}
+.rw-tbl{border:1px solid var(--bdr);border-radius:var(--r2);overflow:hidden}
+.rw-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:10px 12px;font-size:13px;align-items:baseline}
+.rw-row+.rw-row{border-top:1px solid var(--bdr)}.rw-row b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;font-size:13px;text-align:right}
+.rw-row>span:first-child{color:var(--t2)}.rw-h{background:var(--bg3);font-size:11px}.rw-h b{font-family:inherit;color:var(--t3);font-weight:600}
+.rw-na{color:var(--t3);text-align:right}
+.fin-bn{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.fin-bn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.fin-bn b{font-family:var(--f-num,'DM Mono',monospace)}
+.fin-bn-add{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-top:10px}
+@media (max-width:680px){.fin-bn-add{grid-template-columns:1fr 1fr}.fin-bn-add .btn{grid-column:1/-1}}
+[data-skin=cobalto] .rw{border-color:transparent;box-shadow:var(--sha2)}[data-skin=papel] .rw{box-shadow:var(--sha2)}
 </style>
 </head>
 <body>
@@ -965,6 +991,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
     <div class="m_ m_-bal"><div class="ml">Balance mes</div><div class="mv" id="d-bal">$0</div><div class="m_-spark" id="d-bal-spk"></div></div>
     <div class="m_ m_-sav"><div class="ml">Tasa ahorro</div><div class="mv" id="d-sav">0%</div><div class="ms">del ingreso</div><div class="m_-spark" id="d-sav-spk"></div></div>
   </div>
+  <div id="d-runway"></div>
   <div id="d-grid" class="dgrid"></div>
 </div>
 
@@ -1261,6 +1288,18 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
         </div>
       </div>
     </div>
+    <div class="ss"><h3><span class="h-ic" data-ic="pulse" data-size="15"></span>Mi situación financiera</h3>
+      <div class="si-s" style="margin-bottom:12px">Con estos datos calculo cuántos meses de vida te alcanzan con lo que tienes ahorrado (efectivo y débito).</div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Ingreso mensual neto</label><input class="fc" id="fin-income" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" onchange="saveFin()"></div>
+        <div class="fg"><label class="fl">Objetivo de ahorro (meses de gasto)</label><input class="fc" id="fin-goal" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 6" onchange="saveFin()"></div>
+      </div>
+      <div class="fg"><label class="fl">Gasto mensual proyectado (opcional)</label><input class="fc" id="fin-manual" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Lo que planeas gastar al mes" style="max-width:320px" onchange="saveFin()"><div class="si-s" id="fin-auto-hint" style="margin-top:6px"></div></div>
+      <div class="fg"><label class="fl">Bonos y aguinaldo (anuales)</label>
+        <div id="fin-bonuses"></div>
+        <div class="fin-bn-add"><input class="fc" id="fin-bn-name" placeholder="Nombre (Aguinaldo)" maxlength="40"><input class="fc" id="fin-bn-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Monto"><select class="fc" id="fin-bn-mo"></select><button type="button" class="btn bg_ sm" onclick="addBonus()">Agregar</button></div>
+      </div>
+    </div>
     <!-- DATOS section (always visible) -->
     <div class="ss"><h3><span class="h-ic" data-ic="folder" data-size="15"></span>Datos</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="upload"></div><div><div class="si-l">Exportar datos</div><div class="si-s">Backup en JSON</div></div></div><button class="btn bg_ sm" onclick="exportData()">Exportar</button></div>
@@ -1475,6 +1514,13 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 <!-- ===== MODALES ===== -->
 
 <!-- TX -->
+<div class="mo" id="mo-runway">
+  <div class="md">
+    <div class="mh"><span class="mttl">Meses de vida</span><button class="btn bg_ ico sm" onclick="cM('mo-runway')">✕</button></div>
+    <div class="mbody"><div id="runway-body"></div></div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-runway');go('settings')">Editar mis datos</button><button class="btn bp sm" onclick="cM('mo-runway')">Cerrar</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-tx">
   <div class="md">
     <div class="mh"><span class="mttl" id="tx-modal-title">Nueva transacción</span><button class="btn bg_ ico sm" onclick="cM('mo-tx')">✕</button></div>
@@ -2271,7 +2317,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r28'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r29'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -2677,7 +2723,7 @@ async function pushSettingsNow(){
       theme:S.settings.theme||'dark',accent:S.settings.accent||'green',
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile)},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -2951,6 +2997,8 @@ async function pullFromSupabase(){
     // Si la nube aún no tiene esta preferencia (se guardó antes de este
     // cambio), se conserva la local y se sube en el siguiente pushSettings.
     const newRollover=typeof setRow?.preferences?.budgetRollover==='boolean'?setRow.preferences.budgetRollover:!!S.budgetRollover;
+    // Situación financiera (ingreso, bonos, objetivo): si la nube aún no la tiene, se conserva la local y se sube después.
+    const newFin=setRow?.preferences?.finProfile?normFin(setRow.preferences.finProfile):normFin(S.finProfile);
 
     // --- net worth history ---
     // Historial de patrimonio: se FUSIONA con lo local en vez de reemplazarlo.
@@ -2973,7 +3021,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;
     S.nwHistory=newNwHistory;
     save();
     refreshAllUI();
@@ -3904,7 +3952,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -3928,7 +3976,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -5574,6 +5622,114 @@ function healthGaugeSVG(score){
     <circle cx="80" cy="82" r="5" fill="var(--txt)"/>
   </svg>`;
 }
+// ==================== MESES DE VIDA (r29) ====================
+// Perfil financiero: ingreso mensual neto, objetivo (en meses de gasto), gasto
+// proyectado a mano y bonos/aguinaldo anuales. Vive en S.finProfile y se
+// sincroniza dentro de settings.preferences (sin SQL nuevo).
+function normFin(f){
+  f=f&&typeof f==='object'?f:{};
+  const n=v=>{v=parseFloat(v);return isFinite(v)&&v>0?Math.round(v*100)/100:0};
+  return{income:n(f.income),goalMonths:n(f.goalMonths),manualExpense:n(f.manualExpense),
+    bonuses:(Array.isArray(f.bonuses)?f.bonuses:[]).map(b=>({id:String((b&&b.id)||uid()),name:String((b&&b.name)||'Bono').slice(0,40),amount:n(b&&b.amount),month:Math.min(12,Math.max(1,parseInt(b&&b.month)||12))})).filter(b=>b.amount>0)};
+}
+const _MES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function renderFinCfg(){
+  const f=normFin(S.finProfile);
+  if(!$('fin-income'))return;
+  $('fin-income').value=f.income||'';$('fin-goal').value=f.goalMonths||'';$('fin-manual').value=f.manualExpense||'';
+  const mo=$('fin-bn-mo');if(mo&&!mo.options.length)mo.innerHTML=_MES_L.map((m,i)=>`<option value="${i+1}"${i===11?' selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('');
+  const rw=runwayData();
+  $('fin-auto-hint').textContent=rw.real?`Tu gasto real (promedio de ${rw.basis} mes${rw.basis===1?'':'es'} completo${rw.basis===1?'':'s'}): ${fmt(rw.real)}. Se calcula solo; el proyectado lo comparas contra el real.`:'Aún no hay un mes completo con gastos para calcular tu gasto real.';
+  $('fin-bonuses').innerHTML=f.bonuses.length?f.bonuses.map(b=>`<div class="fin-bn"><span>${esc(b.name)} · ${_MES_L[b.month-1]}</span><b>${fmt(b.amount)}</b><button type="button" class="btn bg_ ico sm" title="Quitar" onclick="delBonus('${esc(b.id)}')">✕</button></div>`).join(''):'<div class="si-s" style="margin-bottom:8px">Sin bonos registrados.</div>';
+}
+function saveFin(){
+  S.finProfile=normFin({...S.finProfile,income:$('fin-income').value,goalMonths:$('fin-goal').value,manualExpense:$('fin-manual').value});
+  save();pushSettings();renderFinCfg();renderRunway();toast('Guardado');
+}
+function addBonus(){
+  const amt=parseFloat($('fin-bn-amt').value);
+  if(!isFinite(amt)||amt<=0){toast('Escribe el monto del bono',false);return}
+  const f=normFin(S.finProfile);
+  f.bonuses.push({id:uid(),name:($('fin-bn-name').value.trim()||'Bono'),amount:amt,month:parseInt($('fin-bn-mo').value)||12});
+  S.finProfile=normFin(f);$('fin-bn-name').value='';$('fin-bn-amt').value='';
+  save();pushSettings();renderFinCfg();renderRunway();toast('Bono agregado');
+}
+function delBonus(id){
+  const f=normFin(S.finProfile);f.bonuses=f.bonuses.filter(b=>b.id!==id);S.finProfile=f;
+  save();pushSettings();renderFinCfg();renderRunway();toast('Bono quitado');
+}
+// Cálculo central. "Ahorrado" = efectivo + débito activos, sin el dinero de terceros que pasa por tus cuentas.
+function runwayData(){
+  const f=normFin(S.finProfile);
+  const saved=Math.max(0,S.accounts.filter(a=>!a.archived&&(a.type==='cash'||a.type==='debit')).reduce((s,a)=>s+M(a.balance||0),0)-Store.thirdPartyHeld());
+  const now=new Date(),keys=[];
+  for(let i=1;i<=3;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
+  const tot={};
+  S.transactions.forEach(t=>{if(t.type!=='expense')return;const k=String(t.date).slice(0,7);if(keys.indexOf(k)>=0)tot[k]=(tot[k]||0)+M(t.amount)});
+  const used=keys.filter(k=>tot[k]>0);
+  const real=used.length?used.reduce((s,k)=>s+tot[k],0)/used.length:0;
+  const usedNames=used.slice().reverse().map(k=>_MES_L[parseInt(k.slice(5))-1]);
+  const calc=sp=>{
+    if(!(sp>0))return null;
+    const out={spend:sp,months:saved/sp,save:f.income>0?f.income-sp:null,toGoal:null};
+    if(f.goalMonths>0){
+      const target=f.goalMonths*sp;
+      if(saved>=target)out.toGoal=0;
+      else if(f.income>0||f.bonuses.length){
+        let bal=saved;out.toGoal=Infinity;
+        for(let i=1;i<=120;i++){
+          const mo=(now.getMonth()+i)%12+1;
+          bal+=(f.income>0?f.income-sp:0)+f.bonuses.filter(b=>b.month===mo).reduce((a,b)=>a+b.amount,0);
+          if(bal>=target){out.toGoal=i;break}
+        }
+      }
+    }
+    return out;
+  };
+  return{f,saved,real,basis:used.length,usedNames,r:calc(real),p:calc(f.manualExpense)};
+}
+function _fmtMeses(x){return (Math.round(x*10)/10).toFixed(1)}
+function _toGoalTxt(n){
+  if(n===null)return '—';
+  if(n===0)return '¡Ya lo lograste!';
+  if(n===Infinity)return 'Más de 10 años';
+  const d=new Date(new Date().getFullYear(),new Date().getMonth()+n,1);
+  return `${n} mes${n===1?'':'es'} (${_MES_L[d.getMonth()].slice(0,3)} ${d.getFullYear()})`;
+}
+function renderRunway(){
+  const el=$('d-runway');if(!el)return;
+  const d=runwayData(),main=d.r||d.p;
+  if(!main||d.saved<=0&&!d.f.goalMonths){el.innerHTML='';return}
+  const f=d.f,both=d.r&&d.p;
+  const pct=f.goalMonths>0?Math.max(0,Math.min(100,main.months/f.goalMonths*100)):null;
+  const missing=f.goalMonths>0?Math.max(0,f.goalMonths*main.spend-d.saved):0;
+  const foot=f.goalMonths>0
+    ?(missing<=0?`Objetivo de ${f.goalMonths} meses cumplido`:`Objetivo ${f.goalMonths} meses · faltan ${fmt(missing)}${main.toGoal!==null?' · '+_toGoalTxt(main.toGoal):''}`)
+    :'Toca para ver el detalle y fijar un objetivo';
+  el.innerHTML=`<button type="button" class="rw" onclick="openRunwayM()" aria-label="Meses de vida: detalle">
+    <div class="rw-main"><div class="rw-k">Meses de vida con lo que tienes ahorrado</div><div class="rw-n"><b>${_fmtMeses(main.months)}</b><span>meses</span></div></div>
+    ${both?`<div class="rw-cmp"><div><span>Con tu gasto real</span><b>${_fmtMeses(d.r.months)}</b></div><div><span>Con el proyectado</span><b>${_fmtMeses(d.p.months)}</b></div></div>`:`<div class="rw-cmp"><div><span>${d.r?'Con tu gasto real':'Con el proyectado'}</span><b>${fmt(main.spend)}/mes</b></div></div>`}
+    ${pct!==null?`<div class="rw-bar"><i style="width:${pct.toFixed(1)}%"></i></div>`:''}
+    <div class="rw-foot">${foot}</div></button>`;
+}
+function openRunwayM(){
+  const d=runwayData(),f=d.f;
+  const col=(x,k)=>x?k(x):'<span class="rw-na">—</span>';
+  const row=(lbl,r,p)=>`<div class="rw-row"><span>${lbl}</span><b>${r}</b><b>${p}</b></div>`;
+  const bon=f.bonuses.slice().sort((a,b)=>a.month-b.month);
+  $('runway-body').innerHTML=`
+    <div class="rw-m-top"><div class="rw-k">Ahorrado (efectivo y débito)</div><div class="rw-m-v">${fmt(d.saved)}</div></div>
+    <div class="rw-tbl">
+      <div class="rw-row rw-h"><span></span><b>Gasto real</b><b>Proyectado</b></div>
+      ${row('Gasto al mes',col(d.r,x=>fmt(x.spend)),col(d.p,x=>fmt(x.spend)))}
+      ${row('Meses de vida',col(d.r,x=>_fmtMeses(x.months)),col(d.p,x=>_fmtMeses(x.months)))}
+      ${row('Ahorro al mes',col(d.r,x=>x.save===null?'—':(x.save>=0?'+':'−')+fmt(Math.abs(x.save))),col(d.p,x=>x.save===null?'—':(x.save>=0?'+':'−')+fmt(Math.abs(x.save))))}
+      ${f.goalMonths>0?row('Objetivo '+f.goalMonths+' meses',col(d.r,x=>_toGoalTxt(x.toGoal)),col(d.p,x=>_toGoalTxt(x.toGoal))):''}
+    </div>
+    <div class="si-s" style="margin-top:12px;line-height:1.5">${d.real?`Gasto real = promedio de ${d.usedNames.join(', ')} (sin transferencias ni operaciones con terceros).`:'Aún no hay un mes completo con gastos para calcular el gasto real.'}${f.income>0?` Ingreso mensual: ${fmt(f.income)}.`:' Agrega tu ingreso mensual para ver cuánto ahorras y en cuánto llegas al objetivo.'}</div>
+    ${bon.length?`<div class="slbl" style="margin:14px 0 6px">Bonos considerados</div>${bon.map(b=>`<div class="fin-bn"><span>${esc(b.name)} · ${_MES_L[b.month-1]}</span><b>${fmt(b.amount)}</b></div>`).join('')}`:''}`;
+  oM('mo-runway');
+}
 // ==================== DASHBOARD V2 (r27) ====================
 // Gráfica del mes: flujo acumulado día a día (ingresos − gastos) desde el
 // día 1 hasta hoy. Son datos reales del mes; se dibuja en SVG sin librerías.
@@ -5682,6 +5838,7 @@ function renderDash(){
     </div>
   </div>${quickActionsHTML()}${accountsRailHTML()}`;
   heroCountUp();
+  renderRunway();
   // Las 4 métricas del mes son fijas — siempre visibles, ya no se pueden
   // ocultar desde Ajustes (antes sí se podía, pero se pidió que fueran
   // permanentes).
@@ -10035,6 +10192,7 @@ async function diagCopy(){
   toast(ok?'Informe copiado':'No se pudo copiar',ok);
 }
 function renderSettings(){
+  renderFinCfg();
   renderProfAvatar();
   profileEditMode=false;
   $('prof-edit-fields').style.display='none';
@@ -10506,6 +10664,7 @@ document.querySelectorAll('.ni').forEach(n=>n.addEventListener('click',()=>{
 if(!S.vehicles)S.vehicles=[];
 if(!S.customSections)S.customSections=[];
 if(S.budgetRollover===undefined)S.budgetRollover=false;
+S.finProfile=normFin(S.finProfile);
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
 S.notif=normNotif(S.notif);
 setTimeout(()=>{shrinkExistingPhoto()},0);
