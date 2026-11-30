@@ -8,6 +8,14 @@
 <!-- ==================== PWA (Fase 5) ==================== -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0a0b10">
+<script>
+/* Estilo visual elegido en este dispositivo (Configuración → Aspecto → Estilo).
+   Se aplica antes de pintar para que no haya parpadeo. */
+(function(){try{var k=localStorage.getItem('finance_v4_skin');var M={papel:'light',titanio:'dark',cobalto:'light'};
+if(k&&M[k]){var r=document.documentElement;r.setAttribute('data-skin',k);r.setAttribute('data-theme',M[k]);
+var F={papel:'family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700',titanio:'family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700',cobalto:'family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700'};
+var l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts';l.href='https://fonts.googleapis.com/css2?'+F[k]+'&display=swap';document.head.appendChild(l);}}catch(e){}})();
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
 <!-- Apple no lee manifest.json para el ícono/nombre de "Agregar a inicio" —
@@ -608,6 +616,131 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .ni:active,.tx-row:active,.card-click:active{background:var(--bg3)}
 .btn,.p2b,.tab,.bn-item{transition-property:background,color,border-color,transform,opacity,box-shadow;transition-duration:.15s}
 @media (prefers-reduced-motion:reduce){.btn:active,.p2b:active,.tab:active{transform:none}}
+/* ============ r25: ESTILOS VISUALES (Configuración → Aspecto → Estilo) ============
+   "Clásico" es el diseño de siempre (sin atributo). Los otros tres cambian
+   colores, tipografías, formas y las tarjetas principales; no tocan datos ni
+   funciones. Cada uno define su propio modo (claro u oscuro). */
+
+/* ---- Base común de los estilos nuevos ---- */
+[data-skin] *{font-family:var(--f-ui)}
+[data-skin] .pt,[data-skin] .logo-text,[data-skin] .mttl,[data-skin] .nw-hero-val,[data-skin] .an-hero-val,[data-skin] .an-h{font-family:var(--f-disp);font-weight:var(--w-disp,400)}
+[data-skin] .mv,[data-skin] .nw .amt,[data-skin] .ev-v,[data-skin] .tx-amt,[data-skin] #tx-amt,[data-skin] .nw-hero-delta,[data-skin] .an-stat-v,[data-skin] .an-rk-v,[data-skin] [style*="DM Mono"]{font-family:var(--f-num)!important;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum"}
+[data-skin] .m_,[data-skin] .m_-inc,[data-skin] .m_-exp,[data-skin] .m_-bal,[data-skin] .m_-sav{background:var(--bg2)!important;border-color:var(--bdr)!important}
+[data-skin] .bp{color:var(--on-ac)}
+[data-skin] .bn-fab{color:var(--on-ac)}
+[data-skin] .ni.on{color:var(--act)}
+[data-skin] ::selection{background:rgba(var(--ac-rgb),.25)}
+
+/* ================= PAPEL MONEDA (claro) =================
+   Inspirado en el billete: papel verdoso, tinta verde-azulada, sello rojo y
+   un marco grabado con líneas finas (guilloche) en la tarjeta de patrimonio. */
+[data-skin=papel]{
+  --f-ui:'Figtree',system-ui,sans-serif;--f-disp:'Fraunces',Georgia,serif;--f-num:'Fraunces',Georgia,serif;--w-disp:500;
+  --bg:#E8EEE8;--bg2:#F8FAF6;--bg3:#EDF2EB;--bg4:#E0E8E0;--bg5:#D3DDD4;
+  --bdr:rgba(15,42,46,.11);--bdr2:rgba(15,42,46,.20);
+  --txt:#0F2A2E;--t2:#3B5659;--t3:#587073;
+  --ac:#0E6B63;--ac2:#0A524C;--acg:linear-gradient(135deg,#127A71,#0A524C);--act:#0E6B63;--ac-rgb:14,107,99;--on-ac:#F8FAF6;
+  --inc:#0E6B63;--exp:#B63A26;--red:#B63A26;--yel:#93640F;--blu:#1F5F8B;--pur:#65479A;
+  --r:14px;--r2:9px;--r3:18px;
+  --sha:0 10px 30px -14px rgba(15,42,46,.28);--sha2:0 1px 0 rgba(15,42,46,.05),0 8px 22px -14px rgba(15,42,46,.22);
+  --p1:#0E6B63;--p2:#B63A26;--p3:#C79A3B;--p4:#1F5F8B;--p5:#65479A;--p6:#5C8A6B;--p7:#D07A5E;--p8:#7A8C95;
+  --c-inc:#0E6B63;--c-exp:#B63A26;--c-nw:#1F5F8B;
+}
+[data-skin=papel] .nw-hero,[data-skin=papel] .an-hero{
+  background-color:var(--bg2);border:1px solid rgba(15,42,46,.28);border-radius:14px;
+  background-image:
+    repeating-radial-gradient(circle at 104% -8%,rgba(14,107,99,.085) 0 1px,transparent 1px 6px),
+    repeating-radial-gradient(circle at -6% 112%,rgba(182,58,38,.06) 0 1px,transparent 1px 8px);
+  box-shadow:inset 0 0 0 5px var(--bg2),inset 0 0 0 6px rgba(15,42,46,.22),var(--sha2)}
+[data-skin=papel] .nw-hero{padding:30px 32px}
+[data-skin=papel] .nw-hero-val,[data-skin=papel] .an-hero-val{font-weight:500;letter-spacing:-.5px;font-variation-settings:"opsz" 144}
+[data-skin=papel] .nw-hero-label,[data-skin=papel] .an-hero-lbl{font-style:italic;font-family:var(--f-disp);color:var(--t2)}
+[data-skin=papel] .card{box-shadow:var(--sha2)}
+[data-skin=papel] .logo-icon{background:var(--txt);color:var(--bg2);box-shadow:none}
+[data-skin=papel] .bp{box-shadow:none;border:1px solid #0A524C}
+[data-skin=papel] .bp:hover{box-shadow:none;filter:none;background:#0A524C}
+[data-skin=papel] .bn-fab{box-shadow:0 8px 18px -6px rgba(14,107,99,.55)}
+[data-skin=papel] .p2b.on{background:var(--txt);color:var(--bg2);box-shadow:none}
+[data-skin=papel] .an-seg .p2b.on{background:var(--txt);color:var(--bg2)}
+[data-skin=papel] .tx-amt,[data-skin=papel] .mv{font-weight:500}
+
+/* ================= TITANIO (oscuro) =================
+   Grafito con tinta marfil y un solo acento latón. La tarjeta de patrimonio
+   es una tarjeta de metal cepillado con filo dorado. */
+[data-skin=titanio]{
+  --f-ui:'Inter Tight',system-ui,sans-serif;--f-disp:'Instrument Serif',Georgia,serif;--f-num:'Inter Tight',system-ui,sans-serif;--w-disp:400;
+  --bg:#0D0E11;--bg2:#141519;--bg3:#1A1C21;--bg4:#22252B;--bg5:#2B2F36;
+  --bdr:rgba(255,255,255,.07);--bdr2:rgba(255,255,255,.14);
+  --txt:#ECE9E2;--t2:#A8A399;--t3:#8D897F;
+  --ac:#D2B878;--ac2:#B8975A;--acg:linear-gradient(135deg,#DCC48C,#B8975A);--act:#D2B878;--ac-rgb:210,184,120;--on-ac:#17120A;
+  --inc:#8CC5AE;--exp:#E58C78;--red:#E58C78;--yel:#DDB75D;--blu:#8FB1D9;--pur:#B7A3D9;
+  --r:16px;--r2:11px;--r3:22px;
+  --sha:0 18px 40px -20px rgba(0,0,0,.8);--sha2:0 1px 0 rgba(255,255,255,.03) inset,0 10px 24px -16px rgba(0,0,0,.7);
+  --p1:#D2B878;--p2:#8CC5AE;--p3:#E58C78;--p4:#8FB1D9;--p5:#B7A3D9;--p6:#C9C3B4;--p7:#7FA89A;--p8:#C98F9E;
+  --c-inc:#8CC5AE;--c-exp:#E58C78;--c-nw:#D2B878;
+}
+[data-skin=titanio] .nw-hero,[data-skin=titanio] .an-hero{
+  background:
+    repeating-linear-gradient(100deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),
+    linear-gradient(135deg,#202228 0%,#131418 52%,#1d1f25 100%);
+  border:1px solid rgba(210,184,120,.34);border-radius:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 18px 40px -22px rgba(0,0,0,.9)}
+[data-skin=titanio] .nw-hero{padding:30px 32px}
+[data-skin=titanio] .nw-hero-val,[data-skin=titanio] .an-hero-val{font-size:56px;letter-spacing:-1px;line-height:1.02}
+[data-skin=titanio] .an-hero-val{font-size:52px}
+[data-skin=titanio] .nw-hero-label,[data-skin=titanio] .an-hero-lbl{color:var(--ac);letter-spacing:.2px}
+[data-skin=titanio] .logo-icon{background:var(--acg);color:#17120A;box-shadow:none}
+[data-skin=titanio] .bp{box-shadow:none;font-weight:600}
+[data-skin=titanio] .bp:hover{box-shadow:none}
+[data-skin=titanio] .bn-fab{box-shadow:0 10px 24px -8px rgba(210,184,120,.55)}
+[data-skin=titanio] .p2b.on,[data-skin=titanio] .an-seg .p2b.on{background:var(--bg5);color:var(--ac)}
+[data-skin=titanio] .pt{font-size:32px}
+
+/* ================= COBALTO (claro) =================
+   Tipografía grande y directa. Un solo bloque de color: la tarjeta de
+   patrimonio, en azul cobalto sólido. */
+[data-skin=cobalto]{
+  --f-ui:'Hanken Grotesk',system-ui,sans-serif;--f-disp:'Bricolage Grotesque','Hanken Grotesk',sans-serif;--f-num:'Bricolage Grotesque','Hanken Grotesk',sans-serif;--w-disp:700;
+  --bg:#EEF0F4;--bg2:#FFFFFF;--bg3:#F4F5F8;--bg4:#E7E9EF;--bg5:#DCE0E8;
+  --bdr:rgba(11,12,15,.08);--bdr2:rgba(11,12,15,.15);
+  --txt:#0B0C0F;--t2:#434957;--t3:#5F6573;
+  --ac:#2440FF;--ac2:#1A30E0;--acg:linear-gradient(135deg,#3552FF,#1F38F0);--act:#2440FF;--ac-rgb:36,64,255;--on-ac:#FFFFFF;
+  --inc:#0A7F52;--exp:#D92D20;--red:#D92D20;--yel:#9A5B00;--blu:#2440FF;--pur:#7A3FE0;
+  --r:20px;--r2:12px;--r3:28px;
+  --sha:0 16px 40px -20px rgba(11,12,15,.25);--sha2:0 1px 2px rgba(11,12,15,.04),0 8px 24px -16px rgba(11,12,15,.18);
+  --p1:#2440FF;--p2:#0A7F52;--p3:#F2A900;--p4:#D92D20;--p5:#7A3FE0;--p6:#00A3C4;--p7:#E4572E;--p8:#6B7280;
+  --c-inc:#0A7F52;--c-exp:#D92D20;--c-nw:#2440FF;
+}
+[data-skin=cobalto] .nw-hero,[data-skin=cobalto] .an-hero{background:#2440FF;border:0;color:#fff;border-radius:28px;box-shadow:0 22px 44px -22px rgba(36,64,255,.7)}
+[data-skin=cobalto] .nw-hero{padding:30px 32px}
+[data-skin=cobalto] .nw-hero-val,[data-skin=cobalto] .an-hero-val{color:#fff;font-size:54px;font-weight:800;letter-spacing:-2.2px;line-height:1}
+[data-skin=cobalto] .nw-hero-label,[data-skin=cobalto] .an-hero-lbl,[data-skin=cobalto] .an-hero-sub{color:rgba(255,255,255,.82)}
+[data-skin=cobalto] .nw-hero-delta{color:#fff!important}
+[data-skin=cobalto] .an-hero .an-hero-val{color:#fff!important}
+[data-skin=cobalto] .an-hero{overflow:hidden}
+[data-skin=cobalto] .an-strip{background:var(--bg2);border-top:0;margin:0;border-radius:0}
+[data-skin=cobalto] .an-strip .m_+.m_{border-left-color:var(--bdr)!important}
+[data-skin=cobalto] .logo-icon{background:#2440FF;color:#fff;box-shadow:none;border-radius:12px}
+[data-skin=cobalto] .bp{box-shadow:none;border-radius:999px;padding-left:18px;padding-right:18px}
+[data-skin=cobalto] .bp:hover{box-shadow:none;filter:brightness(1.08)}
+[data-skin=cobalto] .bn-fab{box-shadow:0 12px 24px -8px rgba(36,64,255,.6)}
+[data-skin=cobalto] .ni.on{background:#2440FF;color:#fff}
+[data-skin=cobalto] .ni.on .ic-wrap{background:rgba(255,255,255,.18);color:#fff}
+[data-skin=cobalto] .p2b,[data-skin=cobalto] .tab{border-radius:999px}
+[data-skin=cobalto] .p2b.on,[data-skin=cobalto] .an-seg .p2b.on{background:#0B0C0F;color:#fff;box-shadow:none}
+[data-skin=cobalto] .pt{font-size:30px;letter-spacing:-.8px}
+[data-skin=cobalto] .an-h{font-size:22px;letter-spacing:-.5px}
+[data-skin=cobalto] .card{border-color:transparent;box-shadow:var(--sha2)}
+
+/* ---- Selector de estilo (Configuración → Aspecto) ---- */
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.skin-opt{display:flex;flex-direction:column;gap:10px;padding:10px;border:1.5px solid var(--bdr2);border-radius:var(--r);background:var(--bg2);cursor:pointer;text-align:left;color:var(--txt)}
+.skin-opt[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
+.skin-opt b{font-size:13px;font-weight:600;font-family:var(--f-ui)}
+.skin-opt span.s{font-size:11.5px;color:var(--t3);line-height:1.35}
+.skin-prev{height:64px;border-radius:10px;border:1px solid rgba(128,128,128,.25);position:relative;overflow:hidden}
+.skin-prev i{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:4px;opacity:.9}
+.skin-prev u{position:absolute;left:10px;top:10px;width:46%;height:12px;border-radius:3px;opacity:.95;text-decoration:none}
 </style>
 </head>
 <body>
@@ -1088,6 +1221,15 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
   </div>
 </div>
   <div id="cfg-aspecto" style="display:none">
+    <div class="ss"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Estilo</h3>
+      <div class="skin-grid" id="skin-grid" role="group" aria-label="Estilo visual">
+        <button type="button" class="skin-opt" data-skin-opt="" onclick="setSkin('')"><div class="skin-prev" style="background:#0a0b10"><u style="background:#f0f1f5"></u><i style="background:#30d693"></i></div><b>Clásico</b><span class="s">El diseño de siempre, oscuro o claro.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="papel" onclick="setSkin('papel')"><div class="skin-prev" style="background:#E8EEE8"><u style="background:#0F2A2E"></u><i style="background:#0E6B63"></i></div><b>Papel moneda</b><span class="s">Claro. Papel verdoso, tinta y marco de billete.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="titanio" onclick="setSkin('titanio')"><div class="skin-prev" style="background:#0D0E11"><u style="background:#ECE9E2"></u><i style="background:#D2B878"></i></div><b>Titanio</b><span class="s">Oscuro. Grafito, marfil y acento latón.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="cobalto" onclick="setSkin('cobalto')"><div class="skin-prev" style="background:#EEF0F4"><u style="background:#0B0C0F"></u><i style="background:#2440FF"></i></div><b>Cobalto</b><span class="s">Claro. Tipografía grande y azul cobalto.</span></button>
+      </div>
+      <div style="font-size:12px;color:var(--t3);margin-top:10px">Se guarda en este dispositivo. Los estilos nuevos usan sus propios colores, así que el tema y el acento de abajo aplican al Clásico.</div>
+    </div>
     <div class="ss"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="moon"></div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" checked onchange="applyTheme()"><span class="sl"></span></label></div>
     </div>
@@ -2014,7 +2156,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r24'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r25'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5292,7 +5434,8 @@ function execBillingPay(){
 // Paleta fija para la dona de "Gastos por categoría" del Dashboard — igual
 // idea que BUDGET_PALETTE en Presupuesto, pero separada porque cada una
 // vive en un contexto distinto y no tienen por qué coincidir.
-const DASH_DONUT_PALETTE=['#30d693','#4e9eff','#a855f7','#ffb340','#fb923c','#f472b6'];
+const _DASH_PAL_DEF=['#30d693','#4e9eff','#a855f7','#ffb340','#fb923c','#f472b6'];
+function dashPalette(){const p=[];for(let i=1;i<=8;i++){const v=cssv('--p'+i);if(v)p.push(v)}return p.length?p:_DASH_PAL_DEF}
 let dashCatsChart;
 // Medidor semicircular de "salud financiera" — los 3 tramos de color
 // (rojo/amarillo/verde) son SIEMPRE los mismos, solo la aguja se mueve
@@ -5370,10 +5513,10 @@ function renderDash(){
     const expSeries=months6.map(({m,y})=>S.transactions.filter(t=>t.type==='expense'&&dateLocal(t.date).getMonth()===m&&dateLocal(t.date).getFullYear()===y).reduce((a,t)=>a+M(t.amount),0));
     const balSeries=incSeries.map((v,i)=>v-expSeries[i]);
     const savSeries=incSeries.map((v,i)=>v>0?Math.round(balSeries[i]/v*100):0);
-    $('d-inc-spk').innerHTML=sparklineSVG(incSeries,'#30d693',160,28);
-    $('d-exp-spk').innerHTML=sparklineSVG(expSeries,'#ff5f6d',160,28);
-    $('d-bal-spk').innerHTML=sparklineSVG(balSeries,'#4e9eff',160,28);
-    $('d-sav-spk').innerHTML=sparklineSVG(savSeries,'#a855f7',160,28);
+    $('d-inc-spk').innerHTML=sparklineSVG(incSeries,anC2('inc','#30d693'),160,28);
+    $('d-exp-spk').innerHTML=sparklineSVG(expSeries,anC2('exp','#ff5f6d'),160,28);
+    $('d-bal-spk').innerHTML=sparklineSVG(balSeries,anC2('nw','#4e9eff'),160,28);
+    $('d-sav-spk').innerHTML=sparklineSVG(savSeries,anC2('nw','#a855f7'),160,28);
   }
   // Build grid of enabled widgets
   // Rediseño: TODOS los widgets (antes solo 4 de 8 se podían reordenar,
@@ -5393,7 +5536,7 @@ function renderDash(){
     const total=srt.reduce((a,[,v])=>a+v,0);
     const top=srt.slice(0,6);
     _dashCatsData=top; // el canvas se llena DESPUÉS de insertar el HTML (ver más abajo) — Chart.js necesita que el <canvas> ya exista en el DOM.
-    const palette=DASH_DONUT_PALETTE;
+    const palette=dashPalette();
     return[`<div class="card">
       <div class="slbl">${slblBadge('📊','#ff5f6d')} Gastos por categoría</div>
       ${top.length?`<div style="display:flex;align-items:center;gap:16px;height:calc(100% - 30px)">
@@ -5561,7 +5704,7 @@ function renderDash(){
   // necesita que ya exista en el DOM antes de poder dibujar en él.
   if($('ch-dash-cats')&&_dashCatsData&&_dashCatsData.length){
     if(dashCatsChart)dashCatsChart.destroy();
-    dashCatsChart=new Chart($('ch-dash-cats'),{type:'doughnut',data:{labels:_dashCatsData.map(c=>c[0]),datasets:[{data:_dashCatsData.map(c=>c[1]),backgroundColor:DASH_DONUT_PALETTE,borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+    dashCatsChart=new Chart($('ch-dash-cats'),{type:'doughnut',data:{labels:_dashCatsData.map(c=>c[0]),datasets:[{data:_dashCatsData.map(c=>c[1]),backgroundColor:dashPalette(),borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
   }
 }
 
@@ -8420,7 +8563,7 @@ function anNoData(id,msg){
   n.textContent=msg;
 }
 function anOpts(o){
-  o=o||{};const dark=!S.settings.theme||S.settings.theme==='dark';
+  o=o||{};const dark=uiIsDark();
   const grid=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   const horiz=o.horizontal;
   const money={callback:v=>fmtCompact(v),maxTicksLimit:5};
@@ -8489,9 +8632,9 @@ function renderAnalysis(){
     insightsEl.innerHTML=html;
   }
 
-  const dark=!S.settings.theme||S.settings.theme==='dark';
+  const dark=uiIsDark();
   const textC=dark?'#9ca3b0':'#4a5068';const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
-  Chart.defaults.color=textC;Chart.defaults.font.family='Sora';
+  Chart.defaults.color=textC;Chart.defaults.font.family=cssv('--f-ui')||'Sora';
   anChartTheme(dark);
   // Frase bajo el balance (solo texto; no cambia ningún cálculo)
   const subEl=$('an-hero-sub');
@@ -8513,15 +8656,15 @@ function renderAnalysis(){
   const incM=months.map(m=>S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
   const expM=months.map(m=>S.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
   if(ch1)ch1.destroy();
-  ch1=new Chart($('ch-ie'),{type:'bar',data:{labels,datasets:[{label:'Ingresos',data:incM,backgroundColor:'#34d399',borderRadius:6,maxBarThickness:26},{label:'Gastos',data:expM,backgroundColor:'#f87171',borderRadius:6,maxBarThickness:26}]},options:anOpts({legend:true})});
+  ch1=new Chart($('ch-ie'),{type:'bar',data:{labels,datasets:[{label:'Ingresos',data:incM,backgroundColor:anC('inc'),borderRadius:6,maxBarThickness:26},{label:'Gastos',data:expM,backgroundColor:anC('exp'),borderRadius:6,maxBarThickness:26}]},options:anOpts({legend:true})});
 
   // Donut — uses selected period
   const catExp={};txs.filter(t=>t.type==='expense').forEach(t=>{const k=getCatParent(t.category)||t.category||'Otros';catExp[k]=(catExp[k]||0)+M(t.amount)});
   const cLabels=Object.keys(catExp);const cVals=Object.values(catExp);
-  const palette=['#6ee7b7','#60a5fa','#f87171','#fbbf24','#a78bfa','#fb923c','#f472b6','#34d399','#38bdf8','#e879f9'];
+  const palette=anPalette();
   if(ch2)ch2.destroy();anNoData('ch-cat');
   if(cLabels.length){
-    ch2=new Chart($('ch-cat'),{type:'doughnut',data:{labels:cLabels,datasets:[{data:cVals,backgroundColor:palette.slice(0,cLabels.length),borderWidth:2,borderColor:dark?'#111318':'#ffffff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.parsed)}}}}});
+    ch2=new Chart($('ch-cat'),{type:'doughnut',data:{labels:cLabels,datasets:[{data:cVals,backgroundColor:palette.slice(0,cLabels.length),borderWidth:2,borderColor:(cssv('--bg2')||(dark?'#111318':'#ffffff')),hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.parsed)}}}}});
   } else {
     anNoData('ch-cat','Sin gastos en el período');
   }
@@ -8529,7 +8672,7 @@ function renderAnalysis(){
   // Line trend — balance per month
   if(ch3)ch3.destroy();
   const balM=months.map((_,i)=>incM[i]-expM[i]);
-  ch3=new Chart($('ch-trend'),{type:'line',data:{labels,datasets:[{label:'Balance',data:balM,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.10)',fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:'#34d399'},{label:'Gastos',data:expM,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.05)',fill:false,tension:0.35,borderWidth:2,pointRadius:2}]},options:anOpts({legend:true,noZero:true})});
+  ch3=new Chart($('ch-trend'),{type:'line',data:{labels,datasets:[{label:'Balance',data:balM,borderColor:anC('inc'),backgroundColor:hexA(anC('inc'),0.10),fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:anC('inc')},{label:'Gastos',data:expM,borderColor:anC('exp'),backgroundColor:hexA(anC('exp'),0.05),fill:false,tension:0.35,borderWidth:2,pointRadius:2}]},options:anOpts({legend:true,noZero:true})});
 
   // Evolución del patrimonio — responde una pregunta distinta a
   // "Tendencia de balance" (que es flujo mensual): aquí se ve el
@@ -8542,7 +8685,7 @@ function renderAnalysis(){
   if(nwHist.length>=2){
     const nwLabels=nwHist.map(h=>{const d=dateLocal(h.k+'-01');return d.toLocaleDateString('es-MX',{month:'short',year:'2-digit'})});
     const nwVals=nwHist.map(h=>h.nw);
-    ch4=new Chart($('ch-nw-report'),{type:'line',data:{labels:nwLabels,datasets:[{label:'Patrimonio neto',data:nwVals,borderColor:'#60a5fa',backgroundColor:'rgba(96,165,250,0.08)',fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:'#60a5fa'}]},options:anOpts({noZero:true})});
+    ch4=new Chart($('ch-nw-report'),{type:'line',data:{labels:nwLabels,datasets:[{label:'Patrimonio neto',data:nwVals,borderColor:anC('nw'),backgroundColor:hexA(anC('nw'),0.08),fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:anC('nw')}]},options:anOpts({noZero:true})});
   } else {
     anNoData('ch-nw-report','Necesitas al menos 2 meses de historial — se guarda automáticamente');
   }
@@ -8565,7 +8708,7 @@ function renderAnalysis(){
   const catInc={};txs.filter(t=>t.type==='income').forEach(t=>{const k=getCatParent(t.category)||t.category||'Otros';catInc[k]=(catInc[k]||0)+M(t.amount)});
   const iLabels=Object.keys(catInc);const iVals=Object.values(catInc);
   if(iLabels.length){
-    ch6=new Chart($('ch-inccat'),{type:'doughnut',data:{labels:iLabels,datasets:[{data:iVals,backgroundColor:palette.slice(0,iLabels.length),borderWidth:2,borderColor:dark?'#111318':'#ffffff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+    ch6=new Chart($('ch-inccat'),{type:'doughnut',data:{labels:iLabels,datasets:[{data:iVals,backgroundColor:palette.slice(0,iLabels.length),borderWidth:2,borderColor:(cssv('--bg2')||(dark?'#111318':'#ffffff')),hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
   } else {
     anNoData('ch-inccat','Sin ingresos en el período');
   }
@@ -8585,7 +8728,7 @@ function renderAnalysis(){
   txs.filter(t=>t.type==='expense').forEach(t=>{const d=dateLocal(t.date);wdSums[d.getDay()]+=M(t.amount)});
   const wdLabels=wdOrder.map(i=>wdNames[i]);
   const wdVals=wdOrder.map(i=>wdSums[i]);
-  ch7=new Chart($('ch-weekday'),{type:'bar',data:{labels:wdLabels,datasets:[{data:wdVals,backgroundColor:'#f87171',borderRadius:6,maxBarThickness:30}]},options:anOpts()});
+  ch7=new Chart($('ch-weekday'),{type:'bar',data:{labels:wdLabels,datasets:[{data:wdVals,backgroundColor:anC('exp'),borderRadius:6,maxBarThickness:30}]},options:anOpts()});
 
   renderAnalysisTrends();
   renderAnalysisCommitments();
@@ -8702,7 +8845,7 @@ function renderAnalysisVehiclesInvestments(){
   // El canvas de vehículos se crea DESPUÉS de innerHTML, para que ya
   // exista en el DOM cuando Chart.js lo busca.
   if(vehicles.length){
-    const dark=!S.settings.theme||S.settings.theme==='dark';
+    const dark=uiIsDark();
     const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
     if(chVeh)chVeh.destroy();
     chVeh=new Chart($('ch-vehicle-cost'),{type:'bar',data:{labels:monthLabels,datasets:[{data:monthVals,backgroundColor:'rgba(78,158,255,.45)',borderColor:'#4e9eff',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
@@ -8729,20 +8872,20 @@ function renderCatTrendChart(){
   const months=getLast6Months();
   const labels=months.map(m=>{const d=dateLocal(m+'-01');return d.toLocaleDateString('es-MX',{month:'short',year:'2-digit'})});
   const vals=months.map(m=>S.transactions.filter(t=>t.type==='expense'&&t.category===catName&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
-  const dark=!S.settings.theme||S.settings.theme==='dark';
+  const dark=uiIsDark();
   const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   if(ch8)ch8.destroy();
-  ch8=new Chart($('ch-cat-trend'),{type:'line',data:{labels,datasets:[{label:catName,data:vals,borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.08)',fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:'#f87171'}]},options:anOpts()});
+  ch8=new Chart($('ch-cat-trend'),{type:'line',data:{labels,datasets:[{label:catName,data:vals,borderColor:anC('exp'),backgroundColor:hexA(anC('exp'),0.08),fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:anC('exp')}]},options:anOpts()});
 }
 function renderAccSpendChart(){
   const txs=getPeriodTxs().filter(t=>t.type==='expense'&&t.accountId);
   const byAcc={};
   txs.forEach(t=>{byAcc[t.accountId]=(byAcc[t.accountId]||0)+M(t.amount)});
   const rows=Object.entries(byAcc).map(([id,total])=>{const a=Store.getAccountById(id);return{name:a?a.name:'Cuenta eliminada',total}}).sort((a,b)=>b.total-a.total).slice(0,8);
-  const dark=!S.settings.theme||S.settings.theme==='dark';
+  const dark=uiIsDark();
   const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   const textC=dark?'#9ca3b0':'#4a5068';
-  const palette=['#f87171','#fb923c','#fbbf24','#a3e635','#4ade80','#2dd4bf','#38bdf8','#818cf8','#c084fc','#f472b6'];
+  const palette=anPalette(['#f87171','#fb923c','#fbbf24','#a3e635','#4ade80','#2dd4bf','#38bdf8','#818cf8','#c084fc','#f472b6']);
   if(ch9)ch9.destroy();
   if(!rows.length){
     const ctx=$('ch-acc-spend').getContext('2d');ctx.clearRect(0,0,$('ch-acc-spend').width,$('ch-acc-spend').height);ctx.fillStyle=textC;ctx.textAlign='center';ctx.font='13px Sora';ctx.fillText('Sin gastos en el período',150,90);
@@ -9816,7 +9959,7 @@ function renderLoansHistory(){
     return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr2)"><div><div style="font-size:13px;font-weight:500">${esc(t.description)}</div><div style="font-size:11px;color:var(--t3)">${esc(fmtDate(t.date))}${t.time?' '+esc(fmtTime(t.time)):''} · ${isIowe?'Debo':'Me deben'}${acc?' · '+esc(acc.name):' · sin cuenta ligada'}</div></div><div style="font-family:'DM Mono',monospace;color:${clr};font-size:13px">${t.type==='expense'?'-':t.type==='income'?'+':''}${fmt(t.amount)}</div></div>`;
   }).join('');
 }
-function applyTheme(){const d=$('cfg-dark').checked;document.documentElement.setAttribute('data-theme',d?'dark':'light');S.settings.theme=d?'dark':'light';save();pushSettings();}
+function applyTheme(){const d=$('cfg-dark').checked;document.documentElement.setAttribute('data-theme',d?'dark':'light');S.settings.theme=d?'dark':'light';save();pushSettings();if(currentSkin())applySkin(currentSkin(),false);}
 function setAccent(a,el){document.documentElement.setAttribute('data-accent',a==='green'?'':a);document.querySelectorAll('.swatch[data-a]').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');S.settings.accent=a;save();pushSettings();}
 const DASH_ORDER_LABELS={txs:'Últimas transacciones',cats:'Gastos por categoría',accs:'Cuentas',tdc:'Tarjetas de crédito',subs:'Suscripciones',debts:'Préstamos',goals:'Objetivos',budget:'Presupuesto del mes',upcoming:'Próximos pagos',health:'Salud financiera'};
 // Orden por defecto: primero las tarjetas grandes (altura completa), y al
@@ -10106,9 +10249,45 @@ async function resumeImport(){
   }finally{_importRunning=false}
 }
 
+
+// ==================== ESTILOS VISUALES (r25) ====================
+const SKINS={papel:{mode:'light',bg:'#E8EEE8',fonts:'family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700'},
+  titanio:{mode:'dark',bg:'#0D0E11',fonts:'family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700'},
+  cobalto:{mode:'light',bg:'#EEF0F4',fonts:'family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700'}};
+function currentSkin(){return document.documentElement.getAttribute('data-skin')||''}
+function cssv(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}catch(e){return ''}}
+// ¿La interfaz está en modo oscuro? (con un estilo nuevo manda el modo del estilo)
+function uiIsDark(){
+  if(currentSkin())return document.documentElement.getAttribute('data-theme')!=='light';
+  return !S.settings.theme||S.settings.theme==='dark';
+}
+const _PAL_DEF=['#6ee7b7','#60a5fa','#f87171','#fbbf24','#a78bfa','#fb923c','#f472b6','#34d399','#38bdf8','#e879f9'];
+function anPalette(def){const p=[];for(let i=1;i<=8;i++){const v=cssv('--p'+i);if(v)p.push(v)}return p.length?p.concat(p):(def||_PAL_DEF)}
+function anC2(k,def){return cssv('--c-'+k)||def}
+function anC(k){const v=cssv('--c-'+k);return v||({inc:'#34d399',exp:'#f87171',nw:'#60a5fa'})[k]}
+function hexA(h,a){h=(h||'').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);if(isNaN(n))return h;return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function applySkin(k,persist){
+  const root=document.documentElement,d=SKINS[k];
+  if(d){
+    root.setAttribute('data-skin',k);root.setAttribute('data-theme',d.mode);
+    if(!document.getElementById('skin-fonts-'+k)){const l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts-'+k;l.href='https://fonts.googleapis.com/css2?'+d.fonts+'&display=swap';document.head.appendChild(l)}
+  }else{
+    root.removeAttribute('data-skin');root.setAttribute('data-theme',(S.settings&&S.settings.theme)||'dark');k='';
+  }
+  if(persist){try{if(k)localStorage.setItem('finance_v4_skin',k);else localStorage.removeItem('finance_v4_skin')}catch(e){}}
+  try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?d.bg:(root.getAttribute('data-theme')==='light'?'#f2f4f8':'#0a0b10'))}catch(e){}
+  document.querySelectorAll('[data-skin-opt]').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-skin-opt')===k?'true':'false'));
+}
+function setSkin(k){
+  applySkin(k,true);
+  // Redibuja la pantalla actual para que las gráficas tomen los colores del estilo.
+  try{const pg=document.querySelector('.page.on');if(pg){const id=pg.id.replace(/^page-/,'');if(id&&id!=='custom-section')go(id)}}catch(e){}
+  toast('Estilo aplicado');
+}
 // ==================== INIT ====================
 if(S.settings?.theme)document.documentElement.setAttribute('data-theme',S.settings.theme);
 if(S.settings?.accent&&S.settings.accent!=='green')document.documentElement.setAttribute('data-accent',S.settings.accent);
+if(currentSkin())applySkin(currentSkin(),false); else applySkin('',false);
 const nm=new Date();
 document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('op')}));
 
@@ -11188,7 +11367,7 @@ function renderNWHistory(){
   const h=[...S.nwHistory].sort((a,b)=>a.k>b.k?1:-1);
   $('nw-history-list').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px">${h.slice(-6).reverse().map(x=>`<div class="card" style="padding:12px"><div style="font-size:11px;color:var(--t3);margin-bottom:4px">${x.k}</div><div style="font-family:'DM Mono',monospace;font-size:16px;color:${x.nw>=0?'var(--inc)':'var(--exp)'}">` +
     x.nw.toLocaleString('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:0})+`</div></div>`).join('')}</div>`;
-  const dark=!S.settings.theme||S.settings.theme==='dark';
+  const dark=uiIsDark();
   const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   const canv=$('ch-nw');if(!canv)return;
   if(_chNW)_chNW.destroy();
