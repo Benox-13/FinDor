@@ -810,6 +810,52 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 [data-skin=cobalto] .rail-chip,[data-skin=cobalto] .qa{border-color:transparent;box-shadow:var(--sha2)}
 [data-skin=papel] .rail-chip,[data-skin=papel] .qa{box-shadow:var(--sha2)}
 [data-skin=titanio] .rail-chip{background:linear-gradient(160deg,#1c1e24,#14151a)}
+
+/* ============ r28: Cuentas y Transacciones con otra composición ============ */
+.acard{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;--ac-c:var(--ac);--on-c:#fff}
+.acard.is-locked{opacity:.88}
+.acard-face{position:relative;padding:14px 16px 16px;min-height:158px;display:flex;flex-direction:column;color:var(--on-c);background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,var(--ac-c),color-mix(in srgb,var(--ac-c) 52%,#000))}
+.acard-face::after{content:"";position:absolute;right:-34px;bottom:-46px;width:150px;height:150px;border-radius:50%;border:1px solid color-mix(in srgb,var(--on-c) 22%,transparent);box-shadow:0 0 0 22px color-mix(in srgb,var(--on-c) 7%,transparent);pointer-events:none}
+.acard-top{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.acard-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--on-c) 18%,transparent)}
+.acard-type{font-size:12px;font-weight:600;opacity:.85}
+.acard-act{margin-left:auto;display:flex;gap:2px}
+.acard-face .btn{color:var(--on-c);background:transparent;border-color:transparent}
+.acard-face .btn:hover{background:color-mix(in srgb,var(--on-c) 16%,transparent)}
+.acard-name{margin-top:auto;padding-top:14px;font-size:14px;font-weight:600;position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acard-lbl{font-size:11px;opacity:.75;position:relative;z-index:1;margin-top:2px}
+.acard-bal{font-family:var(--f-num,'DM Mono',monospace);font-size:26px;font-weight:600;letter-spacing:-.4px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.acard-bal.neg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5f6d;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.acard-body{padding:12px 16px 14px}
+.acard-body:empty{display:none}
+.acard-body .acc-recent{margin-top:0!important;border-top:0!important;padding-top:0!important}
+.acard-body>*+*{margin-top:10px}
+.acard-body>.acc-recent:not(:first-child){padding-top:10px!important;border-top:1px solid var(--bdr)!important}
+@media (hover:hover){.acard.card-click:hover{box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}}
+/* Transacciones: una tarjeta por día */
+.tx-strip{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r)}
+.tx-strip>div{padding:12px 14px;min-width:0}
+.tx-strip>div+div{border-left:1px solid var(--bdr)}
+.tx-strip span{display:block;font-size:11px;color:var(--t3);margin-bottom:3px}
+.tx-strip b{font-family:var(--f-num,'DM Mono',monospace);font-size:15px;font-weight:600;white-space:nowrap}
+.tx-day{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
+.tx-day .tx-date-hdr{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:11px 14px;margin:0;background:var(--bg3);border-bottom:1px solid var(--bdr);font-size:13px;font-weight:700;color:var(--txt)}
+.tx-day .tx-date-hdr:first-child{padding-top:11px}
+.tx-day-r{display:flex;gap:12px;align-items:baseline}
+.tx-day-net{font-family:var(--f-num,'DM Mono',monospace);font-size:13px;font-weight:600}
+.tx-day .tx-row{border-radius:0;padding:11px 14px}
+.tx-day .tx-row:last-child{border-bottom:0}
+.tx-day .tx-icon{width:40px;height:40px;border-radius:50%}
+@media (max-width:680px){.tx-strip b{font-size:13px}.tx-strip>div{padding:10px 10px}.tx-day .tx-row{padding:11px 12px}}
+[data-skin=cobalto] .tx-day,[data-skin=cobalto] .tx-strip,[data-skin=cobalto] .acard{border-color:transparent;box-shadow:var(--sha2)}
+[data-skin=cobalto] .tx-day .tx-date-hdr{background:#F4F6FB}
+[data-skin=papel] .tx-day,[data-skin=papel] .tx-strip,[data-skin=papel] .acard{box-shadow:var(--sha2)}
+[data-skin=titanio] .tx-day .tx-date-hdr{background:#15171c}
+
+.acard.t-cash{--ac-c:#1f8a64}.acard.t-debit{--ac-c:#2c6bd0}.acard.t-credit{--ac-c:#7442c8}
+.acard-face{min-height:140px}
+.tx-day .tx-row .ico{background:transparent}
+@media (max-width:680px){.acard-body:not(:has(>:not(.acc-recent))){display:none}.acard-face{min-height:132px}}
 </style>
 </head>
 <body>
@@ -2225,7 +2271,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r27'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r28'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7973,6 +8019,10 @@ function renderTxP(){
   } else {
     summaryBar.textContent=txs.length?`${txs.length} movimientos`:'';
   }
+  // Tira de totales de lo que se está viendo (respeta filtros y búsqueda; sin transferencias)
+  const _sInc=txs.filter(t=>t.type==='income').reduce((a_,t)=>a_+M(t.amount),0);
+  const _sExp=txs.filter(t=>t.type==='expense').reduce((a_,t)=>a_+M(t.amount),0);
+  const _strip=txs.length?`<div class="tx-strip"><div><span>Ingresos</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>Gastos</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>`:'';
 
   if(!txs.length){tb.innerHTML=emptyState('💸','No tienes transacciones todavía','Agrega tu primera transacción para empezar a ver tus gastos e ingresos organizados.','+ Nueva transacción',"openTxM()");return}
 
@@ -8032,17 +8082,21 @@ function renderTxP(){
       }
       tdcAccum=computeTDCDailyAccumulated(accId,accStart,dateTo||null);
     }
-    tb.innerHTML=groups.map(g=>{
+    tb.innerHTML=_strip+groups.map(g=>{
       const bal=dailyBal&&(g.date in dailyBal)?dailyBal[g.date]:null;
       const accum=tdcAccum&&(g.date in tdcAccum)?tdcAccum[g.date]:null;
       const parts=[];
       if(accum!==null)parts.push(`<span style="text-transform:none;letter-spacing:normal;color:var(--yel);font-family:'DM Mono',monospace;font-weight:600">Acum: ${fmt(accum)}</span>`);
       if(bal!==null)parts.push(`<span style="text-transform:none;letter-spacing:normal;color:var(--t2);font-family:'DM Mono',monospace;font-weight:600">${fmt(bal)}</span>`);
       const balHtml=parts.length?`<span style="display:flex;gap:10px">${parts.join('')}</span>`:'';
-      return`<div class="tx-date-hdr" style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px">${esc(txGroupLabel(g.date))}${balHtml}</div>${g.items.map(rowHTML).join('')}`;
+      // Neto del día (ingresos − gastos; las transferencias no cuentan porque solo mueven dinero entre tus cuentas)
+      const dayNet=g.items.reduce((s_,t)=>s_+(t.type==='income'?M(t.amount):t.type==='expense'?-M(t.amount):0),0);
+      const hasMoves=g.items.some(t=>t.type==='income'||t.type==='expense');
+      const netHtml=hasMoves?`<span class="tx-day-net" style="color:${dayNet>=0?'var(--inc)':'var(--exp)'}">${dayNet>=0?'+':'−'}${fmt(Math.abs(dayNet))}</span>`:'';
+      return`<section class="tx-day"><div class="tx-date-hdr"><span class="tx-day-l">${esc(txGroupLabel(g.date))}</span><span class="tx-day-r">${balHtml}${netHtml}</span></div>${g.items.map(rowHTML).join('')}</section>`;
     }).join('');
   } else {
-    tb.innerHTML=txs.map(rowHTML).join('');
+    tb.innerHTML=_strip+`<section class="tx-day">${txs.map(rowHTML).join('')}</section>`;
   }
 }
 // "Hoy"/"Ayer" para los encabezados de grupo — si no aplica ninguno,
@@ -8444,16 +8498,23 @@ function accountCardHTML(a){
       const clr=t.type==='expense'?'var(--exp)':t.type==='income'?'var(--inc)':'var(--blu)';
       return`<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--t3);padding:2px 0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.description)}${t.type==='transfer'?' <span style="color:var(--blu)">· Transf.</span>':''}</span><span style="font-family:'DM Mono',monospace;color:${clr};flex-shrink:0">${sign}${fmt(t.amount)}</span></div>`;
     }).join('')}</div>`:'';
-    return`<div class="card-click" style="background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:15px;position:relative;border-left:3px solid ${a.color||'var(--ac)'}${a.locked?';opacity:.85':''}" onclick="openAccountDetail('${a.id}')">
-      <div style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px" onclick="event.stopPropagation()">
-        ${a.archived?`<span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>`:''}
-        <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${icon(a.balanceHidden?'eye-off':'eye',18)}</button>
-        <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'${a.locked?'Desbloquear movimientos':'Bloquear movimientos'}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${a.id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>
+    const _col=/^#[0-9a-fA-F]{6}$/.test(a.color||'')?a.color:'';
+    let _on='#fff';
+    if(_col){const r=parseInt(_col.slice(1,3),16),g_=parseInt(_col.slice(3,5),16),bl=parseInt(_col.slice(5,7),16);if((0.299*r+0.587*g_+0.114*bl)>170)_on='#0c1512'}
+    const _ti={cash:'wallet',debit:'bank',credit:'card'};
+    const _lbl=a.type==='credit'?'Crédito disponible':'Saldo';
+    const _menu=`<button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${icon(a.balanceHidden?'eye-off':'eye',18)}</button>
+        <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'${a.locked?'Desbloquear movimientos':'Bloquear movimientos'}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${a.id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>`;
+    const _neg=!a.balanceHidden&&M(a.balance)<0;
+    const _body=(a.type==='credit'&&!a.locked?`<button class="btn bp sm" style="width:100%" onclick="event.stopPropagation();openBillingPay('${a.id}')">${icon('card',16)} Pagar tarjeta</button>`:'')+extra+recentHtml;
+    return`<div class="acard card-click t-${a.type||'debit'}${a.locked?' is-locked':''}" style="${_col?`--ac-c:${_col};--on-c:${_on}`:''}" onclick="openAccountDetail('${a.id}')">
+      <div class="acard-face">
+        <div class="acard-top"><span class="acard-ic">${icon(_ti[a.type]||'wallet',18)}</span><span class="acard-type">${tl[a.type]||a.type}</span><div class="acard-act" onclick="event.stopPropagation()">${_menu}</div></div>
+        <div class="acard-name">${esc(a.name)}${a.locked?' 🔒':''}</div>
+        <div class="acard-lbl">${_lbl}</div>
+        <div class="acard-bal${_neg?' neg':''}">${accBalanceLabel(a)}</div>
       </div>
-      <div style="font-size:15px;font-weight:500;margin-bottom:4px" class="acc-name">${esc(a.name)}${a.locked?' 🔒':''}</div>
-      <div style="font-family:'DM Mono',monospace;font-size:19px;color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
-      ${a.type==='credit'&&!a.locked?`<button class="btn bp sm" style="margin-top:10px;width:100%" onclick="event.stopPropagation();openBillingPay('${a.id}')">${icon('card',16)} Pagar tarjeta</button>`:''}
-      ${extra}${recentHtml}
+      ${_body.trim()?`<div class="acard-body">${_body}</div>`:''}
     </div>`;
 }
 // NOTA: el botón "Pagar tarjeta" usaba antes una función propia
