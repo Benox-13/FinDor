@@ -741,6 +741,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .skin-prev{height:64px;border-radius:10px;border:1px solid rgba(128,128,128,.25);position:relative;overflow:hidden}
 .skin-prev i{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:4px;opacity:.9}
 .skin-prev u{position:absolute;left:10px;top:10px;width:46%;height:12px;border-radius:3px;opacity:.95;text-decoration:none}
+[data-skin] .ss-clasico{display:none}
 </style>
 </head>
 <body>
@@ -1228,12 +1229,12 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
         <button type="button" class="skin-opt" data-skin-opt="titanio" onclick="setSkin('titanio')"><div class="skin-prev" style="background:#0D0E11"><u style="background:#ECE9E2"></u><i style="background:#D2B878"></i></div><b>Titanio</b><span class="s">Oscuro. Grafito, marfil y acento latón.</span></button>
         <button type="button" class="skin-opt" data-skin-opt="cobalto" onclick="setSkin('cobalto')"><div class="skin-prev" style="background:#EEF0F4"><u style="background:#0B0C0F"></u><i style="background:#2440FF"></i></div><b>Cobalto</b><span class="s">Claro. Tipografía grande y azul cobalto.</span></button>
       </div>
-      <div style="font-size:12px;color:var(--t3);margin-top:10px">Se guarda en este dispositivo. Los estilos nuevos usan sus propios colores, así que el tema y el acento de abajo aplican al Clásico.</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:10px">Se guarda en este dispositivo. Papel moneda, Titanio y Cobalto traen sus propios colores; el tema y el acento solo aplican al Clásico.</div>
     </div>
-    <div class="ss"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
+    <div class="ss ss-clasico"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="moon"></div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" checked onchange="applyTheme()"><span class="sl"></span></label></div>
     </div>
-    <div class="ss"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Color de acento</h3>
+    <div class="ss ss-clasico"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Color de acento</h3>
       <div style="display:flex;gap:10px;padding:4px 0">
         <div class="swatch sel" data-a="green" style="background:#6ee7b7" onclick="setAccent('green',this)"></div>
         <div class="swatch" data-a="blue" style="background:#60a5fa" onclick="setAccent('blue',this)"></div>
@@ -1385,7 +1386,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
       <div id="tx-tp-wrap" style="display:none;margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr2);margin-bottom:8px">
           <input type="checkbox" id="tx-tp" onchange="togTp()">
-          <label for="tx-tp" style="font-size:13px;color:var(--t2);cursor:pointer">🤝 Operación con terceros (dinero que no es mío)</label>
+          <label for="tx-tp" style="font-size:13px;color:var(--t2);cursor:pointer"><span data-ic="users" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Operación con terceros (dinero que no es mío)</label>
         </div>
         <div id="tx-tp-opts" style="display:none">
           <div class="fg"><label class="fl">Operación</label><select class="fc" id="tx-tp-op" onchange="onTpOpChange()"></select></div>
@@ -1680,9 +1681,9 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
       <div class="fg">
         <label class="fl">Tipo de pago</label>
         <div style="display:flex;gap:8px;margin-bottom:12px">
-          <button class="btn bg_ sm" id="bpay-btn-total" style="flex:1;padding:10px;border:2px solid var(--bdr2)" onclick="setBPayType('total')">💳 Pago total</button>
-          <button class="btn bg_ sm" id="bpay-btn-min" style="flex:1;padding:10px;border:2px solid var(--bdr2)" onclick="setBPayType('min')">📋 Pago mínimo</button>
-          <button class="btn bg_ sm" id="bpay-btn-custom" style="flex:1;padding:10px;border:2px solid var(--bdr2)" onclick="setBPayType('custom')">✏️ Otro monto</button>
+          <button class="btn bg_ sm" id="bpay-btn-total" style="flex:1;padding:10px;border:2px solid var(--bdr2)" onclick="setBPayType('total')"><span data-ic="card" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Pago total</button>
+          <button class="btn bg_ sm" id="bpay-btn-min" style="flex:1;padding:10px;border:2px solid var(--bdr2)" onclick="setBPayType('min')"><span data-ic="list" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Pago mínimo</button>
+          <button class="btn bg_ sm" id="bpay-btn-custom" style="flex:1;padding:10px;border:2px solid var(--bdr2)" onclick="setBPayType('custom')"><span data-ic="pencil" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Otro monto</button>
         </div>
       </div>
       <div class="fg">
@@ -1696,8 +1697,8 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
       <div class="fg">
         <label class="fl">Método de pago</label>
         <div style="display:flex;gap:8px;margin-bottom:2px">
-          <button class="btn bg_ sm" id="bpay-method-acc" style="flex:1;padding:9px;border:2px solid var(--ac)" onclick="setBPayMethod('account')">🏦 Desde una cuenta</button>
-          <button class="btn bg_ sm" id="bpay-method-pts" style="flex:1;padding:9px;border:2px solid var(--bdr2)" onclick="setBPayMethod('points')">⭐ Con puntos</button>
+          <button class="btn bg_ sm" id="bpay-method-acc" style="flex:1;padding:9px;border:2px solid var(--ac)" onclick="setBPayMethod('account')"><span data-ic="bank" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Desde una cuenta</button>
+          <button class="btn bg_ sm" id="bpay-method-pts" style="flex:1;padding:9px;border:2px solid var(--bdr2)" onclick="setBPayMethod('points')"><span data-ic="star" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Con puntos</button>
         </div>
       </div>
       <div class="fg" id="bpay-src-g">
@@ -1705,7 +1706,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
         <select class="fc" id="bpay-src"></select>
       </div>
       <div class="fg" id="bpay-pts-note" style="display:none">
-        <div style="font-size:12px;color:var(--t3);background:var(--bg4);border-radius:var(--r2);padding:10px 12px">⭐ No sale dinero de ninguna cuenta tuya — se registra como ingreso en la tarjeta (los puntos son valor nuevo, no dinero que ya tuvieras en otro lado) y baja tu factura pendiente igual que un pago normal.</div>
+        <div style="font-size:12px;color:var(--t3);background:var(--bg4);border-radius:var(--r2);padding:10px 12px"><span data-ic="star" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>No sale dinero de ninguna cuenta tuya — se registra como ingreso en la tarjeta (los puntos son valor nuevo, no dinero que ya tuvieras en otro lado) y baja tu factura pendiente igual que un pago normal.</div>
       </div>
     </div>
     <div class="mfoot">
@@ -2156,7 +2157,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r25'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r26'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3699,6 +3700,9 @@ const ICONS={
   coins:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1 1.7 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.3 0-2.3-.4-2.8-1.2"/><path d="M12 6.5V8"/><path d="M12 16v1.5"/>',
   arrowIn:'<path d="M12 4.5v12"/><path d="m7 11.5 5 5 5-5"/><path d="M5 20h14"/>',
   arrowOut:'<path d="M12 19.5v-12"/><path d="m7 12.5 5-5 5 5"/><path d="M5 4h14"/>',
+  star:'<path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+  pencil:'<path d="M4.5 19.5 5.3 15 16 4.3a1.8 1.8 0 0 1 2.5 0l1.2 1.2a1.8 1.8 0 0 1 0 2.5L9 18.7z"/><path d="m14 6.5 3.5 3.5"/>',
+  list:'<rect x="5" y="4" width="14" height="16.5" rx="2.5"/><path d="M9 4v-.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V4"/><path d="M9 11h6"/><path d="M9 15h4"/>',
   heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'
 };
 function icon_(name,size){return icon(name,size)}
