@@ -882,6 +882,65 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .fin-bn-add{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-top:10px}
 @media (max-width:680px){.fin-bn-add{grid-template-columns:1fr 1fr}.fin-bn-add .btn{grid-column:1/-1}}
 [data-skin=cobalto] .rw{border-color:transparent;box-shadow:var(--sha2)}[data-skin=papel] .rw{box-shadow:var(--sha2)}
+
+/* ============ r30: secciones desplegables en Configuración ============ */
+details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;padding:0 0 9px;border-bottom:1px solid var(--bdr);-webkit-tap-highlight-color:transparent}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary:hover{color:var(--t2)}
+.acc-chev{margin-left:auto;transition:transform .2s;display:inline-flex}
+details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
+.acc-body{padding-top:14px}
+.fin-r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.fin-r span{color:var(--t2)}.fin-r b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;text-align:right}
+.fin-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* ============ r31: Suscripciones y Objetivos con otra composición ============ */
+.sub-share{margin:0 0 16px}
+.sub-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;background:var(--bg4)}
+.sub-bar i{display:block;min-width:3px}
+.sub-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:12px;color:var(--t2)}
+.sub-leg u{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;text-decoration:none}
+.sub-grp{font-size:13px;font-weight:600;color:var(--t2);margin:6px 2px 8px}
+.sub-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin:0 0 16px}
+.sub-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 14px;align-items:center;padding:13px 16px;cursor:pointer;transition:background .1s}
+.sub-row+.sub-row{border-top:1px solid var(--bdr)}
+.sub-row:hover{background:var(--bg3)}.sub-row.is-off{opacity:.65}
+.sub-ic{width:44px;height:44px;border-radius:13px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:22px}
+.sub-main{min-width:0}.sub-n{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub-m{font-size:12px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub-amt{text-align:right;display:flex;flex-direction:column;gap:2px}.sub-amt b{font-family:var(--f-num,'DM Mono',monospace);font-size:16px;font-weight:600;color:var(--exp)}.sub-amt span{font-size:11px;color:var(--t3);white-space:nowrap}
+.sub-act{display:flex;align-items:center;gap:6px}
+@media (max-width:680px){
+  .sub-row{grid-template-columns:auto 1fr auto;padding:13px 14px}
+  .sub-act{grid-column:2/-1;justify-content:flex-end;margin-top:4px}
+  .sub-m{white-space:normal}
+}
+.goal-sum{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r)}
+.goal-sum>div{padding:12px 14px;min-width:0}.goal-sum>div+div{border-left:1px solid var(--bdr)}
+.goal-sum span{display:block;font-size:11px;color:var(--t3);margin-bottom:3px}.goal-sum b{font-family:var(--f-num,'DM Mono',monospace);font-size:15px;font-weight:600;white-space:nowrap}
+.goal-card{display:flex;gap:16px;padding:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);cursor:pointer;transition:border-color .15s}
+.goal-card:hover{border-color:var(--bdr2)}
+.goal-ring{position:relative;width:84px;height:84px;flex-shrink:0}
+.goal-ring svg{width:100%;height:100%;display:block}
+.gr-bg{fill:none;stroke:var(--bg4);stroke-width:7}.gr-fg{fill:none;stroke:var(--ac);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)}
+.goal-card.is-done .gr-fg{stroke:var(--inc)}
+.goal-em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.goal-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.goal-n{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.goal-act{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.goal-v{margin-top:4px}.goal-v b{font-family:var(--f-num,'DM Mono',monospace);font-size:18px;font-weight:600;color:var(--inc)}.goal-v span{font-size:12px;color:var(--t3)}
+.goal-m{font-size:12px;color:var(--t3);margin-top:2px}.goal-pace{font-size:12px;color:var(--t2);margin-top:6px}.goal-pace b{font-family:var(--f-num,'DM Mono',monospace)}
+.goal-btn{margin-top:12px}.goal-btn .btn{width:auto;min-width:120px}
+@media (max-width:420px){.goal-ring{width:70px;height:70px}.goal-em{font-size:24px}}
+[data-skin=cobalto] .sub-card,[data-skin=cobalto] .goal-card,[data-skin=cobalto] .goal-sum{border-color:transparent;box-shadow:var(--sha2)}
+[data-skin=papel] .sub-card,[data-skin=papel] .goal-card,[data-skin=papel] .goal-sum{box-shadow:var(--sha2)}
+
+/* r31: lista de presupuesto en una sola tarjeta */
+.bgt-list{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.bgt-row{padding:14px 16px}.bgt-row+.bgt-row{border-top:1px solid var(--bdr)}
+.bgt-row.is-over{background:rgba(255,95,109,.06)}
+[data-skin=cobalto] .bgt-list{border-color:transparent;box-shadow:var(--sha2)}[data-skin=papel] .bgt-list{box-shadow:var(--sha2)}
 </style>
 </head>
 <body>
@@ -1288,25 +1347,35 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
         </div>
       </div>
     </div>
-    <div class="ss"><h3><span class="h-ic" data-ic="pulse" data-size="15"></span>Mi situación financiera</h3>
-      <div class="si-s" style="margin-bottom:12px">Con estos datos calculo cuántos meses de vida te alcanzan con lo que tienes ahorrado (efectivo y débito).</div>
-      <div class="g2">
-        <div class="fg"><label class="fl">Ingreso mensual neto</label><input class="fc" id="fin-income" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" onchange="saveFin()"></div>
-        <div class="fg"><label class="fl">Objetivo de ahorro (meses de gasto)</label><input class="fc" id="fin-goal" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 6" onchange="saveFin()"></div>
+    <details class="ss acc" id="acc-fin">
+      <summary><span class="h-ic" data-ic="pulse" data-size="15"></span>Mi situación financiera<span class="acc-chev" data-ic="chevDown" data-size="16"></span></summary>
+      <div class="acc-body">
+        <div class="si-s" style="margin-bottom:12px">Con estos datos calculo cuántos meses de vida te alcanzan con lo que tienes ahorrado (efectivo y débito).</div>
+        <div id="fin-view"></div>
+        <div id="fin-edit" style="display:none">
+          <div class="g2">
+            <div class="fg"><label class="fl">Ingreso mensual neto</label><input class="fc" id="fin-income" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="fg"><label class="fl">Objetivo de ahorro (meses de gasto)</label><input class="fc" id="fin-goal" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 6"></div>
+          </div>
+          <div class="fg"><label class="fl">Gasto mensual proyectado (opcional)</label><input class="fc" id="fin-manual" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Lo que planeas gastar al mes" style="max-width:320px"><div class="si-s" id="fin-auto-hint" style="margin-top:6px"></div></div>
+          <div class="fg"><label class="fl">Bonos y aguinaldo (anuales)</label>
+            <div id="fin-bonuses"></div>
+            <div class="fin-bn-add"><input class="fc" id="fin-bn-name" placeholder="Nombre (Aguinaldo)" maxlength="40"><input class="fc" id="fin-bn-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Monto"><select class="fc" id="fin-bn-mo"></select><button type="button" class="btn bg_ sm" onclick="addBonus()">Agregar bono</button></div>
+          </div>
+        </div>
+        <div class="fin-actions"><button type="button" class="btn bg_ sm" id="fin-edit-btn" onclick="finEdit(true)">✎ Editar</button><button type="button" class="btn bg_ sm" id="fin-cancel-btn" style="display:none" onclick="finEdit(false)">Cancelar</button><button type="button" class="btn bp sm" id="fin-save-btn" style="display:none" onclick="saveFin()">Guardar</button></div>
       </div>
-      <div class="fg"><label class="fl">Gasto mensual proyectado (opcional)</label><input class="fc" id="fin-manual" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Lo que planeas gastar al mes" style="max-width:320px" onchange="saveFin()"><div class="si-s" id="fin-auto-hint" style="margin-top:6px"></div></div>
-      <div class="fg"><label class="fl">Bonos y aguinaldo (anuales)</label>
-        <div id="fin-bonuses"></div>
-        <div class="fin-bn-add"><input class="fc" id="fin-bn-name" placeholder="Nombre (Aguinaldo)" maxlength="40"><input class="fc" id="fin-bn-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Monto"><select class="fc" id="fin-bn-mo"></select><button type="button" class="btn bg_ sm" onclick="addBonus()">Agregar</button></div>
-      </div>
-    </div>
+    </details>
     <!-- DATOS section (always visible) -->
-    <div class="ss"><h3><span class="h-ic" data-ic="folder" data-size="15"></span>Datos</h3>
+    <details class="ss acc" id="acc-datos">
+      <summary><span class="h-ic" data-ic="folder" data-size="15"></span>Datos<span class="acc-chev" data-ic="chevDown" data-size="16"></span></summary>
+      <div class="acc-body">
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="upload"></div><div><div class="si-l">Exportar datos</div><div class="si-s">Backup en JSON</div></div></div><button class="btn bg_ sm" onclick="exportData()">Exportar</button></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="download"></div><div><div class="si-l">Importar datos</div><div class="si-s">Restaurar desde backup</div></div></div><label class="btn bg_ sm" style="cursor:pointer">Importar<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="sheet"></div><div><div class="si-l">Importar transacciones desde Excel</div><div class="si-s">Sube un .xlsx/.xls/.csv con tu historial</div></div></div><button class="btn bg_ sm" onclick="openImportM()">Importar Excel</button></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="pulse"></div><div><div class="si-l">Diagnóstico</div><div class="si-s">Último error y estado de sincronización</div></div></div><button class="btn bg_ sm" onclick="openDiag()">Ver</button></div>
-    </div>
+      </div>
+    </details>
     <!-- ZONA DE RIESGO — separada del resto para que una acción
          irreversible nunca quede al mismo nivel visual que exportar/
          importar, siguiendo el mismo principio que usan apps como YNAB. -->
@@ -2317,7 +2386,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r29'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r31'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3860,6 +3929,7 @@ const ICONS={
   pin:'<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>',
   car:'<path d="M5 16.5V13l1.8-5a2 2 0 0 1 1.9-1.3h6.6a2 2 0 0 1 1.9 1.3L19 13v3.5"/><path d="M3.5 13h17"/><path d="M5 16.5v2h2.5v-2"/><path d="M16.5 16.5v2H19v-2"/><path d="M7.5 15.2h.01"/><path d="M16.5 15.2h.01"/>',
   coins:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1 1.7 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.3 0-2.3-.4-2.8-1.2"/><path d="M12 6.5V8"/><path d="M12 16v1.5"/>',
+  chevDown:'<path d="m6 9 6 6 6-6"/>',
   arrowIn:'<path d="M12 4.5v12"/><path d="m7 11.5 5 5 5-5"/><path d="M5 20h14"/>',
   arrowOut:'<path d="M12 19.5v-12"/><path d="m7 12.5 5-5 5 5"/><path d="M5 4h14"/>',
   star:'<path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
@@ -5633,30 +5703,53 @@ function normFin(f){
     bonuses:(Array.isArray(f.bonuses)?f.bonuses:[]).map(b=>({id:String((b&&b.id)||uid()),name:String((b&&b.name)||'Bono').slice(0,40),amount:n(b&&b.amount),month:Math.min(12,Math.max(1,parseInt(b&&b.month)||12))})).filter(b=>b.amount>0)};
 }
 const _MES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let _finDraft=null; // borrador mientras editas; null = solo lectura
+function finEdit(on){
+  _finDraft=on?normFin(S.finProfile):null;
+  if($('fin-income'))$('fin-income').dataset.init='';
+  renderFinCfg();
+}
 function renderFinCfg(){
-  const f=normFin(S.finProfile);
-  if(!$('fin-income'))return;
-  $('fin-income').value=f.income||'';$('fin-goal').value=f.goalMonths||'';$('fin-manual').value=f.manualExpense||'';
-  const mo=$('fin-bn-mo');if(mo&&!mo.options.length)mo.innerHTML=_MES_L.map((m,i)=>`<option value="${i+1}"${i===11?' selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('');
+  if(!$('fin-view'))return;
+  const editing=!!_finDraft,f=editing?_finDraft:normFin(S.finProfile);
+  $('fin-view').style.display=editing?'none':'block';$('fin-edit').style.display=editing?'block':'none';
+  $('fin-edit-btn').style.display=editing?'none':'inline-flex';
+  $('fin-cancel-btn').style.display=editing?'inline-flex':'none';$('fin-save-btn').style.display=editing?'inline-flex':'none';
   const rw=runwayData();
+  if(!editing){
+    const r=(l,v)=>`<div class="fin-r"><span>${l}</span><b>${v}</b></div>`;
+    $('fin-view').innerHTML=r('Ingreso mensual neto',f.income?fmt(f.income):'—')+r('Objetivo de ahorro',f.goalMonths?f.goalMonths+' meses de gasto':'—')+r('Gasto proyectado',f.manualExpense?fmt(f.manualExpense)+'/mes':'—')+r('Gasto real (automático)',rw.real?fmt(rw.real)+'/mes':'Aún sin un mes completo')+
+      `<div class="fin-r"><span>Bonos y aguinaldo</span><b>${f.bonuses.length?f.bonuses.length+' registrado'+(f.bonuses.length===1?'':'s'):'—'}</b></div>`+
+      f.bonuses.map(b=>`<div class="fin-bn"><span>${esc(b.name)} · ${_MES_L[b.month-1]}</span><b>${fmt(b.amount)}</b></div>`).join('');
+    return;
+  }
+  // Modo edición: los campos se llenan solo al entrar (finEdit), para no pisar lo que vas escribiendo al agregar o quitar un bono.
+  if(!$('fin-income').dataset.init){$('fin-income').value=f.income||'';$('fin-goal').value=f.goalMonths||'';$('fin-manual').value=f.manualExpense||'';$('fin-income').dataset.init='1'}
+  const mo=$('fin-bn-mo');if(mo&&!mo.options.length)mo.innerHTML=_MES_L.map((m,i)=>`<option value="${i+1}"${i===11?' selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('');
   $('fin-auto-hint').textContent=rw.real?`Tu gasto real (promedio de ${rw.basis} mes${rw.basis===1?'':'es'} completo${rw.basis===1?'':'s'}): ${fmt(rw.real)}. Se calcula solo; el proyectado lo comparas contra el real.`:'Aún no hay un mes completo con gastos para calcular tu gasto real.';
   $('fin-bonuses').innerHTML=f.bonuses.length?f.bonuses.map(b=>`<div class="fin-bn"><span>${esc(b.name)} · ${_MES_L[b.month-1]}</span><b>${fmt(b.amount)}</b><button type="button" class="btn bg_ ico sm" title="Quitar" onclick="delBonus('${esc(b.id)}')">✕</button></div>`).join(''):'<div class="si-s" style="margin-bottom:8px">Sin bonos registrados.</div>';
 }
+function _finReadInputs(){
+  _finDraft=normFin({..._finDraft,income:$('fin-income').value,goalMonths:$('fin-goal').value,manualExpense:$('fin-manual').value});
+}
 function saveFin(){
-  S.finProfile=normFin({...S.finProfile,income:$('fin-income').value,goalMonths:$('fin-goal').value,manualExpense:$('fin-manual').value});
-  save();pushSettings();renderFinCfg();renderRunway();toast('Guardado');
+  if(!_finDraft)return;
+  _finReadInputs();
+  S.finProfile=_finDraft;_finDraft=null;$('fin-income').dataset.init='';
+  save();pushSettings();renderFinCfg();renderRunway();toast('Situación financiera guardada');
 }
 function addBonus(){
+  if(!_finDraft)return;
   const amt=parseFloat($('fin-bn-amt').value);
   if(!isFinite(amt)||amt<=0){toast('Escribe el monto del bono',false);return}
-  const f=normFin(S.finProfile);
-  f.bonuses.push({id:uid(),name:($('fin-bn-name').value.trim()||'Bono'),amount:amt,month:parseInt($('fin-bn-mo').value)||12});
-  S.finProfile=normFin(f);$('fin-bn-name').value='';$('fin-bn-amt').value='';
-  save();pushSettings();renderFinCfg();renderRunway();toast('Bono agregado');
+  _finReadInputs();
+  _finDraft.bonuses.push({id:uid(),name:($('fin-bn-name').value.trim()||'Bono'),amount:amt,month:parseInt($('fin-bn-mo').value)||12});
+  _finDraft=normFin(_finDraft);$('fin-bn-name').value='';$('fin-bn-amt').value='';
+  renderFinCfg();
 }
 function delBonus(id){
-  const f=normFin(S.finProfile);f.bonuses=f.bonuses.filter(b=>b.id!==id);S.finProfile=f;
-  save();pushSettings();renderFinCfg();renderRunway();toast('Bono quitado');
+  if(!_finDraft)return;
+  _finReadInputs();_finDraft.bonuses=_finDraft.bonuses.filter(b=>b.id!==id);renderFinCfg();
 }
 // Cálculo central. "Ahorrado" = efectivo + débito activos, sin el dinero de terceros que pasa por tus cuentas.
 function runwayData(){
@@ -9504,16 +9597,17 @@ function renderBudget(){
       <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--exp)">${fmt(totalUnlimitedSpend)}</span>
     </div>`:''}
   </div>
-  <div style="display:flex;flex-direction:column;gap:8px">`;
+  <div class="bgt-list">`;
 
-  catStats.forEach(({cat,subs,catSpent,catLimit,rolloverNote,catP,catOver})=>{
+  // Orden por urgencia: primero las excedidas, luego las más gastadas; las categorías sin límite quedan al final.
+  [...catStats].sort((a,b)=>(b.catOver-a.catOver)||((b.catLimit>0)-(a.catLimit>0))||(b.catP-a.catP)||(b.catSpent-a.catSpent)).forEach(({cat,subs,catSpent,catLimit,rolloverNote,catP,catOver})=>{
     const catPct=catP.toFixed(0);
     const catWarn=!catOver&&catP>70;
     const barColor=catOver?'var(--redg)':catP>70?'var(--yelg)':'var(--acg)';
     const statusColor=catOver?'var(--exp)':catP>70?'var(--yel)':'var(--ac)';
     const hasSubs=subs.length>0;
 
-    html+=`<div style="background:var(--bg3);border-radius:14px;padding:14px 16px">
+    html+=`<div class="bgt-row${catOver?' is-over':''}">
       <div style="display:flex;align-items:center;gap:12px">
         <div style="width:38px;height:38px;border-radius:50%;background:${catLimit>0?statusColor+'1f':'var(--bg4)'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${cat.icon}</div>
         <div style="flex:1;min-width:0">
@@ -9717,11 +9811,20 @@ function renderSubs(){
     const menuJson='['+menuParts.join(',')+']';
     // Toda la tarjeta abre el historial al hacer clic — el menú y el
     // botón "Renovar" cortan la propagación.
-    return`<div class="card card-click" style="${status!=='active'?'opacity:.8':''}" onclick="openSubHistory('${s.id}')"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px"><div style="font-size:26px">${esc(s.icon)}</div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div><div style="font-size:15px;font-weight:500;margin-bottom:2px">${esc(s.name)}${kidsBadge}</div><div style="font-size:12px;color:var(--t3);margin-bottom:9px">${fl[s.freq]} · próx: ${fmtDate(s.nextDate)} · desde: ${sinceLbl}</div><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:5px"><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--red)">${fmt(monthlyCost)}<span style="font-size:11px;color:var(--t3);margin-left:2px">/mes</span></div></div><div style="font-size:12px;color:var(--t3);margin-bottom:6px">Anual: <span style="font-family:'DM Mono',monospace;color:var(--t2)">${fmt(annualCost)}</span></div><div style="font-size:12px;color:var(--t3);margin-bottom:11px;display:flex;justify-content:space-between"><span>${hist.length} pago${hist.length!==1?'s':''} registrado${hist.length!==1?'s':''}</span><span style="font-family:'DM Mono',monospace;color:var(--t2)">Total: ${fmt(totalPaid)}</span></div>${status==='active'?`<button class="btn bg_ sm" style="width:100%" onclick="event.stopPropagation();renewSub('${s.id}')">Renovar</button>`:''}</div>`;
+    const dlTxt=dl<0?'Vencido':dl===0?'Hoy':dl===1?'Mañana':'en '+dl+' días';
+    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic">${esc(s.icon)}</span><div class="sub-main"><div class="sub-n">${esc(s.name)}${kidsBadge}</div><div class="sub-m">${fl[s.freq]||''} · ${status==='active'?'cobra '+fmtDate(s.nextDate)+' ('+dlTxt+')':(status==='paused'?'Pausada':'Cancelada')}${hist.length?' · '+hist.length+' pago'+(hist.length!==1?'s':'')+' ('+fmt(totalPaid)+')':''}</div></div><div class="sub-amt"><b>${fmt(monthlyCost)}</b><span>/mes · ${fmt(annualCost)}/año</span></div><div class="sub-act" onclick="event.stopPropagation()">${status==='active'?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">Renovar</button>`:statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
   };
-  let html=activeSubs.length?`<div class="g3">${activeSubs.map(cardHTML).join('')}</div>`:emptyState('↻','Sin suscripciones activas','Reactiva una desde abajo, o agrega una nueva.','+ Nueva suscripción',"openSubM()");
+  // Barra de reparto: qué parte de lo que pagas al mes se lleva cada suscripción
+  const _mc=x=>x.freq==='monthly'?x.cost:x.freq==='annual'?x.cost/12:x.cost*4.33;
+  const _tot=activeSubs.reduce((a,x)=>a+_mc(x),0);
+  const _pal=['var(--p1,#30d693)','var(--p2,#4e9eff)','var(--p3,#a855f7)','var(--p4,#ffb340)','var(--p5,#f472b6)','var(--p6,#22d3ee)'];
+  const _bySize=[...activeSubs].sort((a,b)=>_mc(b)-_mc(a));
+  const shareHTML=_tot>0&&activeSubs.length>1?`<div class="sub-share"><div class="sub-bar">${_bySize.map((x,i)=>`<i style="width:${(_mc(x)/_tot*100).toFixed(2)}%;background:${_pal[Math.min(i,5)]}" title="${esc(x.name)}"></i>`).join('')}</div><div class="sub-leg">${_bySize.slice(0,4).map((x,i)=>`<span><u style="background:${_pal[i]}"></u>${esc(x.name)} ${(_mc(x)/_tot*100).toFixed(0)}%</span>`).join('')}${_bySize.length>4?`<span>+${_bySize.length-4} más</span>`:''}</div></div>`:'';
+  const soon=sorted.filter(x=>daysUntil(x.nextDate)<=7),later=sorted.filter(x=>daysUntil(x.nextDate)>7);
+  const grp=(t,arr)=>arr.length?`<div class="sub-grp">${t}</div><div class="sub-card">${arr.map(cardHTML).join('')}</div>`:'';
+  let html=activeSubs.length?shareHTML+(soon.length&&later.length?grp('Próximos 7 días',soon)+grp('Más adelante',later):`<div class="sub-card">${sorted.map(cardHTML).join('')}</div>`):emptyState('↻','Sin suscripciones activas','Reactiva una desde abajo, o agrega una nueva.','+ Nueva suscripción',"openSubM()");
   if(inactiveSubs.length){
-    html+=`<div class="slbl" style="margin:20px 0 10px;cursor:pointer" onclick="const e=document.getElementById('subs-inactive');e.style.display=e.style.display==='none'?'grid':'none'">⏸ Pausadas / Canceladas (${inactiveSubs.length}) — clic para mostrar/ocultar</div><div id="subs-inactive" class="g3" style="display:none">${inactiveSubs.map(cardHTML).join('')}</div>`;
+    html+=`<div class="slbl" style="margin:20px 0 10px;cursor:pointer" onclick="const e=document.getElementById('subs-inactive');e.style.display=e.style.display==='none'?'block':'none'">⏸ Pausadas / Canceladas (${inactiveSubs.length}) — clic para mostrar/ocultar</div><div id="subs-inactive" class="sub-card" style="display:none">${inactiveSubs.map(cardHTML).join('')}</div>`;
   }
   el.innerHTML=html;
 }
@@ -10038,13 +10141,19 @@ function renderGoals(){
     // decidas tú cuándo darla por cerrada.
     let actionBtn;
     if(g.finalized)actionBtn='';
-    else if(reached)actionBtn=`<button class="btn bp sm" style="width:100%" onclick="event.stopPropagation();finalizeGoal('${g.id}')">✓ Finalizar</button>`;
-    else actionBtn=`<button class="btn bg_ sm" style="width:100%" onclick="event.stopPropagation();openGabM('${g.id}')">+ Abonar</button>`;
+    else if(reached)actionBtn=`<button class="btn bp sm" onclick="event.stopPropagation();finalizeGoal('${g.id}')">✓ Finalizar</button>`;
+    else actionBtn=`<button class="btn bg_ sm" onclick="event.stopPropagation();openGabM('${g.id}')">+ Abonar</button>`;
     // Toda la tarjeta abre el historial de ESTA meta (filtrado por goalId)
     // al hacer clic — el menú y el botón de acción cortan la propagación.
-    return`<div class="card card-click" style="${g.finalized?'border-color:rgba(48,214,147,.3)':''}" onclick="openGoalHistory('${g.id}')"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:26px">${esc(g.icon)}</div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div style="font-size:14px;font-weight:500;margin-bottom:2px">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div style="font-size:11px;color:var(--t3);margin-bottom:10px">${g.due?'Límite: '+fmtDate(g.due):'Sin fecha límite'}</div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-family:'DM Mono',monospace;color:var(--inc)">${fmt(g.saved||0)}</span><span style="font-family:'DM Mono',monospace;color:var(--t2)">${fmt(g.target)}</span></div><div class="pw" style="margin-bottom:6px"><div class="pb" style="width:${p}%;background:${reached?'var(--acg)':'var(--ac)'}"></div></div><div style="font-size:11px;color:var(--t3);margin-bottom:10px">${reached?'¡Meta alcanzada! 🎯':p+'% · faltan '+fmt(rem)}</div>${actionBtn}</div>`;
+    const R=34,C=2*Math.PI*R,off=C*(1-Math.min(100,(g.saved||0)/g.target*100)/100);
+    // Cuánto ahorrar al mes para llegar a la fecha límite (solo si falta dinero y la fecha aún no pasa)
+    let pace='';
+    if(!reached&&!g.finalized&&g.due&&dl!==null&&dl>0){const mths=Math.max(1,Math.ceil(dl/30.4));pace=`<div class="goal-pace">Para llegar a tiempo: <b>${fmt(rem/mths)}</b> al mes</div>`}
+    return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> de ${fmt(g.target)} · ${p}%</span></div><div class="goal-m">${reached?'¡Meta alcanzada! 🎯':'Faltan '+fmt(rem)}${g.due?' · límite '+fmtDate(g.due):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
   };
-  let html=active.length?`<div class="g3">${active.map(cardHTML).join('')}</div>`:emptyState('◎','Sin objetivos activos','Crea una meta nueva o revisa tus objetivos ya finalizados abajo.','+ Nuevo objetivo',"openGoalM()");
+  const _gs=active.reduce((a,g)=>a+(g.saved||0),0),_gt=active.reduce((a,g)=>a+g.target,0);
+  const goalsHead=active.length?`<div class="goal-sum"><div><span>Ahorrado en objetivos</span><b>${fmt(_gs)}</b></div><div><span>Meta total</span><b>${fmt(_gt)}</b></div><div><span>Avance</span><b>${_gt>0?Math.round(_gs/_gt*100):0}%</b></div></div>`:'';
+  let html=active.length?goalsHead+`<div class="g3 goal-grid">${active.map(cardHTML).join('')}</div>`:emptyState('◎','Sin objetivos activos','Crea una meta nueva o revisa tus objetivos ya finalizados abajo.','+ Nuevo objetivo',"openGoalM()");
   if(finalized.length){
     html+=`<div class="slbl" style="margin:20px 0 10px;cursor:pointer" onclick="const e=document.getElementById('goals-done');e.style.display=e.style.display==='none'?'grid':'none'">✓ Finalizadas (${finalized.length}) — clic para mostrar/ocultar</div><div id="goals-done" class="g3" style="display:none">${finalized.map(cardHTML).join('')}</div>`;
   }
