@@ -941,6 +941,133 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .bgt-row{padding:14px 16px}.bgt-row+.bgt-row{border-top:1px solid var(--bdr)}
 .bgt-row.is-over{background:rgba(255,95,109,.06)}
 [data-skin=cobalto] .bgt-list{border-color:transparent;box-shadow:var(--sha2)}[data-skin=papel] .bgt-list{box-shadow:var(--sha2)}
+
+/* ============ r32: Préstamos, Vehículos e Inversiones ============ */
+.debt-card{padding:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);cursor:pointer;transition:border-color .15s}
+.debt-card:hover{border-color:var(--bdr2)}
+.debt-top{display:flex;align-items:center;gap:12px}
+.debt-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;background:rgba(var(--ac-rgb),.14);color:var(--act)}
+.debt-card.t-owed .debt-av{background:rgba(48,214,147,.14);color:var(--inc)}.debt-card.t-iowe .debt-av{background:rgba(255,95,109,.14);color:var(--exp)}
+.debt-main{flex:1;min-width:0}.debt-n{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debt-m{font-size:12px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debt-amt{text-align:right;display:flex;flex-direction:column;gap:2px}.debt-amt b{font-family:var(--f-num,'DM Mono',monospace);font-size:17px;font-weight:600}.debt-amt span{font-size:11px;color:var(--t3);white-space:nowrap}
+.debt-card.t-owed .debt-amt b{color:var(--inc)}.debt-card.t-iowe .debt-amt b{color:var(--exp)}
+.debt-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--t3)}.debt-foot .bdg{margin-left:6px}
+.debt-act{display:flex;align-items:center;gap:6px}
+.debt-card.is-done{border-color:rgba(48,214,147,.3)}
+.asset-card{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);cursor:pointer;position:relative;overflow:hidden;--vc:var(--ac);transition:border-color .15s}
+.asset-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--vc)}
+.asset-card:hover{border-color:var(--bdr2)}
+.asset-top{display:flex;align-items:center;gap:12px;margin-top:4px}
+.asset-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,var(--vc) 18%,transparent);flex-shrink:0}
+.asset-main{flex:1;min-width:0}.asset-n{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset-m{font-size:12px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset-stats{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bdr);border-radius:var(--r2)}
+.asset-stats>div{padding:10px 12px}.asset-stats>div+div{border-left:1px solid var(--bdr)}
+.asset-stats span,.asset-big span{display:block;font-size:11px;color:var(--t3);margin-bottom:2px}
+.asset-stats b,.asset-big b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600}.asset-stats b{font-size:14px}.asset-big b{font-size:26px;letter-spacing:-.5px}
+.asset-tags{display:flex;flex-wrap:wrap;gap:6px}
+.gain-chip{font-family:var(--f-num,'DM Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+.gain-chip.up{background:rgba(48,214,147,.14);color:var(--inc)}.gain-chip.down{background:rgba(255,95,109,.14);color:var(--exp)}
+[data-skin=cobalto] .debt-card,[data-skin=cobalto] .asset-card{border-color:transparent;box-shadow:var(--sha2)}
+[data-skin=papel] .debt-card,[data-skin=papel] .asset-card{box-shadow:var(--sha2)}
+.goal-sum+.g3{margin-top:0}
+
+.sub-amt b small{font-size:11px;font-weight:500;color:var(--t3);margin-left:2px;font-family:var(--f-ui,inherit)}
+
+/* ============ r33: Hijos ============ */
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.ch-grid>.card{margin-bottom:0!important}
+.ch-av{width:46px;height:46px;border-radius:14px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.ch-stats{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bdr);border-radius:var(--r2);margin-top:12px;font-size:11px;color:var(--t3)}
+.ch-stats>div{padding:9px 12px}.ch-stats>div+div{border-left:1px solid var(--bdr)}
+
+/* r33: en el teléfono los formularios suben desde abajo como una hoja */
+@media (max-width:680px){
+  .mo{align-items:flex-end;padding:0}
+  .mo .md{max-width:none;max-height:92dvh;max-height:92vh;border-radius:24px 24px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(60px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .mo.op .md{transform:translateY(0)}
+  .mh{position:relative;padding-top:26px}
+  .mh::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;border-radius:2px;background:var(--bdr2);transform:translateX(-50%)}
+  .mo .mfoot{position:sticky;bottom:0;background:var(--bg2);z-index:2}
+}
+@media (prefers-reduced-motion:reduce){.mo .md{transition:none}}
+/* ============ r34: Configuración rediseñada ============ */
+.cfg-shell{display:block}
+.cfg-nav{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px 16px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cfg-nav::-webkit-scrollbar{display:none}
+.cfg-nav .tab{flex:0 0 auto;scroll-snap-align:center;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--bdr2);background:var(--bg2);color:var(--t2);font-family:var(--f-ui,'Sora',sans-serif);font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none}
+.cfg-nav .tab .t-tx small{display:none}
+.cfg-nav .tab .t-ic{display:inline-flex}
+.cfg-nav .tab.on{background:var(--txt);color:var(--bg);border-color:var(--txt);box-shadow:none}
+.cfg-main{min-width:0}
+@media (min-width:900px){
+  .cfg-shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:34px;align-items:start}
+  .cfg-nav{flex-direction:column;overflow:visible;margin:0;padding:0;gap:2px;position:sticky;top:18px}
+  .cfg-nav .tab{display:flex;justify-content:flex-start;width:100%;border-radius:var(--r2);border:1px solid transparent;background:none;padding:9px 10px;text-align:left;gap:12px}
+  .cfg-nav .tab:hover{background:var(--bg3)}
+  .cfg-nav .tab .t-ic{width:34px;height:34px;border-radius:10px;background:var(--bg3);align-items:center;justify-content:center;flex-shrink:0;color:var(--t2)}
+  .cfg-nav .tab .t-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .cfg-nav .tab .t-tx b{font-size:13.5px;font-weight:600}
+  .cfg-nav .tab .t-tx small{display:block;font-size:11.5px;font-weight:400;color:var(--t3)}
+  .cfg-nav .tab.on{background:var(--bg2);color:var(--txt);border-color:var(--bdr2);box-shadow:var(--sha2)}
+  .cfg-nav .tab.on .t-ic{background:var(--act);color:var(--bg)}
+}
+/* Perfil */
+.pf-hero{position:relative;overflow:hidden;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:22px 20px 18px;margin-bottom:16px;box-shadow:var(--sha2)}
+.pf-hero::before{content:'';position:absolute;inset:0 0 auto 0;height:60px;background:linear-gradient(135deg,rgba(var(--ac-rgb),.22),rgba(var(--ac-rgb),.04));border-bottom:1px solid var(--bdr)}
+.pf-top{position:relative;display:flex;align-items:flex-end;gap:16px;margin:18px 0 16px}
+.pf-av-wrap{position:relative;flex-shrink:0}
+.pf-av{width:84px;height:84px;border-radius:50%;background:var(--acg);display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden;cursor:default;border:3px solid var(--bg2);box-shadow:0 6px 18px rgba(var(--ac-rgb),.28)}
+.pf-av img{display:none;width:100%;height:100%;object-fit:cover}
+.pf-hint{display:none;position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--acg);border:2px solid var(--bg2);align-items:center;justify-content:center;font-size:12px;pointer-events:none;color:#fff}
+.pf-id{min-width:0;padding-bottom:4px}
+.pf-name{font-family:var(--f-disp,var(--f-ui,'Sora',sans-serif));font-weight:var(--w-disp,600);font-size:24px;line-height:1.15;letter-spacing:-.3px;overflow-wrap:anywhere}
+.pf-mail{font-size:12.5px;color:var(--t3);margin-top:3px;overflow-wrap:anywhere}
+.pf-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--bdr);border-radius:var(--r2);background:var(--bg3);margin-bottom:14px}
+.pf-st{padding:11px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-st+.pf-st{border-left:1px solid var(--bdr)}
+.pf-st b{font-family:var(--f-num,'DM Mono',monospace);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-st span{font-size:11.5px;color:var(--t3)}
+.pf-actions{position:relative;display:flex;gap:8px;flex-wrap:wrap}
+/* Listas agrupadas */
+.cfg-main .ss{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:0 16px;margin-bottom:16px;box-shadow:var(--sha2)}
+.cfg-main .ss>h3,.cfg-main details.acc>summary{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--txt);margin:0;padding:15px 0;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
+.cfg-main details.acc>summary{border-bottom-color:transparent}
+.cfg-main details.acc[open]>summary{border-bottom-color:var(--bdr)}
+.cfg-main .ss>h3 .h-ic,.cfg-main details.acc>summary .h-ic{width:30px;height:30px;border-radius:9px;background:var(--bg3);align-items:center;justify-content:center;color:var(--act)}
+.cfg-main details.acc>summary .acc-chev{color:var(--t3)}
+.cfg-main .acc-body{padding:14px 0 16px}
+.cfg-main .ss>.sr{padding:13px 0}
+.cfg-main .ss>.sr:last-child{border-bottom:none}
+.cfg-main .ss>div:not(.sr):not(.skin-grid):last-child{padding-bottom:14px}
+.cfg-main .ss>.btn{margin-bottom:14px}
+.cfg-main>.btn.bp.sm,#cfg-aspecto>.btn.bp.sm{width:100%;justify-content:center;padding:13px;margin-bottom:8px}
+@media (min-width:900px){#cfg-aspecto>.btn.bp.sm{width:auto}}
+#prof-edit-fields .ss{margin-bottom:16px}
+.danger-zone{border:1px solid rgba(255,95,109,.28)!important;background:rgba(255,95,109,.05)!important;margin-bottom:20px}
+.dz-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--red);margin-bottom:10px}
+/* Selector de estilo */
+.skin-grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:14px 0 4px}
+@media (min-width:900px){.skin-grid{grid-template-columns:repeat(4,1fr)}}
+.skin-opt{padding:8px;gap:9px;transition:border-color .15s,box-shadow .15s}
+.skin-opt[aria-pressed=true]{border-color:var(--act);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.2)}
+.skin-opt b{padding:0 4px}
+.skin-opt span.s{padding:0 4px 4px}
+.skin-prev{height:auto;aspect-ratio:16/10;padding:10px 11px 8px;display:flex;flex-direction:column;justify-content:space-between}
+.skin-prev em{font-style:normal;font-size:10px;opacity:.6;letter-spacing:.2px;font-family:var(--f-ui,'Sora',sans-serif)}
+.skin-prev strong{font-size:22px;line-height:1;letter-spacing:-.4px;margin-top:2px}
+.skin-prev svg{width:100%;height:24px;display:block;margin-top:auto}
+.skin-prev i,.skin-prev u{display:none}
+.skin-opt{position:relative}
+.skin-opt[aria-pressed=true]::after{content:'En uso';position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--act);color:var(--bg)}
+/* Categorías en dos columnas con cabecera */
+#cfg-categorias>.ph{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;align-items:center}
+@media (max-width:680px){
+  #cfg-categorias>.ph{flex-wrap:wrap;gap:10px}
+  .pf-name{font-size:22px}
+  .pf-hero{padding:20px 16px 16px}
+}
 </style>
 </head>
 <body>
@@ -1302,35 +1429,38 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 <!-- SETTINGS -->
 <div id="page-settings" class="page">
   <div class="ph"><div><div class="pt">Configuración</div><div class="ps">Tu perfil, apariencia y datos de la app</div></div></div>
-  <div class="tabs" id="cfg-tabs">
-    <button class="tab on" onclick="cfgTab('perfil',this)"><span class="t-ic" data-ic="user" data-size="15"></span>Perfil</button>
-    <button class="tab" onclick="cfgTab('aspecto',this)"><span class="t-ic" data-ic="palette" data-size="15"></span>Aspecto</button>
-    <button class="tab" onclick="cfgTab('dashboard',this)"><span class="t-ic" data-ic="layout" data-size="15"></span>Dashboard</button>
-    <button class="tab" onclick="cfgTab('categorias',this)"><span class="t-ic" data-ic="tag" data-size="15"></span>Categorías</button>
-    <button class="tab" onclick="cfgTab('notif',this)"><span class="t-ic" data-ic="bell" data-size="15"></span>Notificaciones</button>
-    <button class="tab" onclick="cfgTab('historial',this)"><span class="t-ic" data-ic="trend" data-size="15"></span>Historial NW</button>
-  </div>
+  <div class="cfg-shell">
+  <nav class="cfg-nav" id="cfg-tabs" aria-label="Secciones de configuración">
+    <button class="tab on" onclick="cfgTab('perfil',this)"><span class="t-ic" data-ic="user" data-size="18"></span><span class="t-tx"><b>Perfil</b><small>Cuenta y situación</small></span></button>
+    <button class="tab" onclick="cfgTab('aspecto',this)"><span class="t-ic" data-ic="palette" data-size="18"></span><span class="t-tx"><b>Aspecto</b><small>Estilo visual</small></span></button>
+    <button class="tab" onclick="cfgTab('dashboard',this)"><span class="t-ic" data-ic="layout" data-size="18"></span><span class="t-tx"><b>Dashboard</b><small>Widgets y orden</small></span></button>
+    <button class="tab" onclick="cfgTab('categorias',this)"><span class="t-ic" data-ic="tag" data-size="18"></span><span class="t-tx"><b>Categorías</b><small>Ingresos y gastos</small></span></button>
+    <button class="tab" onclick="cfgTab('notif',this)"><span class="t-ic" data-ic="bell" data-size="18"></span><span class="t-tx"><b>Notificaciones</b><small>Alertas</small></span></button>
+    <button class="tab" onclick="cfgTab('historial',this)"><span class="t-ic" data-ic="trend" data-size="18"></span><span class="t-tx"><b>Historial NW</b><small>Patrimonio mensual</small></span></button>
+  </nav>
+  <div class="cfg-main">
   <div id="cfg-perfil">
-    <!-- PERFIL CARD -->
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-        <div style="position:relative;flex-shrink:0">
-          <div id="prof-avatar" style="width:72px;height:72px;border-radius:50%;background:var(--acg);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 14px rgba(var(--ac-rgb),.3);overflow:hidden;cursor:pointer" onclick="if(profileEditMode)$('prof-photo-input').click()">
+    <!-- PERFIL -->
+    <div class="pf-hero">
+      <div class="pf-top">
+        <div class="pf-av-wrap">
+          <div id="prof-avatar" class="pf-av" onclick="if(profileEditMode)$('prof-photo-input').click()">
             <span id="prof-avatar-emoji">👤</span>
-            <img id="prof-avatar-img" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%">
+            <img id="prof-avatar-img" src="" alt="">
           </div>
-          <div id="prof-edit-hint" style="display:none;position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:var(--acg);display:flex;align-items:center;justify-content:center;font-size:11px;pointer-events:none">✎</div>
+          <div id="prof-edit-hint" class="pf-hint">✎</div>
           <input type="file" id="prof-photo-input" accept="image/*" style="display:none" onchange="onProfPhotoChange(event)">
         </div>
-        <div style="flex:1;min-width:140px">
-          <div id="prof-name-display" style="font-size:18px;font-weight:600;margin-bottom:3px">—</div>
-          <div id="prof-email-display" style="font-size:12px;color:var(--t3)">Sin correo</div>
+        <div class="pf-id">
+          <div id="prof-name-display" class="pf-name">—</div>
+          <div id="prof-email-display" class="pf-mail">Sin correo</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn bg_ sm" id="prof-edit-btn" onclick="toggleProfileEdit()">✎ Modificar</button>
-          <button class="btn bp sm" id="prof-save-btn" style="display:none" onclick="saveProfileFull()">Guardar</button>
-          <button class="btn bd sm" onclick="authLogout()">Cerrar sesión</button>
-        </div>
+      </div>
+      <div class="pf-stats" id="pf-stats"></div>
+      <div class="pf-actions">
+        <button class="btn bg_ sm" id="prof-edit-btn" onclick="toggleProfileEdit()">✎ Modificar</button>
+        <button class="btn bp sm" id="prof-save-btn" style="display:none" onclick="saveProfileFull()">Guardar</button>
+        <button class="btn bd sm" onclick="authLogout()">Cerrar sesión</button>
       </div>
     </div>
     <!-- EDICIÓN CAMPOS -->
@@ -1379,8 +1509,8 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
     <!-- ZONA DE RIESGO — separada del resto para que una acción
          irreversible nunca quede al mismo nivel visual que exportar/
          importar, siguiendo el mismo principio que usan apps como YNAB. -->
-    <div class="card" style="border:1px solid rgba(255,95,109,.25);background:rgba(255,95,109,.05);margin-bottom:20px">
-      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px"><span class="h-ic" data-ic="alert" data-size="15"></span>Zona de riesgo</div>
+    <div class="card danger-zone">
+      <div class="dz-t"><span class="h-ic" data-ic="alert" data-size="15"></span>Zona de riesgo</div>
       <div class="sr" style="border:none;padding:0">
         <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="trash"></div><div><div class="si-l" style="color:var(--red)">Borrar todo</div><div class="si-s">Acción irreversible</div></div></div>
         <button class="btn bd sm" onclick="oM('mo-nuke')">Borrar</button>
@@ -1388,68 +1518,13 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
     </div>
   </div>
 
-<!-- DIAGNÓSTICO: últimos errores y estado de sincronización (para revisar en el iPhone) -->
-<!-- REPORTE DE UN HIJO: resumen del mes o del año para copiar, y CSV de sus movimientos -->
-<div class="mo" id="mo-chrep">
-  <div class="md">
-    <div class="mh"><span class="mttl" id="rep-title">Reporte</span><button class="btn bg_ ico sm" onclick="cM('mo-chrep')">✕</button></div>
-    <div class="mbody">
-      <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn bp sm" id="rep-b-month" onclick="setRepMode('month')">Mes</button><button class="btn bg_ sm" id="rep-b-year" onclick="setRepMode('year')">Año</button></div>
-      <div class="fg"><select class="fc" id="rep-period" onchange="renderChildReport()" aria-label="Periodo del reporte"></select></div>
-      <div id="rep-body" style="font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-family:'DM Mono',monospace;background:var(--bg3);border-radius:var(--r);padding:12px 14px"></div>
-    </div>
-    <div class="mfoot"><button class="btn bg_ sm" style="margin-right:auto" onclick="downloadChildReportCSV()">Descargar CSV</button><button class="btn bg_ sm" onclick="cM('mo-chrep')">Cerrar</button><button class="btn bp sm" onclick="copyChildReport()">Copiar reporte</button></div>
-  </div>
-</div>
-
-<div class="mo" id="mo-diag">
-  <div class="md">
-    <div class="mh"><span class="mttl">Diagnóstico</span><button class="btn bg_ ico sm" onclick="cM('mo-diag')">✕</button></div>
-    <div class="mbody"><div id="diag-body" style="font-size:12px;line-height:1.6"></div></div>
-    <div class="mfoot"><button class="btn bg_ sm" style="margin-right:auto" onclick="diagClear()">Limpiar registro</button><button class="btn bg_ sm" onclick="cM('mo-diag')">Cerrar</button><button class="btn bp sm" onclick="diagCopy()">Copiar informe</button></div>
-  </div>
-</div>
-
-<!-- BORRAR TODO — con opción de alcance (antes borraba solo local, y como
-     la nube seguía intacta, un simple refresh traía todo de vuelta) -->
-<div class="mo" id="mo-nuke">
-  <div class="md">
-    <div class="mh"><span class="mttl">¿Qué quieres borrar?</span><button class="btn bg_ ico sm" onclick="cM('mo-nuke')">✕</button></div>
-    <div class="mbody">
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <button class="btn bg_" style="text-align:left;padding:14px" onclick="askNukePassword('local')">
-          <div style="font-weight:500;margin-bottom:3px">Solo este dispositivo</div>
-          <div style="font-size:12px;color:var(--t3);font-weight:400">Borra lo guardado aquí. Tu cuenta en la nube (Supabase) queda intacta — si vuelves a iniciar sesión, tus datos se descargan de nuevo.</div>
-        </button>
-        <button class="btn bd" style="text-align:left;padding:14px" onclick="askNukePassword('everything')">
-          <div style="font-weight:500;margin-bottom:3px;color:var(--red)">Todo, incluida la nube</div>
-          <div style="font-size:12px;color:var(--t3);font-weight:400">Borra este dispositivo Y todos tus datos en Supabase, para siempre. No se puede deshacer.</div>
-        </button>
-      </div>
-    </div>
-    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-nuke')">Cancelar</button></div>
-  </div>
-</div>
-
-<!-- Verificación de contraseña antes de borrar -->
-<div class="mo" id="mo-nuke-pw">
-  <div class="md" style="max-width:380px">
-    <div class="mh"><span class="mttl">Confirma tu contraseña</span><button class="btn bg_ ico sm" onclick="cM('mo-nuke-pw')">✕</button></div>
-    <div class="mbody">
-      <div style="font-size:13px;color:var(--t2);margin-bottom:14px" id="nuke-pw-msg">Por seguridad, escribe tu contraseña para confirmar esta acción irreversible.</div>
-      <div class="fg"><label class="fl">Contraseña</label><input class="fc" type="password" id="nuke-pw-input" placeholder="Tu contraseña" onkeydown="if(event.key==='Enter')confirmNukePassword()"></div>
-      <div id="nuke-pw-error" style="display:none;color:var(--red);font-size:12px;margin-top:4px"></div>
-    </div>
-    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-nuke-pw')">Cancelar</button><button class="btn bd sm" id="nuke-pw-btn" onclick="confirmNukePassword()">Confirmar y borrar</button></div>
-  </div>
-</div>
   <div id="cfg-aspecto" style="display:none">
     <div class="ss"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Estilo</h3>
       <div class="skin-grid" id="skin-grid" role="group" aria-label="Estilo visual">
-        <button type="button" class="skin-opt" data-skin-opt="" onclick="setSkin('')"><div class="skin-prev" style="background:#0a0b10"><u style="background:#f0f1f5"></u><i style="background:#30d693"></i></div><b>Clásico</b><span class="s">El diseño de siempre, oscuro o claro.</span></button>
-        <button type="button" class="skin-opt" data-skin-opt="papel" onclick="setSkin('papel')"><div class="skin-prev" style="background:#E8EEE8"><u style="background:#0F2A2E"></u><i style="background:#0E6B63"></i></div><b>Papel moneda</b><span class="s">Claro. Papel verdoso, tinta y marco de billete.</span></button>
-        <button type="button" class="skin-opt" data-skin-opt="titanio" onclick="setSkin('titanio')"><div class="skin-prev" style="background:#0D0E11"><u style="background:#ECE9E2"></u><i style="background:#D2B878"></i></div><b>Titanio</b><span class="s">Oscuro. Grafito, marfil y acento latón.</span></button>
-        <button type="button" class="skin-opt" data-skin-opt="cobalto" onclick="setSkin('cobalto')"><div class="skin-prev" style="background:#EEF0F4"><u style="background:#0B0C0F"></u><i style="background:#2440FF"></i></div><b>Cobalto</b><span class="s">Claro. Tipografía grande y azul cobalto.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="" onclick="setSkin('')"><div class="skin-prev" style="background:#0a0b10;color:#f0f1f5"><em style="color:#f0f1f5">Saldo</em><strong style="font-family:'DM Mono',monospace;font-weight:500">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#30d693" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Clásico</b><span class="s">El diseño de siempre, oscuro o claro.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="papel" onclick="setSkin('papel')"><div class="skin-prev" style="background:#E8EEE8;color:#0F2A2E"><em style="color:#0F2A2E">Saldo</em><strong style="font-family:'Fraunces',Georgia,serif;font-weight:500">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#0E6B63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Papel moneda</b><span class="s">Claro. Papel verdoso, tinta y marco de billete.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="titanio" onclick="setSkin('titanio')"><div class="skin-prev" style="background:#0D0E11;color:#ECE9E2"><em style="color:#ECE9E2">Saldo</em><strong style="font-family:'Instrument Serif',Georgia,serif;font-weight:400">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#D2B878" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Titanio</b><span class="s">Oscuro. Grafito, marfil y acento latón.</span></button>
+        <button type="button" class="skin-opt" data-skin-opt="cobalto" onclick="setSkin('cobalto')"><div class="skin-prev" style="background:#EEF0F4;color:#0B0C0F"><em style="color:#0B0C0F">Saldo</em><strong style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#2440FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Cobalto</b><span class="s">Claro. Tipografía grande y azul cobalto.</span></button>
       </div>
       <div style="font-size:12px;color:var(--t3);margin-top:10px">Se guarda en este dispositivo. Papel moneda, Titanio y Cobalto traen sus propios colores; el tema y el acento solo aplican al Clásico.</div>
     </div>
@@ -1500,6 +1575,8 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="target"></div><div><div class="si-l">Objetivos completados</div></div></div><label class="sw"><input type="checkbox" id="n-gol" checked onchange="saveNotif()"><span class="sl"></span></label></div>
     </div>
   </div>
+  </div>
+  </div>
 </div>
 
 <!-- VEHICLES -->
@@ -1508,7 +1585,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
     <div><div class="pt pt-i"><span class="h-ic" data-ic="car" data-size="24"></span>Mis Vehículos</div><div class="ps">Control por vehículo y tipo de combustible</div></div>
     <button class="btn bp" onclick="openVehicleM()">+ Agregar vehículo</button>
   </div>
-  <div id="vehicles-list" class="g3" style="margin-bottom:24px"></div>
+  <div id="vehicles-list" style="margin-bottom:24px"></div>
   <div id="vehicle-detail" style="display:none">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
       <div style="display:flex;align-items:center;gap:10px">
@@ -1530,7 +1607,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
     <div><div class="pt pt-i"><span class="h-ic" data-ic="trend" data-size="24"></span>Mis Inversiones</div><div class="ps">Apuestas, cripto y negocios</div></div>
     <button class="btn bp" onclick="openInvestmentM()">+ Agregar inversión</button>
   </div>
-  <div id="investments-list" class="g3" style="margin-bottom:24px"></div>
+  <div id="investments-list" style="margin-bottom:24px"></div>
   <div id="investment-detail" style="display:none">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
       <div style="display:flex;align-items:center;gap:10px">
@@ -1590,6 +1667,62 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-runway');go('settings')">Editar mis datos</button><button class="btn bp sm" onclick="cM('mo-runway')">Cerrar</button></div>
   </div>
 </div>
+<!-- DIAGNÓSTICO: últimos errores y estado de sincronización (para revisar en el iPhone) -->
+<!-- REPORTE DE UN HIJO: resumen del mes o del año para copiar, y CSV de sus movimientos -->
+<div class="mo" id="mo-chrep">
+  <div class="md">
+    <div class="mh"><span class="mttl" id="rep-title">Reporte</span><button class="btn bg_ ico sm" onclick="cM('mo-chrep')">✕</button></div>
+    <div class="mbody">
+      <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn bp sm" id="rep-b-month" onclick="setRepMode('month')">Mes</button><button class="btn bg_ sm" id="rep-b-year" onclick="setRepMode('year')">Año</button></div>
+      <div class="fg"><select class="fc" id="rep-period" onchange="renderChildReport()" aria-label="Periodo del reporte"></select></div>
+      <div id="rep-body" style="font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-family:'DM Mono',monospace;background:var(--bg3);border-radius:var(--r);padding:12px 14px"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" style="margin-right:auto" onclick="downloadChildReportCSV()">Descargar CSV</button><button class="btn bg_ sm" onclick="cM('mo-chrep')">Cerrar</button><button class="btn bp sm" onclick="copyChildReport()">Copiar reporte</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mo-diag">
+  <div class="md">
+    <div class="mh"><span class="mttl">Diagnóstico</span><button class="btn bg_ ico sm" onclick="cM('mo-diag')">✕</button></div>
+    <div class="mbody"><div id="diag-body" style="font-size:12px;line-height:1.6"></div></div>
+    <div class="mfoot"><button class="btn bg_ sm" style="margin-right:auto" onclick="diagClear()">Limpiar registro</button><button class="btn bg_ sm" onclick="cM('mo-diag')">Cerrar</button><button class="btn bp sm" onclick="diagCopy()">Copiar informe</button></div>
+  </div>
+</div>
+
+<!-- BORRAR TODO — con opción de alcance (antes borraba solo local, y como
+     la nube seguía intacta, un simple refresh traía todo de vuelta) -->
+<div class="mo" id="mo-nuke">
+  <div class="md">
+    <div class="mh"><span class="mttl">¿Qué quieres borrar?</span><button class="btn bg_ ico sm" onclick="cM('mo-nuke')">✕</button></div>
+    <div class="mbody">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn bg_" style="text-align:left;padding:14px" onclick="askNukePassword('local')">
+          <div style="font-weight:500;margin-bottom:3px">Solo este dispositivo</div>
+          <div style="font-size:12px;color:var(--t3);font-weight:400">Borra lo guardado aquí. Tu cuenta en la nube (Supabase) queda intacta — si vuelves a iniciar sesión, tus datos se descargan de nuevo.</div>
+        </button>
+        <button class="btn bd" style="text-align:left;padding:14px" onclick="askNukePassword('everything')">
+          <div style="font-weight:500;margin-bottom:3px;color:var(--red)">Todo, incluida la nube</div>
+          <div style="font-size:12px;color:var(--t3);font-weight:400">Borra este dispositivo Y todos tus datos en Supabase, para siempre. No se puede deshacer.</div>
+        </button>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-nuke')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Verificación de contraseña antes de borrar -->
+<div class="mo" id="mo-nuke-pw">
+  <div class="md" style="max-width:380px">
+    <div class="mh"><span class="mttl">Confirma tu contraseña</span><button class="btn bg_ ico sm" onclick="cM('mo-nuke-pw')">✕</button></div>
+    <div class="mbody">
+      <div style="font-size:13px;color:var(--t2);margin-bottom:14px" id="nuke-pw-msg">Por seguridad, escribe tu contraseña para confirmar esta acción irreversible.</div>
+      <div class="fg"><label class="fl">Contraseña</label><input class="fc" type="password" id="nuke-pw-input" placeholder="Tu contraseña" onkeydown="if(event.key==='Enter')confirmNukePassword()"></div>
+      <div id="nuke-pw-error" style="display:none;color:var(--red);font-size:12px;margin-top:4px"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-nuke-pw')">Cancelar</button><button class="btn bd sm" id="nuke-pw-btn" onclick="confirmNukePassword()">Confirmar y borrar</button></div>
+  </div>
+</div>
+
 <div class="mo" id="mo-tx">
   <div class="md">
     <div class="mh"><span class="mttl" id="tx-modal-title">Nueva transacción</span><button class="btn bg_ ico sm" onclick="cM('mo-tx')">✕</button></div>
@@ -2386,7 +2519,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r31'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r34'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7405,11 +7538,11 @@ function childCardHTML(c,period){
   const menuOpen=_childCardMenu===c.id;
   return`<div class="card" role="button" tabindex="0" aria-label="Abrir el perfil de ${esc(c.name)}" style="padding:14px 16px;margin-bottom:10px;cursor:pointer${c.status==='archived'?';opacity:.7':''}" onclick="openChildDetail('${c.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openChildDetail('${c.id}')}">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
-      <div style="min-width:0"><div style="font-weight:600;font-size:15px">${st.icon} ${esc(c.name)}</div><div style="font-size:12px;color:var(--t3);margin-top:2px">${esc(st.label)} · ${esc(childAgeText(c))}</div></div>
+      <div style="min-width:0;display:flex;gap:12px;align-items:center"><span class="ch-av">${st.icon}</span><div style="min-width:0"><div style="font-weight:600;font-size:15px">${esc(c.name)}</div><div style="font-size:12px;color:var(--t3);margin-top:2px">${esc(st.label)} · ${esc(childAgeText(c))}</div></div></div>
       <button class="btn bg_ sm" aria-label="Más opciones de ${esc(c.name)}" aria-expanded="${menuOpen}" onclick="event.stopPropagation();toggleChildCardMenu('${c.id}')">⋯</button>
     </div>
     ${menuOpen?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)" onclick="event.stopPropagation()"><button class="btn bg_ sm" onclick="childCardEdit('${c.id}')">Editar</button><button class="btn bg_ sm" onclick="_childCardMenu=null;toggleChildArchive('${c.id}')">${c.status==='archived'?'Reactivar':'Archivar'}</button>${c.status==='archived'?`<button class="btn bg_ sm" style="color:var(--red)" onclick="deleteChildFlow('${c.id}')">Eliminar</button>`:''}</div>`:''}
-    <div style="display:flex;gap:22px;margin-top:10px;font-size:12px;flex-wrap:wrap;color:var(--t3)">
+    <div class="ch-stats">
       <div>Gasto del mes<br><strong style="color:var(--t1);font-family:'DM Mono',monospace;font-size:14px">${fmt(spent)}</strong></div>
       <div>Presupuesto mensual<br><strong style="color:var(--t1);font-family:'DM Mono',monospace;font-size:14px">${bud?fmt(bud):'—'}</strong></div>
     </div>
@@ -7443,7 +7576,7 @@ function childListHTML(){
   }
   const archBlock=arch.length?`<div class="slbl" role="button" tabindex="0" aria-expanded="${_childArchOpen}" style="cursor:pointer;user-select:none;margin-top:18px" onclick="toggleChildArch()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChildArch()}"><span>Archivados (${arch.length})</span><span style="font-size:13px">${_childArchOpen?'▾':'▸'}</span></div><div style="display:${_childArchOpen?'block':'none'}">${arch.map(c=>childCardHTML(c,period)).join('')}</div>`:'';
   return childPageHead('<div class="ph-actions">'+(active.length?'<button class="btn bp" onclick="openChildExpense(\'\',\'expense\')">+ Registrar gasto</button><button class="btn bg_" onclick="openChildPick(\'\')">Asignar existente</button>':'')+'<button class="btn bg_" onclick="openChildM()">+ Agregar hijo</button></div>')+summary
-    +(active.length?active.map(c=>childCardHTML(c,period)).join(''):'<div class="card" style="padding:18px;text-align:center;font-size:13px;color:var(--t3)">No hay perfiles activos. Los archivados están abajo y puedes reactivarlos.</div>')+archBlock;
+    +(active.length?'<div class="ch-grid">'+active.map(c=>childCardHTML(c,period)).join('')+'</div>':'<div class="card" style="padding:18px;text-align:center;font-size:13px;color:var(--t3)">No hay perfiles activos. Los archivados están abajo y puedes reactivarlos.</div>')+archBlock;
 }
 function toggleChildArch(){_childArchOpen=!_childArchOpen;renderChildren()}
 function openChildDetail(id){_childView=id;_childBudPeriod=td_().slice(0,7);_childTab='resumen';_childMovView='lista';_childMenuOpen=false;_childFiltOpen=false;_childCardMenu=null;_childFilters={from:'',to:'',type:'',sub:'',acc:''};_childLimit=30;renderChildren();window.scrollTo(0,0)}
@@ -9812,7 +9945,7 @@ function renderSubs(){
     // Toda la tarjeta abre el historial al hacer clic — el menú y el
     // botón "Renovar" cortan la propagación.
     const dlTxt=dl<0?'Vencido':dl===0?'Hoy':dl===1?'Mañana':'en '+dl+' días';
-    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic">${esc(s.icon)}</span><div class="sub-main"><div class="sub-n">${esc(s.name)}${kidsBadge}</div><div class="sub-m">${fl[s.freq]||''} · ${status==='active'?'cobra '+fmtDate(s.nextDate)+' ('+dlTxt+')':(status==='paused'?'Pausada':'Cancelada')}${hist.length?' · '+hist.length+' pago'+(hist.length!==1?'s':'')+' ('+fmt(totalPaid)+')':''}</div></div><div class="sub-amt"><b>${fmt(monthlyCost)}</b><span>/mes · ${fmt(annualCost)}/año</span></div><div class="sub-act" onclick="event.stopPropagation()">${status==='active'?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">Renovar</button>`:statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
+    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic">${esc(s.icon)}</span><div class="sub-main"><div class="sub-n">${esc(s.name)}${kidsBadge}</div><div class="sub-m">${fl[s.freq]||''} · ${status==='active'?'cobra '+fmtDate(s.nextDate)+' ('+dlTxt+')':(status==='paused'?'Pausada':'Cancelada')}${hist.length?' · '+hist.length+' pago'+(hist.length!==1?'s':'')+' ('+fmt(totalPaid)+')':''}</div></div><div class="sub-amt"><b>${fmt(monthlyCost)}<small>/mes</small></b><span>${fmt(annualCost)}/año</span></div><div class="sub-act" onclick="event.stopPropagation()">${status==='active'?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">Renovar</button>`:statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
   };
   // Barra de reparto: qué parte de lo que pagas al mes se lleva cada suscripción
   const _mc=x=>x.freq==='monthly'?x.cost:x.freq==='annual'?x.cost/12:x.cost*4.33;
@@ -10035,7 +10168,9 @@ function renderDebts(k){
     // Toda la tarjeta es clicable y abre el historial de ESTE préstamo
     // (filtrado por debtId) — el menú ⋮ y el botón de pago cortan la
     // propagación para no disparar el historial sin querer.
-    return`<div class="card card-click" style="${done?'border-color:rgba(48,214,147,.3)':''}" onclick="openDebtHistory('${k}','${d.id}')"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><div><div style="font-size:15px;font-weight:500">${esc(d.person)}</div><div style="font-size:12px;color:var(--t3)">${esc(d.desc)||''}</div></div><div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Ver historial',icon:'🕘',onClick:()=>openDebtHistory('${k}','${d.id}')},{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${d.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delD('${k}','${d.id}')}])">⋮</button></div></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--t2)">Total: <span style="font-family:'DM Mono',monospace">${fmt(d.amount)}</span></span><span style="color:${k==='owed'?'var(--inc)':'var(--exp)'}">Restante: <span style="font-family:'DM Mono',monospace">${fmt(rem)}</span></span></div><div class="pw" style="margin-bottom:6px"><div class="pb" style="width:${pct}%;background:${done?'var(--acg)':k==='owed'?'var(--inc)':'var(--exp)'}"></div></div><div style="font-size:11px;color:var(--t3);margin-bottom:2px">${pct}% · ${d.due?'Límite: '+fmtDate(d.due):'Sin fecha límite'}</div>${extraLine}${done?'':`<button class="btn bg_ sm" style="width:100%;margin-top:8px" onclick="event.stopPropagation();openDPayM('${k}','${d.id}')">+ Pago</button>`}</div>`;
+    const ini=(String(d.person||'?').trim()[0]||'?').toUpperCase();
+    const menuD=`[{label:'Ver historial',icon:'🕘',onClick:()=>openDebtHistory('${k}','${d.id}')},{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${d.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delD('${k}','${d.id}')}]`;
+    return`<div class="debt-card card-click t-${k}${done?' is-done':''}" onclick="openDebtHistory('${k}','${d.id}')"><div class="debt-top"><span class="debt-av">${esc(ini)}</span><div class="debt-main"><div class="debt-n">${esc(d.person)}</div><div class="debt-m">${esc(d.desc)||(d.due?'':'Sin descripción')}${d.desc&&d.due?' · ':''}${d.due?'límite '+fmtDate(d.due):''}</div></div><div class="debt-amt"><b>${fmt(rem)}</b><span>de ${fmt(d.amount)}</span></div></div><div class="pw" style="margin:12px 0 6px"><div class="pb" style="width:${pct}%;background:${done?'var(--acg)':k==='owed'?'var(--inc)':'var(--exp)'}"></div></div><div class="debt-foot"><span>${pct}% ${k==='owed'?'cobrado':'pagado'} ${statusBadge}</span><div class="debt-act" onclick="event.stopPropagation()">${done?'':`<button type="button" class="btn bg_ sm" onclick="openDPayM('${k}','${d.id}')">+ Pago</button>`}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuD})">⋮</button></div></div>${extraLine}</div>`;
   };
   let html=active.length?`<div class="g2">${active.map(cardHTML).join('')}</div>`:emptyState('⇅','Todo liquidado por aquí','Registra un nuevo préstamo cuando lo necesites.','+ Registrar préstamo',`openDebtM('${k}')`);
   // Liquidadas: plegadas por default, no estorban la vista de lo activo,
@@ -10248,6 +10383,8 @@ function cfgTab(t,el){
   ['perfil','aspecto','dashboard','categorias','notif','historial'].forEach(s=>{$('cfg-'+s).style.display='none'});
   $('cfg-'+t).style.display='block';
   document.querySelectorAll('#cfg-tabs .tab').forEach(b=>b.classList.remove('on'));el.classList.add('on');
+  try{el.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
+  if(t==='aspecto')loadSkinFonts();
   if(t==='categorias')renderCats();
   if(t==='dashboard')renderDashOrderList();
   if(t==='historial')renderNWHistory();
@@ -10308,6 +10445,7 @@ function renderSettings(){
   $('prof-edit-btn').style.display='inline-flex';
   $('prof-save-btn').style.display='none';
   $('prof-edit-hint').style.display='none';
+  renderProfStats();
   $('cfg-dark').checked=!S.settings.theme||S.settings.theme==='dark';
   $('cfg-name').value=S.settings.name||'';$('cfg-cur').value=S.settings.currency||'MXN';
   $('cfg-datefmt').value=S.settings.dateFormat||'dmy';$('cfg-timefmt').value=S.settings.timeFormat||'24h';
@@ -10315,6 +10453,16 @@ function renderSettings(){
   const dw=S.dw;['txs','cats','accs','goals','budget','upcoming','subs','debts'].forEach(k=>{const el=$('w-'+k);if(el)el.checked=!!dw[k]});
   const nt=S.notif||{};['bgt','dbt','sub','gol'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
   document.querySelectorAll('.swatch[data-a]').forEach(s=>{s.classList.toggle('sel',s.dataset.a===(S.settings.accent||'green'))});
+}
+function renderProfStats(){
+  const el=$('pf-stats');if(!el)return;
+  const accs=(S.accounts||[]).filter(a=>!a.archived).length;
+  const txs=S.transactions||[];
+  let first='';txs.forEach(t=>{if(t.date&&(!first||t.date<first))first=t.date});
+  let since='—';
+  if(first){const m=first.match(/^(\d{4})-(\d{2})/);if(m){const d=new Date(+m[1],+m[2]-1,1);since=d.toLocaleDateString('es-MX',{month:'short',year:'numeric'}).replace('.','')}}
+  const cell=(v,l)=>`<div class="pf-st"><b>${esc(String(v))}</b><span>${l}</span></div>`;
+  el.innerHTML=cell(accs,accs===1?'cuenta':'cuentas')+cell(txs.length.toLocaleString('es-MX'),'movimientos')+cell(since,'primer registro');
 }
 // ==================== PROFILE EDIT MODE ====================
 let profileEditMode=false;
@@ -10746,6 +10894,7 @@ function applySkin(k,persist){
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?d.bg:(root.getAttribute('data-theme')==='light'?'#f2f4f8':'#0a0b10'))}catch(e){}
   document.querySelectorAll('[data-skin-opt]').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-skin-opt')===k?'true':'false'));
 }
+function loadSkinFonts(){try{Object.keys(SKINS).forEach(k=>{if(!document.getElementById('skin-fonts-'+k)){const l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts-'+k;l.href='https://fonts.googleapis.com/css2?'+SKINS[k].fonts+'&display=swap';document.head.appendChild(l)}})}catch(e){}}
 function setSkin(k){
   applySkin(k,true);
   // Redibuja la pantalla actual para que las gráficas tomen los colores del estilo.
@@ -10838,29 +10987,19 @@ function renderVehicles(){
     g.innerHTML=emptyState('🚗','Sin vehículos','Agrega tu primer vehículo para llevar el control de gastos, mantenimiento y mensualidades.','+ Nuevo vehículo',"openVehicleM()");
     return;
   }
-  g.innerHTML=vehicles.map(v=>{
+  const _now=new Date();
+  const vstats=vehicles.map(v=>{const recs=v.records||[];return{tot:recs.reduce((a,r)=>a+M(r.cost||0),0),mon:recs.filter(r=>{const d=dateLocal(r.dt);return d.getMonth()===_now.getMonth()&&d.getFullYear()===_now.getFullYear()}).reduce((a,r)=>a+M(r.cost||0),0)}});
+  const vTot=vstats.reduce((a,x)=>a+x.tot,0),vMon=vstats.reduce((a,x)=>a+x.mon,0);
+  g.innerHTML=`<div class="goal-sum"><div><span>Vehículos</span><b>${vehicles.length}</b></div><div><span>Gasto este mes</span><b style="color:var(--exp)">${fmt(vMon)}</b></div><div><span>Gasto total</span><b>${fmt(vTot)}</b></div></div><div class="g3">`+vehicles.map((v,i)=>{
     const ft=V_FUEL_TYPES[v.fuelType]||V_FUEL_TYPES.gasoline;
-    const recs=v.records||[];
-    const totalCost=recs.reduce((a,r)=>a+M(r.cost||0),0);
-    const now=new Date();
-    const monthCost=recs.filter(r=>{const d=dateLocal(r.dt);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).reduce((a,r)=>a+M(r.cost||0),0);
-    return`<div class="card card-click" style="border-left:3px solid ${v.color||'var(--ac)'}" onclick="openVehicleDetail('${v.id}')">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
-        <div style="font-size:32px">${ft.icon}</div>
-        <div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="bdg bdg-n">${ft.label}</span><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVehicleM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVehicle('${v.id}')}])">⋮</button></div>
-      </div>
-      <div style="font-size:16px;font-weight:600;margin-bottom:2px">${esc(v.name)}</div>
-      <div style="font-size:12px;color:var(--t3);margin-bottom:14px">${esc(v.brand)||''} ${esc(v.model)||''} ${esc(v.year)||''}</div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px">
-        <span style="color:var(--t2)">Gasto este mes</span>
-        <span style="font-family:'DM Mono',monospace;color:var(--red)">${fmt(monthCost)}</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:13px">
-        <span style="color:var(--t2)">Gasto total</span>
-        <span style="font-family:'DM Mono',monospace">${fmt(totalCost)}</span>
-      </div>
+    const st=vstats[i];
+    const sub=[v.brand,v.model,v.year].filter(Boolean).map(esc).join(' ');
+    return`<div class="asset-card card-click" style="--vc:${v.color||'var(--ac)'}" onclick="openVehicleDetail('${v.id}')">
+      <div class="asset-top"><span class="asset-ic">${ft.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${sub||'Sin datos del modelo'}${v.plate?' · '+esc(v.plate):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVehicleM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVehicle('${v.id}')}])">⋮</button></div></div>
+      <div class="asset-stats"><div><span>Este mes</span><b style="color:var(--exp)">${fmt(st.mon)}</b></div><div><span>Total</span><b>${fmt(st.tot)}</b></div></div>
+      <div class="asset-tags"><span class="bdg bdg-n">${ft.label}</span>${v.financed?`<span class="bdg bdg-y">Financiado${v.monthlyPayment?' · '+fmt(v.monthlyPayment)+'/mes':''}</span>`:''}</div>
     </div>`;
-  }).join('');
+  }).join('')+'</div>';
 }
 
 function openVehicleDetail(id){currentVehicleId=id;evCurVTab='all';renderVehicles()}
@@ -11101,30 +11240,23 @@ function renderInvestments(){
     g.innerHTML=emptyState('📈','Sin inversiones','Agrega tu primera inversión — apuestas, cripto o negocios — para llevar aportes, ingresos, gastos y el valor actual.','+ Nueva inversión',"openInvestmentM()");
     return;
   }
-  g.innerHTML=investments.map(v=>{
-    const it=INV_TYPES[v.type]||INV_TYPES.negocio;
+  const iRows=investments.map(v=>{
     const recs=v.records||[];
     const aportado=recs.filter(r=>r.type==='aporte').reduce((a,r)=>a+M(r.amount||0),0);
     const retirado=recs.filter(r=>r.type==='retiro').reduce((a,r)=>a+M(r.amount||0),0);
     const valorActual=M(v.currentValue||0);
-    // Ganancia/pérdida: lo que vale hoy + lo que ya sacaste, contra lo que
-    // metiste. Si nunca aportaste nada, el % no aplica (se muestra solo el $).
     const ganancia=valorActual+retirado-aportado;
-    const pctGan=aportado>0?(ganancia/aportado*100):null;
-    return`<div class="card card-click" style="border-left:3px solid ${v.color||'var(--ac)'}" onclick="openInvestmentDetail('${v.id}')">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
-        <div style="font-size:32px">${it.icon}</div>
-        <div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()"><span class="bdg bdg-n">${it.label}</span><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openInvestmentM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delInvestment('${v.id}')}])">⋮</button></div>
-      </div>
-      <div style="font-size:16px;font-weight:600;margin-bottom:2px">${esc(v.name)}</div>
-      <div style="font-size:12px;color:var(--t3);margin-bottom:6px">Valor actual</div>
-      <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;margin-bottom:12px">${fmt(valorActual)}</div>
-      <div style="display:flex;justify-content:space-between;font-size:13px">
-        <span style="color:var(--t2)">Ganancia/pérdida</span>
-        <span style="font-family:'DM Mono',monospace;color:${ganancia>=0?'var(--inc)':'var(--exp)'}">${ganancia>=0?'+':''}${fmt(ganancia)}${pctGan!==null?` (${pctGan>=0?'+':''}${pctGan.toFixed(1)}%)`:''}</span>
-      </div>
+    return{v,aportado,valorActual,ganancia,pctGan:aportado>0?(ganancia/aportado*100):null};
+  });
+  const iVal=iRows.reduce((a,x)=>a+x.valorActual,0),iGan=iRows.reduce((a,x)=>a+x.ganancia,0);
+  g.innerHTML=`<div class="goal-sum"><div><span>Valor total</span><b>${fmt(iVal)}</b></div><div><span>Ganancia / pérdida</span><b style="color:${iGan>=0?'var(--inc)':'var(--exp)'}">${iGan>=0?'+':'−'}${fmt(Math.abs(iGan))}</b></div><div><span>Inversiones</span><b>${iRows.length}</b></div></div><div class="g3">`+iRows.map(({v,valorActual,ganancia,pctGan})=>{
+    const it=INV_TYPES[v.type]||INV_TYPES.negocio;
+    return`<div class="asset-card card-click" style="--vc:${v.color||'var(--ac)'}" onclick="openInvestmentDetail('${v.id}')">
+      <div class="asset-top"><span class="asset-ic">${it.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${it.label}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openInvestmentM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delInvestment('${v.id}')}])">⋮</button></div></div>
+      <div class="asset-big"><span>Valor actual</span><b>${fmt(valorActual)}</b></div>
+      <div class="asset-tags"><span class="gain-chip ${ganancia>=0?'up':'down'}">${ganancia>=0?'▲ +':'▼ −'}${fmt(Math.abs(ganancia))}${pctGan!==null?` · ${pctGan>=0?'+':''}${pctGan.toFixed(1)}%`:''}</span></div>
     </div>`;
-  }).join('');
+  }).join('')+'</div>';
 }
 
 function openInvestmentDetail(id){currentInvestmentId=id;evCurITab='all';_invMonthOffset=0;renderInvestments()}
