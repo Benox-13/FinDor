@@ -494,6 +494,24 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ============ r19: Hijos ============ (solo presentación)
+   Acciones agrupadas bajo el título y cifras de resumen en una sola franja. */
+.ph-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ch-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.ch-strip>div{padding:12px 14px;box-shadow:inset -1px -1px 0 var(--bdr)}
+@media (max-width:680px){
+  .ph-actions{flex-basis:100%}
+  .ph-actions .bp{flex:1 1 100%;justify-content:center}
+  .ph-actions .bg_{flex:1 1 calc(50% - 4px);justify-content:center}
+}
+
+/* ============ r20: íconos del sistema ============ */
+.ic{display:block;flex-shrink:0}
+.ni .ic-wrap{color:var(--t2)}
+.ni.on .ic-wrap,.ni:hover .ic-wrap{color:var(--act)}
+.bn-ic{display:flex;align-items:center;justify-content:center;height:24px}
+.logo-icon{color:#06281c}
 </style>
 </head>
 <body>
@@ -537,19 +555,19 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
      Accesos directos a las secciones de más uso diario + botón central
      de "nueva transacción" + acceso al menú completo con los tres puntos. -->
 <nav id="bottom-nav">
-  <div class="bn-item on" data-page="dashboard" onclick="go('dashboard')"><span class="bn-ic">◈</span><span class="bn-lbl">Inicio</span></div>
-  <div class="bn-item" data-page="transactions" onclick="go('transactions')"><span class="bn-ic">⇄</span><span class="bn-lbl">Movimientos</span></div>
-  <div class="bn-item" data-page="accounts" onclick="go('accounts')"><span class="bn-ic">▣</span><span class="bn-lbl">Cuentas</span></div>
+  <div class="bn-item on" data-page="dashboard" onclick="go('dashboard')"><span class="bn-ic" data-ic="home"></span><span class="bn-lbl">Inicio</span></div>
+  <div class="bn-item" data-page="transactions" onclick="go('transactions')"><span class="bn-ic" data-ic="swap"></span><span class="bn-lbl">Movimientos</span></div>
+  <div class="bn-item" data-page="accounts" onclick="go('accounts')"><span class="bn-ic" data-ic="wallet"></span><span class="bn-lbl">Cuentas</span></div>
   <div class="bn-fab" onclick="openTxM()" aria-label="Nueva transacción">+</div>
-  <div class="bn-item" data-page="budget" onclick="go('budget')"><span class="bn-ic">◧</span><span class="bn-lbl">Presupuesto</span></div>
-  <div class="bn-item" data-page="loans" onclick="go('loans')"><span class="bn-ic">⇅</span><span class="bn-lbl">Préstamos</span></div>
-  <div class="bn-item" onclick="toggleSidebar()"><span class="bn-ic">⋯</span><span class="bn-lbl">Menú</span></div>
+  <div class="bn-item" data-page="budget" onclick="go('budget')"><span class="bn-ic" data-ic="budget"></span><span class="bn-lbl">Presupuesto</span></div>
+  <div class="bn-item" data-page="loans" onclick="go('loans')"><span class="bn-ic" data-ic="loans"></span><span class="bn-lbl">Préstamos</span></div>
+  <div class="bn-item" onclick="toggleSidebar()"><span class="bn-ic" data-ic="menu"></span><span class="bn-lbl">Menú</span></div>
 </nav>
 
 <!-- SIDEBAR -->
 <nav id="sb">
   <div class="logo">
-    <div class="logo-icon">💰</div>
+    <div class="logo-icon" data-ic="wallet" data-size="22"></div>
     <div class="logo-text">Fînance<small>Control total de tu dinero</small></div>
   </div>
   <div style="padding:10px 12px 4px">
@@ -560,19 +578,19 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div id="global-results" style="display:none;position:absolute;z-index:50;background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r);width:200px;max-height:320px;overflow-y:auto;box-shadow:var(--sha);margin-top:2px;font-size:12px"></div>
   </div>
   <div class="ns">Principal</div>
-  <div class="ni" onclick="go('dashboard')"><span class="ic-wrap">◈</span>Dashboard</div>
-  <div class="ni" onclick="go('transactions')"><span class="ic-wrap">⇄</span>Transacciones</div>
-  <div class="ni" onclick="go('accounts')"><span class="ic-wrap">▣</span>Cuentas</div>
+  <div class="ni" onclick="go('dashboard')"><span class="ic-wrap" data-ic="home"></span>Dashboard</div>
+  <div class="ni" onclick="go('transactions')"><span class="ic-wrap" data-ic="swap"></span>Transacciones</div>
+  <div class="ni" onclick="go('accounts')"><span class="ic-wrap" data-ic="wallet"></span>Cuentas</div>
   <div class="ns">Finanzas</div>
-  <div class="ni" onclick="go('analysis')"><span class="ic-wrap">◉</span>Análisis</div>
-  <div class="ni" onclick="go('budget')"><span class="ic-wrap">◧</span>Presupuesto</div>
-  <div class="ni" onclick="go('subscriptions')"><span class="ic-wrap">↻</span>Suscripciones</div>
+  <div class="ni" onclick="go('analysis')"><span class="ic-wrap" data-ic="chart"></span>Análisis</div>
+  <div class="ni" onclick="go('budget')"><span class="ic-wrap" data-ic="budget"></span>Presupuesto</div>
+  <div class="ni" onclick="go('subscriptions')"><span class="ic-wrap" data-ic="repeat"></span>Suscripciones</div>
   <div class="ns">Seguimiento</div>
-  <div class="ni" onclick="go('loans')"><span class="ic-wrap">⇅</span>Préstamos</div>
-  <div class="ni" onclick="go('goals')"><span class="ic-wrap">◎</span>Objetivos</div>
-  <div class="ni" onclick="go('children')"><span class="ic-wrap">👶</span>Hijos</div>
+  <div class="ni" onclick="go('loans')"><span class="ic-wrap" data-ic="loans"></span>Préstamos</div>
+  <div class="ni" onclick="go('goals')"><span class="ic-wrap" data-ic="target"></span>Objetivos</div>
+  <div class="ni" onclick="go('children')"><span class="ic-wrap" data-ic="child"></span>Hijos</div>
   <div class="ns">Sistema</div>
-  <div class="ni" onclick="go('settings')"><span class="ic-wrap">⚙</span>Configuración</div>
+  <div class="ni" onclick="go('settings')"><span class="ic-wrap" data-ic="sliders"></span>Configuración</div>
   <div class="sb-bot">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div style="font-size:11px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.8px">Alertas</div>
@@ -1886,7 +1904,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r18'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r20'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3385,8 +3403,45 @@ const fmt=n=>M(n||0).toLocaleString('es-MX',{style:'currency',currency:S?.settin
 // Insignia de color detrás del ícono de cada tarjeta del Dashboard —
 // mismo recurso que los íconos de categoría con círculo de color de la
 // referencia (Housing/Food/Shopping cada uno con su propio tono).
-function slblBadge(icon,color){
-  return`<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:${color}1f;font-size:12px;flex-shrink:0">${icon}</span>`;
+// ==================== ÍCONOS DEL SISTEMA (r20) ====================
+// Una sola familia de íconos vectoriales (contorno, trazo 1.75, esquinas
+// redondeadas) que toma el color del texto (currentColor): funciona igual en
+// tema claro y oscuro. Reemplaza a los emoji que se usaban como íconos del
+// SISTEMA. Los emoji que ELIGE el usuario (categorías, cuentas, secciones) no
+// se tocan. Son decorativos junto a texto: aria-hidden. Si un botón solo tiene
+// el ícono, el botón lleva su nombre (aria-label).
+const ICONS={
+  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  swap:'<path d="M4 8h14"/><path d="m14.5 4.5 3.5 3.5-3.5 3.5"/><path d="M20 16H6"/><path d="m9.5 12.5-3.5 3.5 3.5 3.5"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16.5 14.5h.01"/>',
+  chart:'<path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-6"/>',
+  budget:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5h-4.9z"/>',
+  repeat:'<path d="M17 3.5 20.5 7 17 10.5"/><path d="M3.5 11V9.5A2.5 2.5 0 0 1 6 7h14.5"/><path d="M7 20.5 3.5 17 7 13.5"/><path d="M20.5 13v1.5A2.5 2.5 0 0 1 18 17H3.5"/>',
+  loans:'<path d="M8 20V5"/><path d="m4.5 8.5 3.5-3.5 3.5 3.5"/><path d="M16 4v15"/><path d="m12.5 15.5 3.5 3.5 3.5-3.5"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  child:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
+  sliders:'<path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/>',
+  menu:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  'eye-off':'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/>',
+  card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+  bank:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8"/><path d="M10 10v8"/><path d="M14 10v8"/><path d="M19 10v8"/><path d="M3 20h18"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'
+};
+function icon(name,size){
+  const p=ICONS[name];if(!p)return '';
+  const z=size||18;
+  return`<svg class="ic" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+}
+// Rellena los íconos del menú, la barra inferior y el logo (marcados con data-ic).
+function hidratarIconos(){
+  try{document.querySelectorAll('[data-ic]:empty').forEach(el=>{el.innerHTML=icon(el.getAttribute('data-ic'),+el.getAttribute('data-size')||18)})}catch(e){}
+}
+const _BADGE_IC={'↻':'repeat','⇅':'loans','🎯':'target','🏦':'bank','💚':'heart','💳':'card','💸':'swap','📅':'calendar','📆':'calendar','📊':'chart'};
+function slblBadge(glifo,color){
+  const ic=_BADGE_IC[glifo]?icon(_BADGE_IC[glifo],14):glifo;
+  return`<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:${color}1f;color:${color};font-size:12px;flex-shrink:0">${ic}</span>`;
 }
 // Mini-gráfica de tendencia (área con degradado + línea) en SVG puro —
 // se usa para vistazos rápidos dentro de tarjetas chicas (ej. el hero de
@@ -6665,8 +6720,8 @@ function childListHTML(){
   if(active.length){
     const spent=M(active.reduce((s,c)=>s+childMonthSpend(c.id,period),0));
     const budgeted=M(active.reduce((s,c)=>s+childBudgetFor(c,'',period),0));
-    const box=(l,v)=>`<div class="card" style="padding:12px 14px"><div style="font-size:11px;color:var(--t3)">${l}</div><div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;margin-top:4px">${v}</div></div>`;
-    summary=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
+    const box=(l,v)=>`<div><div style="font-size:12px;color:var(--t2)">${l}</div><div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;margin-top:4px">${v}</div></div>`;
+    summary=`<div class="ch-strip">
       ${box('Gasto de los hijos este mes',fmt(spent))}
       ${box('Presupuesto asignado',budgeted?fmt(budgeted):'—')}
       ${box('Presupuesto disponible',budgeted?fmt(budgeted-spent):'—')}
@@ -6675,7 +6730,7 @@ function childListHTML(){
     </div>${budgeted?'':'<div style="font-size:11px;color:var(--t3);margin:-6px 0 14px">Define un presupuesto mensual en el perfil de un hijo para ver su ejecución.</div>'}`;
   }
   const archBlock=arch.length?`<div class="slbl" role="button" tabindex="0" aria-expanded="${_childArchOpen}" style="cursor:pointer;user-select:none;margin-top:18px" onclick="toggleChildArch()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChildArch()}"><span>Archivados (${arch.length})</span><span style="font-size:13px">${_childArchOpen?'▾':'▸'}</span></div><div style="display:${_childArchOpen?'block':'none'}">${arch.map(c=>childCardHTML(c,period)).join('')}</div>`:'';
-  return childPageHead((active.length?'<button class="btn bp" onclick="openChildExpense(\'\',\'expense\')">+ Registrar gasto</button> <button class="btn bg_" onclick="openChildPick(\'\')">Asignar existente</button> ':'')+'<button class="btn bg_" onclick="openChildM()">+ Agregar hijo</button>')+summary
+  return childPageHead('<div class="ph-actions">'+(active.length?'<button class="btn bp" onclick="openChildExpense(\'\',\'expense\')">+ Registrar gasto</button><button class="btn bg_" onclick="openChildPick(\'\')">Asignar existente</button>':'')+'<button class="btn bg_" onclick="openChildM()">+ Agregar hijo</button></div>')+summary
     +(active.length?active.map(c=>childCardHTML(c,period)).join(''):'<div class="card" style="padding:18px;text-align:center;font-size:13px;color:var(--t3)">No hay perfiles activos. Los archivados están abajo y puedes reactivarlos.</div>')+archBlock;
 }
 function toggleChildArch(){_childArchOpen=!_childArchOpen;renderChildren()}
@@ -7809,7 +7864,7 @@ function accountSummaryHTML(a){
       </div>
       <div style="display:flex;gap:6px">
         <button class="btn bg_ ico sm" title="${a.locked?'Desbloquear cuenta':'Bloquear cuenta'}" onclick="toggleAccLocked('${a.id}')">${a.locked?'🔒':'🔓'}</button>
-        <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${a.balanceHidden?'🙈':'👁'}</button>
+        <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${icon(a.balanceHidden?'eye-off':'eye',18)}</button>
         <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>
       </div>
     </div>
@@ -7957,12 +8012,12 @@ function accountCardHTML(a){
     return`<div class="card-click" style="background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:15px;position:relative;border-left:3px solid ${a.color||'var(--ac)'}${a.locked?';opacity:.85':''}" onclick="openAccountDetail('${a.id}')">
       <div style="position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px" onclick="event.stopPropagation()">
         ${a.archived?`<span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>`:''}
-        <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${a.balanceHidden?'🙈':'👁'}</button>
+        <button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${icon(a.balanceHidden?'eye-off':'eye',18)}</button>
         <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'${a.locked?'Desbloquear movimientos':'Bloquear movimientos'}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${a.id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>
       </div>
       <div style="font-size:15px;font-weight:500;margin-bottom:4px" class="acc-name">${esc(a.name)}${a.locked?' 🔒':''}</div>
       <div style="font-family:'DM Mono',monospace;font-size:19px;color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
-      ${a.type==='credit'&&!a.locked?`<button class="btn bp sm" style="margin-top:10px;width:100%" onclick="event.stopPropagation();openBillingPay('${a.id}')">💳 Pagar tarjeta</button>`:''}
+      ${a.type==='credit'&&!a.locked?`<button class="btn bp sm" style="margin-top:10px;width:100%" onclick="event.stopPropagation();openBillingPay('${a.id}')">${icon('card',16)} Pagar tarjeta</button>`:''}
       ${extra}${recentHtml}
     </div>`;
 }
@@ -11006,7 +11061,7 @@ function mejorarAccesibilidad(){
   let pend=false;
   const run=()=>{pend=false;mejorarAccesibilidad()};
   const arrancar=()=>{
-    mejorarAccesibilidad();
+    hidratarIconos();mejorarAccesibilidad();
     try{new MutationObserver(()=>{if(!pend){pend=true;setTimeout(run,250)}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
