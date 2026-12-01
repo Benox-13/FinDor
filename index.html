@@ -1143,7 +1143,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
 .ttb{padding:11px 8px;border-radius:12px;font-size:14px}
 .mbody .g2{gap:12px}
 .mbody>.sr{margin:4px 0 16px!important;padding:12px 14px!important;border-radius:14px!important;border:1px solid var(--bdr2)!important;gap:12px}
-.mbody .g2:has(>[style*="display:none"]){grid-template-columns:1fr!important}
+.mbody .g2:has(>[style*="display:none"]),.mbody .g2:has(>[style*="display: none"]){grid-template-columns:1fr!important}
 .mfoot .btn{justify-content:center;text-align:center}
 .fl>.btn{margin:-6px 0 -6px 8px!important;padding:4px 10px!important;min-height:0!important;font-size:12px!important;vertical-align:middle}
 @media (max-width:680px){
@@ -1266,6 +1266,59 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 .pp-prev{background:var(--bg3);border:1px solid var(--bdr);border-radius:14px;padding:10px 13px;margin:0 0 14px;font-size:13px}
 .pp-l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .pp-err{color:var(--exp);font-weight:600}
+
+/* r45: operaciones con terceros */
+.tp-tog{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--bdr2);border-radius:14px;background:var(--bg3);margin-bottom:10px}
+.tp-ti{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--bg4,var(--bg3));color:var(--act,var(--t2));flex:none;border:1px solid var(--bdr)}
+.tp-tx{flex:1;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}
+.tp-tx b{font-size:14.5px;font-weight:650;color:var(--t1,inherit)}
+.tp-tx small{font-size:12px;color:var(--t3);line-height:1.35}
+.tp-opts{border:1px solid var(--bdr);border-radius:16px;padding:14px 14px 4px;background:var(--bg2,transparent)}
+.tp-opts>.fg:last-of-type{margin-bottom:10px}
+.tp-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tp-seg button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;min-height:48px;border-radius:14px;border:1.5px solid var(--bdr2);background:var(--bg3);color:var(--t2);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.tp-seg button b{display:block;font-size:14px;font-weight:650;color:var(--t1,inherit)}
+.tp-seg button small{display:block;font-size:11.5px;color:var(--t3)}
+.tp-seg button[aria-pressed=true]{border-color:var(--act);background:rgba(var(--ac-rgb,110,231,183),.12);box-shadow:0 0 0 3px rgba(var(--ac-rgb,110,231,183),.12)}
+.tp-seg button:disabled{opacity:.55;cursor:default}
+.tp-ar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;flex:none}
+.tp-in{background:rgba(52,211,153,.16);color:var(--inc)}.tp-out{background:rgba(248,113,113,.16);color:var(--exp)}
+.tp-live{border:1px dashed var(--bdr2);border-radius:14px;padding:10px 12px;margin:-4px 0 14px;background:var(--bg3)}
+.tpl-s,.tpo-s{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--t3)}
+.tpl-s b,.tpo-s b{color:var(--t2);font-weight:650}
+.tpl-m{font-size:12.5px;font-weight:600;color:var(--yel);margin-top:6px}
+.tp-note{font-size:11.5px;color:var(--t3);line-height:1.5;margin:2px 0 12px}
+.tpo-bar{height:6px;border-radius:99px;background:var(--bdr);overflow:hidden;margin:8px 0}
+.tpo-bar>div{height:100%;border-radius:99px;background:var(--act,var(--inc))}
+.tpo-head{display:flex;align-items:center;gap:10px;padding:10px 2px 8px;cursor:pointer;user-select:none;flex-wrap:wrap}
+.tpo-ht{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:14px;color:var(--t2)}
+.tpo-ht{flex:1;min-width:0}
+.tpo-sub{flex-basis:100%;margin-top:-6px;padding-left:24px;font-size:12.5px;color:var(--t3)}
+.tpo-held{font-size:12.5px;font-weight:650;color:var(--yel)}
+.tpo-chev{margin-left:auto;display:inline-flex;transition:transform .2s;color:var(--t3)}
+.tpo-chev.open{transform:rotate(180deg)}
+.tpo{border:1px solid var(--bdr);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--bg2,transparent)}
+.tpo.is-p{border-color:rgba(251,191,36,.45)}
+.tpo.is-c{opacity:.82}
+.tpo-h{display:flex;align-items:center;gap:12px}
+.tpo-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg3);border:1px solid var(--bdr);color:var(--t2);flex:none}
+.tpo-n{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.tpo-n b{font-size:15px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpo-chip{font-size:11px;font-weight:650;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.is-p .tpo-chip{color:var(--yel)}.is-c .tpo-chip{color:var(--inc)}
+.tpo-d{text-align:right;display:flex;flex-direction:column}
+.tpo-d b{font-size:17px;font-weight:700;color:var(--yel);font-family:var(--f-num,inherit)}
+.tpo-d small{font-size:11.5px;color:var(--t3)}
+.tpo-legs{margin-top:10px;border-top:1px solid var(--bdr)}
+.tpo-leg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.tpo-leg:last-child{border-bottom:0}
+.tpo-lm{flex:1;min-width:0;display:flex;flex-direction:column}
+.tpo-lm b{font-size:14.5px;font-weight:650;font-family:var(--f-num,inherit)}
+.tpo-lm span{font-size:12px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpo-note{font-size:12px;color:var(--yel);margin:8px 0 0;line-height:1.45}
+.tpo-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tpo-act .btn{min-height:40px}
+@media (max-width:680px){.tp-seg button small{display:none}.tp-seg button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -1944,17 +1997,23 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
       </div>
       <!-- OPERACIÓN CON TERCEROS (solo en Transferencia) -->
       <div id="tx-tp-wrap" style="display:none;margin-bottom:12px">
-        <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr2);margin-bottom:8px">
-          <input type="checkbox" id="tx-tp" onchange="togTp()">
-          <label for="tx-tp" style="font-size:13px;color:var(--t2);cursor:pointer"><span data-ic="users" data-size="16" style="display:inline-flex;vertical-align:-3px;margin-right:6px"></span>Operación con terceros (dinero que no es mío)</label>
+        <div class="tp-tog">
+          <span class="tp-ti"><span data-ic="users" data-size="18"></span></span>
+          <label for="tx-tp" class="tp-tx"><b>Dinero de terceros</b><small>No es mío: pasa por mi cuenta, pero no es ingreso ni gasto</small></label>
+          <label class="sw"><input type="checkbox" id="tx-tp" onchange="togTp()"><span class="sl"></span></label>
         </div>
-        <div id="tx-tp-opts" style="display:none">
+        <div id="tx-tp-opts" class="tp-opts" style="display:none">
           <div class="fg"><label class="fl">Operación</label><select class="fc" id="tx-tp-op" onchange="onTpOpChange()"></select></div>
-          <div class="g2">
-            <div class="fg"><label class="fl">Dirección</label><select class="fc" id="tx-tp-dir"><option value="in">Entrada (me llega dinero)</option><option value="out">Salida (envío / entrego dinero)</option></select></div>
-            <div class="fg"><label class="fl">Tercero</label><input class="fc" type="text" id="tx-tp-name" maxlength="60" placeholder="Ej: Luis"></div>
+          <div id="tp-live" class="tp-live" style="display:none"></div>
+          <div class="fg"><label class="fl">Dirección</label>
+            <div class="tp-seg" id="tp-dir-seg" role="group" aria-label="Dirección del dinero">
+              <button type="button" data-v="in" aria-pressed="true" onclick="setTpDir('in')"><span class="tp-ar tp-in">↙</span><span><b>Entrada</b><small>me llega dinero</small></span></button>
+              <button type="button" data-v="out" aria-pressed="false" onclick="setTpDir('out')"><span class="tp-ar tp-out">↗</span><span><b>Salida</b><small>envío o entrego</small></span></button>
+            </div>
+            <select class="fc" id="tx-tp-dir" style="display:none"><option value="in">Entrada (me llega dinero)</option><option value="out">Salida (envío / entrego dinero)</option></select>
           </div>
-          <div style="font-size:11px;color:var(--t3);line-height:1.5">Actualiza el saldo y el historial de la cuenta, pero NO cuenta como ingreso, gasto, presupuesto, estadística ni patrimonio. Puedes registrar varias entradas y varias salidas (pagos parciales): la operación queda "Completada" sola cuando lo que entró suma exactamente lo que salió.</div>
+          <div class="fg"><label class="fl">Tercero</label><input class="fc" type="text" id="tx-tp-name" maxlength="60" placeholder="Ej: Luis"></div>
+          <div class="tp-note">Mueve el saldo y el historial de la cuenta, pero NO cuenta como ingreso, gasto, presupuesto, estadística ni patrimonio. Puedes registrar varias entradas y varias salidas (pagos parciales): la operación queda "Completada" sola cuando lo que entró suma exactamente lo que salió.</div>
         </div>
       </div>
       <!-- MSI SECTION -->
@@ -2775,7 +2834,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r44'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r45'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6651,6 +6710,7 @@ function prepareTpEdit(tx){
   ensureAccountOption('tx-acc',tx.accountId);
   $('tx-acc').value=tx.accountId||'';
   const g=$('tx-tp-op').closest('.fg');if(g)g.style.display='none';
+  if($('tp-live'))$('tp-live').style.display='none';
   $('tx-tp-dir').value=tx.transferDirection;$('tx-tp-dir').disabled=true;
   $('tx-tp-name').value=tx.thirdPartyName||'';$('tx-tp-name').disabled=false;
 }
@@ -8374,9 +8434,26 @@ function fillTpOpSelect(){
   }).join('');
   if(cur&&open.some(o=>o.ref===cur))sel.value=cur;
 }
+// r45: el selector de dirección sigue siendo el que manda (value/disabled); los botones solo lo reflejan.
+function setTpDir(v){const s=$('tx-tp-dir');if(s&&!s.disabled)s.value=v}
+function tpDirSync(){const s=$('tx-tp-dir');if(!s)return;document.querySelectorAll('#tp-dir-seg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===s.value?'true':'false');b.disabled=!!s.disabled})}
+(function(){const s=$('tx-tp-dir');if(!s)return;
+  const pv=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),pd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'disabled');
+  Object.defineProperty(s,'value',{configurable:true,get(){return pv.get.call(s)},set(v){pv.set.call(s,v);tpDirSync()}});
+  Object.defineProperty(s,'disabled',{configurable:true,get(){return pd.get.call(s)},set(v){pd.set.call(s,v);tpDirSync()}});
+  tpDirSync();})();
+function tpLive(){
+  const el=$('tp-live');if(!el)return;
+  const ref=$('tx-tp-op').value;const op=ref?Store.thirdPartyOps().find(o=>o.ref===ref):null;
+  if(!op){el.style.display='none';el.innerHTML='';return}
+  const pct=op.inTotal>0?Math.min(100,op.outTotal/op.inTotal*100):0,d=op.diff;
+  el.style.display='block';
+  el.innerHTML=`<div class="tpl-s"><span>Entró <b>${fmt(op.inTotal)}</b></span><span>Salió <b>${fmt(op.outTotal)}</b></span></div><div class="tpo-bar"><div style="width:${pct.toFixed(0)}%"></div></div><div class="tpl-m">${d>0?'Falta que salgan '+fmt(d):d<0?'Salió de más '+fmt(-d):'Sin diferencia'}</div>`;
+}
 function onTpOpChange(){
   const ref=$('tx-tp-op').value,nameEl=$('tx-tp-name'),dirEl=$('tx-tp-dir');
   const op=ref?Store.thirdPartyOps().find(o=>o.ref===ref):null;
+  tpLive();
   if(!op){$('tx-tp-op').value='';nameEl.disabled=false;dirEl.disabled=false;return}
   // Al vincular, el nombre queda fijo; la dirección se sugiere según lo que falta (pero se puede cambiar) y el monto con la diferencia pendiente.
   nameEl.value=op.name;nameEl.disabled=true;
@@ -8432,22 +8509,26 @@ function renderTpOps(){
   const held=Store.thirdPartyHeld();
   const accName=id=>{const a=Store.getAccountById(id);return a?esc(a.name):'cuenta eliminada'};
   const legRow=(l)=>{
-    const dir=l.transferDirection==='in'?'in':'out';
-    return`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${dir==='in'?'⬇ Entrada':'⬆ Salida'} <strong style="font-family:'DM Mono',monospace">${fmt(l.amount)}</strong> · ${accName(l.accountId)} · ${fmtDate(l.date)}</span><button class="btn bg_ sm" style="font-size:11px;padding:2px 8px" aria-label="Editar movimiento" onclick="openTxM('${l.id}')">✏️</button></div>`;
+    const isIn=l.transferDirection==='in';
+    return`<div class="tpo-leg"><span class="tp-ar ${isIn?'tp-in':'tp-out'}">${isIn?'↙':'↗'}</span><div class="tpo-lm"><b>${fmt(l.amount)}</b><span>${isIn?'Entrada':'Salida'} · ${accName(l.accountId)} · ${fmtDate(l.date)}</span></div><button class="btn bg_ ico sm" aria-label="Editar movimiento" onclick="openTxM('${l.id}')">✎</button></div>`;
   };
   const card=op=>{
     const isP=op.status==='pending';
     const d=op.diff;
-    const diffLine=(op.legs.length&&d!==0)?`<div style="color:var(--yel);font-size:11px;margin-top:4px">${d>0?`Falta que salgan ${fmt(d)} (mientras tanto sigue siendo de terceros)`:`Salió de más: ${fmt(-d)} (te lo deben)`}</div>`:'';
+    const pct=op.inTotal>0?Math.min(100,op.outTotal/op.inTotal*100):0;
+    const ini=(String(op.name||'?').trim()[0]||'?').toUpperCase();
+    const right=(isP&&op.legs.length&&d!==0)?`<b>${fmt(Math.abs(d))}</b><small>${d>0?'por salir':'salió de más'}</small>`:`<small>${isP?'Sin diferencia':'Saldada'}</small>`;
+    const diffLine=(isP&&op.legs.length&&d!==0)?`<div class="tpo-note">${d>0?`Falta que salgan ${fmt(d)} (mientras tanto sigue siendo de terceros)`:`Salió de más: ${fmt(-d)} (te lo deben)`}</div>`:'';
     const btns=isP
-      ?`<button class="btn bg_ sm" style="font-size:11px;margin-top:8px" onclick="openTpLegM('${op.ref}')">+ Registrar movimiento</button>${(op.inLegs.length&&op.outLegs.length)?` <button class="btn bg_ sm" style="font-size:11px;margin-top:8px" onclick="tpSetStatus('${op.ref}','completed')">Marcar completada</button>`:''}`
-      :`<button class="btn bg_ sm" style="font-size:11px;margin-top:8px" onclick="tpSetStatus('${op.ref}','pending')">Reabrir</button>`;
-    return`<div class="card" style="padding:12px 14px;margin-bottom:8px;border-left:3px solid ${isP?'var(--yel)':'var(--inc)'};${isP?'':'opacity:.8'}">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><strong>${esc(op.name)}</strong> <span style="font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid ${isP?'var(--yel)':'var(--inc)'};color:${isP?'var(--yel)':'var(--inc)'}">${isP?'Pendiente':'Completada'}</span></div></div>
-      <div style="font-size:11px;color:var(--t3);margin-top:4px">Entró <strong style="color:var(--t2)">${fmt(op.inTotal)}</strong> · Salió <strong style="color:var(--t2)">${fmt(op.outTotal)}</strong></div>
-      <div style="font-size:12px;margin-top:6px;line-height:1.9">${op.legs.map(legRow).join('')}</div>${diffLine}${btns}</div>`;
+      ?`<button class="btn bp sm" onclick="openTpLegM('${op.ref}')">+ Registrar movimiento</button>${(op.inLegs.length&&op.outLegs.length)?`<button class="btn bg_ sm" onclick="tpSetStatus('${op.ref}','completed')">Marcar completada</button>`:''}`
+      :`<button class="btn bg_ sm" onclick="tpSetStatus('${op.ref}','pending')">Reabrir</button>`;
+    return`<div class="tpo ${isP?'is-p':'is-c'}">
+      <div class="tpo-h"><span class="tpo-av">${esc(ini)}</span><div class="tpo-n"><b>${esc(op.name)}</b><span class="tpo-chip">${isP?'Pendiente':'Completada'}</span></div><div class="tpo-d">${right}</div></div>
+      <div class="tpo-bar"><div style="width:${pct.toFixed(0)}%"></div></div>
+      <div class="tpo-s"><span>Entró <b>${fmt(op.inTotal)}</b></span><span>Salió <b>${fmt(op.outTotal)}</b></span></div>
+      <div class="tpo-legs">${op.legs.map(legRow).join('')}</div>${diffLine}<div class="tpo-act">${btns}</div></div>`;
   };
-  const head=`<div class="slbl" role="button" tabindex="0" aria-expanded="${_tpOpen}" style="cursor:pointer;user-select:none" onclick="toggleTpCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTpCard()}"><span>🤝 Operaciones con terceros (${pend.length} pendiente${pend.length===1?'':'s'})</span>${held!==0?`<span style="color:var(--yel)">· ${held>0?'Retenido':'Te deben'} ${fmt(Math.abs(held))}</span>`:''}<span style="font-size:13px">${_tpOpen?'▾':'▸'}</span></div>`;
+  const head=`<div class="tpo-head" role="button" tabindex="0" aria-expanded="${_tpOpen}" onclick="toggleTpCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTpCard()}"><span class="tpo-ht">${icon('users',16)} Operaciones con terceros</span><span class="tpo-chev ${_tpOpen?'open':''}">${icon('chevDown',16)}</span><span class="tpo-sub">${pend.length} pendiente${pend.length===1?'':'s'}${held!==0?` · <b class="tpo-held">${held>0?'Retenido':'Te deben'} ${fmt(Math.abs(held))}</b>`:''}</span></div>`;
   const body=`<div style="display:${_tpOpen?'block':'none'};margin-bottom:12px">${pend.map(card).join('')}${done.slice(0,10).map(card).join('')}${done.length>10?`<div style="font-size:11px;color:var(--t3);text-align:center">y ${done.length-10} completada${done.length-10===1?'':'s'} más (están en el historial)</div>`:''}</div>`;
   el.innerHTML=head+body;
 }
