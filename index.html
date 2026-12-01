@@ -1560,6 +1560,43 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   .bx-altc .bx-acts .btn{flex:1;min-height:44px;justify-content:center}
   .bx-cd summary{padding:12px 0}
 }
+
+/* r52: facturas por mes */
+.bc-hist{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--bdr);background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.bc-hist span{font-weight:650;font-size:13.5px}
+.bc-hist small{flex:1;color:var(--t3);font-size:12px}
+.bc-hist i{font-style:normal;color:var(--t3);font-size:18px}
+.bc-hist:hover{background:var(--bg3)}
+.bc-hist-l{display:block;margin-top:8px;padding:6px 0 0;border:0;border-top:1px dashed rgba(255,179,64,.3);width:100%;background:none;color:var(--yel);font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer}
+.ts-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ts-top div{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r2);padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--t3);min-width:0}
+.ts-top b{font-family:var(--f-num);font-size:15px;color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-top b.neg{color:var(--exp)}
+.ts-open{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px dashed var(--bdr2);border-radius:var(--r2);font-size:12.5px;color:var(--t2);margin-bottom:12px}
+.ts-open b{font-family:var(--f-num);font-weight:600;color:var(--txt)}
+.ts-open small{color:var(--t3);font-size:11.5px}
+.ts-it{border:1px solid var(--bdr);border-radius:var(--r);background:var(--bg2);margin-bottom:10px;--sc:var(--t3)}
+.ts-ok{--sc:var(--inc)}.ts-part,.ts-due{--sc:var(--yel)}.ts-over{--sc:var(--exp)}
+.ts-it summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;flex-direction:column;gap:9px}
+.ts-it summary::-webkit-details-marker{display:none}
+.ts-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ts-h span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ts-h b{font-size:14px;font-weight:650;color:var(--txt)}
+.ts-h small{font-size:11.5px;color:var(--t3)}
+.ts-h em{font-style:normal;font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--sc)}
+.ts-n{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ts-n div{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:var(--t3)}
+.ts-n b{font-family:var(--f-num);font-size:17px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.ts-bar{height:6px;border-radius:999px;background:var(--bg4);overflow:hidden}
+.ts-bar i{display:block;height:100%;border-radius:999px;background:var(--sc)}
+.ts-note{font-size:12px;color:var(--t2)}
+.ts-note b{font-family:var(--f-num);font-weight:600;color:var(--txt)}
+.ts-d{padding:0 14px 12px;display:flex;flex-direction:column;font-size:12.5px}
+.ts-d div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--bdr);color:var(--t2)}
+.ts-d b{font-family:var(--f-num);font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.ts-d .t span{font-weight:650;color:var(--txt)}
+.ts-d small{color:var(--t3);font-size:11.5px;margin-top:4px}
+@media (max-width:680px){.ts-top b{font-size:14px}.bc-hist{min-height:48px}.bc-hist small{display:none}.bc-hist span{flex:1}.bc-hist-l{min-height:36px}}
 </style>
 </head>
 <body>
@@ -2630,6 +2667,14 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 </div>
 
 <!-- GOAL -->
+<!-- r52: facturas por mes de una tarjeta -->
+<div class="mo" id="mo-tdcst">
+  <div class="md" style="max-width:560px">
+    <div class="mh"><span class="mttl" id="ts-ttl">Facturas</span><button class="btn bg_ ico sm" onclick="cM('mo-tdcst')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody" id="ts-body"></div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-tdcst')">Cerrar</button><button class="btn bp sm" onclick="const i=_tsAcc;cM('mo-tdcst');openBillingPay(i)">💳 Pagar</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-goal">
   <div class="md">
     <div class="mh"><span class="mttl" id="goal-ttl">Objetivo</span><button class="btn bg_ ico sm" onclick="cM('mo-goal')">✕</button></div>
@@ -3094,7 +3139,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r51'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r52'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6290,6 +6335,7 @@ function billingCardHTML(a){
       </div>
     </div>
     ${msiPending>0?`<div style="border-top:1px solid var(--bdr);padding:11px 16px;font-size:11px;line-height:1.55;color:var(--t3)">ⓘ <strong style="color:var(--t2)">Compras a MSI por facturar: ${fmt(msiPending)}.</strong> Ese monto ya se descontó de tu <em>Disponible</em> el día de cada compra, pero <em>Gastado</em> y <em>Factura pendiente</em> solo incluyen cada mensualidad cuando su periodo cierra con el corte. Por eso estos números no suman igual: es lo esperado, no un error.</div>`:''}
+    ${a.cutDay?`<button type="button" class="bc-hist" onclick="openTdcStatements('${a.id}')"><span>🧾 Facturas por mes</span><small>Facturado y pagado de cada corte</small><i>›</i></button>`:''}
     <!-- Recent transactions for this card -->
     <div style="border-top:1px solid var(--bdr);padding:12px 16px">
       <div class="bc-l" style="margin-bottom:6px">Últimos movimientos</div>
@@ -6316,6 +6362,103 @@ function renderBilling(){
 }
 
 let _bpayType='total';
+
+// ==================== r52: ESTADOS DE CUENTA (historial de facturas por tarjeta) ====================
+// Reconstruye cada factura como la arma el banco: saldo anterior − pagos del
+// periodo + cargos del periodo (gastos, disposiciones y la mensualidad de cada
+// MSI) = saldo al corte. Lo "pagado" de una factura son los pagos hechos entre
+// ese corte y el siguiente; lo que no se pagó pasa a la factura siguiente.
+// Los adelantos a MSI no cuentan como pago de factura (ya acortan el MSI).
+// La cadena se ajusta para que la última factura coincida con «Factura
+// pendiente» (tdcInvoice); si la tarjeta ya tenía deuda antes de tus
+// registros, aparece como "Saldo inicial" en la factura más vieja.
+function _tdcIsPay(t,id){return((t.type==='transfer'&&((t.accountId===id&&t.transferDirection==='in')||t.accountId2===id))||(t.type==='income'&&t.accountId===id))&&!/Adelanto de pago a meses sin intereses/.test(t.notes||'')}
+function _tdcKeyStart(k,cd){return cutDateOf(Math.floor(k/12),k%12,cd)}
+function _tdcDueAfter(cut,payDay){if(!payDay)return null;let d=cutDateOf(cut.getFullYear(),cut.getMonth(),payDay);if(d<=cut)d=cutDateOf(cut.getFullYear(),cut.getMonth()+1,payDay);return d}
+function tdcStatements(a){
+  if(!a||!a.cutDay)return null;
+  const cd=a.cutDay,now=new Date(),todayStr=ymdLocal(now);
+  const txs=S.transactions.filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id));
+  const kNow=periodKeyForDate(todayStr,cd);
+  if(!txs.length)return{list:[],open:{charges:0,payments:0},kNow};
+  const kFirst=Math.min(kNow,...txs.map(t=>periodKeyForDate(t.date,cd)));
+  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0}))[f]+=v};
+  txs.forEach(t=>{
+    const k=periodKeyForDate(t.date,cd);
+    if(isTdcCharge(t,a.id)&&!t.msi){bump(k,'charges',M(t.amount));bump(k,'n',1)}
+    else if(_tdcIsPay(t,a.id))bump(k,'payments',M(t.amount));
+    else if(t.type==='transfer'&&t.transferDirection==='in'&&t.accountId===a.id)bump(k,'adv',M(t.amount));
+    if(t.msi&&t.type==='expense'&&t.accountId===a.id){
+      const k0=periodKeyForDate(t.date,cd);
+      for(let j=k0;j<kNow&&j<k0+(t.msi.months||0);j++){const v=msiPeriodAmount(t,ymdLocal(_tdcKeyStart(j,cd)),cd);if(v>0){bump(j,'msi',v)}}
+      bump(k0,'n',1);
+    }
+  });
+  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0};
+  // cadena desde 0
+  const list=[];let Sv=0;
+  for(let k=kFirst;k<kNow;k++){
+    const x=g(k);const prev=Sv;Sv=M(prev-x.payments+x.charges+x.msi);
+    list.push({k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,amount:Sv});
+  }
+  const open=g(kNow);
+  // ajuste para cuadrar con la factura pendiente actual (deuda previa a tus registros)
+  const inv=tdcInvoice(a,now);
+  const chainPending=(list.length?list[list.length-1].amount:0)-open.payments;
+  const X=list.length?M((inv?inv.rawPending:chainPending)-chainPending):0;
+  if(Math.abs(X)>0.5)list.forEach((s,i)=>{s.amount=M(s.amount+X);s.prev=M(s.prev+X);if(i===0){s.opening=X;s.prev=M(s.prev-X)}});
+  // pagado hacia cada factura = pagos entre su corte y el siguiente
+  list.forEach((s,i)=>{
+    const next=i+1<list.length?list[i+1]:null;
+    s.paidAfter=next?next.payments:open.payments;
+    s.pending=Math.max(0,M(s.amount-s.paidAfter));
+    s.due=_tdcDueAfter(s.cut,a.payDay);
+    s.latest=!next;
+  });
+  return{list:list.reverse(),open:{charges:open.charges,payments:open.payments,start:_tdcKeyStart(kNow,cd)},inv,kNow};
+}
+let _tsAcc=null;
+function openTdcStatements(id){_tsAcc=id;renderTdcStatements();oM('mo-tdcst')}
+function renderTdcStatements(){
+  const a=S.accounts.find(x=>x.id===_tsAcc);if(!a){cM('mo-tdcst');return}
+  $('ts-ttl').textContent=a.name+' · Facturas';
+  const R=tdcStatements(a);const body=$('ts-body');
+  if(!R){body.innerHTML='<p class="bx-muted">Configura el día de corte de esta tarjeta en Cuentas para ver sus facturas.</p>';return}
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const fd=d=>d?fmtDate(ymdLocal(d)):'—';
+  const pend=R.inv?R.inv.pending:0;
+  const yrAgo=new Date(t0.getFullYear()-1,t0.getMonth(),t0.getDate());
+  const last12=R.list.filter(s=>s.cut>yrAgo);
+  const fact12=last12.reduce((x,s)=>x+s.charges+s.msi,0),paid12=last12.reduce((x,s)=>x+s.paidAfter,0);
+  let h=`<div class="ts-top"><div>Por pagar hoy<b class="${pend>0.004?'neg':''}">${fmt(pend)}</b></div><div>Facturado 12 meses<b>${_f0(fact12)}</b></div><div>Pagado 12 meses<b>${_f0(paid12)}</b></div></div>`;
+  h+=`<div class="ts-open"><span>Periodo actual · desde ${fd(R.open.start)}</span><span>Cargos <b>${fmt(R.open.charges)}</b> · Pagos <b>${fmt(R.open.payments)}</b></span><small>Se factura en el próximo corte${R.inv?' ('+fd(R.inv.nextCut)+')':''}. Las mensualidades MSI se suman al cortar.</small></div>`;
+  if(!R.list.length){h+='<p class="bx-muted" style="margin-top:14px">Todavía no hay facturas cerradas: la primera aparece después del próximo corte.</p>';body.innerHTML=h;return}
+  h+=R.list.slice(0,24).map(s=>{
+    let st,cls;
+    if(s.amount<=0.004){st='Sin saldo';cls='none'}
+    else if(s.pending<=0.004){st='Pagada';cls='ok'}
+    else if(!s.latest){st=s.paidAfter>0.004?'Parcial':'Sin pagar';cls='part'}
+    else if(s.due&&t0>s.due){st='Vencida';cls='over'}
+    else{st=s.paidAfter>0.004?'Parcial':'Por pagar';cls=s.paidAfter>0.004?'part':'due'}
+    const pf=s.amount>0?Math.min(100,s.paidAfter/s.amount*100):0;
+    const note=s.pending>0.004?(s.latest?`Falta <b>${fmt(s.pending)}</b>${s.due?' · vence '+fd(s.due):''}`:`<b>${fmt(s.pending)}</b> pasaron a la factura siguiente`):(s.amount>0.004?'Pagada completa':'No hubo nada que pagar');
+    return`<details class="ts-it ts-${cls}"${s.latest?' open':''}><summary>
+      <div class="ts-h"><span><b>Corte ${fd(s.cut)}</b><small>${s.due?'Vence '+fd(s.due):'Periodo '+fd(s.start)+' → '+fd(new Date(s.cut.getTime()-864e5))}</small></span><em>${st}</em></div>
+      <div class="ts-n"><div>Facturado<b>${fmt(s.amount)}</b></div><div>Pagado<b>${fmt(s.paidAfter)}</b></div></div>
+      <div class="ts-bar"><i style="width:${pf.toFixed(1)}%"></i></div><div class="ts-note">${note}</div></summary>
+      <div class="ts-d">
+        ${s.opening?`<div><span>Saldo inicial (antes de tus registros)</span><b>${fmt(s.opening)}</b></div>`:''}
+        <div><span>Saldo anterior</span><b>${fmt(s.prev)}</b></div>
+        <div><span>Pagos del periodo</span><b>−${fmt(s.payments)}</b></div>
+        <div><span>Compras y disposiciones</span><b>+${fmt(s.charges)}</b></div>
+        ${s.msi>0?`<div><span>Mensualidades MSI</span><b>+${fmt(s.msi)}</b></div>`:''}
+        <div class="t"><span>Saldo al corte</span><b>${fmt(s.amount)}</b></div>
+        <small>Periodo ${fd(s.start)} → ${fd(new Date(s.cut.getTime()-864e5))}</small>
+      </div></details>`;
+  }).join('');
+  if(R.list.length>24)h+=`<p class="bx-muted" style="margin-top:8px">Se muestran las últimas 24 facturas.</p>`;
+  body.innerHTML=h;
+}
 function openBillingPay(accId,prefillAmt=null){
   const a=S.accounts.find(x=>x.id===accId);if(!a)return;
   if(a.locked){toast('Esta cuenta está bloqueada — no se pueden registrar movimientos en ella.',false);return}
@@ -9549,7 +9692,7 @@ function accountCardHTML(a){
         const daysLeft=Math.round((inv.payDate-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
         if(invoicePending>0.004||daysLeft>=0){
           const late=daysLeft<0;
-          invoiceHtml=`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(255,179,64,0.08),rgba(255,179,64,0.04));border:1px solid rgba(255,179,64,0.2);border-radius:var(--r2)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;color:var(--yel);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">📄 Factura pendiente</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--yel)">${a.balanceHidden?'••••••':fmt(invoicePending)}</div></div><div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Pago límite</div><div style="font-size:13px;color:var(--txt);font-weight:500">${fmtDate(ymdLocal(inv.payDate))}</div><div style="font-size:11px;color:${late||daysLeft<=3?'var(--red)':'var(--t3)'}">${late?'Vencida hace '+(-daysLeft)+'d':daysLeft===0?'Hoy':daysLeft+'d restantes'}</div></div></div></div>`;
+          invoiceHtml=`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(255,179,64,0.08),rgba(255,179,64,0.04));border:1px solid rgba(255,179,64,0.2);border-radius:var(--r2)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;color:var(--yel);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">📄 Factura pendiente</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--yel)">${a.balanceHidden?'••••••':fmt(invoicePending)}</div></div><div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Pago límite</div><div style="font-size:13px;color:var(--txt);font-weight:500">${fmtDate(ymdLocal(inv.payDate))}</div><div style="font-size:11px;color:${late||daysLeft<=3?'var(--red)':'var(--t3)'}">${late?'Vencida hace '+(-daysLeft)+'d':daysLeft===0?'Hoy':daysLeft+'d restantes'}</div></div></div><button type="button" class="bc-hist-l" onclick="event.stopPropagation();openTdcStatements('${a.id}')">Ver facturas anteriores ›</button></div>`;
         }
       }
       extra=`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-bottom:3px"><span>Usado: ${a.balanceHidden?'••••••':fmt(used)}</span><span>Límite: ${a.balanceHidden?'••••••':fmt(a.limit)}</span></div><div class="pw"><div class="pb" style="width:${p}%;background:${p>80?'var(--redg)':p>50?'var(--yelg)':'var(--acg)'}"></div></div></div>${datesHtml}${periodHtml}${invoiceHtml}`;
@@ -9675,20 +9818,21 @@ function tdcInvoice(a,now){
   // ahí se usa el cálculo anterior.
   const cutStr=ymdLocal(lastCut);
   const noDebtInfo=!(M(a.limit||0)>0)&&M(a.balance||0)>0;
-  let pending;
-  if(noDebtInfo)pending=Math.max(0,M(spend-paid));
+  let pending,rawPending;
+  if(noDebtInfo){rawPending=M(spend-paid);pending=Math.max(0,rawPending)}
   else{
     const debt=creditCardDebt(a);
     const openCharges=S.transactions.filter(t=>isTdcCharge(t,a.id)&&!t.msi&&t.date>=cutStr).reduce((x,t)=>x+M(t.amount),0);
     const msiUnbilled=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
-    pending=Math.max(0,M(debt-openCharges-msiUnbilled));
+    rawPending=M(debt-openCharges-msiUnbilled);
+    pending=Math.max(0,rawPending);
   }
   let payDate=null;
   if(a.payDay){
     payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth(),a.payDay);
     if(payDate<=lastCut)payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()+1,a.payDay);
   }
-  return{lastCut,prevCut,nextCut,periodStart:cutStr,spend,paid,pending,payDate};
+  return{lastCut,prevCut,nextCut,periodStart:cutStr,spend,paid,pending,rawPending,payDate};
 }
 // msiStatus: cuántos meses de este MSI ya transcurrieron (por día de
 // corte de la tarjeta, no por transacciones), cuánto se ha adelantado, y
@@ -10640,26 +10784,16 @@ function bxCatsHTML(X){
 }
 
 function bxEmptyHTML(X){
+  // r52: un mes sin presupuesto se CREA desde cero (el formulario abre vacío).
+  // Copiar el de un mes anterior queda como opción secundaria.
   const mname=_bxMonthName(X.period,true);
-  const tops=new Set(S.categories.filter(c=>c.type==='expense').map(c=>c.name));
   const src=[];S.categories.filter(c=>c.type==='expense').forEach(c=>[c.name,...(c.subs||[])].forEach(n=>{const b=budgetForPeriod(n,X.period);if(b&&b.inherited&&b.limit>0)src.push(b)}));
   const g=_bxPrevGoal(X.period);
-  const topSrc=src.filter(b=>tops.has(b.category));
-  const sum=topSrc.reduce((a,b)=>a+b.limit,0);
   const fromP=[...src.map(b=>b.period),g?g.period:''].filter(Boolean).sort().pop();
   const spentTxt=X.spentAll>0.5?` Llevas <b>${fmt(X.spentAll)}</b> gastado este mes.`:'';
-  let body,acts;
-  if(fromP){
-    const parts=[];if(topSrc.length)parts.push(`${topSrc.length} límite${topSrc.length===1?'':'s'} por <b>${fmt(sum)}</b>`);
-    if(g)parts.push(`ingreso esperado de <b>${fmt(g.expectedIncome)}</b> y ${M(g.savingsPct)||0}% de ahorro`);
-    body=`Puedes usar el de ${esc(_bxMonthOnly(fromP))} (${parts.join(', ')}) y ajustarlo cuando quieras.${spentTxt}`;
-    acts=`<button class="btn bp" onclick="bxCopyPrev()">Usar el de ${esc(_bxMonthOnly(fromP))}</button><button class="btn bg_" onclick="openBudgetWizard()">Revisar y ajustar</button>`;
-  }else{
-    body=`Ponle un ingreso esperado, una meta de ahorro y un límite a cada categoría. Después verás cuánto te queda por día y si vas a buen ritmo.${spentTxt}`;
-    acts=`<button class="btn bp" onclick="openBudgetWizard()">Crear presupuesto</button>`;
-  }
+  const acts=`<button class="btn bp" onclick="openBudgetWizard()">Crear presupuesto</button>`+(fromP?`<button class="btn bg_" onclick="bxCopyPrev()">Copiar el de ${esc(_bxMonthOnly(fromP))}</button>`:'');
   return`<div class="an-hero bx-hero bx-empty"><div class="bx-h-lbl">${esc(mname.charAt(0).toUpperCase()+mname.slice(1))}</div>
-    <div class="bx-h-val">Todavía sin presupuesto</div><p>${body}</p><div class="bx-acts">${acts}</div></div>`;
+    <div class="bx-h-val">Sin presupuesto</div><p>Ponle un ingreso esperado, una meta de ahorro y un límite a cada categoría. Después verás cuánto te queda por día y si vas a buen ritmo.${spentTxt}</p><div class="bx-acts">${acts}</div></div>`;
 }
 function bxCopyPrev(){
   const X=bxStats();let n=0;
@@ -10739,6 +10873,7 @@ function openBudgetWizard(alt){
   const X=bxStats();const period=X.period;
   _budgetEditPeriod=period;_bwAlt=alt===true;
   const plan=_bwAlt?(X.alt||{name:'',...bxMainSnapshot(period)}):null;
+  const blank=!_bwAlt&&!X.own; // r52: crear presupuesto = campos vacíos (los promedios quedan como sugerencia)
   $('budget-wizard-title').textContent=(_bwAlt?'Plan alternativo de ':'Presupuesto de ')+_bxMonthName(period,true);
   $('bw-alt-w').style.display=_bwAlt?'':'none';
   $('bw-alt-name').value=_bwAlt?(plan.name||''):'';
@@ -10747,14 +10882,14 @@ function openBudgetWizard(alt){
   const [y,m]=period.split('-').map(Number);let si=0,ki=0;
   for(let i=1;i<=3;i++){const v=X.SM.inc[_pkey(new Date(y,m-1-i,1))]||0;if(v>0){si+=v;ki++}}
   const avgInc=ki?si/ki:0;
-  $('bw-income').value=goal?(goal.expectedIncome||''):(pg?(pg.expectedIncome||''):(avgInc?Math.round(avgInc):''));
-  $('bw-savings-pct').value=goal?(goal.savingsPct||''):(pg?(pg.savingsPct||''):'');
+  $('bw-income').value=blank?'':goal?(goal.expectedIncome||''):(pg?(pg.expectedIncome||''):(avgInc?Math.round(avgInc):''));
+  $('bw-savings-pct').value=blank?'':goal?(goal.savingsPct||''):(pg?(pg.savingsPct||''):'');
   $('bw-inc-hint').innerHTML=avgInc>0?`Promedio de los últimos 3 meses: <button type="button" class="bw-sug" onclick="$('bw-income').value=${Math.round(avgInc)};bwSum()">${_f0(avgInc)}</button>`:'';
   const row=(name,icon,isSub)=>{
     const bgt=_bwAlt?((M(plan.limits[name])||0)>0?{limit:M(plan.limits[name]),inherited:false}:null):budgetForPeriod(name,period);const avg=_bxAvg(X.SM,name,period,isSub);const sug=_bxRound(avg);
-    const hint=(bgt&&bgt.inherited?'Heredado · ':'')+(avg>0?`Prom. ${_f0(avg)} · <button type="button" class="bw-sug" onclick="bwUse(this)">Usar ${_f0(sug)}</button>`:'Sin gastos recientes');
+    const hint=(bgt&&bgt.inherited&&!blank?'Heredado · ':'')+(avg>0?`Prom. ${_f0(avg)} · <button type="button" class="bw-sug" onclick="bwUse(this)">Usar ${_f0(sug)}</button>`:'Sin gastos recientes');
     return`<div class="bw-row${isSub?' sub':''}"><div class="bw-l">${isSub?'':`<span class="bx-ic">${icon||'•'}</span>`}<div><b>${isSub?'↳ ':''}${esc(name)}</b><small>${hint}</small></div></div>
-      <input class="fc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sin límite" aria-label="Límite de ${esc(name)}" value="${bgt?bgt.limit:''}" data-cat="${esc(name)}" data-sug="${sug||''}" data-top="${isSub?'0':'1'}" data-had-limit="${bgt&&!bgt.inherited?'1':'0'}" data-inherited="${bgt&&bgt.inherited?'1':'0'}" oninput="bwSum()"></div>`;
+      <input class="fc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sin límite" aria-label="Límite de ${esc(name)}" value="${blank?'':(bgt?bgt.limit:'')}" data-cat="${esc(name)}" data-sug="${sug||''}" data-top="${isSub?'0':'1'}" data-had-limit="${bgt&&!bgt.inherited?'1':'0'}" data-inherited="${bgt&&bgt.inherited?'1':'0'}" oninput="bwSum()"></div>`;
   };
   $('bw-categories').innerHTML=S.categories.filter(c=>c.type==='expense').map(cat=>`<div class="bw-grp">${row(cat.name,cat.icon,false)}${(cat.subs||[]).map(s=>row(s,'',true)).join('')}</div>`).join('');
   $('budget-view').style.display='none';
