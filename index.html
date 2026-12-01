@@ -1245,6 +1245,14 @@ details.more[open]>summary{color:var(--act,var(--t1));border-bottom:1px solid va
 details.more>.more-b{padding:14px 14px 2px}
 details.more:focus-within{border-color:var(--act,var(--bdr2))}
 @media (prefers-reduced-motion:reduce){details.more>summary::after{transition:none}}
+
+/* r43: deudas por persona */
+.debt-card.pgrp{position:relative;margin-bottom:10px;box-shadow:0 5px 0 -2px var(--bg3,rgba(0,0,0,.06)),0 5px 0 -1px var(--bdr)}
+.pg-go{font-size:12.5px;font-weight:700;color:var(--act,var(--t2));white-space:nowrap}
+.ps-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.ps-list .debt-card{min-width:0;max-width:100%;box-sizing:border-box}
+#mo-person .hist-sum{min-width:0}
+.ps-list .debt-card{margin:0}
 </style>
 </head>
 <body>
@@ -2146,13 +2154,20 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 </div>
 
 <!-- DEBT -->
+<div class="mo" id="mo-person">
+  <div class="md">
+    <div class="mh"><span class="mttl" id="ps-ttl">Persona</span><button class="btn bg_ ico sm" onclick="cM('mo-person')">✕</button></div>
+    <div class="mbody"><div id="ps-sum" class="hist-sum"></div><div id="ps-list" class="ps-list"></div></div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="psNewDebt()">+ Nueva deuda</button><button class="btn bp sm" onclick="cM('mo-person')">Cerrar</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-debt">
   <div class="md">
     <div class="mh"><span class="mttl" id="debt-ttl">Deuda</span><button class="btn bg_ ico sm" onclick="cM('mo-debt')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="debt-k"><input type="hidden" id="debt-eid">
       <div class="fs-h">Datos de la deuda</div>
-      <div class="fg"><label class="fl">Persona / Entidad</label><input class="fc" type="text" id="d-person" placeholder="Nombre"></div>
+      <div class="fg"><label class="fl">Persona / Entidad</label><input class="fc" type="text" id="d-person" placeholder="Nombre" list="d-person-list" autocomplete="off"><datalist id="d-person-list"></datalist></div>
       <div class="fs-h">Monto</div>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">Incluye intereses</div><div class="si-s">Registra el capital y los intereses por separado</div></div>
@@ -2723,7 +2738,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r42'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r43'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -10314,7 +10329,7 @@ function openDebtM(k,editId=null){
   $('debt-k').value=k;$('debt-eid').value=editId||'';
   $('debt-ttl').textContent=editId?'Editar deuda':k==='owed'?'Alguien me debe':'Yo debo';
   $('d-acc').innerHTML='<option value="">Sin cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
-  $('d-autotx').checked=false;
+  $('d-autotx').checked=false;fillPersonList();
   if(editId){
     const d=Store.getDebtById(k,editId);if(!d)return;
     $('d-person').value=d.person;$('d-amt').value=d.amount;$('d-paid').value=d.paid||0;$('d-paid-2').value=d.paid||0;
@@ -10400,17 +10415,36 @@ async function saveDebt(){
   }
   cM('mo-debt');renderDebts(k);renderLoansMetrics();renderDash();updateNW();
 }
-function renderDebts(k){
-  const list=Store.getDebts(k);const eid=k==='owed'?'owed-list':'iowe-list';const el=$(eid);
-  if(!list.length){
-    el.innerHTML=k==='owed'
-      ?emptyState('⇅','Nadie te debe dinero por ahora','Cuando le prestes dinero a alguien, regístralo aquí para llevar el control de cuánto te deben y cuándo.','+ Registrar préstamo',"openDebtM('owed')")
-      :emptyState('⇅','No debes dinero por ahora','Cuando pidas prestado, regístralo aquí para llevar el control de cuánto debes y cuándo vence.','+ Registrar préstamo',"openDebtM('iowe')");
-    return;
-  }
-  const active=list.filter(d=>d.amount-(d.paid||0)>0);
-  const completed=list.filter(d=>d.amount-(d.paid||0)<=0);
-  const cardHTML=(d)=>{
+// ---- r43: deudas agrupadas por persona ----
+let _psK='',_psKey='';
+function personKey(n){return String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+function _pkAttr(g){return encodeURIComponent(g).replace(/'/g,'%27')}
+function personCardHTML(k,g,arr){
+  const tot=arr.reduce((s,d)=>s+M(d.amount),0),paid=arr.reduce((s,d)=>s+Math.min(M(d.paid||0),M(d.amount)),0);
+  const rem=Math.max(0,M(tot-paid));const pct=tot>0?Math.min(100,paid/tot*100).toFixed(0):0;
+  const dues=arr.filter(d=>d.due&&d.amount-(d.paid||0)>0).map(d=>d.due).sort();
+  const ov=dues.length&&daysUntil(dues[0])<0;
+  const name=arr[0].person;const ini=(String(name||'?').trim()[0]||'?').toUpperCase();
+  const meta=arr.length+' deudas'+(dues.length?' · próximo límite '+fmtDate(dues[0]):'');
+  return`<div class="debt-card card-click pgrp t-${k}" onclick="openPersonSheet('${k}','${_pkAttr(g)}')"><div class="debt-top"><span class="debt-av">${esc(ini)}</span><div class="debt-main"><div class="debt-n">${esc(name)}</div><div class="debt-m">${esc(meta)}</div></div><div class="debt-amt"><b>${fmt(rem)}</b><span>de ${fmt(tot)}</span></div></div><div class="pw" style="margin:12px 0 6px"><div class="pb" style="width:${pct}%;background:${k==='owed'?'var(--inc)':'var(--exp)'}"></div></div><div class="debt-foot"><span>${pct}% ${k==='owed'?'cobrado':'pagado'} ${ov?'<span class="bdg bdg-r">Vencida</span>':''}</span><span class="pg-go">Ver deudas ›</span></div></div>`;
+}
+function openPersonSheet(k,keyEnc){_psK=k;_psKey=decodeURIComponent(keyEnc);renderPersonSheet();oM('mo-person')}
+function renderPersonSheet(){
+  const k=_psK;const ds=Store.getDebts(k).filter(d=>personKey(d.person)===_psKey);
+  if(!ds.length){cM('mo-person');return}
+  const act=ds.filter(d=>d.amount-(d.paid||0)>0),done=ds.filter(d=>d.amount-(d.paid||0)<=0);
+  const tot=ds.reduce((s,d)=>s+M(d.amount),0),paid=ds.reduce((s,d)=>s+Math.min(M(d.paid||0),M(d.amount)),0);
+  $('ps-ttl').textContent=ds[0].person;
+  $('ps-sum').innerHTML=`<div class="m_ m_-${k==='owed'?'inc':'exp'}"><div class="ml">${k==='owed'?'Te debe':'Le debes'}</div><div class="mv">${fmt(Math.max(0,M(tot-paid)))}</div></div><div class="m_ m_-sav"><div class="ml">${k==='owed'?'Cobrado':'Pagado'}</div><div class="mv">${fmt(paid)}</div></div><div class="m_ m_-bal"><div class="ml">Deudas activas</div><div class="mv">${act.length}</div></div>`;
+  $('ps-list').innerHTML=(act.length?act.map(d=>debtCardHTML(k,d)).join(''):'<div style="color:var(--t3);text-align:center;padding:14px">Todo liquidado con esta persona</div>')+
+    (done.length?`<div class="slbl" style="margin:14px 0 8px">✓ Liquidadas (${done.length})</div>`+done.map(d=>debtCardHTML(k,d)).join(''):'');
+}
+function psNewDebt(){const nm=($('ps-ttl').textContent||'').trim();openDebtM(_psK);$('d-person').value=nm}
+function fillPersonList(){
+  const seen=new Map();['owed','iowe'].forEach(kk=>Store.getDebts(kk).forEach(d=>{const g=personKey(d.person);if(g&&!seen.has(g))seen.set(g,d.person)}));
+  const dl=$('d-person-list');if(dl)dl.innerHTML=[...seen.values()].sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<option value="${esc(n)}">`).join('');
+}
+function debtCardHTML(k,d){
     const rem=Math.max(0,d.amount-(d.paid||0));const pct=Math.min(100,((d.paid||0)/d.amount)*100).toFixed(0);
     const done=rem<=0;
     const dl=d.due?daysUntil(d.due):null;const ov=d.due&&dl<0&&rem>0;
@@ -10424,8 +10458,29 @@ function renderDebts(k){
     const ini=(String(d.person||'?').trim()[0]||'?').toUpperCase();
     const menuD=`[{label:'Ver historial',icon:'🕘',onClick:()=>openDebtHistory('${k}','${d.id}')},{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${d.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delD('${k}','${d.id}')}]`;
     return`<div class="debt-card card-click t-${k}${done?' is-done':''}" onclick="openDebtHistory('${k}','${d.id}')"><div class="debt-top"><span class="debt-av">${esc(ini)}</span><div class="debt-main"><div class="debt-n">${esc(d.person)}</div><div class="debt-m">${esc(d.desc)||(d.due?'':'Sin descripción')}${d.desc&&d.due?' · ':''}${d.due?'límite '+fmtDate(d.due):''}</div></div><div class="debt-amt"><b>${fmt(rem)}</b><span>de ${fmt(d.amount)}</span></div></div><div class="pw" style="margin:12px 0 6px"><div class="pb" style="width:${pct}%;background:${done?'var(--acg)':k==='owed'?'var(--inc)':'var(--exp)'}"></div></div><div class="debt-foot"><span>${pct}% ${k==='owed'?'cobrado':'pagado'} ${statusBadge}</span><div class="debt-act" onclick="event.stopPropagation()">${done?'':`<button type="button" class="btn bg_ sm" onclick="openDPayM('${k}','${d.id}')">+ Pago</button>`}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuD})">⋮</button></div></div>${extraLine}</div>`;
-  };
-  let html=active.length?`<div class="g2">${active.map(cardHTML).join('')}</div>`:emptyState('⇅','Todo liquidado por aquí','Registra un nuevo préstamo cuando lo necesites.','+ Registrar préstamo',`openDebtM('${k}')`);
+}
+function renderDebts(k){
+  _renderDebtsInner(k);
+  try{if(_psK===k&&$('mo-person').classList.contains('op'))renderPersonSheet()}catch(e){}
+}
+function _renderDebtsInner(k){
+  const list=Store.getDebts(k);const eid=k==='owed'?'owed-list':'iowe-list';const el=$(eid);
+  if(!list.length){
+    el.innerHTML=k==='owed'
+      ?emptyState('⇅','Nadie te debe dinero por ahora','Cuando le prestes dinero a alguien, regístralo aquí para llevar el control de cuánto te deben y cuándo.','+ Registrar préstamo',"openDebtM('owed')")
+      :emptyState('⇅','No debes dinero por ahora','Cuando pidas prestado, regístralo aquí para llevar el control de cuánto debes y cuándo vence.','+ Registrar préstamo',"openDebtM('iowe')");
+    return;
+  }
+  const active=list.filter(d=>d.amount-(d.paid||0)>0);
+  const completed=list.filter(d=>d.amount-(d.paid||0)<=0);
+  const cardHTML=(d)=>debtCardHTML(k,d);
+  // r43: varias deudas activas con la misma persona se agrupan en una tarjeta con el total.
+  const _grp=new Map();active.forEach(d=>{const g=personKey(d.person);if(!_grp.has(g))_grp.set(g,[]);_grp.get(g).push(d)});
+  const _seen=new Set();const _cards=[];
+  active.forEach(d=>{const g=personKey(d.person);const arr=_grp.get(g);
+    if(!g||arr.length<2){_cards.push(cardHTML(d));return}
+    if(_seen.has(g))return;_seen.add(g);_cards.push(personCardHTML(k,g,arr));});
+  let html=active.length?`<div class="g2">${_cards.join('')}</div>`:emptyState('⇅','Todo liquidado por aquí','Registra un nuevo préstamo cuando lo necesites.','+ Registrar préstamo',`openDebtM('${k}')`);
   // Liquidadas: plegadas por default, no estorban la vista de lo activo,
   // pero siguen siendo consultables (incluyendo su historial).
   if(completed.length){
