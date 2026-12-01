@@ -1350,6 +1350,178 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 .upd-t small{font-size:11.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .upd-bar .btn{min-height:40px;white-space:nowrap}
 @media (min-width:681px){.upd-bar{left:auto;right:20px;bottom:20px;width:380px}}
+
+/* ===== r48: Presupuesto rediseñado ===== */
+.bx-nav{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.bx-mo{display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--bdr);border-radius:999px;padding:3px;box-shadow:var(--sha2)}
+.bx-mo button{width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--t2);font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.bx-mo button:hover{background:var(--bg3);color:var(--txt)}
+.bx-mo button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.bx-mo .mlbl{min-width:150px;text-align:center;font-weight:650;font-size:14px;color:var(--txt)}
+.bx-nav .bx-sp{flex:1}
+.bx-nav .bx-today{border-radius:999px}
+.bx-hero{padding:24px 26px 22px;margin-bottom:14px;position:relative}
+.bx-h-lbl{font-size:13px;color:var(--t2)}
+[data-skin=papel] .bx-h-lbl{font-family:var(--f-disp);font-style:italic;font-size:14px}
+[data-skin=titanio] .bx-h-lbl{color:var(--ac)}
+.bx-h-val{font-family:var(--f-disp,var(--f-num));font-weight:var(--w-disp,600);font-size:46px;line-height:1.05;letter-spacing:-.8px;margin:6px 0 6px;font-variant-numeric:tabular-nums lining-nums;color:var(--txt)}
+[data-skin=papel] .bx-h-val{font-variation-settings:"opsz" 144}
+.bx-h-val.neg{color:var(--exp)}
+[data-skin=cobalto] .bx-hero{--txt:#fff;--t2:rgba(255,255,255,.86);--t3:rgba(255,255,255,.74);--bg4:rgba(255,255,255,.22);--inc:#fff;--yel:#FFD36B;--exp:#FFC2B8}
+[data-skin=cobalto] .bx-h-val{font-weight:800;letter-spacing:-2px}
+[data-skin=cobalto] .bx-hero .bp{background:#fff;color:#2440FF;border-color:#fff}
+[data-skin=cobalto] .bx-hero .bg_{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.bx-h-sub{font-size:14px;color:var(--t2);line-height:1.5}
+.bx-h-sub b{color:var(--txt);font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums}
+.bx-meter{position:relative;margin:30px 0 9px;height:12px;border-radius:999px;background:var(--bg4)}
+.bx-meter>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--inc);transition:width .6s cubic-bezier(.4,0,.2,1)}
+.bx-meter.risk>i{background:var(--yel)}.bx-meter.over>i{background:var(--exp)}
+.bx-meter>em{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--txt);border-radius:2px;transform:translateX(-1px)}
+.bx-meter>em::after{content:'Hoy';position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;font-weight:650;color:var(--t2);white-space:nowrap}
+.bx-mlbl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--t3)}
+.bx-mlbl b{font-family:var(--f-num);color:var(--t2);font-weight:600;font-variant-numeric:tabular-nums}
+.bx-pace{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--inc) 13%,transparent);color:var(--inc);font-weight:650}
+.bx-pace.bad{background:color-mix(in srgb,var(--exp) 12%,transparent);color:var(--exp)}
+.bx-note{font-size:12.5px;color:var(--t3);margin-top:12px}
+.bx-note b{font-family:var(--f-num);font-weight:600;color:var(--t2)}
+.bx-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:6px}
+.bx-grid>.card{margin:0;min-width:0}
+.bx-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.bx-card-h h3,.bx-sec h3,.bw-tools h3,.bw-h{font-size:15px;font-weight:650;margin:0;color:var(--txt);font-family:var(--f-ui,inherit)}
+.bx-card-h small{font-size:12.5px;color:var(--t3)}
+.bx-card-h small b{font-family:var(--f-num);color:var(--txt);font-weight:600}
+.bx-muted{font-size:13px;color:var(--t2);line-height:1.5;margin:0 0 12px}
+.bx-stack{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--bg4);gap:2px}
+.bx-stack i{display:block;height:100%;min-width:2px}
+.bx-leg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;margin-top:14px;font-size:13px}
+.bx-leg span{display:flex;align-items:center;gap:8px;color:var(--t2);min-width:0}
+.bx-leg span::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}
+.bx-leg b{font-family:var(--f-num);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--txt)}
+.bx-leg b.neg{color:var(--exp)}
+.bx-real{margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bx-real div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--t3);min-width:0}
+.bx-real b{font-family:var(--f-num);font-size:17px;color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+.bx-real b.neg{color:var(--exp)}
+.bx-hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:132px;margin-top:2px}
+.bx-hc{display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:8px;min-width:0}
+.bx-hc:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bx-hb{position:relative;flex:1;width:100%;max-width:34px;display:flex;align-items:flex-end}
+.bx-hb>i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--inc);opacity:.8;min-height:3px;transition:opacity .15s}
+.bx-hb>i.over{background:var(--exp)}.bx-hb>i.nob{background:var(--bg5);opacity:1}
+.bx-hc.on .bx-hb>i,.bx-hc:hover .bx-hb>i{opacity:1}
+.bx-hb>em{position:absolute;left:-5px;right:-5px;height:2px;background:var(--txt);opacity:.5;border-radius:2px;transform:translateY(1px)}
+.bx-hc small{font-size:11.5px;color:var(--t3);text-transform:capitalize}
+.bx-hc.on small{color:var(--txt);font-weight:700}
+.bx-hist-k{display:flex;gap:14px;margin-top:12px;font-size:11.5px;color:var(--t3);flex-wrap:wrap}
+.bx-hist-k span{display:inline-flex;align-items:center;gap:6px}
+.bx-hist-k i{width:9px;height:9px;border-radius:3px;background:var(--inc)}
+.bx-hist-k i.l{width:12px;height:2px;border-radius:2px;background:var(--txt);opacity:.5}
+.bx-hist-k i.o{background:var(--exp)}.bx-hist-k i.n{background:var(--bg5)}
+.bx-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 12px;flex-wrap:wrap}
+.bx-fil{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bx-fil::-webkit-scrollbar{display:none}
+.bx-fil .p2b{flex:none;display:inline-flex;gap:6px;align-items:center}
+.bx-fil .p2b small{opacity:.7;font-weight:600}
+.bx-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.bxs-ok,.bxs-plan{--sc:var(--inc)}.bxs-risk{--sc:var(--yel)}.bxs-over{--sc:var(--exp)}.bxs-free,.bxs-none{--sc:var(--t3)}
+.bx-cat{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--bdr);box-shadow:var(--sha2);cursor:pointer;min-width:0;text-align:left;font:inherit;color:inherit;width:100%;transition:transform .15s,border-color .15s}
+.bx-cat:hover{border-color:var(--bdr2)}
+.bx-cat:active{transform:scale(.985)}
+.bx-cat:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bx-cat.bxs-over{border-color:color-mix(in srgb,var(--exp) 35%,var(--bdr))}
+.bx-c-top{display:flex;align-items:center;gap:10px;min-width:0}
+.bx-ic{width:38px;height:38px;border-radius:12px;background:var(--bg3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.bx-nm{font-weight:650;font-size:14.5px;color:var(--txt);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-st{font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--sc) 13%,transparent);color:var(--sc)}
+.bx-c-big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.bx-c-big b{font-family:var(--f-num);font-size:23px;font-weight:600;letter-spacing:-.3px;color:var(--txt);font-variant-numeric:tabular-nums}
+.bx-cat.bxs-over .bx-c-big b{color:var(--exp)}
+.bx-c-big small{font-size:12.5px;color:var(--t3)}
+.bx-bar{position:relative;height:8px;border-radius:999px;background:var(--bg4)}
+.bx-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--sc);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.bx-bar>em{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--txt);opacity:.55;transform:translateX(-1px)}
+.bx-c-foot{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--t3);flex-wrap:wrap}
+.bx-c-foot b{font-family:var(--f-num);font-weight:600;color:var(--t2);font-variant-numeric:tabular-nums}
+.bx-roll{font-size:12px;color:var(--inc);font-weight:600}
+.bx-idle{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--t3)}
+.bx-idle button{cursor:pointer;padding:7px 12px;border-radius:999px;border:1px dashed var(--bdr2);background:none;color:var(--t2);font:inherit;font-size:12.5px}
+.bx-idle button:hover{border-style:solid;color:var(--txt)}
+.bx-foot{margin-top:26px;display:flex;justify-content:flex-end}
+.bx-empty p{font-size:14px;color:var(--t2);margin:6px 0 18px;max-width:56ch;line-height:1.55}
+.bx-empty p b{font-family:var(--f-num);font-weight:600;color:var(--txt)}
+.bx-acts{display:flex;gap:10px;flex-wrap:wrap}
+.bx-empty .bx-h-val{font-size:32px;letter-spacing:-.4px}
+/* detalle de categoría */
+.bc-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.bc-top div{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r2);padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--t3);min-width:0}
+.bc-top b{font-family:var(--f-num);font-size:15.5px;color:var(--txt);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bc-top b.neg{color:var(--exp)}
+.bc-msg{font-size:13px;color:var(--t2);margin:10px 0 0;line-height:1.5}
+.bc-lim{display:flex;gap:8px;align-items:flex-end;margin:18px 0 4px}
+.bc-lim .fg{flex:1;margin:0}
+.bc-lim .btn{height:44px;flex:none}
+.bc-sec{font-size:13.5px;font-weight:650;margin:22px 0 8px;color:var(--txt);display:flex;justify-content:space-between;gap:10px}
+.bc-sec small{font-weight:500;color:var(--t3);font-size:12px}
+.bc-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;font-size:13px;border-top:1px solid var(--bdr);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font-family:inherit;text-align:left}
+button.bc-row{cursor:pointer}
+button.bc-row:hover{background:var(--bg3)}
+.bc-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+.bc-row small{display:block;color:var(--t3);font-size:11.5px;margin-top:1px}
+.bc-row b{font-family:var(--f-num);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bc-row b small{display:inline;font-family:var(--f-ui,inherit);font-weight:400}
+#mo-bcat .bx-hist{height:104px}
+/* asistente */
+.bw-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.bw-top .pt{font-size:22px}
+.bw-card{margin-bottom:0}
+.bw-h{margin-bottom:14px}
+.bw-inc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bw-inc .fg{margin:0}
+.bw-hint{font-size:12px;color:var(--t3);margin-top:7px;line-height:1.4}
+.bw-hint b{font-family:var(--f-num);font-weight:600;color:var(--t2)}
+.bw-sug{background:none;border:0;padding:2px 0;cursor:pointer;color:var(--ac);font:inherit;font-weight:650;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.bw-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 10px;flex-wrap:wrap}
+.bw-list{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sha2);overflow:hidden;margin-bottom:16px}
+.bw-grp+.bw-grp{border-top:1px solid var(--bdr)}
+.bw-row{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:12px;align-items:center;padding:12px 14px}
+.bw-row.sub{padding:9px 14px 9px 30px;background:var(--bg3);border-top:1px solid var(--bdr)}
+.bw-row.sub .bw-l b{font-weight:550;font-size:13.5px}
+.bw-l{display:flex;align-items:center;gap:11px;min-width:0}
+.bw-l>div{min-width:0}
+.bw-l b{display:block;font-size:14px;font-weight:650;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bw-l small{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.bw-row .fc{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;margin:0}
+.bw-sum{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--bdr2);box-shadow:var(--sha)}
+.bw-sum-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--t3)}
+.bw-sum-t b{font-family:var(--f-num);font-size:19px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.bw-sum-t b.neg{color:var(--exp)}
+.bw-sum .btn{min-width:120px;height:44px}
+@media (max-width:900px){.bx-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:680px){
+  #page-budget{overflow-x:clip}
+  .bx-nav{gap:8px}
+  .bx-mo{flex:1;justify-content:space-between}
+  .bx-mo .mlbl{min-width:0;flex:1}
+  .bx-nav .bx-sp{display:none}
+  #bx-edit{min-height:44px;border-radius:999px;padding:0 16px}
+  .bx-lt{display:none}
+  .bx-hero{padding:20px 18px 18px}
+  .bx-h-val{font-size:40px}
+  .bx-cats{grid-template-columns:minmax(0,1fr);gap:10px}
+  .bx-cat{padding:14px;gap:9px}
+  .bx-c-big b{font-size:21px}
+  .bx-ic{width:34px;height:34px;font-size:17px;border-radius:10px}
+  .bx-foot .ro-tog{width:100%}
+  .bc-top b{font-size:14px}
+  .bw-inc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+  .bw-row{grid-template-columns:minmax(0,1fr) 132px;padding:12px}
+  .bw-row.sub{padding-left:24px}
+  .bw-tools .btn{min-height:44px}
+  .bw-sum{bottom:calc(98px + env(safe-area-inset-bottom))}
+  .bc-row{min-height:44px}
+  .bx-fil .p2b,.bx-idle button{min-height:44px}
+  .bx-sec{margin-top:20px}
+}
 </style>
 </head>
 <body>
@@ -1619,41 +1791,47 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 <!-- BUDGET -->
 <div id="page-budget" class="page">
   <div class="ph">
-    <div><div class="pt">Presupuesto</div><div class="ps">Límites mensuales por categoría</div></div>
-    <div class="ro-tog">
-      <label for="budget-rollover" class="ro-t"><b>Arrastrar sobrante</b><small>Lo que no gastes pasa al mes siguiente</small></label>
-      <label class="sw"><input type="checkbox" id="budget-rollover" onchange="toggleRollover()"><span class="sl"></span></label>
-    </div>
+    <div><div class="pt">Presupuesto</div><div class="ps">Cuánto puedes gastar y cómo vas</div></div>
   </div>
-  <!-- VISTA: navegador de mes + resumen informativo (o botón de crear si
-       el mes todavía no tiene presupuesto propio) -->
+  <!-- r48: vista rediseñada — navegador de mes, resumen con ritmo, plan,
+       historial y tarjetas por categoría (tocar una abre su detalle). -->
   <div id="budget-view">
-    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px">
-      <button class="btn bg_ sm" onclick="budgetMonthNav(-1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">‹</button>
-      <span id="budget-month-lbl" class="mlbl" style="font-size:14px;font-weight:600;min-width:150px;text-align:center"></span>
-      <button class="btn bg_ sm" onclick="budgetMonthNav(1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">›</button>
-      <button class="btn bg_ sm" onclick="budgetGoToday()" style="font-size:11px;padding:4px 10px;border-radius:20px">Hoy</button>
+    <div class="bx-nav">
+      <div class="bx-mo">
+        <button type="button" onclick="budgetMonthNav(-1)" aria-label="Mes anterior">‹</button>
+        <span id="budget-month-lbl" class="mlbl"></span>
+        <button type="button" onclick="budgetMonthNav(1)" aria-label="Mes siguiente">›</button>
+      </div>
+      <button type="button" class="btn bg_ sm bx-today" id="bx-today" onclick="budgetGoToday()">Hoy</button>
+      <span class="bx-sp"></span>
+      <button type="button" class="btn bg_ sm" id="bx-edit" onclick="openBudgetWizard()">✎ Editar<span class="bx-lt">presupuesto</span></button>
     </div>
     <div id="budget-list"></div>
-  </div>
-  <!-- CREAR/EDITAR PRESUPUESTO — un solo formulario largo (ingreso, % de
-       ahorro, y el límite de cada categoría y subcategoría), con un solo
-       botón de Guardar al final. Reemplaza el flujo anterior de editar
-       categoría por categoría. -->
-  <div id="budget-wizard" style="display:none">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap">
-      <button class="btn bg_ sm" onclick="closeBudgetWizard()">← Cancelar</button>
-      <div class="pt" id="budget-wizard-title" style="font-size:18px"></div>
-    </div>
-    <div class="ss"><h3><span class="h-ic" data-ic="coins" data-size="15"></span>Ingreso y ahorro esperados</h3>
-      <div class="g2">
-        <div class="fg" style="margin-bottom:0"><label class="fl">Ingreso esperado este mes</label><input class="fc" type="number" id="bw-income" min="0" step="0.01" placeholder="0.00"></div>
-        <div class="fg" style="margin-bottom:0"><label class="fl">% de ahorro esperado</label><input class="fc" type="number" id="bw-savings-pct" min="0" max="100" step="1" placeholder="0"></div>
+    <div class="bx-foot">
+      <div class="ro-tog">
+        <label for="budget-rollover" class="ro-t"><b>Arrastrar sobrante</b><small>Lo que no gastes en una categoría se suma a su límite del mes siguiente</small></label>
+        <label class="sw"><input type="checkbox" id="budget-rollover" onchange="toggleRollover()"><span class="sl"></span></label>
       </div>
     </div>
-    <div class="slbl" style="margin:20px 0 10px">LÍMITES POR CATEGORÍA</div>
-    <div id="bw-categories" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px"></div>
-    <button class="btn bp" style="width:100%" onclick="saveBudgetWizard()">Guardar presupuesto</button>
+  </div>
+  <!-- CREAR/EDITAR PRESUPUESTO — un solo formulario (ingreso, % de ahorro y
+       el límite de cada categoría y subcategoría) con un resumen fijo abajo
+       que dice cuánto queda sin asignar mientras escribes. -->
+  <div id="budget-wizard" style="display:none">
+    <div class="bw-top">
+      <button class="btn bg_ sm" onclick="closeBudgetWizard()">← Cancelar</button>
+      <div class="pt" id="budget-wizard-title"></div>
+    </div>
+    <div class="card bw-card">
+      <h3 class="bw-h">Ingreso y ahorro</h3>
+      <div class="bw-inc">
+        <div class="fg"><label class="fl" for="bw-income">Ingreso esperado</label><input class="fc" type="number" inputmode="decimal" id="bw-income" min="0" step="0.01" placeholder="0.00" oninput="bwSum()"><div class="bw-hint" id="bw-inc-hint"></div></div>
+        <div class="fg"><label class="fl" for="bw-savings-pct">% que quieres ahorrar</label><input class="fc" type="number" inputmode="decimal" id="bw-savings-pct" min="0" max="100" step="1" placeholder="0" oninput="bwSum()"><div class="bw-hint" id="bw-sav-hint"></div></div>
+      </div>
+    </div>
+    <div class="bw-tools"><h3>Límites por categoría</h3><button type="button" class="btn bg_ sm" onclick="bwFillAvg()">Usar promedios en los vacíos</button></div>
+    <div id="bw-categories" class="bw-list"></div>
+    <div class="bw-sum"><div class="bw-sum-t" id="bw-sum-t"></div><button class="btn bp" onclick="saveBudgetWizard()">Guardar</button></div>
   </div>
 </div>
 
@@ -2471,6 +2649,14 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 </div>
 
 <!-- SUBSCRIPTION -->
+<!-- r48: detalle de una categoría del presupuesto -->
+<div class="mo" id="mo-bcat">
+  <div class="md" style="max-width:520px">
+    <div class="mh"><span class="mttl" id="bc-ttl">Categoría</span><button class="btn bg_ ico sm" onclick="cM('mo-bcat')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody" id="bc-body"></div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="bcAddTx()">+ Registrar gasto</button><button class="btn bp sm" onclick="cM('mo-bcat')">Cerrar</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-sub">
   <div class="md">
     <div class="mh"><span class="mttl" id="sub-ttl">Nueva suscripción</span><button class="btn bg_ ico sm" onclick="cM('mo-sub')">✕</button></div>
@@ -2866,7 +3052,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r47'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r48'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -10046,221 +10232,342 @@ function budgetForPeriod(category,period){
   const past=S.budgets.filter(b=>b.category===category&&b.period<period&&b.limit>0).sort((a,b)=>b.period.localeCompare(a.period))[0];
   return past?{...past,inherited:true}:null;
 }
+// ==================== PRESUPUESTO (r48) ====================
+// Rediseño completo de la vista. No cambia el modelo de datos: usa los
+// mismos S.budgets (límite por categoría y mes), S.budgetGoals (ingreso
+// esperado y % de ahorro) y S.budgetRollover. Todo lo nuevo (ritmo, por
+// día, proyección, historial, promedios) se calcula al vuelo.
+let _bxFilter='all';
+let _bcCat=null;
+function _pkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function _bxMonthName(p,long){const [y,m]=p.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es-MX',long?{month:'long',year:'numeric'}:{month:'short'}).replace('.','')}
+function _bxMonthOnly(p){const [y,m]=p.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es-MX',{month:'long'})}
+function _f0(v){return fmt(Math.round(v||0)).replace(/\.00(?=\D*$)/,'')}
+// Un solo recorrido de las transacciones: gasto por mes y categoría
+// principal, gasto por mes y subcategoría, e ingreso por mes.
+function _bxSpend(){
+  const parent={};S.categories.forEach(c=>{if(c.type==='expense')(c.subs||[]).forEach(s=>{if(!(s in parent))parent[s]=c.name})});
+  const exp={},sub={},inc={};
+  for(const t of S.transactions){
+    if(!t||!t.date)continue;const p=String(t.date).slice(0,7);const a=M(t.amount)||0;
+    if(t.type==='expense'){
+      const top=parent[t.category]||t.category||'';
+      const E=exp[p]||(exp[p]={});E[top]=(E[top]||0)+a;
+      const sn=t.subcategory||(parent[t.category]?t.category:'');
+      if(sn){const U=sub[p]||(sub[p]={});U[sn]=(U[sn]||0)+a}
+    }else if(t.type==='income'){inc[p]=(inc[p]||0)+a}
+  }
+  return{exp,sub,inc,parent};
+}
+function _bxHasOwn(p){return !!Store.getBudgetGoal(p)||S.budgets.some(b=>b.period===p)}
+// Promedio de los meses anteriores (solo los que tuvieron gasto).
+function _bxAvg(SM,name,period,isSub,n){
+  n=n||3;const [y,m]=period.split('-').map(Number);let s=0,k=0;
+  for(let i=1;i<=n;i++){const p=_pkey(new Date(y,m-1-i,1));const v=((isSub?SM.sub:SM.exp)[p]||{})[name]||0;if(v>0){s+=v;k++}}
+  return k?s/k:0;
+}
+function _bxRound(v){if(v<=0)return 0;const st=v<1000?50:v<10000?100:500;return Math.ceil(v/st)*st}
+function _bxPrevGoal(p){return (S.budgetGoals||[]).filter(g=>g.period<p&&((M(g.expectedIncome)||0)>0||(M(g.savingsPct)||0)>0)).sort((a,b)=>b.period.localeCompare(a.period))[0]||null}
+function bxStats(off){
+  const o=off==null?_budgetOffset:off;
+  const now=new Date();const t=new Date(now.getFullYear(),now.getMonth()+o,1);
+  const yr=t.getFullYear(),mo=t.getMonth(),period=_pkey(t),cur=_pkey(now),prev=_pkey(new Date(yr,mo-1,1));
+  const dim=new Date(yr,mo+1,0).getDate();
+  const isCur=period===cur,isPast=period<cur,isFut=period>cur;
+  const day=isCur?now.getDate():isPast?dim:0;
+  const el=day/dim,daysLeft=isCur?dim-day+1:isPast?0:dim;
+  const SM=_bxSpend();const E=SM.exp[period]||{},EP=SM.exp[prev]||{};
+  const expCats=S.categories.filter(c=>c.type==='expense');
+  const cats=expCats.map(cat=>{
+    const spent=E[cat.name]||0;const b=budgetForPeriod(cat.name,period);const base=b&&b.limit>0?b.limit:0;
+    let roll=0;
+    if(base>0&&S.budgetRollover){const pb=budgetForPeriod(cat.name,prev);if(pb&&pb.limit>0)roll=Math.max(0,pb.limit-(EP[cat.name]||0))}
+    const limit=base>0?base+roll:0;
+    const pct=limit>0?spent/limit:0;
+    const proj=isCur&&day>=5&&spent>0?spent/day*dim:null;
+    let st;
+    if(limit<=0)st=spent>0.004?'free':'none';
+    else if(spent>limit+0.004)st='over';
+    else if(isCur&&(pct>=.9||(proj!=null&&proj>limit*1.03)))st='risk';
+    else if(isFut)st='plan';
+    else st='ok';
+    return{cat,spent,limit,base,roll,inherited:!!(b&&b.inherited),pct,proj,st,left:limit-spent};
+  });
+  const L=cats.filter(c=>c.limit>0);
+  const lim=L.reduce((a,c)=>a+c.limit,0),limBase=L.reduce((a,c)=>a+c.base,0),spentL=L.reduce((a,c)=>a+c.spent,0);
+  const spentAll=Object.values(E).reduce((a,v)=>a+v,0);
+  const goal=Store.getBudgetGoal(period);
+  const expInc=goal?(M(goal.expectedIncome)||0):0,savPct=goal?(M(goal.savingsPct)||0):0,savAmt=M(expInc*savPct/100);
+  const incGot=SM.inc[period]||0;
+  const hist=[];
+  for(let i=5;i>=0;i--){
+    const p=_pkey(new Date(yr,mo-i,1));const EE=SM.exp[p]||{};const own=_bxHasOwn(p);let hl=0,hs=0;
+    if(own)expCats.forEach(c=>{const b=budgetForPeriod(c.name,p);if(b&&b.limit>0){hl+=b.limit;hs+=EE[c.name]||0}});
+    else hs=Object.values(EE).reduce((a,v)=>a+v,0);
+    hist.push({p,lim:hl,spent:hs,own:own&&hl>0,done:p<cur,off:o-i});
+  }
+  return{period,prev,cur,yr,mo,dim,isCur,isPast,isFut,day,el,daysLeft,SM,cats,lim,limBase,spentL,spentAll,goal,expInc,savPct,savAmt,incGot,hist,own:_bxHasOwn(period),off:o};
+}
+function budgetJump(o){_budgetOffset=o;renderBudget()}
+function bxSetFilter(f){_bxFilter=f;renderBudget()}
+
 function renderBudget(){
-  const el=$('budget-list');
+  const el=$('budget-list');if(!el)return;
   if($('budget-rollover'))$('budget-rollover').checked=!!S.budgetRollover;
-  const now=new Date();
-  const target=new Date(now.getFullYear(),now.getMonth()+_budgetOffset,1);
-  const mo=target.getMonth(),yr=target.getFullYear();
-  const period=`${yr}-${String(mo+1).padStart(2,'0')}`;
-  const prevTarget=new Date(yr,mo-1,1);
-  const prevPeriod=`${prevTarget.getFullYear()}-${String(prevTarget.getMonth()+1).padStart(2,'0')}`;
-  const lbl=$('budget-month-lbl');
-  if(lbl)lbl.textContent=target.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
-  const mtxs=S.transactions.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr&&t.type==='expense'});
-  const prevMtxs=S.transactions.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===prevTarget.getMonth()&&d.getFullYear()===prevTarget.getFullYear()&&t.type==='expense'});
+  const X=bxStats();
+  const lbl=$('budget-month-lbl');if(lbl)lbl.textContent=_bxMonthName(X.period,true);
+  const tb=$('bx-today');if(tb)tb.style.display=_budgetOffset?'':'none';
+  const eb=$('bx-edit');if(eb)eb.style.display=X.own?'':'none';
   const expCats=S.categories.filter(c=>c.type==='expense');
   if(!expCats.length){el.innerHTML=emptyState('📊','Sin categorías de gasto','Crea al menos una categoría de gasto en Ajustes → Categorías para poder definir presupuestos.','Ir a Categorías',"go('settings');cfgTab('categorias',document.querySelector('#cfg-tabs button[onclick*=categorias]'))");return}
+  if(!X.own){el.innerHTML=bxEmptyHTML(X)+`<div class="bx-grid" style="grid-template-columns:minmax(0,1fr)">${bxHistHTML(X)}</div>`;return}
+  el.innerHTML=bxHeroHTML(X)+`<div class="bx-grid">${bxPlanHTML(X)}${bxHistHTML(X)}</div>`+bxCatsHTML(X);
+  if(_bcCat&&$('mo-bcat')&&$('mo-bcat').classList.contains('op'))renderBCat();
+}
 
-  // ---- Rediseño estilo MoneyCoach (v3) ----
-  // Ahora cada mes empieza SIN presupuesto propio — se ve un botón para
-  // "Crear presupuesto de [mes]" en vez de la lista. Crear (o Editar) abre
-  // un solo formulario largo (ingreso, % de ahorro, y el límite de cada
-  // categoría/subcategoría) con un solo botón de Guardar al final — ya no
-  // se edita categoría por categoría. Una vez guardado, esta vista vuelve
-  // a ser de solo lectura.
-  const hasOwnBudget=!!Store.getBudgetGoal(period)||S.budgets.some(b=>b.period===period);
-  if(!hasOwnBudget){
-    el.innerHTML=emptyState('📅','Sin presupuesto para '+target.toLocaleDateString('es-MX',{month:'long',year:'numeric'}),'Ponle un ingreso esperado, una meta de ahorro y límites a tus categorías.','Crear presupuesto',"openBudgetWizard()");
-    return;
+function bxHeroHTML(X){
+  const mname=_bxMonthName(X.period,true);
+  if(X.lim<=0){
+    return`<div class="an-hero bx-hero"><div class="bx-h-lbl">Gastado en ${esc(mname)}</div><div class="bx-h-val">${fmt(X.spentAll)}</div>
+      <div class="bx-h-sub">Ninguna categoría tiene límite este mes.</div><div class="bx-acts" style="margin-top:14px"><button class="btn bp sm" onclick="openBudgetWizard()">Poner límites</button></div></div>`;
   }
+  const left=X.lim-X.spentL,neg=left<-0.004;
+  const nLim=X.cats.filter(c=>c.limit>0).length;
+  let lbl,val,sub;
+  if(X.isFut){lbl='Plan para '+mname;val=fmt(X.lim);sub=`Repartido en ${nLim} categoría${nLim===1?'':'s'}`}
+  else if(X.isPast){lbl=neg?'Te pasaste por':'Te sobró';val=fmt(Math.abs(left));sub=`Gastaste <b>${fmt(X.spentL)}</b> de ${fmt(X.lim)} en ${esc(mname)}`}
+  else if(neg){lbl='Te pasaste por';val=fmt(-left);sub=`Llevas <b>${fmt(X.spentL)}</b> de ${fmt(X.lim)}`}
+  else{lbl='Disponible para gastar';val=fmt(left);sub=`≈ <b>${fmt(left/X.daysLeft)}</b> por día · ${X.daysLeft===1?'último día del mes':'quedan '+X.daysLeft+' días'}`}
+  let meter='';
+  if(!X.isFut){
+    const pf=Math.min(100,X.spentL/X.lim*100);
+    const cls=neg?'over':(X.isCur&&X.day>=3&&X.spentL>X.lim*X.el*1.05)?'risk':'';
+    meter=`<div class="bx-meter ${cls}" role="img" aria-label="Gastado ${fmt(X.spentL)} de ${fmt(X.lim)}"><i style="width:${pf.toFixed(2)}%"></i>${X.isCur?`<em style="left:${(X.el*100).toFixed(2)}%"></em>`:''}</div>
+    <div class="bx-mlbl"><span>Gastado <b>${fmt(X.spentL)}</b></span><span>Límite <b>${fmt(X.lim)}</b></span></div>`;
+  }
+  let pace='';
+  if(X.isCur&&X.day>=3&&!neg){
+    const d=X.spentL-X.lim*X.el;
+    pace=d>0.5?`<div class="bx-pace bad">${icon('alert',14)}Vas ${fmt(d)} arriba del ritmo del mes</div>`
+      :`<div class="bx-pace">${icon('trend',14)}Vas ${fmt(-d)} por debajo del ritmo</div>`;
+  }
+  const extra=X.spentAll-X.spentL;
+  const note=extra>0.5&&!X.isFut?`<div class="bx-note">Además, <b>${fmt(extra)}</b> en categorías sin límite.</div>`:'';
+  return`<div class="an-hero bx-hero"><div class="bx-h-lbl">${lbl}</div><div class="bx-h-val${neg?' neg':''}">${val}</div><div class="bx-h-sub">${sub}</div>${meter}${pace}${note}</div>`;
+}
 
-  const BUDGET_PALETTE=['#30d693','#4e9eff','#a855f7','#ffb340','#fb923c','#f472b6','#34d399','#818cf8','#facc15','#22d3ee'];
-
-  const catStats=expCats.map((cat,i)=>{
-    const subs=cat.subs||[];
-    const catSpent=mtxs.filter(t=>t.category===cat.name||getCatParent(t.category)===cat.name).reduce((a,t)=>a+M(t.amount),0);
-    const catBgt=budgetForPeriod(cat.name,period);
-    let catLimit=catBgt?catBgt.limit:0;
-    let rolloverAmt=0,rolloverNote='';
-    if(catBgt&&S.budgetRollover){
-      const prevBgt=budgetForPeriod(cat.name,prevPeriod);
-      if(prevBgt){
-        const prevSpent=prevMtxs.filter(t=>t.category===cat.name||getCatParent(t.category)===cat.name).reduce((a,t)=>a+M(t.amount),0);
-        rolloverAmt=Math.max(0,prevBgt.limit-prevSpent);
-        catLimit=catBgt.limit+rolloverAmt;
-        if(rolloverAmt>0)rolloverNote=`<span style="font-size:10px;color:var(--inc);background:rgba(48,214,147,.12);padding:2px 7px;border-radius:20px;white-space:nowrap">↩ +${fmt(rolloverAmt)}</span>`;
-      }
-    }
-    const catP=catLimit>0?Math.min(100,catSpent/catLimit*100):0;
-    const catOver=catLimit>0&&catSpent>catLimit;
-    return{cat,subs,catSpent,catLimit,catBgt,rolloverAmt,rolloverNote,catP,catOver,color:BUDGET_PALETTE[i%BUDGET_PALETTE.length]};
-  });
-
-  const allLimited=catStats.reduce((a,cs)=>a+cs.catLimit,0);
-  const allSpent=catStats.reduce((a,cs)=>a+cs.catSpent,0);
-  const totalUnlimitedSpend=mtxs.reduce((a,t)=>a+M(t.amount),0);
-  const globalP=allLimited>0?Math.min(100,allSpent/allLimited*100):0;
-  const globalPct=globalP.toFixed(0);
-  const remaining=allLimited-allSpent;
-  const overBudgetCats=catStats.filter(cs=>cs.catOver).length;
-  const onTrackCats=catStats.filter(cs=>cs.catLimit>0&&cs.catP<=70).length;
-  const donutColor=globalP>90?'var(--red)':globalP>70?'var(--yel)':'var(--ac)';
-
-  // ---- Anillo multi-segmento (look característico de MoneyCoach) ----
-  const r=50,cx=64,cy=64,circ=2*Math.PI*r;
-  const ringCats=catStats.filter(cs=>cs.catLimit>0&&cs.catSpent>0);
-  let cumFrac=0;
-  const ringSegs=ringCats.map(cs=>{
-    if(cumFrac>=1)return '';
-    let frac=allLimited>0?cs.catSpent/allLimited:0;
-    if(cumFrac+frac>1)frac=1-cumFrac;
-    const segLen=Math.max(0,circ*frac);
-    const offset=-(cumFrac*circ);
-    cumFrac+=frac;
-    return`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${cs.color}" stroke-width="13"
-      stroke-dasharray="${segLen} ${circ}" stroke-dashoffset="${offset}"
-      style="transition:stroke-dasharray .6s cubic-bezier(.4,0,.2,1)"/>`;
-  }).join('');
-
-  // Una sola línea de estado en vez de 3 cajitas separadas — menos ruido.
-  const statusLine=allLimited<=0?'':remaining>=0
-    ?`<span style="color:var(--inc)">${fmt(remaining)} disponibles</span>`
-    :`<span style="color:var(--exp)">${fmt(Math.abs(remaining))} excedidos</span>`;
-  const catStatusLine=allLimited>0?[
-    onTrackCats>0?`${onTrackCats} al día`:'',
-    overBudgetCats>0?`${overBudgetCats} excedida${overBudgetCats===1?'':'s'}`:''
-  ].filter(Boolean).join(' · '):'';
-
-  const goal=Store.getBudgetGoal(period);
-  const expectedIncome=goal?goal.expectedIncome:0;
-  const savingsPct=goal?goal.savingsPct:0;
-  const savingsGoalAmt=M(expectedIncome*(savingsPct||0)/100);
-  const zeroBasedLeft=M(expectedIncome-allLimited-savingsGoalAmt);
-
-  let html=`<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-    <button class="btn bg_ sm" onclick="openBudgetWizard()">✎ Editar presupuesto</button>
+function bxPlanHTML(X){
+  if(X.expInc<=0){
+    return`<div class="card bx-plan"><div class="bx-card-h"><h3>Plan del mes</h3></div>
+      <p class="bx-muted">Agrega tu ingreso esperado y una meta de ahorro para ver cuánto dinero te queda sin asignar.</p>
+      <button class="btn bg_ sm" onclick="openBudgetWizard()">Agregar ingreso esperado</button></div>`;
+  }
+  const LB=X.limBase;const un=X.expInc-LB-X.savAmt;const tot=Math.max(X.expInc,LB+X.savAmt)||1;
+  const w=v=>Math.max(0,v/tot*100).toFixed(2)+'%';
+  const stack=`<div class="bx-stack" role="img" aria-label="Límites ${fmt(LB)}, ahorro ${fmt(X.savAmt)}, sin asignar ${fmt(un)}">
+    <i style="width:${w(LB)};background:var(--ac)"></i>${X.savAmt>0?`<i style="width:${w(X.savAmt)};background:var(--p4,var(--blu,#4e9eff))"></i>`:''}${un>0.5?`<i style="width:${w(un)};background:var(--t3);opacity:.35"></i>`:''}</div>`;
+  const leg=`<div class="bx-leg">
+    <span style="--c:var(--ac)">Límites de gasto</span><b>${fmt(LB)}</b>
+    <span style="--c:var(--p4,var(--blu,#4e9eff))">Ahorro (${X.savPct}%)</span><b>${fmt(X.savAmt)}</b>
+    <span style="--c:color-mix(in srgb,var(--t3) 40%,transparent)">${un<-0.004?'Asignaste de más':'Sin asignar'}</span><b class="${un<-0.004?'neg':''}">${un<-0.004?'−':''}${fmt(Math.abs(un))}</b>
   </div>`;
-
-  if(expectedIncome>0||savingsPct>0){
-    html+=`<div style="background:var(--bg3);border:1px solid var(--bdr);border-radius:16px;padding:16px;margin-bottom:14px">
-      <div class="slbl" style="margin-bottom:10px">💰 Ingreso esperado y meta de ahorro</div>
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div><div style="font-size:11px;color:var(--t3)">Ingreso esperado</div><div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--inc)">${fmt(expectedIncome)}</div></div>
-        <div><div style="font-size:11px;color:var(--t3)">Meta de ahorro (${savingsPct}%)</div><div style="font-family:'DM Mono',monospace;font-size:18px">${fmt(savingsGoalAmt)}</div></div>
-        <div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Después de gastos + ahorro</div><div style="font-family:'DM Mono',monospace;font-size:18px;color:${zeroBasedLeft>=0?'var(--inc)':'var(--exp)'}">${zeroBasedLeft>=0?'':'-'}${fmt(Math.abs(zeroBasedLeft))}</div></div>
-      </div>
-    </div>`;
+  let real='';
+  if(!X.isFut){
+    const sav=X.incGot-X.spentAll;
+    real=`<div class="bx-real"><div>Ingreso recibido<b>${fmt(X.incGot)}</b><span>${X.expInc>0?Math.round(X.incGot/X.expInc*100)+'% de lo esperado':''}</span></div>
+      <div>Ahorro real${X.isCur?' hasta hoy':''}<b class="${sav<0?'neg':''}">${sav<0?'−':''}${fmt(Math.abs(sav))}</b><span>Meta ${fmt(X.savAmt)}</span></div></div>`;
   }
+  return`<div class="card bx-plan"><div class="bx-card-h"><h3>Plan del mes</h3><small>Ingreso esperado <b>${fmt(X.expInc)}</b></small></div>${stack}${leg}${real}</div>`;
+}
 
-  html+=`
-  <div style="background:var(--bg3);border:1px solid var(--bdr);border-radius:20px;padding:22px;margin-bottom:18px">
-    <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
-      <div style="flex-shrink:0;position:relative;width:128px;height:128px">
-        <svg width="128" height="128" viewBox="0 0 128 128" style="transform:rotate(-90deg);position:absolute;inset:0">
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg4)" stroke-width="13"/>
-          ${ringSegs}
-        </svg>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <span style="font-family:'DM Mono',monospace;font-size:22px;font-weight:700;line-height:1;color:${donutColor}">${globalPct}%</span>
-          <span style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:3px">usado</span>
-        </div>
-      </div>
-      <div style="flex:1;min-width:170px">
-        <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">Gastado este mes</div>
-        <div style="font-family:'DM Mono',monospace;font-size:26px;font-weight:700;color:${allSpent>allLimited&&allLimited>0?'var(--exp)':'var(--txt)'};margin-bottom:4px">${fmt(allSpent)}</div>
-        <div style="font-size:13px;color:var(--t2)">
-          ${allLimited>0?`de ${fmt(allLimited)} · ${statusLine}`:'Sin límite en tus categorías'}
-        </div>
-        ${catStatusLine?`<div style="font-size:11px;color:var(--t3);margin-top:4px">${catStatusLine}</div>`:''}
-      </div>
-    </div>
-    ${ringCats.length?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--bdr)">
-      ${ringCats.map(cs=>`<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2)"><span style="width:8px;height:8px;border-radius:50%;background:${cs.color};flex-shrink:0"></span>${cs.cat.icon} ${esc(cs.cat.name)}</div>`).join('')}
-    </div>`:''}
-    ${allLimited>0&&totalUnlimitedSpend>allSpent?`<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:11px;color:var(--t3)">Gasto total incluyendo sin límite</span>
-      <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--exp)">${fmt(totalUnlimitedSpend)}</span>
-    </div>`:''}
-  </div>
-  <div class="bgt-list">`;
+function _bxHistCols(rows,curP,click){
+  const mx=Math.max(1,...rows.map(h=>Math.max(h.lim,h.spent)));
+  return`<div class="bx-hist">${rows.map(h=>{
+    const cls=!h.own?'nob':h.spent>h.lim+0.004?'over':'';
+    const lab=`${_bxMonthName(h.p,true)}: gastado ${fmt(h.spent)}${h.own?' de '+fmt(h.lim):''}`;
+    return`<${click?'button type="button"':'div'} class="bx-hc${h.p===curP?' on':''}" ${click?`onclick="budgetJump(${h.off})"`:''} title="${esc(lab)}" aria-label="${esc(lab)}">
+      <span class="bx-hb"><i class="${cls}" style="height:${(h.spent/mx*100).toFixed(1)}%"></i>${h.own?`<em style="bottom:${(h.lim/mx*100).toFixed(1)}%"></em>`:''}</span>
+      <small>${_bxMonthName(h.p,false)}</small></${click?'button':'div'}>`;
+  }).join('')}</div>`;
+}
+function bxHistHTML(X){
+  const done=X.hist.filter(h=>h.own&&h.done);const met=done.filter(h=>h.spent<=h.lim+0.004).length;
+  const msg=done.length?`Cumpliste ${met} de ${done.length} mes${done.length===1?'':'es'}`:'Tus meses con presupuesto';
+  return`<div class="card bx-histc"><div class="bx-card-h"><h3>Últimos 6 meses</h3><small>${msg}</small></div>
+    ${_bxHistCols(X.hist,X.period,true)}
+    <div class="bx-hist-k"><span><i></i>Gastado</span><span><i class="l"></i>Límite</span><span><i class="o"></i>Excedido</span>${X.hist.some(h=>!h.own&&h.spent>0)?'<span><i class="n"></i>Sin presupuesto</span>':''}</div></div>`;
+}
 
-  // Orden por urgencia: primero las excedidas, luego las más gastadas; las categorías sin límite quedan al final.
-  [...catStats].sort((a,b)=>(b.catOver-a.catOver)||((b.catLimit>0)-(a.catLimit>0))||(b.catP-a.catP)||(b.catSpent-a.catSpent)).forEach(({cat,subs,catSpent,catLimit,rolloverNote,catP,catOver})=>{
-    const catPct=catP.toFixed(0);
-    const catWarn=!catOver&&catP>70;
-    const barColor=catOver?'var(--redg)':catP>70?'var(--yelg)':'var(--acg)';
-    const statusColor=catOver?'var(--exp)':catP>70?'var(--yel)':'var(--ac)';
-    const hasSubs=subs.length>0;
+const _BX_ST={over:'Excedida',risk:'En riesgo',ok:'Bien',plan:'Planeado',free:'Sin límite'};
+function bxCatCard(X,c){
+  const st=c.st==='ok'&&X.isPast?'Cumplida':_BX_ST[c.st];
+  let big;
+  if(c.st==='over')big=`<b>${fmt(-c.left)}</b><small>de más</small>`;
+  else if(c.st==='free')big=`<b>${fmt(c.spent)}</b><small>gastado</small>`;
+  else if(c.st==='plan')big=`<b>${fmt(c.limit)}</b><small>de límite</small>`;
+  else big=`<b>${fmt(c.left)}</b><small>${X.isPast?'sobraron':'quedan'}</small>`;
+  const bar=c.limit>0&&c.st!=='plan'?`<div class="bx-bar"><i style="width:${Math.min(100,c.pct*100).toFixed(1)}%"></i>${X.isCur?`<em style="left:${(X.el*100).toFixed(1)}%"></em>`:''}</div>`:'';
+  let fl='',fr='';
+  if(c.st==='free'){fl='Toca para ponerle un límite'}
+  else if(c.st==='plan'){fl=c.roll>0?`Incluye ${fmt(c.roll)} que sobró`:''}
+  else{
+    fl=`<span><b>${fmt(c.spent)}</b> de ${fmt(c.limit)}</span>`;
+    if(c.proj!=null&&c.st!=='over')fr=`<span>Proyección <b>${_f0(c.proj)}</b></span>`;
+    else if(X.isCur&&c.left>0&&X.daysLeft>0)fr=`<span><b>${_f0(c.left/X.daysLeft)}</b>/día</span>`;
+  }
+  const roll=c.roll>0&&c.st!=='plan'?`<div class="bx-roll">↩ +${fmt(c.roll)} que sobró el mes pasado</div>`:'';
+  return`<button type="button" class="bx-cat bxs-${c.st}" data-c="${esc(c.cat.name)}" onclick="openBCat(this.dataset.c)">
+    <div class="bx-c-top"><span class="bx-ic">${c.cat.icon||'•'}</span><span class="bx-nm">${esc(c.cat.name)}</span><span class="bx-st">${st}</span></div>
+    <div class="bx-c-big">${big}</div>${bar}${roll}
+    ${fl||fr?`<div class="bx-c-foot">${fl}${fr}</div>`:''}
+  </button>`;
+}
+function bxCatsHTML(X){
+  const ord={over:0,risk:1,ok:2,plan:2,free:3,none:4};
+  const vis=X.cats.filter(c=>c.st!=='none').sort((a,b)=>(ord[a.st]-ord[b.st])||(b.pct-a.pct)||(b.spent-a.spent));
+  const idle=X.cats.filter(c=>c.st==='none');
+  const isAtt=c=>c.st==='over'||c.st==='risk';
+  const nAtt=vis.filter(isAtt).length,nFree=vis.filter(c=>c.st==='free').length;
+  if((_bxFilter==='att'&&!nAtt)||(_bxFilter==='free'&&!nFree))_bxFilter='all';
+  const shown=vis.filter(c=>_bxFilter==='all'||(_bxFilter==='att'?isAtt(c):c.st==='free'));
+  const chip=(k,t,n)=>`<button type="button" class="p2b${_bxFilter===k?' on':''}" aria-pressed="${_bxFilter===k}" onclick="bxSetFilter('${k}')">${t}<small>${n}</small></button>`;
+  const fil=nAtt||nFree?`<div class="bx-fil">${chip('all','Todas',vis.length)}${nAtt?chip('att','Necesitan atención',nAtt):''}${nFree?chip('free','Sin límite',nFree):''}</div>`:'';
+  const idleH=idle.length&&_bxFilter==='all'?`<div class="bx-idle"><span>Sin gastos ni límite:</span>${idle.map(c=>`<button type="button" data-c="${esc(c.cat.name)}" onclick="openBCat(this.dataset.c)">${c.cat.icon||''} ${esc(c.cat.name)}</button>`).join('')}</div>`:'';
+  return`<div class="bx-sec"><h3>Categorías</h3>${fil}</div>
+    ${shown.length?`<div class="bx-cats">${shown.map(c=>bxCatCard(X,c)).join('')}</div>`:`<p class="bx-muted">Todavía no hay gastos en ${esc(_bxMonthName(X.period,true))}.</p>`}${idleH}`;
+}
 
-    html+=`<div class="bgt-row${catOver?' is-over':''}">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:38px;height:38px;border-radius:50%;background:${catLimit>0?statusColor+'1f':'var(--bg4)'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${cat.icon}</div>
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
-              <span style="font-size:14px;font-weight:600;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cat.name}</span>
-              ${rolloverNote}
-              ${hasSubs?`<span style="font-size:10px;color:var(--t3);background:var(--bg4);padding:1px 6px;border-radius:10px;white-space:nowrap">${subs.length} sub</span>`:''}
-            </div>
-            <span style="font-family:'DM Mono',monospace;font-size:12px;flex-shrink:0;color:${catOver?'var(--exp)':catWarn?'var(--yel)':'var(--t2)'};font-weight:${catOver?'600':'400'}">${fmt(catSpent)}${catLimit>0?`<span style="color:var(--t3)"> / ${fmt(catLimit)}</span>`:''}</span>
-          </div>
-          <div style="position:relative;height:6px;background:var(--bg4);border-radius:4px;overflow:hidden">
-            ${catLimit>0?`<div style="position:absolute;left:0;top:0;height:100%;width:${catPct}%;background:${barColor};border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)"></div>`:''}
-          </div>
-        </div>
-      </div>
-    </div>`;
-  });
+function bxEmptyHTML(X){
+  const mname=_bxMonthName(X.period,true);
+  const tops=new Set(S.categories.filter(c=>c.type==='expense').map(c=>c.name));
+  const src=[];S.categories.filter(c=>c.type==='expense').forEach(c=>[c.name,...(c.subs||[])].forEach(n=>{const b=budgetForPeriod(n,X.period);if(b&&b.inherited&&b.limit>0)src.push(b)}));
+  const g=_bxPrevGoal(X.period);
+  const topSrc=src.filter(b=>tops.has(b.category));
+  const sum=topSrc.reduce((a,b)=>a+b.limit,0);
+  const fromP=[...src.map(b=>b.period),g?g.period:''].filter(Boolean).sort().pop();
+  const spentTxt=X.spentAll>0.5?` Llevas <b>${fmt(X.spentAll)}</b> gastado este mes.`:'';
+  let body,acts;
+  if(fromP){
+    const parts=[];if(topSrc.length)parts.push(`${topSrc.length} límite${topSrc.length===1?'':'s'} por <b>${fmt(sum)}</b>`);
+    if(g)parts.push(`ingreso esperado de <b>${fmt(g.expectedIncome)}</b> y ${M(g.savingsPct)||0}% de ahorro`);
+    body=`Puedes usar el de ${esc(_bxMonthOnly(fromP))} (${parts.join(', ')}) y ajustarlo cuando quieras.${spentTxt}`;
+    acts=`<button class="btn bp" onclick="bxCopyPrev()">Usar el de ${esc(_bxMonthOnly(fromP))}</button><button class="btn bg_" onclick="openBudgetWizard()">Revisar y ajustar</button>`;
+  }else{
+    body=`Ponle un ingreso esperado, una meta de ahorro y un límite a cada categoría. Después verás cuánto te queda por día y si vas a buen ritmo.${spentTxt}`;
+    acts=`<button class="btn bp" onclick="openBudgetWizard()">Crear presupuesto</button>`;
+  }
+  return`<div class="an-hero bx-hero bx-empty"><div class="bx-h-lbl">${esc(mname.charAt(0).toUpperCase()+mname.slice(1))}</div>
+    <div class="bx-h-val">Todavía sin presupuesto</div><p>${body}</p><div class="bx-acts">${acts}</div></div>`;
+}
+function bxCopyPrev(){
+  const X=bxStats();let n=0;
+  S.categories.filter(c=>c.type==='expense').forEach(c=>[c.name,...(c.subs||[])].forEach(nm=>{const b=budgetForPeriod(nm,X.period);if(b&&b.inherited&&b.limit>0){Store.upsertBudget(nm,b.limit,X.period);n++}}));
+  const g=_bxPrevGoal(X.period);if(g)Store.upsertBudgetGoal(X.period,M(g.expectedIncome)||0,M(g.savingsPct)||0);
+  renderBudget();toast(n?`Presupuesto listo (${n} límite${n===1?'':'s'})`:'Presupuesto listo');
+}
 
-  html+='</div>';
-  el.innerHTML=html;
+// ---- Detalle de una categoría ----
+function openBCat(name){_bcCat=name;renderBCat();oM('mo-bcat')}
+function renderBCat(){
+  const X=bxStats();const c=X.cats.find(z=>z.cat.name===_bcCat);if(!c){cM('mo-bcat');return}
+  const name=c.cat.name,mname=_bxMonthName(X.period,true);
+  $('bc-ttl').textContent=(c.cat.icon?c.cat.icon+' ':'')+name;
+  const b=budgetForPeriod(name,X.period);
+  const avg=_bxAvg(X.SM,name,X.period,false);
+  let third;
+  if(c.limit<=0)third=`<div>Promedio<b>${avg>0?_f0(avg):'—'}</b></div>`;
+  else if(c.st==='over')third=`<div>Excedido<b class="neg">${fmt(-c.left)}</b></div>`;
+  else if(c.proj!=null)third=`<div>Proyección<b class="${c.proj>c.limit?'neg':''}">${_f0(c.proj)}</b></div>`;
+  else third=`<div>${X.isPast?'Sobró':'Quedan'}<b>${fmt(c.left)}</b></div>`;
+  let h=`<div class="bc-top"><div>Gastado<b>${fmt(c.spent)}</b></div><div>Límite<b>${c.limit>0?fmt(c.limit):'—'}</b></div>${third}</div>`;
+  if(c.limit>0&&!X.isFut)h+=`<div class="bxs-${c.st}"><div class="bx-bar"><i style="width:${Math.min(100,c.pct*100).toFixed(1)}%"></i>${X.isCur?`<em style="left:${(X.el*100).toFixed(1)}%"></em>`:''}</div></div>`;
+  const msgs=[];
+  if(X.isCur&&c.limit>0&&c.left>0)msgs.push(`Te quedan ${fmt(c.left)}: unos <b>${_f0(c.left/X.daysLeft)}</b> por día hasta fin de mes.`);
+  if(c.proj!=null&&c.limit>0&&c.proj>c.limit&&c.st!=='over')msgs.push(`A este ritmo terminarías el mes en ${_f0(c.proj)}, ${_f0(c.proj-c.limit)} arriba del límite.`);
+  if(c.roll>0)msgs.push(`El límite incluye ${fmt(c.roll)} que sobró el mes pasado.`);
+  if(msgs.length)h+=`<p class="bc-msg">${msgs.join(' ')}</p>`;
+  const cur=b?b.limit:'';
+  h+=`<div class="bc-lim"><div class="fg"><label class="fl" for="bc-lim">Límite de ${esc(_bxMonthOnly(X.period))}${b&&b.inherited?' (heredado)':''}</label><input class="fc" type="number" inputmode="decimal" id="bc-lim" min="0" step="0.01" placeholder="Sin límite" value="${cur}"></div><button class="btn bp" onclick="bcSaveLim()">Guardar</button></div>`;
+  h+=`<div class="bw-hint">${avg>0?`Promedio de los 3 meses anteriores: <button type="button" class="bw-sug" onclick="$('bc-lim').value=${_bxRound(avg)}">${_f0(avg)}</button>`:'Sin gastos en los 3 meses anteriores.'}${c.roll>0?' El sobrante del mes pasado se suma solo.':''}</div>`;
+  // historial de la categoría
+  const [y,m]=X.period.split('-').map(Number);const rows=[];
+  for(let i=5;i>=0;i--){const p=_pkey(new Date(y,m-1-i,1));const bb=_bxHasOwn(p)?budgetForPeriod(name,p):null;rows.push({p,spent:(X.SM.exp[p]||{})[name]||0,lim:bb&&bb.limit>0?bb.limit:0,own:!!(bb&&bb.limit>0)})}
+  h+=`<div class="bc-sec">Últimos 6 meses</div>${_bxHistCols(rows,X.period,false)}`;
+  // subcategorías
+  const subs=c.cat.subs||[];
+  if(subs.length){
+    const SU=X.SM.sub[X.period]||{};
+    h+=`<div class="bc-sec">Subcategorías</div>`+subs.map(s=>{const sb=budgetForPeriod(s,X.period);const sp=SU[s]||0;const sl=sb&&sb.limit>0?sb.limit:0;
+      return`<div class="bc-row"><span>${esc(s)}</span><b class="${sl&&sp>sl?'neg':''}" style="${sl&&sp>sl?'color:var(--exp)':''}">${fmt(sp)}${sl?` <small>de ${fmt(sl)}</small>`:''}</b></div>`}).join('');
+  }
+  // movimientos
+  const parent=X.SM.parent;
+  const txs=S.transactions.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(X.period)&&((parent[t.category]||t.category)===name))
+    .sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+  h+=`<div class="bc-sec">Movimientos de ${esc(_bxMonthOnly(X.period))}<small>${txs.length}</small></div>`;
+  if(!txs.length)h+=`<p class="bx-muted">Sin gastos en ${esc(mname)}.</p>`;
+  else{
+    h+=txs.slice(0,40).map(t=>{const sc=t.subcategory||(parent[t.category]?t.category:'');
+      return`<button type="button" class="bc-row" onclick="cM('mo-bcat');openTxM('${esc(String(t.id))}')"><span>${esc(t.description||sc||'Sin descripción')}<small>${fmtDate(t.date)}${sc?' · '+esc(sc):''}</small></span><b>${fmt(t.amount)}</b></button>`}).join('');
+    if(txs.length>40)h+=`<p class="bx-muted" style="margin-top:8px">Y ${txs.length-40} más.</p>`;
+  }
+  $('bc-body').innerHTML=h;
+}
+function bcSaveLim(){
+  const X=bxStats();const b=budgetForPeriod(_bcCat,X.period);
+  const v=$('bc-lim').value;
+  if(v!==''&&!(M(v)>=0)){toast('Escribe un monto válido',false);return}
+  const fake={dataset:{hadLimit:b&&!b.inherited?'1':'0',inherited:b&&b.inherited?'1':'0'}};
+  setBudgetLimit(_bcCat,v,fake,X.period,true);
+  renderBudget();renderBCat();toast(M(v)>0?'Límite guardado':'Límite quitado');
+}
+function bcAddTx(){
+  const n=_bcCat;cM('mo-bcat');openTxM();
+  const sel=$('tx-cat');if(sel&&n&&[...sel.options].some(o=>o.value===n)){sel.value=n;fillTxSubcatSel()}
 }
 
 // ==================== ASISTENTE DE PRESUPUESTO ====================
-// Reemplaza el flujo anterior de editar categoría por categoría: un solo
-// formulario largo (ingreso esperado, % de ahorro, límite de cada
-// categoría y subcategoría) con un único botón de Guardar al final.
-// Sirve tanto para CREAR el presupuesto del mes como para EDITARLO — la
-// única diferencia es qué tan prellenados vienen los campos.
+// Un solo formulario (ingreso esperado, % de ahorro y límite de cada
+// categoría y subcategoría) con un único Guardar. Sirve para crear y
+// para editar — solo cambia qué tan prellenado viene. Cada fila sugiere
+// el promedio gastado en los 3 meses anteriores, y el resumen fijo de
+// abajo dice cuánto queda sin asignar mientras escribes.
 function openBudgetWizard(){
-  const now=new Date();
-  const target=new Date(now.getFullYear(),now.getMonth()+_budgetOffset,1);
-  const period=`${target.getFullYear()}-${String(target.getMonth()+1).padStart(2,'0')}`;
+  const X=bxStats();const period=X.period;
   _budgetEditPeriod=period;
-  const monthLabel=target.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
-  $('budget-wizard-title').textContent='Presupuesto de '+monthLabel;
-
-  const goal=Store.getBudgetGoal(period);
-  let prefillIncome=0;
-  if(!goal){
-    // Mismo criterio que ya usa la Proyección de flujo de caja en
-    // Análisis, para que los números no se contradigan entre sí.
-    const last3=[0,1,2].map(i=>{const d=new Date(now.getFullYear(),now.getMonth()-i,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
-    const incByMonth=last3.map(m=>S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
-    const monthsWithData=incByMonth.filter(v=>v>0).length;
-    prefillIncome=monthsWithData?M(incByMonth.reduce((a,v)=>a+v,0)/monthsWithData):0;
-  }
-  $('bw-income').value=goal?(goal.expectedIncome||''):(prefillIncome||'');
-  $('bw-savings-pct').value=goal?(goal.savingsPct||''):'';
-
-  const expCats=S.categories.filter(c=>c.type==='expense');
-  $('bw-categories').innerHTML=expCats.map(cat=>{
-    const bgt=budgetForPeriod(cat.name,period);
-    const subs=cat.subs||[];
-    const subsHtml=subs.map(sub=>{
-      const sBgt=budgetForPeriod(sub,period);
-      return`<div class="fg" style="margin-bottom:0;margin-top:8px"><label class="fl">↳ ${esc(sub)}${sBgt&&sBgt.inherited?' <span style="color:var(--t3);font-weight:400">(heredado)</span>':''}</label><input class="fc" type="number" min="0" step="0.01" placeholder="Sin límite" value="${sBgt?sBgt.limit:''}" data-cat="${esc(sub)}" data-had-limit="${sBgt&&!sBgt.inherited?'1':'0'}" data-inherited="${sBgt&&sBgt.inherited?'1':'0'}"></div>`;
-    }).join('');
-    return`<div style="background:var(--bg3);border-radius:12px;padding:14px">
-      <div class="fg" style="margin-bottom:0"><label class="fl">${cat.icon} ${esc(cat.name)}${bgt&&bgt.inherited?' <span style="color:var(--t3);font-weight:400">(heredado)</span>':''}</label><input class="fc" type="number" min="0" step="0.01" placeholder="Sin límite" value="${bgt?bgt.limit:''}" data-cat="${esc(cat.name)}" data-had-limit="${bgt&&!bgt.inherited?'1':'0'}" data-inherited="${bgt&&bgt.inherited?'1':'0'}"></div>
-      ${subsHtml}
-    </div>`;
-  }).join('');
-
+  $('budget-wizard-title').textContent='Presupuesto de '+_bxMonthName(period,true);
+  const goal=Store.getBudgetGoal(period);const pg=goal?null:_bxPrevGoal(period);
+  const [y,m]=period.split('-').map(Number);let si=0,ki=0;
+  for(let i=1;i<=3;i++){const v=X.SM.inc[_pkey(new Date(y,m-1-i,1))]||0;if(v>0){si+=v;ki++}}
+  const avgInc=ki?si/ki:0;
+  $('bw-income').value=goal?(goal.expectedIncome||''):(pg?(pg.expectedIncome||''):(avgInc?Math.round(avgInc):''));
+  $('bw-savings-pct').value=goal?(goal.savingsPct||''):(pg?(pg.savingsPct||''):'');
+  $('bw-inc-hint').innerHTML=avgInc>0?`Promedio de los últimos 3 meses: <button type="button" class="bw-sug" onclick="$('bw-income').value=${Math.round(avgInc)};bwSum()">${_f0(avgInc)}</button>`:'';
+  const row=(name,icon,isSub)=>{
+    const bgt=budgetForPeriod(name,period);const avg=_bxAvg(X.SM,name,period,isSub);const sug=_bxRound(avg);
+    const hint=(bgt&&bgt.inherited?'Heredado · ':'')+(avg>0?`Prom. ${_f0(avg)} · <button type="button" class="bw-sug" onclick="bwUse(this)">Usar ${_f0(sug)}</button>`:'Sin gastos recientes');
+    return`<div class="bw-row${isSub?' sub':''}"><div class="bw-l">${isSub?'':`<span class="bx-ic">${icon||'•'}</span>`}<div><b>${isSub?'↳ ':''}${esc(name)}</b><small>${hint}</small></div></div>
+      <input class="fc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sin límite" aria-label="Límite de ${esc(name)}" value="${bgt?bgt.limit:''}" data-cat="${esc(name)}" data-sug="${sug||''}" data-top="${isSub?'0':'1'}" data-had-limit="${bgt&&!bgt.inherited?'1':'0'}" data-inherited="${bgt&&bgt.inherited?'1':'0'}" oninput="bwSum()"></div>`;
+  };
+  $('bw-categories').innerHTML=S.categories.filter(c=>c.type==='expense').map(cat=>`<div class="bw-grp">${row(cat.name,cat.icon,false)}${(cat.subs||[]).map(s=>row(s,'',true)).join('')}</div>`).join('');
   $('budget-view').style.display='none';
   $('budget-wizard').style.display='block';
+  bwSum();
+  const mn=$('main');if(mn)mn.scrollTop=0;
 }
+function bwUse(btn){const inp=btn.closest('.bw-row').querySelector('input[data-cat]');if(inp){inp.value=inp.dataset.sug;bwSum()}}
+function bwFillAvg(){let n=0;document.querySelectorAll('#bw-categories input[data-cat]').forEach(i=>{if(!i.value&&i.dataset.sug){i.value=i.dataset.sug;n++}});bwSum();toast(n?`${n} límite${n===1?'':'s'} con su promedio`:'No hay vacíos con promedio')}
+function bwSum(){
+  const el=$('bw-sum-t');if(!el)return;
+  const inc=M($('bw-income').value)||0,pct=Math.max(0,Math.min(100,M($('bw-savings-pct').value)||0));
+  const sav=inc*pct/100;let asg=0;
+  document.querySelectorAll('#bw-categories input[data-top="1"]').forEach(i=>{asg+=M(i.value)||0});
+  const sh=$('bw-sav-hint');if(sh)sh.innerHTML=inc>0&&pct>0?`Son <b>${fmt(sav)}</b> al mes.`:'';
+  if(inc>0){const un=inc-sav-asg;
+    el.innerHTML=`<span>${un<-0.004?'Asignaste de más':'Sin asignar'}</span><b class="${un<-0.004?'neg':''}">${un<-0.004?'−':''}${fmt(Math.abs(un))}</b><span>Límites ${_f0(asg)}${sav>0?' · ahorro '+_f0(sav):''}</span>`;
+  }else el.innerHTML=`<span>Total de límites</span><b>${fmt(asg)}</b><span>Agrega tu ingreso para ver cuánto queda</span>`;
+}
+
 function closeBudgetWizard(){
   $('budget-wizard').style.display='none';
   $('budget-view').style.display='block';
