@@ -10,8 +10,9 @@
 <meta name="theme-color" content="#0a0b10">
 <script>
 /* Estilo visual elegido en este dispositivo (Configuración → Aspecto → Estilo).
-   Se aplica antes de pintar para que no haya parpadeo. */
-(function(){try{var k=localStorage.getItem('finance_v4_skin');var M={papel:'light',titanio:'dark',cobalto:'light'};
+   Se aplica antes de pintar para que no haya parpadeo.
+   Sin elección guardada, el estilo por defecto es Papel moneda; Clásico se guarda como 'clasico'. */
+(function(){try{var k=localStorage.getItem('finance_v4_skin');if(k===null)k='papel';var M={papel:'light',titanio:'dark',cobalto:'light'};
 if(k&&M[k]){var r=document.documentElement;r.setAttribute('data-skin',k);r.setAttribute('data-theme',M[k]);
 var F={papel:'family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700',titanio:'family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700',cobalto:'family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700'};
 var l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts';l.href='https://fonts.googleapis.com/css2?'+F[k]+'&display=swap';document.head.appendChild(l);}}catch(e){}})();
@@ -1233,6 +1234,17 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
   #page-custom-section .cs-tbl td:nth-child(7) .btn{width:36px;min-width:0;height:36px;padding:0;justify-content:center}
   #page-custom-section .cs-tbl td[colspan]{grid-column:1/-1;grid-area:auto}
 }
+
+/* r41: Más opciones */
+details.more{margin:6px 0 14px;border:1px solid var(--bdr);border-radius:14px;background:var(--bg3,transparent)}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;min-height:44px;font-size:14px;font-weight:600;color:var(--t2);-webkit-tap-highlight-color:transparent}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.more[open]>summary{color:var(--act,var(--t1));border-bottom:1px solid var(--bdr)}
+details.more>.more-b{padding:14px 14px 2px}
+details.more:focus-within{border-color:var(--act,var(--bdr2))}
+@media (prefers-reduced-motion:reduce){details.more>summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -2090,8 +2102,10 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
       <div id="ch-hint" style="display:none;font-size:12px;line-height:1.5;padding:9px 12px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--bdr);margin:-4px 0 12px;color:var(--t2)"></div>
       <div class="fs-h">Presupuesto y notas</div>
       <div class="fg"><label class="fl">Dependencia económica</label><select class="fc" id="ch-dep"></select></div>
+      <details class="more"><summary>Más opciones (presupuesto, notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Presupuesto mensual base (opcional)</label><input class="fc" type="number" id="ch-bud" placeholder="0.00" min="0" step="0.01" inputmode="decimal"></div>
       <div class="fg"><label class="fl">Notas (opcional)</label><textarea class="fc" id="ch-notes" rows="2" maxlength="300" placeholder="Algo que quieras recordar"></textarea></div>
+      </div></details>
       <div style="font-size:11px;color:var(--t3);line-height:1.5">Solo se guarda lo necesario: un nombre o alias, sin documentos ni datos de identificación.</div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-child')">Cancelar</button><button class="btn bp sm" id="ch-save" onclick="saveChild()">Guardar</button></div>
@@ -2263,8 +2277,10 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         <div class="fg"><label class="fl">Meta ($)</label><input class="fc" type="number" id="g-tgt" placeholder="0.00" step="0.01"></div>
         <div class="fg"><label class="fl">Ahorrado ($)</label><input class="fc" type="number" id="g-sav" placeholder="0.00" step="0.01"></div>
       </div>
+      <details class="more"><summary>Más opciones (fecha límite, emoji)</summary><div class="more-b">
       <div class="fg"><label class="fl">Fecha límite</label><input class="fc" type="date" id="g-due"></div>
       <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('g-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="g-icon" placeholder="🎯" maxlength="2"></div>
+      </div></details>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-goal')">Cancelar</button><button class="btn bp sm" onclick="saveGoal()">Guardar</button></div>
   </div>
@@ -2394,6 +2410,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         </div>
         <div class="fg"><label class="fl">Año</label><input class="fc" type="number" id="v-year" placeholder="2024"></div>
       </div>
+      <details class="more"><summary>Más opciones (marca, modelo, placas, ícono)</summary><div class="more-b">
       <div class="g2">
         <div class="fg"><label class="fl">Marca</label><input class="fc" type="text" id="v-brand" placeholder="Tesla, Toyota..."></div>
         <div class="fg"><label class="fl">Modelo</label><input class="fc" type="text" id="v-model" placeholder="Model 3, Corolla..."></div>
@@ -2402,6 +2419,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         <div class="fg"><label class="fl">Placas</label><input class="fc" type="text" id="v-plate" placeholder="ABC-1234"></div>
         <div class="fg"><label class="fl">Emoji / Ícono <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('v-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="v-icon" placeholder="🚗" maxlength="2"></div>
       </div>
+      </div></details>
       <div class="fs-h">Apariencia</div>
       <div class="fg"><label class="fl">Color</label>
         <div style="display:flex;gap:7px;margin-top:4px" id="v-colors">
@@ -2468,8 +2486,10 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         <input class="fc" type="number" id="vr-qty" placeholder="0" step="0.01">
       </div>
       <div class="fg"><label class="fl">Costo ($)</label><input class="fc" type="number" id="vr-cost" placeholder="0.00" step="0.01"></div>
+      <details class="more"><summary>Más opciones (odómetro, notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Odómetro (km opcional)</label><input class="fc" type="number" id="vr-km" placeholder="Km actuales del vehículo"></div>
       <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="vr-notes" placeholder="Detalle adicional"></div>
+      </div></details>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">¿Generar transacción?</div><div class="si-s">Descuenta este costo de una cuenta</div></div>
         <label class="sw"><input type="checkbox" id="vr-autotx" onchange="togVrAutotx()"><span class="sl"></span></label>
@@ -2510,7 +2530,9 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
           <div class="swatch" data-c="#ff7043" style="background:#ff7043" onclick="selInvColor('#ff7043',this)"></div>
         </div>
       </div>
+      <details class="more"><summary>Más opciones (notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="inv-notes" placeholder="Opcional"></div>
+      </div></details>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-investment')">Cancelar</button><button class="btn bp sm" onclick="saveInvestment()">Guardar</button></div>
   </div>
@@ -2528,7 +2550,9 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
       </div>
       <div class="fg"><label class="fl">Tipo</label><select class="fc" id="ir-type" onchange="onIrTypeChange()"></select></div>
       <div class="fg"><label class="fl">Monto ($)</label><input class="fc" type="number" id="ir-amt" placeholder="0.00" step="0.01"></div>
+      <details class="more"><summary>Más opciones (notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="ir-notes" placeholder="Detalle adicional"></div>
+      </div></details>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">¿Generar transacción?</div><div class="si-s">Refleja este movimiento en una cuenta real</div></div>
         <label class="sw"><input type="checkbox" id="ir-autotx" onchange="togIrAutotx()"><span class="sl"></span></label>
@@ -2623,7 +2647,9 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
       <div class="fg"><label class="fl">Cuenta a descontar (opcional)</label>
         <select class="fc" id="sr-acc"><option value="">No descontar de cuenta</option></select>
       </div>
+      <details class="more"><summary>Más opciones (nota)</summary><div class="more-b">
       <div class="fg"><label class="fl">Nota</label><input class="fc" type="text" id="sr-note" placeholder="Detalle adicional"></div>
+      </div></details>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-sec-rec')">Cancelar</button><button class="btn bp sm" onclick="saveSecRecord()">Guardar</button></div>
   </div>
@@ -2697,7 +2723,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r40'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r42'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3112,6 +3138,7 @@ async function pushSettingsNow(){
       theme:S.settings.theme||'dark',accent:S.settings.accent||'green',
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
+      skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
       dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile)},
   },{onConflict:'user_id'}),'ajustes');
 }
@@ -3380,6 +3407,7 @@ async function pullFromSupabase(){
       currency:setRow.currency||'MXN',theme:setRow.preferences?.theme||'dark',accent:setRow.preferences?.accent||'green',
       dateFormat:setRow.preferences?.dateFormat||'dmy',timeFormat:setRow.preferences?.timeFormat||'24h',
       showDailyBalance:!!setRow.preferences?.showDailyBalance,
+      skin:setRow.preferences?.skin||S.settings.skin,
     }:S.settings;
     const newDw=setRow?.preferences?.dashboardWidgets?{upcoming:true,subs:true,debts:true,goals:true,...setRow.preferences.dashboardWidgets}:S.dw;
     const newNotif=normNotif(setRow?.preferences?.notifications||S.notif);
@@ -3413,6 +3441,8 @@ async function pullFromSupabase(){
     S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;
     S.nwHistory=newNwHistory;
     save();
+    // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
+    try{const cs=S.settings.skin;if(cs){const want=cs==='clasico'?'':cs;if(want!==currentSkin())applySkin(want,true)}if(setRow&&!setRow.preferences?.skin)pushSettings()}catch(e){}
     refreshAllUI();
     toast('Datos sincronizados desde la nube');
     shrinkExistingPhoto();
@@ -4321,6 +4351,10 @@ const oM=id=>{
     _openModalCount++;
     document.body.classList.add('modal-open');
   }
+  // r41: "Más opciones" se abre sola si algún campo opcional ya trae valor (edición)
+  el.querySelectorAll('details.more').forEach(d=>{
+    d.open=[...d.querySelectorAll('input:not([type=hidden]):not([type=checkbox]),textarea')].some(i=>String(i.value||'').trim()!=='');
+  });
 };
 const cM=id=>{
   const el=$(id);
@@ -11109,13 +11143,15 @@ function applySkin(k,persist){
   }else{
     root.removeAttribute('data-skin');root.setAttribute('data-theme',(S.settings&&S.settings.theme)||'dark');k='';
   }
-  if(persist){try{if(k)localStorage.setItem('finance_v4_skin',k);else localStorage.removeItem('finance_v4_skin')}catch(e){}}
+  if(persist){try{localStorage.setItem('finance_v4_skin',k||'clasico')}catch(e){}}
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?d.bg:(root.getAttribute('data-theme')==='light'?'#f2f4f8':'#0a0b10'))}catch(e){}
   document.querySelectorAll('[data-skin-opt]').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-skin-opt')===k?'true':'false'));
 }
 function loadSkinFonts(){try{Object.keys(SKINS).forEach(k=>{if(!document.getElementById('skin-fonts-'+k)){const l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts-'+k;l.href='https://fonts.googleapis.com/css2?'+SKINS[k].fonts+'&display=swap';document.head.appendChild(l)}})}catch(e){}}
 function setSkin(k){
   applySkin(k,true);
+  // Se guarda también en la nube (ajustes) para que Mac y iPhone compartan el estilo.
+  try{S.settings.skin=k||'clasico';save();pushSettings()}catch(e){}
   // Redibuja la pantalla actual para que las gráficas tomen los colores del estilo.
   try{const pg=document.querySelector('.page.on');if(pg){const id=pg.id.replace(/^page-/,'');if(id&&id!=='custom-section')go(id)}}catch(e){}
   toast('Estilo aplicado');
@@ -11123,7 +11159,7 @@ function setSkin(k){
 // ==================== INIT ====================
 if(S.settings?.theme)document.documentElement.setAttribute('data-theme',S.settings.theme);
 if(S.settings?.accent&&S.settings.accent!=='green')document.documentElement.setAttribute('data-accent',S.settings.accent);
-if(currentSkin())applySkin(currentSkin(),false); else applySkin('',false);
+{const _sk=S.settings&&S.settings.skin;if(_sk)applySkin(_sk==='clasico'?'':_sk,true);else if(currentSkin())applySkin(currentSkin(),false);else applySkin('',false)}
 const nm=new Date();
 document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('op')}));
 
