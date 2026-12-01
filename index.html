@@ -1156,6 +1156,26 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
   .mfoot .btn{min-height:46px;padding:12px 16px}
   .mfoot .btn.bp{flex:1}
 }
+/* ============ r39: formularios por bloques ============ */
+.fs-h{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--t2);margin:6px 0 12px}
+.fs-h::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.mbody>.fs-h:first-child,.mbody>input[type=hidden]+.fs-h,.mbody>input[type=hidden]+input[type=hidden]+.fs-h{margin-top:0}
+.mbody>.fg+.fs-h,.mbody>.sr+.fs-h,.mbody>.g2+.fs-h{margin-top:10px}
+/* ============ r39: detalle de tarjeta de crédito ============ */
+.bc{position:relative;overflow:hidden;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sha2)}
+.bc::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--hc,var(--ac));z-index:1}
+.bc-head{padding:20px 20px 18px;border-bottom:1px solid var(--bdr)}
+.bc-name{font-size:17px;font-weight:600;margin-bottom:4px}
+.bc-avail{display:flex;flex-direction:column;gap:3px;margin:14px 0 10px}
+.bc-al{font-size:12px;color:var(--t3)}
+.bc-avail b{font-family:var(--f-num,'DM Mono',monospace);font-size:32px;font-weight:600;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+.bc-ao{font-size:12px;color:var(--t3)}
+.bc-bar{height:7px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.bc-bar>div{height:7px;border-radius:4px}
+.bc-per{display:grid;grid-template-columns:1fr 1fr}
+.bc-p1{padding:16px 18px;border-right:1px solid var(--bdr)}
+.bc-l{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;text-transform:none;letter-spacing:0}
+@media (max-width:680px){.bc-p1{padding:14px 14px}.bc-head{padding:18px 16px 16px}}
 </style>
 </head>
 <body>
@@ -1885,6 +1905,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
     <div class="mh"><span class="mttl" id="acc-modal-title">Nueva cuenta</span><button class="btn bg_ ico sm" onclick="cM('mo-acc')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="ac-eid">
+      <div class="fs-h">Datos de la cuenta</div>
       <div class="fg"><label class="fl">Nombre</label><input class="fc" type="text" id="ac-name" placeholder="Ej: BBVA Débito"></div>
       <div class="fg"><label class="fl">Tipo</label><select class="fc" id="ac-type" onchange="onAccTypeChg()"><option value="cash">Efectivo</option><option value="debit">Débito</option><option value="credit">Tarjeta de crédito</option></select></div>
       <div class="fg"><label class="fl" id="ac-bal-lbl">Saldo inicial</label><input class="fc" type="number" id="ac-bal" placeholder="0.00" step="0.01">
@@ -1902,6 +1923,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         </div>
         <div style="font-size:11px;color:var(--t3);margin:-4px 0 12px">Opcional. El pago mínimo estimado es el mayor de los dos, sin pasar de la factura. No incluye intereses, IVA ni comisiones. Déjalos vacíos si no quieres verlo.</div>
       </div>
+      <div class="fs-h">Apariencia</div>
       <div class="fg"><label class="fl">Color</label>
         <div id="ac-colors" style="display:flex;gap:7px;margin-top:4px">
           <div class="swatch sel" data-c="#6ee7b7" style="background:#6ee7b7" onclick="selAccColor('#6ee7b7',this)"></div>
@@ -2004,10 +2026,12 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
     <div class="mh"><span class="mttl" id="ch-title">Nuevo hijo</span><button class="btn bg_ ico sm" onclick="cM('mo-child')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="ch-id">
+      <div class="fs-h">Perfil</div>
       <div class="fg"><label class="fl">Nombre o alias</label><input class="fc" type="text" id="ch-name" maxlength="40" placeholder="Ej: Sofía"></div>
       <div class="fg"><label class="fl">Etapa de vida</label><select class="fc" id="ch-stage" onchange="onChildStageChg()"></select></div>
       <div class="fg"><label class="fl" id="ch-dt-lbl">Fecha de nacimiento (opcional)</label><input class="fc" type="date" id="ch-dt" onchange="updateChildHint()"></div>
       <div id="ch-hint" style="display:none;font-size:12px;line-height:1.5;padding:9px 12px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--bdr);margin:-4px 0 12px;color:var(--t2)"></div>
+      <div class="fs-h">Presupuesto y notas</div>
       <div class="fg"><label class="fl">Dependencia económica</label><select class="fc" id="ch-dep"></select></div>
       <div class="fg"><label class="fl">Presupuesto mensual base (opcional)</label><input class="fc" type="number" id="ch-bud" placeholder="0.00" min="0" step="0.01" inputmode="decimal"></div>
       <div class="fg"><label class="fl">Notas (opcional)</label><textarea class="fc" id="ch-notes" rows="2" maxlength="300" placeholder="Algo que quieras recordar"></textarea></div>
@@ -2056,7 +2080,9 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
     <div class="mh"><span class="mttl" id="debt-ttl">Deuda</span><button class="btn bg_ ico sm" onclick="cM('mo-debt')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="debt-k"><input type="hidden" id="debt-eid">
+      <div class="fs-h">Datos de la deuda</div>
       <div class="fg"><label class="fl">Persona / Entidad</label><input class="fc" type="text" id="d-person" placeholder="Nombre"></div>
+      <div class="fs-h">Monto</div>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">Incluye intereses</div><div class="si-s">Registra el capital y los intereses por separado</div></div>
         <label class="sw"><input type="checkbox" id="d-has-interest" onchange="togDebtInterest()"><span class="sl"></span></label>
@@ -2075,6 +2101,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
           <div class="fg"><label class="fl">Ya pagado</label><input class="fc" type="number" id="d-paid-2" placeholder="0.00" step="0.01" oninput="$('d-paid').value=this.value"></div>
         </div>
       </div>
+      <div class="fs-h">Plazos</div>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">Se paga en mensualidades fijas</div><div class="si-s">Define un número de meses y calcula el pago mensual sugerido</div></div>
         <label class="sw"><input type="checkbox" id="d-has-installments" onchange="togDebtInstallments()"><span class="sl"></span></label>
@@ -2083,10 +2110,12 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         <div class="fg"><label class="fl">Número de meses</label><input class="fc" type="number" id="d-inst-months" placeholder="12" step="1" min="1" oninput="calcDebtInstallmentMonthly()"></div>
         <div class="fg"><label class="fl">Pago mensual sugerido</label><input class="fc" type="text" id="d-inst-monthly" disabled></div>
       </div>
+      <div class="fs-h">Fechas</div>
       <div class="g2">
         <div class="fg"><label class="fl">Fecha inicio</label><input class="fc" type="date" id="d-start"></div>
         <div class="fg"><label class="fl">Fecha límite</label><input class="fc" type="date" id="d-due"></div>
       </div>
+      <div class="fs-h">Detalles</div>
       <div class="fg"><label class="fl">Descripción</label><input class="fc" type="text" id="d-desc" placeholder="Concepto"></div>
       <div class="fg"><label class="fl">Cuenta vinculada (opcional)</label>
         <select class="fc" id="d-acc"><option value="">Sin cuenta</option></select>
@@ -2231,15 +2260,18 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
     <div class="mh"><span class="mttl" id="sub-ttl">Nueva suscripción</span><button class="btn bg_ ico sm" onclick="cM('mo-sub')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="sub-eid">
+      <div class="fs-h">Suscripción</div>
       <div class="fg"><label class="fl">Nombre</label><input class="fc" type="text" id="sub-name" placeholder="Ej: Netflix, Spotify..."></div>
       <div class="g2">
         <div class="fg"><label class="fl">Costo ($)</label><input class="fc" type="number" id="sub-cost" placeholder="0.00" step="0.01"></div>
         <div class="fg"><label class="fl">Frecuencia</label><select class="fc" id="sub-freq"><option value="monthly">Mensual</option><option value="annual">Anual</option><option value="weekly">Semanal</option></select></div>
       </div>
+      <div class="fs-h">Cobro</div>
       <div class="g2">
         <div class="fg"><label class="fl">Próximo cobro</label><input class="fc" type="date" id="sub-ndt"></div>
         <div class="fg"><label class="fl">Pagando desde</label><input class="fc" type="date" id="sub-since"></div>
       </div>
+      <div class="fs-h">Cuenta y categoría</div>
       <div class="g2">
         <div class="fg"><label class="fl">Cuenta a cargar</label><select class="fc" id="sub-acc"></select></div>
         <div class="fg"><label class="fl">Categoría</label><select class="fc" id="sub-cat"></select></div>
@@ -2292,6 +2324,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
     <div class="mh"><span class="mttl" id="vehicle-modal-title">Agregar vehículo</span><button class="btn bg_ ico sm" onclick="cM('mo-vehicle')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="v-eid">
+      <div class="fs-h">Identificación</div>
       <div class="fg"><label class="fl">Nombre / Apodo</label><input class="fc" type="text" id="v-name" placeholder="Ej: Tesla Model 3, Mi Civic..."></div>
       <div class="g2">
         <div class="fg"><label class="fl">Tipo de combustible</label>
@@ -2312,6 +2345,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
         <div class="fg"><label class="fl">Placas</label><input class="fc" type="text" id="v-plate" placeholder="ABC-1234"></div>
         <div class="fg"><label class="fl">Emoji / Ícono <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('v-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="v-icon" placeholder="🚗" maxlength="2"></div>
       </div>
+      <div class="fs-h">Apariencia</div>
       <div class="fg"><label class="fl">Color</label>
         <div style="display:flex;gap:7px;margin-top:4px" id="v-colors">
           <div class="swatch sel" data-c="#30d693" style="background:#30d693" onclick="selVColor('#30d693',this)"></div>
@@ -2322,6 +2356,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
           <div class="swatch" data-c="#ff7043" style="background:#ff7043" onclick="selVColor('#ff7043',this)"></div>
         </div>
       </div>
+      <div class="fs-h">Financiamiento</div>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">Vehículo financiado</div><div class="si-s">Registra la mensualidad para llevar el progreso de pagos</div></div>
         <label class="sw"><input type="checkbox" id="v-financed" onchange="togVFinanced()"><span class="sl"></span></label>
@@ -2605,7 +2640,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r37'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r39'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -2909,12 +2944,21 @@ function fmtDate(iso){
 // donde en realidad ocurrió). Construyendo el Date a mano a partir de
 // año/mes/día (en vez de dejar que el navegador lo interprete como UTC)
 // se evita el corrimiento de zona horaria por completo.
+// Rendimiento: con miles de movimientos esta función se llama cientos de miles
+// de veces por pantalla. Se guarda el instante de cada fecha ya calculada y se
+// devuelve siempre un Date NUEVO (quien la llama puede modificarlo sin dañar la caché).
+const _dlCache=new Map();
 function dateLocal(iso){
   if(!iso)return new Date(NaN);
-  const parts=iso.split('-');
-  if(parts.length!==3)return new Date(iso);
-  const[y,m,d]=parts.map(Number);
-  return new Date(y,m-1,d);
+  let ts=_dlCache.get(iso);
+  if(ts===undefined){
+    const parts=iso.split('-');
+    if(parts.length!==3)return new Date(iso);
+    ts=new Date(+parts[0],+parts[1]-1,+parts[2]).getTime();
+    if(_dlCache.size>20000)_dlCache.clear();
+    _dlCache.set(iso,ts);
+  }
+  return new Date(ts);
 }
 // Suma n meses (puede ser negativo) SIN desbordar: si el día no existe en el
 // mes destino, se queda en el último día de ese mes. BUG REAL: con
@@ -4979,11 +5023,14 @@ const Store = {
     // quedan en el orden real en que ocurrieron, no en el orden en que se
     // capturaron en la app. Las transacciones viejas sin hora guardada
     // (de antes de este cambio) se tratan como 00:00 para no romper nada.
-    else txs.sort((a,b)=>{
-      const ta=new Date(`${a.date}T${a.time||'00:00'}`).getTime();
-      const tb=new Date(`${b.date}T${b.time||'00:00'}`).getTime();
-      return (ta-tb)*dir;
-    });
+    else {
+      // La clave de orden se calcula UNA vez por movimiento (antes se creaba un
+      // Date por cada comparación: cientos de miles de veces con 18 mil movimientos).
+      const key=t=>{const tm=t.time||'00:00';return t.date+'T'+(tm.length===5?tm+':00':tm)};
+      const keyed=txs.map(t=>[key(t),t]);
+      keyed.sort((a,b)=>a[0]<b[0]?-dir:a[0]>b[0]?dir:0);
+      txs=keyed.map(x=>x[1]);
+    }
     return txs;
   },
 
@@ -5727,14 +5774,14 @@ function billingCardHTML(a){
   // entre los números (ver la nota informativa más abajo).
   const msiPending=M(S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((sum,t)=>sum+msiStatus(t).remainingBalance,0));
   const used=a.limit?a.limit-M(a.balance):null;
-  const usedP=a.limit?Math.min(100,used/a.limit*100).toFixed(0):0;
+  const usedP=a.limit?Math.max(0,Math.min(100,used/a.limit*100)).toFixed(0):0;
   const urgencyColor=daysToPayment!==null?(daysToPayment<=3?'var(--exp)':daysToPayment<=7?'var(--yel)':'var(--inc)'):'var(--t3)';
-  return`<div style="background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;border-left:4px solid ${a.color||'var(--ac)'}">
+  return`<div class="bc" style="--hc:${a.color||'var(--ac)'}">
     <!-- Card header -->
-    <div style="padding:16px 18px;border-bottom:1px solid var(--bdr)">
+    <div class="bc-head">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
         <div>
-          <div style="font-size:16px;font-weight:600;margin-bottom:2px">${esc(a.name)}</div>
+          <div class="bc-name">${esc(a.name)}</div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             ${a.cutDay?`<span style="font-size:11px;color:var(--t3)">✂ Corte: día ${a.cutDay}</span>`:''}
             ${a.payDay?`<span style="font-size:11px;color:var(--t3)">💳 Pago: día ${a.payDay}</span>`:''}
@@ -5743,14 +5790,14 @@ function billingCardHTML(a){
         </div>
         <button class="btn bp sm" style="flex-shrink:0" onclick="openBillingPay('${a.id}')">💳 Pagar</button>
       </div>
-      ${a.limit?`<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-bottom:5px;font-family:'DM Mono',monospace"><span>Disponible: <span style="color:${M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${fmt(M(a.balance))}</span></span><span>Límite: ${fmt(a.limit)}</span></div>
-      <div style="height:6px;background:var(--bg4);border-radius:3px;overflow:hidden"><div style="height:6px;width:${usedP}%;border-radius:3px;background:${usedP>85?'var(--redg)':usedP>65?'var(--yelg)':'var(--acg)'}"></div></div>`:''}
+      ${a.limit?`<div class="bc-avail"><span class="bc-al">Crédito disponible</span><b style="color:${M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${fmt(M(a.balance))}</b><span class="bc-ao">de ${fmt(a.limit)} · usado ${usedP}%</span></div>
+      <div class="bc-bar"><div style="width:${usedP}%;background:${usedP>85?'var(--redg)':usedP>65?'var(--yelg)':'var(--acg)'}"></div></div>`:''}
     </div>
     <!-- Billing periods -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+    <div class="bc-per">
       <!-- Current period -->
-      <div style="padding:14px 16px;border-right:1px solid var(--bdr)">
-        <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Periodo actual</div>
+      <div class="bc-p1">
+        <div class="bc-l">Periodo actual</div>
         ${a.cutDay?`<div style="font-size:10px;color:var(--t3);margin-bottom:6px">${periodStart} → hoy</div>`:''}
         <div style="font-family:'DM Mono',monospace;font-size:22px;color:var(--exp);font-weight:500">${fmt(currentAmt)}</div>
         <div style="font-size:11px;color:var(--t3);margin-top:3px">gastado desde último corte</div>
@@ -5758,7 +5805,7 @@ function billingCardHTML(a){
       </div>
       <!-- Invoice (previous period) -->
       <div style="padding:14px 16px;${invoiceAmt>0?'background:rgba(255,179,64,.04)':''}">
-        <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Factura pendiente</div>
+        <div class="bc-l">Factura pendiente</div>
         ${a.cutDay?`<div style="font-size:10px;color:var(--t3);margin-bottom:6px">Período cerrado</div>`:''}
         <div style="font-family:'DM Mono',monospace;font-size:22px;color:${invoiceAmt>0?'var(--yel)':'var(--t3)'};font-weight:500">${fmt(invoiceAmt)}</div>
         <div style="font-size:11px;color:var(--t3);margin-top:3px">${invoiceAmt>0?`pagar antes del día ${a.payDay||'—'}`:'sin factura pendiente'}</div>
@@ -5771,7 +5818,7 @@ function billingCardHTML(a){
     ${msiPending>0?`<div style="border-top:1px solid var(--bdr);padding:11px 16px;font-size:11px;line-height:1.55;color:var(--t3)">ⓘ <strong style="color:var(--t2)">Compras a MSI por facturar: ${fmt(msiPending)}.</strong> Ese monto ya se descontó de tu <em>Disponible</em> el día de cada compra, pero <em>Gastado</em> y <em>Factura pendiente</em> solo incluyen cada mensualidad cuando su periodo cierra con el corte. Por eso estos números no suman igual: es lo esperado, no un error.</div>`:''}
     <!-- Recent transactions for this card -->
     <div style="border-top:1px solid var(--bdr);padding:12px 16px">
-      <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Últimos movimientos</div>
+      <div class="bc-l" style="margin-bottom:6px">Últimos movimientos</div>
       ${(()=>{
         // Antes esto solo mostraba gastos (type==='expense'), así que un
         // pago a la tarjeta (una transferencia) NUNCA aparecía aquí —
@@ -6126,7 +6173,8 @@ function renderDash(){
   const _dt=$('dtitle');if(_dt)_dt.innerHTML=dashGreeting();
   $('ddate').textContent=now.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   const mo=now.getMonth(),yr=now.getFullYear();
-  const mtxs=S.transactions.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr});
+  const _mPfx=yr+'-'+String(mo+1).padStart(2,'0');
+  const mtxs=S.transactions.filter(t=>t.date&&t.date.startsWith(_mPfx));
   const inc=mtxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=mtxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
   const bal=inc-exp,sav=inc>0?Math.round(bal/inc*100):0;
@@ -6183,8 +6231,12 @@ function renderDash(){
     // que de un vistazo se vea si vas mejorando o empeorando, no solo el
     // número de este mes solo.
     const months6=[...Array(6)].map((_,i)=>{const d=new Date(yr,mo-5+i,1);return{m:d.getMonth(),y:d.getFullYear()}});
-    const incSeries=months6.map(({m,y})=>S.transactions.filter(t=>t.type==='income'&&dateLocal(t.date).getMonth()===m&&dateLocal(t.date).getFullYear()===y).reduce((a,t)=>a+M(t.amount),0));
-    const expSeries=months6.map(({m,y})=>S.transactions.filter(t=>t.type==='expense'&&dateLocal(t.date).getMonth()===m&&dateLocal(t.date).getFullYear()===y).reduce((a,t)=>a+M(t.amount),0));
+    // Una sola pasada por todos los movimientos (antes eran 12 pasadas, cada una con 2 conversiones de fecha por movimiento).
+    const _ym={};
+    S.transactions.forEach(t=>{if(!t.date||(t.type!=='income'&&t.type!=='expense'))return;const k=t.date.slice(0,7),b=_ym[k]||(_ym[k]={income:0,expense:0});b[t.type]+=M(t.amount)});
+    const _ymv=(m,y,ty)=>{const b=_ym[y+'-'+String(m+1).padStart(2,'0')];return b?b[ty]:0};
+    const incSeries=months6.map(({m,y})=>_ymv(m,y,'income'));
+    const expSeries=months6.map(({m,y})=>_ymv(m,y,'expense'));
     const balSeries=incSeries.map((v,i)=>v-expSeries[i]);
     const savSeries=incSeries.map((v,i)=>v>0?Math.round(balSeries[i]/v*100):0);
     $('d-inc-spk').innerHTML=sparklineSVG(incSeries,anC2('inc','#30d693'),160,28);
@@ -6200,7 +6252,12 @@ function renderDash(){
   // .dgrid>.card en el CSS) para poder moverlos todos libremente sin que
   // uno quede gigante y otro chiquito.
   const buildTxs=()=>{
-    const r=[...S.transactions].sort((a,b)=>(b.date+' '+(b.time||'00:00:00')).localeCompare(a.date+' '+(a.time||'00:00:00'))).slice(0,6); // mismo orden que Transacciones: fecha y hora, lo más nuevo primero
+    const r=[];{ // las 6 más recientes sin ordenar todo el historial
+      for(const t of S.transactions){const k=t.date+' '+(t.time||'00:00:00');
+        if(r.length===6&&!(k>r[5][0]))continue;
+        let i=r.length;while(i>0&&r[i-1][0]<k)i--;
+        r.splice(i,0,[k,t]);if(r.length>6)r.pop();}
+      for(let i=0;i<r.length;i++)r[i]=r[i][1];} // mismo orden que Transacciones: fecha y hora, lo más nuevo primero
     return[`<div class="card"><div class="slbl">${slblBadge('💸','#4e9eff')} Últimas transacciones</div>${r.length?r.map(t=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:12px">${getCatIcon(t.category)}</div><div><div style="font-size:13px">${esc(t.description)}</div><div style="font-size:11px;color:var(--t3)">${fmtDate(t.date)} · ${esc(t.category)||'—'}</div></div></div><div style="font-family:'DM Mono',monospace;font-size:13px;color:${t.type==='income'?'var(--inc)':t.type==='expense'?'var(--exp)':'var(--blu)'};">${t.type==='expense'?'-':''}${fmt(t.amount)}</div></div>`).join(''):emptyState('💸','Aún no hay movimientos','Tu actividad reciente va a aparecer aquí en cuanto registres tu primera transacción.','+ Nueva transacción',"openTxM()")}</div>`];
   };
   let _dashCatsData=null;
