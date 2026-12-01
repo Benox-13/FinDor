@@ -1124,6 +1124,38 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
   .det-title{font-size:23px!important}
   .dh-bal{font-size:34px}
 }
+/* ============ r36: formularios rediseñados + sin zoom en iPhone ============ */
+.mh{padding:18px 22px 14px}
+.mbody{padding:18px 22px 8px}
+.mfoot{padding:14px 22px calc(14px + env(safe-area-inset-bottom,0px))}
+.fg{margin-bottom:16px}
+.fl{font-size:12.5px;color:var(--t2);font-weight:600;margin-bottom:7px;letter-spacing:0;text-transform:none}
+.fc{font-family:var(--f-ui,'Sora',sans-serif);font-size:15px;padding:12px 14px;min-height:46px;border-radius:14px;border:1px solid var(--bdr2);background:var(--bg3);transition:border-color .15s,box-shadow .15s}
+.fc:focus{border-color:var(--act);background:var(--bg3);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
+.fc::placeholder{color:var(--t3);opacity:.75}
+select.fc{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
+input[type=date].fc,input[type=time].fc{-webkit-appearance:none;appearance:none;text-align:left;display:block;line-height:1.2}
+input[type=date].fc::-webkit-date-and-time-value,input[type=time].fc::-webkit-date-and-time-value{text-align:left}
+textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
+.amt-fg .fc{font-family:var(--f-num,'DM Mono',monospace);font-size:30px;font-weight:600;letter-spacing:-.5px;padding:14px 16px;min-height:64px;font-variant-numeric:tabular-nums}
+.ttype{padding:4px;gap:4px;border-radius:16px}
+.ttb{padding:11px 8px;border-radius:12px;font-size:14px}
+.mbody .g2{gap:12px}
+.mbody>.sr{margin:4px 0 16px!important;padding:12px 14px!important;border-radius:14px!important;border:1px solid var(--bdr2)!important;gap:12px}
+.mbody .g2:has(>[style*="display:none"]){grid-template-columns:1fr!important}
+.mfoot .btn{justify-content:center;text-align:center}
+.fl>.btn{margin:-6px 0 -6px 8px!important;padding:4px 10px!important;min-height:0!important;font-size:12px!important;vertical-align:middle}
+@media (max-width:680px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea{font-size:16px!important}
+  .fc{min-height:48px}
+  .amt-fg .fc,#tx-amt{font-size:30px!important}
+  .mbody .g2{grid-template-columns:1fr 1fr;gap:10px}
+  .mbody .g2>*{min-width:0}
+  .mbody .g3{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .mfoot{gap:10px}
+  .mfoot .btn{min-height:46px;padding:12px 16px}
+  .mfoot .btn.bp{flex:1}
+}
 </style>
 </head>
 <body>
@@ -1788,11 +1820,11 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
         <button class="ttb tton-e" id="tb-e" onclick="setTxT('expense')">↓ Gasto</button>
         <button class="ttb" id="tb-t" onclick="setTxT('transfer')">⇄ Transfer.</button>
       </div>
+      <div class="fg amt-fg"><label class="fl">Monto</label><input class="fc" type="number" id="tx-amt" placeholder="0.00" step="0.01" oninput="calcMsiPay()"></div>
       <div class="g2">
-        <div class="fg"><label class="fl">Monto</label><input class="fc" type="number" id="tx-amt" placeholder="0.00" step="0.01" oninput="calcMsiPay()"></div>
         <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="tx-dt"></div>
+        <div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="tx-time" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div>
       </div>
-      <div class="fg"><label class="fl">Hora <span style="color:var(--t3);font-weight:400">(para ordenar bien varias del mismo día)</span></label><input class="fc" type="time" id="tx-time" step="1"></div>
       <div class="fg"><label class="fl">Descripción</label><input class="fc" type="text" id="tx-dsc" placeholder="Ej: Súper, Gasolina..."></div>
       <div class="fg" id="tx-cat-g"><label class="fl">Categoría</label><select class="fc" id="tx-cat" onchange="fillTxSubcatSel()"></select></div>
       <div class="fg" id="tx-subcat-g"><label class="fl">Subcategoría</label><select class="fc" id="tx-subcat"><option value="">Sin subcategoría</option></select></div>
@@ -2336,9 +2368,9 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
       <input type="hidden" id="vr-eid"><input type="hidden" id="vr-vid">
       <div class="g2">
         <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="vr-dt"></div>
-        <div class="fg"><label class="fl">Tipo</label><select class="fc" id="vr-type" onchange="onVrTypeChange()"></select></div>
+        <div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="vr-tm" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div>
       </div>
-      <div class="fg"><label class="fl">Hora <span style="color:var(--t3);font-weight:400">(para ordenar bien varios del mismo día)</span></label><input class="fc" type="time" id="vr-tm" step="1"></div>
+      <div class="fg"><label class="fl">Tipo</label><select class="fc" id="vr-type" onchange="onVrTypeChange()"></select></div>
       <div class="fg" id="vr-qty-wrap">
         <label class="fl" id="vr-qty-label">Cantidad</label>
         <input class="fc" type="number" id="vr-qty" placeholder="0" step="0.01">
@@ -2400,9 +2432,9 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
       <input type="hidden" id="ir-eid"><input type="hidden" id="ir-iid">
       <div class="g2">
         <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="ir-dt"></div>
-        <div class="fg"><label class="fl">Tipo</label><select class="fc" id="ir-type" onchange="onIrTypeChange()"></select></div>
+        <div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="ir-tm" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div>
       </div>
-      <div class="fg"><label class="fl">Hora <span style="color:var(--t3);font-weight:400">(para ordenar bien varios del mismo día)</span></label><input class="fc" type="time" id="ir-tm" step="1"></div>
+      <div class="fg"><label class="fl">Tipo</label><select class="fc" id="ir-type" onchange="onIrTypeChange()"></select></div>
       <div class="fg"><label class="fl">Monto ($)</label><input class="fc" type="number" id="ir-amt" placeholder="0.00" step="0.01"></div>
       <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="ir-notes" placeholder="Detalle adicional"></div>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
@@ -2516,8 +2548,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
       <div class="fg"><label class="fl">Cuenta que paga (opcional)</label>
         <select class="fc" id="dpay-acc"><option value="">No descontar de cuenta</option></select>
       </div>
-      <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="dpay-dt"></div>
-      <div class="fg"><label class="fl">Hora <span style="color:var(--t3);font-weight:400">(para ordenar bien varios del mismo día)</span></label><input class="fc" type="time" id="dpay-tm" step="1"></div>
+      <div class="g2"><div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="dpay-dt"></div><div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="dpay-tm" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-dpay')">Cancelar</button><button class="btn bp sm" onclick="execDP()">Registrar pago</button></div>
   </div>
@@ -2537,8 +2568,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
       <div class="fg" id="gab-acc2-g" style="display:none"><label class="fl">Depositar en cuenta <span style="color:var(--t3);font-weight:400">(opcional — si tu meta vive en otra cuenta)</span></label>
         <select class="fc" id="gab-acc2"><option value="">No depositar en otra cuenta</option></select>
       </div>
-      <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="gab-dt"></div>
-      <div class="fg"><label class="fl">Hora <span style="color:var(--t3);font-weight:400">(para ordenar bien varios del mismo día)</span></label><input class="fc" type="time" id="gab-tm" step="1"></div>
+      <div class="g2"><div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="gab-dt"></div><div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="gab-tm" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-gab')">Cancelar</button><button class="btn bp sm" onclick="execGab()">Abonar</button></div>
   </div>
@@ -2575,7 +2605,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r35'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-11-30 · r36'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -10980,6 +11010,7 @@ if(!S.vehicles)S.vehicles=[];
 if(!S.customSections)S.customSections=[];
 if(S.budgetRollover===undefined)S.budgetRollover=false;
 S.finProfile=normFin(S.finProfile);
+try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
 S.notif=normNotif(S.notif);
 setTimeout(()=>{shrinkExistingPhoto()},0);
