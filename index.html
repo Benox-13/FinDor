@@ -3052,7 +3052,7 @@ button.bc-row:hover{background:var(--bg3)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r48'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r49'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4930,6 +4930,11 @@ const Store = {
         updated.childAlloc=old.childAlloc.map((a,i)=>({childId:a.childId,amount:cents[i]/100}));
       }
     }
+    // r49: si cambia el monto de una compra a MSI, la mensualidad se recalcula
+    // (antes se quedaba la vieja: 12,000→6,000 seguía cobrando 1,000 al mes).
+    if(updated.msi&&!('msi' in patch)&&M(updated.amount)!==M(old.amount)&&updated.msi.months>0){
+      updated.msi={...updated.msi,monthly:M(updated.amount)/updated.msi.months};
+    }
     S.transactions[idx]=updated;
     this.applyBalance(updated);
     save();
@@ -5380,6 +5385,7 @@ const Store = {
     });
   },
   applyBalance(tx){
+    if(txNoBalanceEffect(tx))return;
     const acc=this.getAccountById(tx.accountId);
     if(!acc)return;
     if(tx.type==='income')acc.balance=M(acc.balance)+M(tx.amount);
@@ -5403,6 +5409,7 @@ const Store = {
   },
   // Revierte exactamente lo que hizo applyBalance (antes: reverseBalance()).
   reverseBalance(tx){
+    if(txNoBalanceEffect(tx))return;
     const acc=this.getAccountById(tx.accountId);
     if(!acc)return;
     if(tx.type==='income')acc.balance=M(acc.balance)-M(tx.amount);
@@ -6161,11 +6168,9 @@ function billingCardHTML(a){
   // Determine current billing period
   let periodStart='',periodEnd='',invoiceAmt=0,currentAmt=0,daysToPayment=null;
   if(a.cutDay){
-    let lastCut=new Date(now.getFullYear(),now.getMonth(),a.cutDay);
-    if(lastCut>now)lastCut=new Date(now.getFullYear(),now.getMonth()-1,a.cutDay);
-    let nextCut=new Date(lastCut.getFullYear(),lastCut.getMonth()+1,a.cutDay);
-    periodStart=toLocal(lastCut);
-    periodEnd=toLocal(nextCut);
+    const inv=tdcInvoice(a,now);
+    periodStart=inv.periodStart;
+    periodEnd=toLocal(inv.nextCut);
     // Current period spending (since last cut, not yet closed) — el MSI
     // NO cuenta aquí todavía (includeMsi=false): su mensualidad solo
     // aparece hasta que este periodo cierre con el corte (ver invoiceAmt
@@ -6174,16 +6179,15 @@ function billingCardHTML(a){
     // Invoice = previous closed period (before last cut) — aquí SÍ
     // cuenta el MSI: es la primera y única vez que su mensualidad debe
     // aparecer, justo el día del corte.
-    const prevCutDate=new Date(lastCut.getFullYear(),lastCut.getMonth()-1,a.cutDay);
-    const prevCutStr=toLocal(prevCutDate);
-    invoiceAmt=tdcSpendForPeriod(a.id,prevCutStr,a.cutDay);
-    // Se resta lo ya pagado desde el corte — antes esto se quedaba
-    // igual sin importar cuánto se hubiera abonado.
-    invoiceAmt=Math.max(0,invoiceAmt-tdcPaidSince(a.id,periodStart));
+    invoiceAmt=inv.pending; // periodo cerrado (con su MSI) menos lo pagado desde el corte
     if(a.payDay){
-      let payDate=new Date(now.getFullYear(),now.getMonth(),a.payDay);
-      if(payDate<=now)payDate=new Date(now.getFullYear(),now.getMonth()+1,a.payDay);
-      daysToPayment=Math.ceil((payDate-now)/864e5);
+      // r49: si hay factura pendiente, se cuenta contra SU fecha límite (puede
+      // salir "¡Paga hoy!" o "¡VENCIDO!"); si no, contra la siguiente fecha de pago.
+      // Antes el mismo día de pago ya saltaba al mes siguiente.
+      const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      let payDate=inv.pending>0.004?inv.payDate:cutDateOf(now.getFullYear(),now.getMonth(),a.payDay);
+      if(!(inv.pending>0.004)&&payDate<t0)payDate=cutDateOf(now.getFullYear(),now.getMonth()+1,a.payDay);
+      daysToPayment=Math.round((payDate-t0)/864e5);
     }
   }
   // MSI por facturar: lo que falta de las compras a meses sin intereses de
@@ -6245,8 +6249,8 @@ function billingCardHTML(a){
         // parecía que el pago "no se había registrado" aunque sí existiera.
         const recent=S.transactions.filter(t=>t.accountId===a.id&&(t.type==='expense'||t.type==='transfer')).sort((x,y)=>(y.date+(y.time||'')).localeCompare(x.date+(x.time||''))).slice(0,4);
         return recent.length?recent.map(t=>{
-          const isPay=t.type==='transfer';
-          const sign=t.type==='expense'?'-':isPay?(t.transferDirection==='in'?'+':'-'):'';
+          const isPay=t.type==='transfer'&&(t.transferDirection==='in'||t.accountId2===a.id); // r49: una disposición (sale de la tarjeta) no es un pago
+          const sign=t.type==='expense'?'-':t.type==='transfer'?(isPay?'+':'-'):'';
           const clr=t.type==='expense'?'var(--exp)':'var(--blu)';
           return`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bdr)"><div style="flex:1;min-width:0"><div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.description)}${isPay?' <span style="color:var(--blu)">· Pago</span>':''}</div><div style="font-size:10px;color:var(--t3)">${fmtDate(t.date)} · ${isPay?'Transferencia':esc(t.category)||'—'}</div></div><span style="font-family:'DM Mono',monospace;font-size:12px;color:${clr};flex-shrink:0;margin-left:10px">${sign}${fmt(t.amount)}</span></div>`;
         }).join(''):'<div style="font-size:12px;color:var(--t3)">Sin movimientos</div>';
@@ -6272,16 +6276,13 @@ function openBillingPay(accId,prefillAmt=null){
   const toLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   let invoiceAmt=0;
   if(a.cutDay){
-    let lastCut=new Date(now.getFullYear(),now.getMonth(),a.cutDay);
-    if(lastCut>now)lastCut=new Date(now.getFullYear(),now.getMonth()-1,a.cutDay);
-    const prevCut=new Date(lastCut.getFullYear(),lastCut.getMonth()-1,a.cutDay);
+    const _inv=tdcInvoice(a,now);
     // Misma función que Facturación y la tarjeta de Cuentas (antes sumaba aquí el MSI completo y el día de corte en el periodo que cierra).
-    invoiceAmt=tdcSpendForPeriod(accId,toLocal(prevCut),a.cutDay);
+    invoiceAmt=_inv.pending;
     // BUG REAL ENCONTRADO: a esta función en particular se me había
     // pasado restarle los pagos ya hechos — mostraba/precargaba siempre
     // el monto completo del periodo, sin importar cuánto ya se hubiera
     // pagado. Mismo arreglo que en Facturación y en la tarjeta de Cuentas.
-    invoiceAmt=Math.max(0,invoiceAmt-tdcPaidSince(accId,toLocal(lastCut)));
   }
   $('bpay-invoice-amt').textContent=fmt(invoiceAmt);
   $('bpay-period-lbl').textContent=a.cutDay?`Pendiente del ciclo cerrado en el corte (día ${a.cutDay})`:'Configure día de corte para cálculo automático';
@@ -6321,7 +6322,11 @@ function setBPayType(type){
   $('bpay-btn-'+type).style.border='2px solid var(--ac)';
   const inv=M($('bpay-btn-total').dataset.inv||0);
   if(type==='total')$('bpay-amt').value=inv.toFixed(2);
-  else if(type==='min')$('bpay-amt').value=Math.max(inv*0.1,Math.min(inv,500)).toFixed(2);
+  else if(type==='min'){
+    // r49: si la tarjeta tiene pago mínimo configurado, el mismo que muestra Facturación.
+    const _a=S.accounts.find(x=>x.id===$('bpay-accid').value);const mp=tdcMinPayment(_a,inv);
+    $('bpay-amt').value=(mp!=null?mp:Math.max(inv*0.1,Math.min(inv,500))).toFixed(2);
+  }
   // custom: leave as-is
 }
 
@@ -8798,12 +8803,12 @@ function onTxAccChange(){
     const now=new Date();
     let opts='<option value="">Todos los periodos</option>';
     // Current open period first
-    let cutRef=new Date(now.getFullYear(),now.getMonth(),acc.cutDay);
-    if(cutRef>now)cutRef=new Date(now.getFullYear(),now.getMonth()-1,acc.cutDay);
+    const cutRef=lastCutDate(acc.cutDay,now);
     for(let i=0;i<13;i++){
-      const pEnd=new Date(cutRef.getFullYear(),cutRef.getMonth()+1-i,acc.cutDay);
-      const pStart=new Date(cutRef.getFullYear(),cutRef.getMonth()-i,acc.cutDay);
-      const label=i===0?`Periodo actual (${fmtDate(toLocal(cutRef))} → hoy)`:`${fmtDate(toLocal(pStart))} → ${fmtDate(toLocal(pEnd))}`;
+      const pEnd=cutDateOf(cutRef.getFullYear(),cutRef.getMonth()+1-i,acc.cutDay);
+      const pStart=cutDateOf(cutRef.getFullYear(),cutRef.getMonth()-i,acc.cutDay);
+      const pLast=new Date(pEnd);pLast.setDate(pLast.getDate()-1); // el día de corte ya es del periodo siguiente
+      const label=i===0?`Periodo actual (${fmtDate(toLocal(cutRef))} → hoy)`:`${fmtDate(toLocal(pStart))} → ${fmtDate(toLocal(pLast))}`;
       opts+=`<option value="${toLocal(pStart)}|${toLocal(pEnd)}">${label}</option>`;
     }
     periSel.innerHTML=opts;
@@ -8865,6 +8870,7 @@ function computeDailyBalances(accountId){
   // Efecto (con signo) de una transacción sobre ESTA cuenta en particular
   // — mismo criterio de signo que usa applyBalance()/reverseBalance().
   const effect=t=>{
+    if(txNoBalanceEffect(t))return 0;
     if(t.type==='income')return M(t.amount);
     if(t.type==='expense')return -M(t.amount);
     if(t.type==='transfer'){
@@ -8896,7 +8902,7 @@ function computeDailyBalances(accountId){
 // cuenten la misma historia.
 function computeTDCDailyAccumulated(accountId,periodStartStr,periodEndStr){
   const txs=S.transactions
-    .filter(t=>t.accountId===accountId&&t.type==='expense'&&!t.msi&&t.date>=periodStartStr&&(!periodEndStr||t.date<=periodEndStr))
+    .filter(t=>isTdcCharge(t,accountId)&&!t.msi&&t.date>=periodStartStr&&(!periodEndStr||t.date<=periodEndStr))
     .slice().sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00')));
   let running=0;
   const byDate={};
@@ -9089,8 +9095,7 @@ function renderTxP(){
       let accStart=dateFrom;
       if(!accStart){
         const now=new Date();
-        let lastCut=new Date(now.getFullYear(),now.getMonth(),acc.cutDay);
-        if(lastCut>now)lastCut=new Date(now.getFullYear(),now.getMonth()-1,acc.cutDay);
+        const lastCut=lastCutDate(acc.cutDay,now);
         accStart=`${lastCut.getFullYear()}-${String(lastCut.getMonth()+1).padStart(2,'0')}-${String(lastCut.getDate()).padStart(2,'0')}`;
       }
       tdcAccum=computeTDCDailyAccumulated(accId,accStart,dateTo||null);
@@ -9424,7 +9429,7 @@ function viewAccountTransactions(accountId){
 // una vez, cuando ese periodo pasa a ser la factura.
 function tdcSpendForPeriod(accountId,periodDateStr,cutDay,includeMsi=true){
   const pKey=periodKeyForDate(periodDateStr,cutDay);
-  const nonMsi=S.transactions.filter(t=>t.type==='expense'&&!t.msi&&t.accountId===accountId&&periodKeyForDate(t.date,cutDay)===pKey).reduce((s,t)=>s+M(t.amount),0);
+  const nonMsi=S.transactions.filter(t=>isTdcCharge(t,accountId)&&!t.msi&&periodKeyForDate(t.date,cutDay)===pKey).reduce((s,t)=>s+M(t.amount),0);
   if(!includeMsi)return nonMsi;
   const msi=S.transactions.filter(t=>t.type==='expense'&&t.msi&&t.accountId===accountId).reduce((s,t)=>s+msiPeriodAmount(t,periodDateStr,cutDay),0);
   return nonMsi+msi;
@@ -9445,7 +9450,9 @@ function tdcPeriodSpend(a){
 // nada. Este helper centraliza "cuánto se ha pagado a esta tarjeta desde
 // tal fecha" (normalmente el último corte), para poder restarlo.
 function tdcPaidSince(accountId,sinceDateStr){
-  return S.transactions.filter(t=>t.date>sinceDateStr&&(
+  // r49: >= — el día de corte ya es del periodo nuevo, así que un pago ese día
+  // abona a la factura recién cerrada (antes no contaba en ninguna factura).
+  return S.transactions.filter(t=>t.date>=sinceDateStr&&(
     (t.type==='transfer'&&((t.accountId===accountId&&t.transferDirection==='in')||(t.accountId2===accountId)))|| // pago con transferencia (formato nuevo y viejo)
     (t.type==='income'&&t.accountId===accountId) // ingreso directo en la tarjeta (ej. pago con puntos, cashback, reembolso) — también reduce lo pendiente
   )).reduce((s,t)=>s+M(t.amount),0);
@@ -9462,15 +9469,16 @@ function accountCardHTML(a){
         let cutInfo='',payInfo='';
         if(a.cutDay){
           // Next cut date
-          let cutDate=new Date(now.getFullYear(),now.getMonth(),a.cutDay);
-          if(cutDate<=now)cutDate=new Date(now.getFullYear(),now.getMonth()+1,a.cutDay);
+          let cutDate=cutDateOf(now.getFullYear(),now.getMonth(),a.cutDay);
+          if(cutDate<=now)cutDate=cutDateOf(now.getFullYear(),now.getMonth()+1,a.cutDay);
           const daysToC=Math.ceil((cutDate-now)/864e5);
           cutInfo=`<span>✂ Corte: día ${a.cutDay} <span style="color:var(--yel)">(${daysToC}d)</span></span>`;
         }
         if(a.payDay){
-          let payDate=new Date(now.getFullYear(),now.getMonth(),a.payDay);
-          if(payDate<=now)payDate=new Date(now.getFullYear(),now.getMonth()+1,a.payDay);
-          const daysToP=Math.ceil((payDate-now)/864e5);
+          const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          let payDate=cutDateOf(now.getFullYear(),now.getMonth(),a.payDay);
+          if(payDate<t0)payDate=cutDateOf(now.getFullYear(),now.getMonth()+1,a.payDay);
+          const daysToP=Math.round((payDate-t0)/864e5);
           payInfo=`<span>💳 Pago: día ${a.payDay} <span style="color:var(--act)">(${daysToP}d)</span></span>`;
         }
         datesHtml=`<div style="display:flex;gap:12px;font-size:11px;color:var(--t3);margin-top:8px;flex-wrap:wrap">${cutInfo}${payInfo}</div>`;
@@ -9481,23 +9489,17 @@ function accountCardHTML(a){
       const periodHtml=a.cutDay?`<div style="margin-top:8px;padding:8px 10px;background:rgba(255,95,109,0.06);border-radius:var(--r2);border:1px solid rgba(255,95,109,0.12)"><div style="font-size:11px;color:var(--t3);margin-bottom:2px">Gastado este periodo</div><div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--red)">${a.balanceHidden?'••••••':fmt(periodSpend)}</div></div>`:'';
       // Invoice card (shown after cut date until pay date)
       let invoiceHtml='';
+      // r49: misma factura que Facturación (tdcInvoice). Antes solo aparecía
+      // si hoy era >= día de corte del mes, así que con pago antes del corte
+      // (ej. corte 25, pago 15) se escondía justo cuando había que pagar.
       if(a.cutDay&&a.payDay){
         const now=new Date();
-        const day=now.getDate();
-        const toLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        // Show invoice if we are past the cut day this month
-        const afterCut=day>=a.cutDay;
-        if(afterCut){
-          const cutDate=new Date(now.getFullYear(),now.getMonth(),a.cutDay);
-          const prevCut=new Date(now.getFullYear(),now.getMonth()-1,a.cutDay);
-          const invoiceSpend=tdcSpendForPeriod(a.id,toLocal(prevCut),a.cutDay);
-          // Se resta lo ya pagado desde el corte — mismo arreglo que en
-          // Facturación y en el diálogo de pago (ver tdcPaidSince).
-          const invoicePending=Math.max(0,invoiceSpend-tdcPaidSince(a.id,toLocal(cutDate)));
-          let payDt=new Date(now.getFullYear(),now.getMonth(),a.payDay);
-          if(payDt<=cutDate)payDt=new Date(now.getFullYear(),now.getMonth()+1,a.payDay);
-          const daysLeft=Math.ceil((payDt-now)/864e5);
-          invoiceHtml=`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(255,179,64,0.08),rgba(255,179,64,0.04));border:1px solid rgba(255,179,64,0.2);border-radius:var(--r2)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;color:var(--yel);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">📄 Factura pendiente</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--yel)">${a.balanceHidden?'••••••':fmt(invoicePending)}</div></div><div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Pago límite</div><div style="font-size:13px;color:var(--txt);font-weight:500">día ${a.payDay}</div><div style="font-size:11px;color:${daysLeft<=3?'var(--red)':'var(--t3)'}">${daysLeft}d restantes</div></div></div></div>`;
+        const inv=tdcInvoice(a,now);
+        const invoicePending=inv.pending;
+        const daysLeft=Math.round((inv.payDate-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+        if(invoicePending>0.004||daysLeft>=0){
+          const late=daysLeft<0;
+          invoiceHtml=`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(135deg,rgba(255,179,64,0.08),rgba(255,179,64,0.04));border:1px solid rgba(255,179,64,0.2);border-radius:var(--r2)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;color:var(--yel);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">📄 Factura pendiente</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--yel)">${a.balanceHidden?'••••••':fmt(invoicePending)}</div></div><div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Pago límite</div><div style="font-size:13px;color:var(--txt);font-weight:500">${fmtDate(ymdLocal(inv.payDate))}</div><div style="font-size:11px;color:${late||daysLeft<=3?'var(--red)':'var(--t3)'}">${late?'Vencida hace '+(-daysLeft)+'d':daysLeft===0?'Hoy':daysLeft+'d restantes'}</div></div></div></div>`;
         }
       }
       extra=`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-bottom:3px"><span>Usado: ${a.balanceHidden?'••••••':fmt(used)}</span><span>Límite: ${a.balanceHidden?'••••••':fmt(a.limit)}</span></div><div class="pw"><div class="pb" style="width:${p}%;background:${p>80?'var(--redg)':p>50?'var(--yelg)':'var(--acg)'}"></div></div></div>${datesHtml}${periodHtml}${invoiceHtml}`;
@@ -9577,11 +9579,48 @@ async function delAcc(id){
 // periodKeyForDate: entero comparable que identifica a qué periodo de
 // corte pertenece una fecha (mismo valor para cualquier fecha entre un
 // corte y el siguiente).
+// r49: el registro inicial de un préstamo guardado SIN mover la cuenta
+// ("sin efecto en cuenta") no tocó el saldo al crearse, así que tampoco debe
+// tocarlo al borrarlo o editarlo, ni contar en el saldo por día. Antes borrar
+// uno de estos movía el saldo de la cuenta por un dinero que nunca entró ni salió.
+function txNoBalanceEffect(t){return !!(t&&t.debtId&&/sin efecto en cuenta/.test(t.notes||''))}
 function periodKeyForDate(dateStr,cutDay){
   const d=dateLocal(dateStr);
   let y=d.getFullYear(),m=d.getMonth();
-  if(d.getDate()<cutDay){m--;if(m<0){m=11;y--;}}
+  // r49: en meses cortos el corte cae el último día (corte 31 en noviembre = día 30).
+  const dim=new Date(y,m+1,0).getDate();
+  if(d.getDate()<Math.min(cutDay,dim)){m--;if(m<0){m=11;y--;}}
   return y*12+m;
+}
+// r49: fecha de corte de un mes, ajustada a meses cortos — antes "corte 31"
+// en febrero se convertía en 3 de marzo y no coincidía con periodKeyForDate.
+function cutDateOf(y,m,cd){const dim=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(cd,dim))}
+function lastCutDate(cd,now){now=now||new Date();let c=cutDateOf(now.getFullYear(),now.getMonth(),cd);if(c>now)c=cutDateOf(now.getFullYear(),now.getMonth()-1,cd);return c}
+// r49: ¿este movimiento es un cargo a la tarjeta? Gastos y también lo que SALE
+// de ella por transferencia (disposición de efectivo, pagar algo con la tarjeta
+// vía transferencia) — antes las disposiciones nunca llegaban a la factura.
+function isTdcCharge(t,accountId){
+  if(t.accountId!==accountId)return false;
+  if(t.type==='expense')return true;
+  if(t.type==='transfer')return t.accountId2?true:t.transferDirection==='out';
+  return false;
+}
+// r49: factura de una tarjeta calculada en UN solo lugar (Facturación, la
+// tarjeta de Cuentas y el diálogo de pago usaban cada uno su copia).
+function tdcInvoice(a,now){
+  if(!a||!a.cutDay)return null;
+  now=now||new Date();
+  const lastCut=lastCutDate(a.cutDay,now);
+  const prevCut=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()-1,a.cutDay);
+  const nextCut=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()+1,a.cutDay);
+  const spend=tdcSpendForPeriod(a.id,ymdLocal(prevCut),a.cutDay);
+  const paid=tdcPaidSince(a.id,ymdLocal(lastCut));
+  let payDate=null;
+  if(a.payDay){
+    payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth(),a.payDay);
+    if(payDate<=lastCut)payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()+1,a.payDay);
+  }
+  return{lastCut,prevCut,nextCut,periodStart:ymdLocal(lastCut),spend,paid,pending:Math.max(0,M(spend-paid)),payDate};
 }
 // msiStatus: cuántos meses de este MSI ya transcurrieron (por día de
 // corte de la tarjeta, no por transacciones), cuánto se ha adelantado, y
