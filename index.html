@@ -2605,7 +2605,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-11-30 · r36'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r37'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5607,6 +5607,19 @@ function showRowMenu(triggerEl,items){
 function toast(msg,ok=true){const t=$('toast');$('t-ic').textContent=ok?'✓':'✕';$('t-msg').textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
 
 // ==================== NAVIGATION ====================
+// ---- Posición de scroll por sección ----
+// Al salir de una sección se recuerda hasta dónde ibas; al volver desde el
+// menú se restaura. Al abrir un detalle (cuenta, vehículo, inversión, hijo) se
+// recuerda la lista, y "Volver" te deja justo donde estabas.
+const _scrollMem={};
+function _scEl(){return document.getElementById('main')||document.scrollingElement||document.documentElement}
+function _scTop(){try{const e=_scEl();e.scrollTop=0}catch(e){}}
+function _saveScroll(k){try{_scrollMem[k]=_scEl().scrollTop||0}catch(e){}}
+function _restoreScroll(k,toTop){
+  const y=toTop?0:(_scrollMem[k]||0);
+  const doIt=()=>{try{_scEl().scrollTop=y}catch(e){}};
+  doIt();requestAnimationFrame(doIt);if(y>0)setTimeout(doIt,150);
+}
 function go(page){
   // Revisión de seguridad: si por lo que sea el contador de modales
   // quedó desincronizado (ej. algún otro flujo que no pasó por oM/cM),
@@ -5616,6 +5629,10 @@ function go(page){
   if(_openModalCount>0&&!document.querySelector('.mo.op,.confirm-overlay.op')){
     _openModalCount=0;document.body.classList.remove('modal-open');
   }
+  const _cur=document.querySelector('.page.on');const _curId=_cur?_cur.id.replace(/^page-/,''):null;
+  if(_curId)_saveScroll('page:'+_curId);
+  let _fromNav=false;try{const ev=window.event;_fromNav=!!(ev&&ev.target&&ev.target.closest&&ev.target.closest('.ni,.bn-item'))}catch(e){}
+  const _keep=(_curId===page)||_fromNav;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   document.querySelectorAll('.bn-item').forEach(n=>n.classList.remove('on'));
@@ -5624,6 +5641,7 @@ function go(page){
   document.querySelectorAll('.bn-item[data-page]').forEach(n=>{if(n.dataset.page===page)n.classList.add('on')});
   const renders={dashboard:renderDash,transactions:renderTxP,accounts:renderAccounts,analysis:renderAnalysis,budget:renderBudget,subscriptions:renderSubs,loans:renderLoans,goals:renderGoals,children:renderChildren,settings:renderSettings,billing:renderBilling};
   renders[page]?.();
+  _restoreScroll('page:'+page,!_keep);
   updateNW();
   pushPendingIfAny(); // en segundo plano, no bloquea el cambio de página
 }
@@ -7666,8 +7684,8 @@ function childListHTML(){
     +(active.length?'<div class="ch-grid">'+active.map(c=>childCardHTML(c,period)).join('')+'</div>':'<div class="card" style="padding:18px;text-align:center;font-size:13px;color:var(--t3)">No hay perfiles activos. Los archivados están abajo y puedes reactivarlos.</div>')+archBlock;
 }
 function toggleChildArch(){_childArchOpen=!_childArchOpen;renderChildren()}
-function openChildDetail(id){_childView=id;_childBudPeriod=td_().slice(0,7);_childTab='resumen';_childMovView='lista';_childMenuOpen=false;_childFiltOpen=false;_childCardMenu=null;_childFilters={from:'',to:'',type:'',sub:'',acc:''};_childLimit=30;renderChildren();window.scrollTo(0,0)}
-function closeChildDetail(){_childView=null;renderChildren();window.scrollTo(0,0)}
+function openChildDetail(id){_saveScroll('list:children');_childView=id;_childBudPeriod=td_().slice(0,7);_childTab='resumen';_childMovView='lista';_childMenuOpen=false;_childFiltOpen=false;_childCardMenu=null;_childFilters={from:'',to:'',type:'',sub:'',acc:''};_childLimit=30;renderChildren();_scTop()}
+function closeChildDetail(){_childView=null;renderChildren();_restoreScroll('list:children')}
 function setChildTab(t){
   _childTab=t;_childMenuOpen=false;
   // Fuera de la pestaña Presupuesto siempre se vuelve al mes actual, para que "Crear presupuesto" en el Resumen apunte al mes que se ve
@@ -8789,8 +8807,8 @@ function renderAccounts(){
   g.innerHTML=html;
   renderMSI();updateNW();
 }
-function openAccountDetail(id){currentAccountDetailId=id;renderAccounts()}
-function closeAccountDetail(){currentAccountDetailId=null;renderAccounts()}
+function openAccountDetail(id){_saveScroll('list:accounts');currentAccountDetailId=id;renderAccounts();_scTop()}
+function closeAccountDetail(){currentAccountDetailId=null;renderAccounts();_restoreScroll('list:accounts')}
 // Contenido del detalle de una cuenta: para tarjetas de crédito se
 // reutiliza la misma vista de Facturación (billingCardHTML); para
 // efectivo/débito se arma un resumen (saldo, movimientos del mes,
@@ -11090,8 +11108,8 @@ function renderVehicles(){
   }).join('')+'</div>';
 }
 
-function openVehicleDetail(id){currentVehicleId=id;evCurVTab='all';renderVehicles()}
-function closeVehicleDetail(){currentVehicleId=null;renderVehicles()}
+function openVehicleDetail(id){_saveScroll('list:vehicles');currentVehicleId=id;evCurVTab='all';renderVehicles();_scTop()}
+function closeVehicleDetail(){currentVehicleId=null;renderVehicles();_restoreScroll('list:vehicles')}
 
 function renderVehicleDetail(id){
   const v=Store.getVehicleById(id);if(!v)return;
@@ -11347,8 +11365,8 @@ function renderInvestments(){
   }).join('')+'</div>';
 }
 
-function openInvestmentDetail(id){currentInvestmentId=id;evCurITab='all';_invMonthOffset=0;renderInvestments()}
-function closeInvestmentDetail(){currentInvestmentId=null;renderInvestments()}
+function openInvestmentDetail(id){_saveScroll('list:investments');currentInvestmentId=id;evCurITab='all';_invMonthOffset=0;renderInvestments();_scTop()}
+function closeInvestmentDetail(){currentInvestmentId=null;renderInvestments();_restoreScroll('list:investments')}
 
 function renderInvestmentDetail(id){
   const v=Store.getInvestmentById(id);if(!v)return;
