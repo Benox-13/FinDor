@@ -1522,6 +1522,44 @@ button.bc-row:hover{background:var(--bg3)}
   .bx-fil .p2b,.bx-idle button{min-height:44px}
   .bx-sec{margin-top:20px}
 }
+
+/* r51: plan alternativo */
+.bx-nav .bx-more{width:36px;height:34px;padding:0;justify-content:center;border-radius:999px;font-size:18px;line-height:1}
+.bx-plans{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--bg2);border:1px solid var(--bdr);border-radius:999px;box-shadow:var(--sha2);max-width:100%}
+.bx-pl{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:0;background:none;color:var(--t2);font:inherit;font-size:13px;font-weight:650;cursor:pointer;min-width:0;white-space:nowrap}
+.bx-pl small{font-weight:500;color:var(--t3);font-size:11.5px}
+.bx-pl.on{background:var(--bg4);color:var(--txt);cursor:default}
+.bx-pl.on i{width:7px;height:7px;border-radius:50%;background:var(--inc)}
+button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
+.bx-altc{margin:14px 0 0}
+.bx-altc .bx-acts{gap:8px}
+.bx-cmp{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:0;font-size:13px}
+.bx-cmp>*{padding:9px 0;border-top:1px solid var(--bdr);min-width:0}
+.bx-cmp>:nth-child(-n+3){border-top:0;padding-top:0}
+.bx-cmp span{color:var(--t2)}
+.bx-cmp em{font-style:normal;font-weight:650;color:var(--txt);text-align:right;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-cmp em small{font-weight:500;color:var(--t3)}
+.bx-cmp b{font-family:var(--f-num);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--txt)}
+.bx-cmp b span{color:inherit}
+.bx-cmp .neg,.bx-cr .neg{color:var(--exp)}
+@media (min-width:681px){.bx-cmp,.bx-cd{max-width:720px}}
+.bx-cd{margin-top:12px;border-top:1px solid var(--bdr);padding-top:10px}
+.bx-cd summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--ac);padding:6px 0;list-style-position:inside}
+.bx-cr{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;padding:8px 0;border-top:1px solid var(--bdr);font-size:12.5px;align-items:center}
+.bx-cr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+.bx-cr b{font-family:var(--f-num);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.bx-cr b.g{color:var(--t3);font-weight:500}
+.bx-cr.h{font-size:11.5px;color:var(--t3);border-top:0}
+.bx-cr.h span,.bx-cr.h b{font-family:var(--f-ui,inherit);font-weight:600;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-cr.dif span{font-weight:650}
+@media (max-width:680px){
+  .bx-nav .bx-more{width:44px;height:44px}
+  .bx-plans{display:flex;width:100%}
+  .bx-pl{flex:1;justify-content:center;min-height:40px;padding:6px 10px;overflow:hidden}
+  .bx-altc .bx-card-h{flex-direction:column;align-items:stretch}
+  .bx-altc .bx-acts .btn{flex:1;min-height:44px;justify-content:center}
+  .bx-cd summary{padding:12px 0}
+}
 </style>
 </head>
 <body>
@@ -1805,6 +1843,7 @@ button.bc-row:hover{background:var(--bg3)}
       <button type="button" class="btn bg_ sm bx-today" id="bx-today" onclick="budgetGoToday()">Hoy</button>
       <span class="bx-sp"></span>
       <button type="button" class="btn bg_ sm" id="bx-edit" onclick="openBudgetWizard()">✎ Editar<span class="bx-lt">presupuesto</span></button>
+      <button type="button" class="btn bg_ sm bx-more" id="bx-more" onclick="bxMenu(this)" aria-label="Más opciones del presupuesto">⋯</button>
     </div>
     <div id="budget-list"></div>
     <div class="bx-foot">
@@ -1822,6 +1861,9 @@ button.bc-row:hover{background:var(--bg3)}
       <button class="btn bg_ sm" onclick="closeBudgetWizard()">← Cancelar</button>
       <div class="pt" id="budget-wizard-title"></div>
     </div>
+    <div class="card bw-card" id="bw-alt-w" style="display:none;margin-bottom:14px">
+      <div class="fg" style="margin:0"><label class="fl" for="bw-alt-name">Nombre del plan alternativo</label><input class="fc" type="text" id="bw-alt-name" maxlength="30" placeholder="Ej. Austero" autocomplete="off"><div class="bw-hint">Se guarda aparte: no cambia tu presupuesto activo hasta que elijas «Usar este plan».</div></div>
+    </div>
     <div class="card bw-card">
       <h3 class="bw-h">Ingreso y ahorro</h3>
       <div class="bw-inc">
@@ -1831,7 +1873,7 @@ button.bc-row:hover{background:var(--bg3)}
     </div>
     <div class="bw-tools"><h3>Límites por categoría</h3><button type="button" class="btn bg_ sm" onclick="bwFillAvg()">Usar promedios en los vacíos</button></div>
     <div id="bw-categories" class="bw-list"></div>
-    <div class="bw-sum"><div class="bw-sum-t" id="bw-sum-t"></div><button class="btn bp" onclick="saveBudgetWizard()">Guardar</button></div>
+    <div class="bw-sum"><div class="bw-sum-t" id="bw-sum-t"></div><button class="btn bp" id="bw-save" onclick="saveBudgetWizard()">Guardar</button></div>
   </div>
 </div>
 
@@ -3052,7 +3094,7 @@ button.bc-row:hover{background:var(--bg3)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r50'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r51'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3468,7 +3510,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile)},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -3745,6 +3787,8 @@ async function pullFromSupabase(){
     const newRollover=typeof setRow?.preferences?.budgetRollover==='boolean'?setRow.preferences.budgetRollover:!!S.budgetRollover;
     // Situación financiera (ingreso, bonos, objetivo): si la nube aún no la tiene, se conserva la local y se sube después.
     const newFin=setRow?.preferences?.finProfile?normFin(setRow.preferences.finProfile):normFin(S.finProfile);
+    // r51: planes alternativos de presupuesto (viajan en preferencias). Si la nube aún no los tiene, se conservan los locales.
+    const newAlts=(setRow?.preferences?.budgetAlts&&typeof setRow.preferences.budgetAlts==='object')?setRow.preferences.budgetAlts:(S.budgetAlts||{});
 
     // --- net worth history ---
     // Historial de patrimonio: se FUSIONA con lo local en vez de reemplazarlo.
@@ -3767,7 +3811,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;
     S.nwHistory=newNwHistory;
     save();
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
@@ -4706,7 +4750,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -4730,7 +4774,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -5572,6 +5616,12 @@ const Store = {
       sb.from('budget_goals').upsert({user_id:currentUserId,period_key:period,expected_income_cents:amtToCents(expectedIncome||0),savings_pct:savingsPct||0},{onConflict:'user_id,period_key'})
         .then(({error})=>{if(error)console.warn('Supabase: no se pudo sincronizar meta de presupuesto',period,error.message)});
     }
+  },
+  // r51: borrar el ingreso esperado / % de ahorro de un mes (al borrar el presupuesto del mes).
+  deleteBudgetGoal(period){
+    S.budgetGoals=S.budgetGoals.filter(g=>g.period!==period);
+    save();
+    if(sb&&currentUserId)cloudWrite(sb.from('budget_goals').delete().eq('user_id',currentUserId).eq('period_key',period),'borrar meta de presupuesto '+period);
   },
 
   // ---------------- DEBTS ----------------
@@ -10335,11 +10385,14 @@ function bxStats(off){
   const el=day/dim,daysLeft=isCur?dim-day+1:isPast?0:dim;
   const SM=_bxSpend();const E=SM.exp[period]||{},EP=SM.exp[prev]||{};
   const expCats=S.categories.filter(c=>c.type==='expense');
+  const alt=bxAlt(period);
   const cats=expCats.map(cat=>{
     const spent=E[cat.name]||0;const b=budgetForPeriod(cat.name,period);const base=b&&b.limit>0?b.limit:0;
-    let roll=0;
-    if(base>0&&S.budgetRollover){const pb=budgetForPeriod(cat.name,prev);if(pb&&pb.limit>0)roll=Math.max(0,pb.limit-(EP[cat.name]||0))}
+    let rollAmt=0;
+    if(S.budgetRollover){const pb=budgetForPeriod(cat.name,prev);if(pb&&pb.limit>0)rollAmt=Math.max(0,pb.limit-(EP[cat.name]||0))}
+    const roll=base>0?rollAmt:0;
     const limit=base>0?base+roll:0;
+    const altBase=alt?(M(alt.limits[cat.name])||0):0,altLimit=altBase>0?altBase+rollAmt:0;
     const pct=limit>0?spent/limit:0;
     const proj=isCur&&day>=5&&spent>0?spent/day*dim:null;
     let st;
@@ -10348,7 +10401,7 @@ function bxStats(off){
     else if(isCur&&(pct>=.9||(proj!=null&&proj>limit*1.03)))st='risk';
     else if(isFut)st='plan';
     else st='ok';
-    return{cat,spent,limit,base,roll,inherited:!!(b&&b.inherited),pct,proj,st,left:limit-spent};
+    return{cat,spent,limit,base,roll,inherited:!!(b&&b.inherited),pct,proj,st,left:limit-spent,altBase,altLimit};
   });
   const L=cats.filter(c=>c.limit>0);
   const lim=L.reduce((a,c)=>a+c.limit,0),limBase=L.reduce((a,c)=>a+c.base,0),spentL=L.reduce((a,c)=>a+c.spent,0);
@@ -10363,7 +10416,7 @@ function bxStats(off){
     else hs=Object.values(EE).reduce((a,v)=>a+v,0);
     hist.push({p,lim:hl,spent:hs,own:own&&hl>0,done:p<cur,off:o-i});
   }
-  return{period,prev,cur,yr,mo,dim,isCur,isPast,isFut,day,el,daysLeft,SM,cats,lim,limBase,spentL,spentAll,goal,expInc,savPct,savAmt,incGot,hist,own:_bxHasOwn(period),off:o};
+  return{alt,period,prev,cur,yr,mo,dim,isCur,isPast,isFut,day,el,daysLeft,SM,cats,lim,limBase,spentL,spentAll,goal,expInc,savPct,savAmt,incGot,hist,own:_bxHasOwn(period),off:o};
 }
 function budgetJump(o){_budgetOffset=o;renderBudget()}
 function bxSetFilter(f){_bxFilter=f;renderBudget()}
@@ -10375,11 +10428,103 @@ function renderBudget(){
   const lbl=$('budget-month-lbl');if(lbl)lbl.textContent=_bxMonthName(X.period,true);
   const tb=$('bx-today');if(tb)tb.style.display=_budgetOffset?'':'none';
   const eb=$('bx-edit');if(eb)eb.style.display=X.own?'':'none';
+  const mb=$('bx-more');if(mb)mb.style.display=X.own?'':'none';
   const expCats=S.categories.filter(c=>c.type==='expense');
   if(!expCats.length){el.innerHTML=emptyState('📊','Sin categorías de gasto','Crea al menos una categoría de gasto en Ajustes → Categorías para poder definir presupuestos.','Ir a Categorías',"go('settings');cfgTab('categorias',document.querySelector('#cfg-tabs button[onclick*=categorias]'))");return}
   if(!X.own){el.innerHTML=bxEmptyHTML(X)+`<div class="bx-grid" style="grid-template-columns:minmax(0,1fr)">${bxHistHTML(X)}</div>`;return}
-  el.innerHTML=bxHeroHTML(X)+`<div class="bx-grid">${bxPlanHTML(X)}${bxHistHTML(X)}</div>`+bxCatsHTML(X);
+  el.innerHTML=bxPlansStrip(X)+bxHeroHTML(X)+`<div class="bx-grid">${bxPlanHTML(X)}${bxHistHTML(X)}</div>`+bxAltHTML(X)+bxCatsHTML(X);
   if(_bcCat&&$('mo-bcat')&&$('mo-bcat').classList.contains('op'))renderBCat();
+}
+
+// ---- r51: plan alternativo por mes y borrar el presupuesto de un mes ----
+// El plan ACTIVO es el de siempre (S.budgets + S.budgetGoals): lo usan el
+// Dashboard, las alertas y esta pantalla. El alternativo se guarda aparte en
+// S.budgetAlts[mes] = {name, mainName, expectedIncome, savingsPct, limits:{categoría:límite}}
+// (viaja a la nube dentro de las preferencias, sin SQL). «Usar este plan»
+// intercambia los dos: el alternativo pasa a ser el activo y viceversa.
+function bxAlt(p){const a=(S.budgetAlts||{})[p];return a&&typeof a==='object'&&a.limits&&typeof a.limits==='object'?a:null}
+function bxSaveAlts(){save();pushSettings()}
+function bxMainName(X){return (X.alt&&X.alt.mainName)||'Principal'}
+function bxMainSnapshot(period){
+  const limits={};
+  S.categories.filter(c=>c.type==='expense').forEach(c=>[c.name,...(c.subs||[])].forEach(n=>{const b=budgetForPeriod(n,period);if(b&&b.limit>0)limits[n]=M(b.limit)}));
+  const g=Store.getBudgetGoal(period);
+  return{expectedIncome:g?(M(g.expectedIncome)||0):0,savingsPct:g?(M(g.savingsPct)||0):0,limits};
+}
+// Escribe un plan como el presupuesto activo del mes. Una categoría sin límite
+// en el plan se guarda como 0 explícito si de otro modo heredaría el límite de
+// un mes anterior (misma regla que el asistente).
+function bxApplyPlan(period,plan){
+  S.categories.filter(c=>c.type==='expense').forEach(c=>[c.name,...(c.subs||[])].forEach(n=>{
+    const v=M(plan.limits[n])||0;const own=S.budgets.find(b=>b.category===n&&b.period===period);
+    if(v>0){if(!own||M(own.limit)!==v)Store.upsertBudget(n,v,period)}
+    else if(own){if(M(own.limit)!==0)Store.upsertBudget(n,0,period)}
+    else{const inh=budgetForPeriod(n,period);if(inh&&inh.limit>0)Store.upsertBudget(n,0,period)}
+  }));
+  Store.upsertBudgetGoal(period,M(plan.expectedIncome)||0,M(plan.savingsPct)||0);
+}
+function bxMenu(btn){
+  const X=bxStats();const mes=_bxMonthOnly(X.period);
+  const items=[{label:X.alt?'Editar plan alternativo':'Crear plan alternativo',icon:'⧉',onClick:()=>openBudgetWizard(true)}];
+  if(X.alt)items.push({label:'Usar «'+X.alt.name+'» como activo',icon:'⇄',onClick:bxUseAlt},{label:'Borrar plan alternativo',icon:'✕',danger:true,onClick:bxDeleteAlt});
+  items.push({label:'Borrar presupuesto de '+mes,icon:'🗑',danger:true,onClick:bxDeleteMonth});
+  showRowMenu(btn,items);
+}
+async function bxUseAlt(){
+  const X=bxStats();const alt=X.alt;if(!alt)return;const mes=_bxMonthOnly(X.period);
+  const ok=await confirm_(`¿Usar «${alt.name}» en ${mes}?`,`Pasa a ser el presupuesto activo de ${mes}: el Dashboard, las alertas y esta pantalla usarán sus límites. «${bxMainName(X)}» queda guardado como alternativo y puedes volver a él cuando quieras.`,'Usar este plan');
+  if(!ok)return;
+  const snap=bxMainSnapshot(X.period);
+  bxApplyPlan(X.period,alt);
+  S.budgetAlts[X.period]={name:bxMainName(X),mainName:alt.name,...snap};
+  bxSaveAlts();renderBudget();toast(`«${alt.name}» es ahora tu plan de ${mes}`);
+}
+async function bxDeleteAlt(){
+  const X=bxStats();if(!X.alt)return;
+  const ok=await confirm_(`¿Borrar «${X.alt.name}»?`,`Se borra solo el plan alternativo de ${_bxMonthOnly(X.period)}. Tu presupuesto activo no cambia.`,'Borrar');
+  if(!ok)return;
+  delete S.budgetAlts[X.period];bxSaveAlts();renderBudget();toast('Plan alternativo borrado');
+}
+async function bxDeleteMonth(){
+  const X=bxStats();const mes=_bxMonthName(X.period,true);
+  const ok=await confirm_(`¿Borrar el presupuesto de ${mes}?`,`Se borran los límites, el ingreso esperado y la meta de ahorro${X.alt?', y también el plan alternativo,':''} de ${mes}. Tus movimientos no se tocan.`,'Borrar');
+  if(!ok)return;
+  S.budgets.filter(b=>b.period===X.period).forEach(b=>Store.deleteBudget(b.id,b.category,b.period));
+  if(Store.getBudgetGoal(X.period))Store.deleteBudgetGoal(X.period);
+  if(S.budgetAlts&&S.budgetAlts[X.period]){delete S.budgetAlts[X.period];bxSaveAlts()}
+  renderBudget();toast('Presupuesto de '+mes+' borrado');
+}
+function bxPlansStrip(X){
+  if(!X.alt)return'';
+  return`<div class="bx-plans" role="group" aria-label="Planes de ${esc(_bxMonthOnly(X.period))}">
+    <span class="bx-pl on" aria-current="true"><i></i>${esc(bxMainName(X))}<small>activo</small></span>
+    <button type="button" class="bx-pl" onclick="bxUseAlt()" title="Usar este plan">${esc(X.alt.name)}<small>alternativo</small></button>
+  </div>`;
+}
+function bxAltHTML(X){
+  if(!X.alt)return'';
+  const A=X.alt,mn=bxMainName(X);
+  const altL=X.cats.filter(c=>c.altLimit>0);
+  const altLim=altL.reduce((a,c)=>a+c.altLimit,0),altBase=altL.reduce((a,c)=>a+c.altBase,0),altSpent=altL.reduce((a,c)=>a+c.spent,0);
+  const altSav=M((M(A.expectedIncome)||0)*(M(A.savingsPct)||0)/100);
+  const unMain=X.expInc>0?X.expInc-X.limBase-X.savAmt:null,unAlt=(M(A.expectedIncome)||0)>0?(M(A.expectedIncome)||0)-altBase-altSav:null;
+  const overMain=X.cats.filter(c=>c.limit>0&&c.spent>c.limit+0.004).length,overAlt=altL.filter(c=>c.spent>c.altLimit+0.004).length;
+  const sg=v=>v==null?'—':`<span class="${v<-0.004?'neg':''}">${v<-0.004?'−':''}${_f0(Math.abs(v))}</span>`;
+  const leftLbl=X.isFut?'Por gastar':X.isPast?'Sobró':'Disponible hoy';
+  const rows=[['Límites',_f0(X.lim),_f0(altLim)],[leftLbl,sg(X.lim-X.spentL),sg(altLim-altSpent)],['Sin asignar',sg(unMain),sg(unAlt)],['Ahorro meta',_f0(X.savAmt),_f0(altSav)],['Categorías excedidas',String(overMain),String(overAlt)]];
+  const catRows=X.cats.filter(c=>c.limit>0||c.altLimit>0).map(c=>{
+    const d=Math.abs(c.limit-c.altLimit)>0.004;const ov=c.altLimit>0&&c.spent>c.altLimit+0.004;
+    return`<div class="bx-cr${d?' dif':''}"><span>${c.cat.icon||''} ${esc(c.cat.name)}</span><b>${c.limit>0?_f0(c.limit):'—'}</b><b class="${ov?'neg':''}">${c.altLimit>0?_f0(c.altLimit):'—'}</b><b class="g">${_f0(c.spent)}</b></div>`;
+  }).join('');
+  return`<div class="card bx-altc">
+    <div class="bx-card-h"><h3>Comparar con «${esc(A.name)}»</h3><div class="bx-acts"><button type="button" class="btn bg_ sm" onclick="openBudgetWizard(true)">Editar</button><button type="button" class="btn bp sm" onclick="bxUseAlt()">Usar este plan</button></div></div>
+    <div class="bx-cmp"><span></span><em>${esc(mn)} <small>activo</small></em><em>${esc(A.name)}</em>
+      ${rows.map(r=>`<span>${r[0]}</span><b>${r[1]}</b><b>${r[2]}</b>`).join('')}</div>
+    <details class="bx-cd"><summary>Por categoría</summary>
+      <div class="bx-cr h"><span>Categoría</span><b>${esc(mn)}</b><b>${esc(A.name)}</b><b class="g">Gastado</b></div>${catRows}
+      <p class="bw-hint" style="margin-top:8px">En rojo: lo gastado ya rebasa el límite de «${esc(A.name)}».</p>
+    </details>
+  </div>`;
 }
 
 function bxHeroHTML(X){
@@ -10589,11 +10734,16 @@ function bcAddTx(){
 // para editar — solo cambia qué tan prellenado viene. Cada fila sugiere
 // el promedio gastado en los 3 meses anteriores, y el resumen fijo de
 // abajo dice cuánto queda sin asignar mientras escribes.
-function openBudgetWizard(){
+let _bwAlt=false;
+function openBudgetWizard(alt){
   const X=bxStats();const period=X.period;
-  _budgetEditPeriod=period;
-  $('budget-wizard-title').textContent='Presupuesto de '+_bxMonthName(period,true);
-  const goal=Store.getBudgetGoal(period);const pg=goal?null:_bxPrevGoal(period);
+  _budgetEditPeriod=period;_bwAlt=alt===true;
+  const plan=_bwAlt?(X.alt||{name:'',...bxMainSnapshot(period)}):null;
+  $('budget-wizard-title').textContent=(_bwAlt?'Plan alternativo de ':'Presupuesto de ')+_bxMonthName(period,true);
+  $('bw-alt-w').style.display=_bwAlt?'':'none';
+  $('bw-alt-name').value=_bwAlt?(plan.name||''):'';
+  $('bw-save').textContent=_bwAlt?'Guardar plan':'Guardar';
+  const goal=_bwAlt?{expectedIncome:plan.expectedIncome,savingsPct:plan.savingsPct}:Store.getBudgetGoal(period);const pg=goal?null:_bxPrevGoal(period);
   const [y,m]=period.split('-').map(Number);let si=0,ki=0;
   for(let i=1;i<=3;i++){const v=X.SM.inc[_pkey(new Date(y,m-1-i,1))]||0;if(v>0){si+=v;ki++}}
   const avgInc=ki?si/ki:0;
@@ -10601,7 +10751,7 @@ function openBudgetWizard(){
   $('bw-savings-pct').value=goal?(goal.savingsPct||''):(pg?(pg.savingsPct||''):'');
   $('bw-inc-hint').innerHTML=avgInc>0?`Promedio de los últimos 3 meses: <button type="button" class="bw-sug" onclick="$('bw-income').value=${Math.round(avgInc)};bwSum()">${_f0(avgInc)}</button>`:'';
   const row=(name,icon,isSub)=>{
-    const bgt=budgetForPeriod(name,period);const avg=_bxAvg(X.SM,name,period,isSub);const sug=_bxRound(avg);
+    const bgt=_bwAlt?((M(plan.limits[name])||0)>0?{limit:M(plan.limits[name]),inherited:false}:null):budgetForPeriod(name,period);const avg=_bxAvg(X.SM,name,period,isSub);const sug=_bxRound(avg);
     const hint=(bgt&&bgt.inherited?'Heredado · ':'')+(avg>0?`Prom. ${_f0(avg)} · <button type="button" class="bw-sug" onclick="bwUse(this)">Usar ${_f0(sug)}</button>`:'Sin gastos recientes');
     return`<div class="bw-row${isSub?' sub':''}"><div class="bw-l">${isSub?'':`<span class="bx-ic">${icon||'•'}</span>`}<div><b>${isSub?'↳ ':''}${esc(name)}</b><small>${hint}</small></div></div>
       <input class="fc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sin límite" aria-label="Límite de ${esc(name)}" value="${bgt?bgt.limit:''}" data-cat="${esc(name)}" data-sug="${sug||''}" data-top="${isSub?'0':'1'}" data-had-limit="${bgt&&!bgt.inherited?'1':'0'}" data-inherited="${bgt&&bgt.inherited?'1':'0'}" oninput="bwSum()"></div>`;
@@ -10631,6 +10781,15 @@ function closeBudgetWizard(){
 }
 function saveBudgetWizard(){
   const period=_budgetEditPeriod;
+  if(_bwAlt){
+    const name=($('bw-alt-name').value||'').trim().slice(0,30)||'Plan B';
+    const limits={};document.querySelectorAll('#bw-categories input[data-cat]').forEach(inp=>{const v=M(inp.value)||0;if(v>0)limits[inp.dataset.cat]=v});
+    const prev=bxAlt(period);
+    if(!S.budgetAlts||typeof S.budgetAlts!=='object')S.budgetAlts={};
+    S.budgetAlts[period]={name,mainName:(prev&&prev.mainName)||'Principal',expectedIncome:M($('bw-income').value)||0,savingsPct:Math.max(0,Math.min(100,M($('bw-savings-pct').value)||0)),limits};
+    bxSaveAlts();_bwAlt=false;closeBudgetWizard();renderBudget();toast(`Plan «${name}» guardado`);
+    return;
+  }
   saveBudgetGoal(period,$('bw-income').value,$('bw-savings-pct').value,true);
   document.querySelectorAll('#bw-categories input[data-cat]').forEach(inp=>{
     setBudgetLimit(inp.dataset.cat,inp.value,inp,period,true);
@@ -11855,6 +12014,7 @@ document.querySelectorAll('.ni').forEach(n=>n.addEventListener('click',()=>{
 if(!S.vehicles)S.vehicles=[];
 if(!S.customSections)S.customSections=[];
 if(S.budgetRollover===undefined)S.budgetRollover=false;
+if(!S.budgetAlts||typeof S.budgetAlts!=='object'||Array.isArray(S.budgetAlts))S.budgetAlts={};
 S.finProfile=normFin(S.finProfile);
 try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
