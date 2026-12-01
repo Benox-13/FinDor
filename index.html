@@ -418,9 +418,9 @@ body.modal-open #bottom-nav{display:none !important}
      más chicas y se leen bien más compactas. */
   #d-metrics{grid-template-columns:1fr 1fr !important;gap:8px}
   #d-metrics .m_{padding:11px 12px}
-  #d-metrics .ml{font-size:9.5px;margin-bottom:5px}
+  #d-metrics .ml{font-size:11px;margin-bottom:5px}
   #d-metrics .mv{font-size:16px}
-  #d-metrics .ms{font-size:9.5px;margin-top:3px}
+  #d-metrics .ms{font-size:11px;margin-top:3px}
   #d-metrics .m_-spark{height:20px;margin-top:6px}
   /* Los modales ya usaban width:100% con max-width, así que se adaptan
      solos — solo reducimos un poco el padding exterior para ganar espacio.
@@ -1319,6 +1319,30 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 .tpo-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tpo-act .btn{min-height:40px}
 @media (max-width:680px){.tp-seg button small{display:none}.tp-seg button{min-height:44px}}
+
+/* r46: pulido */
+[style*="font-size:10px"],[style*="font-size:9px"],[style*="font-size:9.5px"]{font-size:11px!important}
+.ro-tog{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border:1px solid var(--bdr);border-radius:14px;background:var(--bg3)}
+.ro-t{display:flex;flex-direction:column;gap:1px;cursor:pointer}
+.ro-t b{font-size:13.5px;font-weight:650;color:var(--t1,inherit)}
+.ro-t small{font-size:11.5px;color:var(--t3)}
+.empty-state .es-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.empty-state .es-acts .btn{white-space:nowrap;flex:none}
+#tx-month-nav,#tx-month-nav>*{align-items:center}
+#tx-month-nav .mlbl,#tx-month-lbl{align-self:center}
+@media (max-width:680px){
+  [style*="font-size:10px"],[style*="font-size:9px"],[style*="font-size:9.5px"]{font-size:11.5px!important}
+  .ph>.btn,.ph .btn.sm,.ph-actions .btn{min-height:44px}
+  .tabs .tab{min-height:44px;display:inline-flex;align-items:center}
+  .an-seg .p2b{min-height:44px}
+  #budget-view button[onclick^="budgetMonthNav"],#tx-month-nav button[onclick^="txMonthNav"],.det-month button[onclick^="invMonthNav"]{width:44px!important;height:44px!important}
+  #budget-view button[onclick^="budgetGoToday"],#tx-month-nav button[onclick^="txMonthToday"],.det-month button[onclick^="invMonthToday"]{min-height:44px;padding:0 16px!important;width:auto!important}
+  #page-budget .ph{flex-wrap:wrap;gap:12px}
+  #page-budget .ro-tog{width:100%}
+  #acc-loan-summary{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+  #acc-loan-summary .m_{padding:12px 14px;min-width:0}
+  #acc-loan-summary .m_ .mv{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -1589,9 +1613,10 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 <div id="page-budget" class="page">
   <div class="ph">
     <div><div class="pt">Presupuesto</div><div class="ps">Límites mensuales por categoría</div></div>
-    <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2);cursor:pointer;background:var(--bg3);border:1px solid var(--bdr);padding:6px 12px;border-radius:20px">
-      <input type="checkbox" id="budget-rollover" onchange="toggleRollover()" style="accent-color:var(--ac)"> ↩ Rollover
-    </label>
+    <div class="ro-tog">
+      <label for="budget-rollover" class="ro-t"><b>Arrastrar sobrante</b><small>Lo que no gastes pasa al mes siguiente</small></label>
+      <label class="sw"><input type="checkbox" id="budget-rollover" onchange="toggleRollover()"><span class="sl"></span></label>
+    </div>
   </div>
   <!-- VISTA: navegador de mes + resumen informativo (o botón de crear si
        el mes todavía no tiene presupuesto propio) -->
@@ -1833,7 +1858,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 <!-- VEHICLES -->
 <div id="page-vehicles" class="page">
   <div class="ph">
-    <div><div class="pt pt-i"><span class="h-ic" data-ic="car" data-size="24"></span>Mis Vehículos</div><div class="ps">Control por vehículo y tipo de combustible</div></div>
+    <div><div class="pt">Vehículos</div><div class="ps">Control por vehículo y tipo de combustible</div></div>
     <button class="btn bp" onclick="openVehicleM()">+ Agregar vehículo</button>
   </div>
   <div id="vehicles-list" style="margin-bottom:24px"></div>
@@ -1855,7 +1880,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 <!-- INVESTMENTS PAGE (misma estructura que vehículos) -->
 <div id="page-investments" class="page">
   <div class="ph">
-    <div><div class="pt pt-i"><span class="h-ic" data-ic="trend" data-size="24"></span>Mis Inversiones</div><div class="ps">Apuestas, cripto y negocios</div></div>
+    <div><div class="pt">Inversiones</div><div class="ps">Apuestas, cripto y negocios</div></div>
     <button class="btn bp" onclick="openInvestmentM()">+ Agregar inversión</button>
   </div>
   <div id="investments-list" style="margin-bottom:24px"></div>
@@ -2834,7 +2859,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r45'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r46'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6000,7 +6025,7 @@ function billingCardHTML(a){
       <!-- Current period -->
       <div class="bc-p1">
         <div class="bc-l">Periodo actual</div>
-        ${a.cutDay?`<div style="font-size:10px;color:var(--t3);margin-bottom:6px">${periodStart} → hoy</div>`:''}
+        ${a.cutDay?`<div style="font-size:10px;color:var(--t3);margin-bottom:6px">${fmtDate(periodStart)} → hoy</div>`:''}
         <div style="font-family:'DM Mono',monospace;font-size:22px;color:var(--exp);font-weight:500">${fmt(currentAmt)}</div>
         <div style="font-size:11px;color:var(--t3);margin-top:3px">gastado desde último corte</div>
         ${!a.cutDay?`<div style="font-size:11px;color:var(--t3);margin-top:6px">Configura día de corte en Cuentas</div>`:''}
@@ -7771,7 +7796,7 @@ function childMovementsHTML(c){
   const inc=M(list.filter(m=>m.tx.type==='income').reduce((s,m)=>s+m.share,0));
   const canAdd=c.status!=='archived';
   const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><div style="font-weight:600;font-size:13px">Movimientos</div>${canAdd?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn bp sm" onclick="openChildExpense('${c.id}','expense')">+ Registrar gasto</button><button class="btn bg_ sm" onclick="openChildExpense('${c.id}','income')">+ Ingreso o aportación</button><button class="btn bg_ sm" onclick="openChildPick('${c.id}')">Asignar existente</button></div>`:''}</div>`;
-  if(!all.length)return`<div class="card" style="padding:14px 16px;margin-bottom:12px">${head}<div style="font-size:12px;color:var(--t3);line-height:1.6">Todavía no hay movimientos asignados a ${esc(c.name)}.${canAdd?' Registra el primero con el botón de arriba, o o asigna uno que ya tengas con "Asignar existente".':''}</div></div>`;
+  if(!all.length)return`<div class="card" style="padding:14px 16px;margin-bottom:12px">${head}<div style="font-size:12px;color:var(--t3);line-height:1.6">Todavía no hay movimientos asignados a ${esc(c.name)}.${canAdd?' Registra el primero con el botón de arriba, o asigna uno que ya tengas con "Asignar existente".':''}</div></div>`;
   const filtBody=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px">
     <div><div style="font-size:10px;color:var(--t3);margin-bottom:3px">Desde</div><input class="fc" type="date" value="${esc(f.from)}" onchange="setChildFilter('from',this.value)"></div>
     <div><div style="font-size:10px;color:var(--t3);margin-bottom:3px">Hasta</div><input class="fc" type="date" value="${esc(f.to)}" onchange="setChildFilter('to',this.value)"></div>
@@ -8570,7 +8595,7 @@ function onTxAccChange(){
     for(let i=0;i<13;i++){
       const pEnd=new Date(cutRef.getFullYear(),cutRef.getMonth()+1-i,acc.cutDay);
       const pStart=new Date(cutRef.getFullYear(),cutRef.getMonth()-i,acc.cutDay);
-      const label=i===0?`Periodo actual (${toLocal(cutRef)} → hoy)`:`${toLocal(pStart)} → ${toLocal(pEnd)}`;
+      const label=i===0?`Periodo actual (${fmtDate(toLocal(cutRef))} → hoy)`:`${fmtDate(toLocal(pStart))} → ${fmtDate(toLocal(pEnd))}`;
       opts+=`<option value="${toLocal(pStart)}|${toLocal(pEnd)}">${label}</option>`;
     }
     periSel.innerHTML=opts;
@@ -8733,6 +8758,11 @@ function updateTxFilterBadge(){
     if(n>0)document.getElementById('tx-filters')?.classList.add('open'); // si hay filtros activos, que se vean
   }catch(e){}
 }
+function txClearFilters(){
+  ['txft','txacc','txcat','tx-search'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
+  try{onTxAccChange()}catch(e){}
+  renderTxP();
+}
 function toggleTxFilters(){
   const f=document.getElementById('tx-filters');if(!f)return;
   const open=f.classList.toggle('open');
@@ -8793,7 +8823,13 @@ function renderTxP(){
   const _sExp=txs.filter(t=>t.type==='expense').reduce((a_,t)=>a_+M(t.amount),0);
   const _strip=txs.length?`<div class="tx-strip"><div><span>Ingresos</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>Gastos</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>`:'';
 
-  if(!txs.length){tb.innerHTML=emptyState('💸','No tienes transacciones todavía','Agrega tu primera transacción para empezar a ver tus gastos e ingresos organizados.','+ Nueva transacción',"openTxM()");return}
+  if(!txs.length){
+    // Sin movimientos EN ESTE MES/FILTRO no significa "sin transacciones": solo se dice "todavía" si de verdad no hay ninguna.
+    if(!S.transactions.length){tb.innerHTML=emptyState('💸','No tienes transacciones todavía','Agrega tu primera transacción para empezar a ver tus gastos e ingresos organizados.','+ Nueva transacción',"openTxM()");return}
+    const _hasF=!!(ft||accId||cat||q);
+    const _lbl=(isTDC&&billingPeriod)?'este periodo':(($('tx-month-lbl')&&$('tx-month-lbl').textContent)||'este mes');
+    tb.innerHTML=`<div class="empty-state"><div class="es-icon">${icon_(_ES_IC['💸']||'tx',40)}</div><div class="es-title">${_hasF?'Sin resultados con estos filtros':'Sin movimientos en '+esc(_lbl)}</div><div class="es-msg">${_hasF?'Prueba con otra búsqueda o quita los filtros.':'Hay movimientos en otros meses. Mira el mes anterior o registra uno nuevo.'}</div><div class="es-acts">${_hasF?'<button class="btn bp sm" onclick="txClearFilters()">Quitar filtros</button>':(isTDC&&billingPeriod?'':'<button class="btn bg_ sm" onclick="txMonthNav(-1)">‹ Mes anterior</button>')}<button class="btn ${_hasF?'bg_':'bp'} sm" onclick="openTxM()">+ Nueva transacción</button></div></div>`;
+    return}
 
   const tl={income:'Ingreso',expense:'Gasto',transfer:'Transferencia'};
   const rowHTML=(t)=>{
@@ -10784,7 +10820,7 @@ function renderGoals(){
     // Cuánto ahorrar al mes para llegar a la fecha límite (solo si falta dinero y la fecha aún no pasa)
     let pace='';
     if(!reached&&!g.finalized&&g.due&&dl!==null&&dl>0){const mths=Math.max(1,Math.ceil(dl/30.4));pace=`<div class="goal-pace">Para llegar a tiempo: <b>${fmt(rem/mths)}</b> al mes</div>`}
-    return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> de ${fmt(g.target)} · ${p}%</span></div><div class="goal-m">${reached?'¡Meta alcanzada! 🎯':'Faltan '+fmt(rem)}${g.due?' · límite '+fmtDate(g.due):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
+    return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> de ${fmt(g.target)} · ${p}%</span></div><div class="goal-m">${reached?'Lista para finalizar':'Faltan '+fmt(rem)}${g.due?' · límite '+fmtDate(g.due):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
   };
   const _gs=active.reduce((a,g)=>a+(g.saved||0),0),_gt=active.reduce((a,g)=>a+g.target,0);
   const goalsHead=active.length?`<div class="goal-sum"><div><span>Ahorrado en objetivos</span><b>${fmt(_gs)}</b></div><div><span>Meta total</span><b>${fmt(_gt)}</b></div><div><span>Avance</span><b>${_gt>0?Math.round(_gs/_gt*100):0}%</b></div></div>`:'';
