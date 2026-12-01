@@ -1343,6 +1343,13 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
   #acc-loan-summary .m_{padding:12px 14px;min-width:0}
   #acc-loan-summary .m_ .mv{font-size:19px}
 }
+
+/* r47: aviso de versión nueva */
+.upd-bar{position:fixed;z-index:9500;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--bg2,#fff);border:1px solid var(--bdr2);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.upd-t{flex:1;display:flex;flex-direction:column;min-width:0;font-size:13.5px}
+.upd-t small{font-size:11.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upd-bar .btn{min-height:40px;white-space:nowrap}
+@media (min-width:681px){.upd-bar{left:auto;right:20px;bottom:20px;width:380px}}
 </style>
 </head>
 <body>
@@ -2859,7 +2866,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r46'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r47'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6338,6 +6345,11 @@ function openRunwayM(){
 // ==================== DASHBOARD V2 (r27) ====================
 // Gráfica del mes: flujo acumulado día a día (ingresos − gastos) desde el
 // día 1 hasta hoy. Son datos reales del mes; se dibuja en SVG sin librerías.
+function windowFlowSeries(txs,from,n){
+  const by=new Array(n).fill(0);
+  txs.forEach(t=>{const i=Math.round((dateLocal(t.date)-from)/86400000);if(i>=0&&i<n){if(t.type==='income')by[i]+=M(t.amount);else if(t.type==='expense')by[i]-=M(t.amount)}});
+  let acc=0;return by.map(v=>(acc+=v));
+}
 function monthFlowSeries(mtxs,today){
   const byDay=new Array(today).fill(0);
   mtxs.forEach(t=>{const d=dateLocal(t.date).getDate();if(d<=today){if(t.type==='income')byDay[d-1]+=M(t.amount);else if(t.type==='expense')byDay[d-1]-=M(t.amount)}});
@@ -6401,7 +6413,14 @@ function renderDash(){
   $('ddate').textContent=now.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   const mo=now.getMonth(),yr=now.getFullYear();
   const _mPfx=yr+'-'+String(mo+1).padStart(2,'0');
-  const mtxs=S.transactions.filter(t=>t.date&&t.date.startsWith(_mPfx));
+  // r47: en los primeros 7 días del mes las cifras del mes casi no dicen nada (el día 1 todo es $0),
+  // así que ahí se muestran los últimos 30 días; las etiquetas lo dicen.
+  const _early=now.getDate()<=7;
+  const _from30=new Date(yr,mo,now.getDate()-29);
+  const _p2=n=>String(n).padStart(2,'0');
+  const _from30S=_from30.getFullYear()+'-'+_p2(_from30.getMonth()+1)+'-'+_p2(_from30.getDate());
+  const _todayS=yr+'-'+_p2(mo+1)+'-'+_p2(now.getDate());
+  const mtxs=_early?S.transactions.filter(t=>t.date&&t.date>=_from30S&&t.date<=_todayS):S.transactions.filter(t=>t.date&&t.date.startsWith(_mPfx));
   const inc=mtxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=mtxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
   const bal=inc-exp,sav=inc>0?Math.round(bal/inc*100):0;
@@ -6428,7 +6447,7 @@ function renderDash(){
     deltaHTML=`<div class="nw-hero-delta" style="color:${delta>=0?'var(--inc)':'var(--exp)'}">${delta>=0?'↑':'↓'} ${fmt(Math.abs(delta))} (${pct>=0?'+':''}${pct}%) vs. mes pasado</div>`;
   }
   const daysInMonth=new Date(yr,mo+1,0).getDate();
-  const flowVals=monthFlowSeries(mtxs,now.getDate());
+  const flowVals=_early?windowFlowSeries(mtxs,_from30,30):monthFlowSeries(mtxs,now.getDate());
   const flowEnd=flowVals.length?flowVals[flowVals.length-1]:0;
   const monthName=now.toLocaleDateString('es-MX',{month:'long'});
   $('d-nw-hero').innerHTML=`<div class="nw-hero v2">
@@ -6439,8 +6458,8 @@ function renderDash(){
       ${nwp.cards>0?`<div class="nwh-note">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
     </div>
     <div class="nwh-chart">
-      ${flowChartHTML(flowVals,daysInMonth)}
-      <div class="nwh-foot"><span>Flujo de ${esc(monthName)}</span><b style="color:${flowEnd>=0?'var(--inc)':'var(--exp)'}">${flowEnd>=0?'+':'−'}${fmt(Math.abs(flowEnd))}</b></div>
+      ${flowChartHTML(flowVals,_early?30:daysInMonth)}
+      <div class="nwh-foot"><span>${_early?'Flujo · últimos 30 días':'Flujo de '+esc(monthName)}</span><b style="color:${flowEnd>=0?'var(--inc)':'var(--exp)'}">${flowEnd>=0?'+':'−'}${fmt(Math.abs(flowEnd))}</b></div>
     </div>
   </div>${quickActionsHTML()}${accountsRailHTML()}`;
   heroCountUp();
@@ -6450,6 +6469,9 @@ function renderDash(){
   // permanentes).
   $('d-metrics').style.display='';
   {
+    const _lb=(sel,t)=>{const e=document.querySelector('#d-metrics '+sel+' .ml');if(e)e.textContent=t};
+    _lb('.m_-inc',_early?'Ingresos 30 días':'Ingresos mes');_lb('.m_-exp',_early?'Gastos 30 días':'Gastos mes');
+    _lb('.m_-bal',_early?'Balance 30 días':'Balance mes');_lb('.m_-sav',_early?'Ahorro 30 días':'Tasa ahorro');
     $('d-inc').textContent=fmt(inc);$('d-exp').textContent=fmt(exp);
     const be=$('d-bal');be.textContent=fmt(bal);be.style.color=bal>=0?'var(--inc)':'var(--exp)';
     const se=$('d-sav');se.textContent=sav+'%';se.style.color=sav>=20?'var(--inc)':sav>=10?'var(--yel)':'var(--exp)';
@@ -9523,11 +9545,21 @@ function getPeriodTxs(){
 // "¿gasté más o menos que el periodo pasado?". Con "Todo" no hay un
 // periodo anterior que tenga sentido, así que devuelve vacío (la tarjeta
 // de comparación se oculta sola en ese caso).
+let _anCmpNote='';
 function getPreviousPeriodTxs(){
   const now=new Date();const all=S.transactions;
+  _anCmpNote='';
+  // r47: el mes y el año en curso van a medias, así que se comparan contra los MISMOS días del periodo anterior
+  // (antes: día 1 de este mes contra el mes pasado completo → "-100%" engañoso).
   if(anPeriod==='month'){
-    const d=new Date(now.getFullYear(),now.getMonth()-1,1);
-    return all.filter(t=>{const dt=dateLocal(t.date);return dt.getMonth()===d.getMonth()&&dt.getFullYear()===d.getFullYear()});
+    const d=new Date(now.getFullYear(),now.getMonth()-1,1);const upTo=now.getDate();
+    _anCmpNote=' · mismos '+upTo+(upTo===1?' día':' días');
+    return all.filter(t=>{const dt=dateLocal(t.date);return dt.getMonth()===d.getMonth()&&dt.getFullYear()===d.getFullYear()&&dt.getDate()<=upTo});
+  }
+  if(anPeriod==='year'){
+    const mo=now.getMonth(),dy=now.getDate();
+    _anCmpNote=' · mismo tramo del año';
+    return all.filter(t=>{const dt=dateLocal(t.date);return dt.getFullYear()===now.getFullYear()-1&&(dt.getMonth()<mo||(dt.getMonth()===mo&&dt.getDate()<=dy))});
   }
   if(anPeriod==='3m'){
     const end=monthsAgo(3);
@@ -9539,7 +9571,6 @@ function getPreviousPeriodTxs(){
     const start=monthsAgo(12);
     return all.filter(t=>{const dt=dateLocal(t.date);return dt>=start&&dt<end});
   }
-  if(anPeriod==='year')return all.filter(t=>dateLocal(t.date).getFullYear()===now.getFullYear()-1);
   return [];
 }
 
@@ -9625,8 +9656,8 @@ function renderAnalysis(){
     if(anPeriod==='all'){
       html+=chip('Periodo','Sin comparación','var(--t2)','"Todo" no tiene un periodo anterior');
     } else {
-      html+=expChange===null?chip('Gastos','Sin dato previo','var(--t2)'):chip('Gastos vs anterior',(expChange>=0?'+':'')+expChange+'%',expChange>0?'var(--exp)':'var(--inc)',fmt(prevExp)+' → '+fmt(exp));
-      html+=incChange===null?chip('Ingresos','Sin dato previo','var(--t2)'):chip('Ingresos vs anterior',(incChange>=0?'+':'')+incChange+'%',incChange>=0?'var(--inc)':'var(--exp)',fmt(prevInc)+' → '+fmt(inc));
+      html+=expChange===null?chip('Gastos','Sin dato previo','var(--t2)'):chip('Gastos vs anterior',(expChange>=0?'+':'')+expChange+'%',expChange>0?'var(--exp)':'var(--inc)',fmt(prevExp)+' → '+fmt(exp)+_anCmpNote);
+      html+=incChange===null?chip('Ingresos','Sin dato previo','var(--t2)'):chip('Ingresos vs anterior',(incChange>=0?'+':'')+incChange+'%',incChange>=0?'var(--inc)':'var(--exp)',fmt(prevInc)+' → '+fmt(inc)+_anCmpNote);
     }
     html+=chip('Gasto más grande',biggestExp?fmt(M(biggestExp.amount)):'—','var(--exp)',biggestExp?esc(biggestExp.description||biggestExp.category||''):'Sin gastos en el periodo');
     html+=chip('Promedio por gasto',expTxs.length?fmt(avgExp):'—','var(--txt)',expTxs.length?expTxs.length+' movimiento(s)':'');
@@ -12569,6 +12600,42 @@ setTimeout(checkNotifications, 800);
 // — los navegadores no permiten service workers en archivos abiertos
 // directo desde el disco (file://). Si lo abres localmente con doble clic,
 // la app funciona igual, solo sin esta parte de "instalar en el teléfono".
+// ---- r47: aviso de versión nueva ----
+// Cada cierto tiempo se compara el número de versión de ESTE archivo con el que hay publicado.
+// Si el publicado es más nuevo, sale una barra con "Actualizar" (borra el caché de la app y recarga;
+// tus datos no se tocan porque viven en el almacenamiento del navegador y en la nube).
+function _bKey(s){const m=/(\d{4}-\d{2}-\d{2}).*?r(\d+)/.exec(s||'');return m?m[1]+'.'+String(m[2]).padStart(4,'0'):''}
+let _updLast=0;
+async function checkNewVersion(){
+  if(location.protocol==='file:'||navigator.onLine===false)return;
+  if(Date.now()-_updLast<3600000)return;
+  _updLast=Date.now();
+  try{
+    const r=await fetch('./index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const t=await r.text();const m=/const APP_BUILD='([^']+)'/.exec(t);if(!m)return;
+    const rk=_bKey(m[1]),lk=_bKey(APP_BUILD);
+    if(!rk||!lk||rk<=lk)return;
+    let skip='';try{skip=sessionStorage.getItem('finance_v4_upd_skip')||''}catch(e){}
+    if(skip===rk)return;
+    showUpdateBar(m[1],rk);
+  }catch(e){}
+}
+function showUpdateBar(label,key){
+  if(document.getElementById('upd-bar'))return;
+  const d=document.createElement('div');d.id='upd-bar';d.className='upd-bar';d.setAttribute('role','status');
+  d.innerHTML=`<span class="upd-t"><b>Hay una versión nueva</b><small>${esc(label)}</small></span><button type="button" class="btn bp sm" onclick="applyUpdate()">Actualizar</button><button type="button" class="btn bg_ sm" aria-label="Ahora no" onclick="dismissUpdate('${esc(key)}')">Luego</button>`;
+  document.body.appendChild(d);
+}
+function dismissUpdate(key){try{sessionStorage.setItem('finance_v4_upd_skip',key)}catch(e){}const b=document.getElementById('upd-bar');if(b)b.remove()}
+async function applyUpdate(){
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.reload();
+}
+if(location.protocol!=='file:'){
+  setTimeout(checkNewVersion,8000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkNewVersion()});
+}
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('No se pudo registrar el service worker:',err));
