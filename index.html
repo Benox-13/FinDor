@@ -3052,7 +3052,7 @@ button.bc-row:hover{background:var(--bg3)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r49'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r50'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -9615,12 +9615,30 @@ function tdcInvoice(a,now){
   const nextCut=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()+1,a.cutDay);
   const spend=tdcSpendForPeriod(a.id,ymdLocal(prevCut),a.cutDay);
   const paid=tdcPaidSince(a.id,ymdLocal(lastCut));
+  // r49b: la factura sale de lo que DEBES HOY en la tarjeta, como lo calcula el
+  // banco: deuda actual − cargos hechos desde el corte (todavía no facturados)
+  // − lo de MSI que aún no llega a ninguna factura. Así cuentan los pagos hechos
+  // ANTES del corte y lo que quedó sin pagar de facturas anteriores (antes solo
+  // se tomaban los cargos del periodo cerrado menos los pagos después del corte).
+  // Necesita que el crédito disponible de la app coincida con el del banco. Una
+  // tarjeta sin límite capturado y con saldo positivo no permite saber la deuda:
+  // ahí se usa el cálculo anterior.
+  const cutStr=ymdLocal(lastCut);
+  const noDebtInfo=!(M(a.limit||0)>0)&&M(a.balance||0)>0;
+  let pending;
+  if(noDebtInfo)pending=Math.max(0,M(spend-paid));
+  else{
+    const debt=creditCardDebt(a);
+    const openCharges=S.transactions.filter(t=>isTdcCharge(t,a.id)&&!t.msi&&t.date>=cutStr).reduce((x,t)=>x+M(t.amount),0);
+    const msiUnbilled=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
+    pending=Math.max(0,M(debt-openCharges-msiUnbilled));
+  }
   let payDate=null;
   if(a.payDay){
     payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth(),a.payDay);
     if(payDate<=lastCut)payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()+1,a.payDay);
   }
-  return{lastCut,prevCut,nextCut,periodStart:ymdLocal(lastCut),spend,paid,pending:Math.max(0,M(spend-paid)),payDate};
+  return{lastCut,prevCut,nextCut,periodStart:cutStr,spend,paid,pending,payDate};
 }
 // msiStatus: cuántos meses de este MSI ya transcurrieron (por día de
 // corte de la tarjeta, no por transacciones), cuánto se ha adelantado, y
