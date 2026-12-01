@@ -1253,6 +1253,19 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 .ps-list .debt-card{min-width:0;max-width:100%;box-sizing:border-box}
 #mo-person .hist-sum{min-width:0}
 .ps-list .debt-card{margin:0}
+
+/* r44: abono a la persona, movimientos, unir */
+.ps-acts{display:flex;gap:8px;margin-top:12px}
+.ps-acts .btn{height:44px}.ps-acts .btn.bp{flex:1}
+.tl-box{margin:16px 0 4px}
+.tl-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"d a" "m m";gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.tl-row:last-child{border-bottom:0}
+.tl-d{grid-area:d;font-size:12px;color:var(--t2)}
+.tl-a{grid-area:a;font-weight:700;font-family:var(--f-num,inherit)}
+.tl-m{grid-area:m;display:flex;flex-direction:column;font-size:13.5px}.tl-m span{font-size:12px;color:var(--t3)}
+.pp-prev{background:var(--bg3);border:1px solid var(--bdr);border-radius:14px;padding:10px 13px;margin:0 0 14px;font-size:13px}
+.pp-l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.pp-err{color:var(--exp);font-weight:600}
 </style>
 </head>
 <body>
@@ -2157,8 +2170,32 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 <div class="mo" id="mo-person">
   <div class="md">
     <div class="mh"><span class="mttl" id="ps-ttl">Persona</span><button class="btn bg_ ico sm" onclick="cM('mo-person')">✕</button></div>
-    <div class="mbody"><div id="ps-sum" class="hist-sum"></div><div id="ps-list" class="ps-list"></div></div>
+    <div class="mbody"><div id="ps-sum" class="hist-sum"></div><div id="ps-acts" class="ps-acts"></div><div id="ps-list" class="ps-list"></div></div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="psNewDebt()">+ Nueva deuda</button><button class="btn bp sm" onclick="cM('mo-person')">Cerrar</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-ppay">
+  <div class="md" style="max-width:420px">
+    <div class="mh"><span class="mttl" id="pp-ttl">Pago</span><button class="btn bg_ ico sm" onclick="cM('mo-ppay')">✕</button></div>
+    <div class="mbody">
+      <div id="pp-info" style="background:var(--bg3);border-radius:var(--r2);padding:11px 13px;font-size:13px;color:var(--t2);margin-bottom:14px;border:1px solid var(--bdr)"></div>
+      <div class="fg"><label class="fl">Monto ($)</label><input class="fc" type="number" id="pp-amt" placeholder="0.00" step="0.01" oninput="ppPreview()"></div>
+      <div class="fg"><label class="fl">Aplicar a</label><select class="fc" id="pp-target" onchange="ppPreview()"></select></div>
+      <div id="pp-prev" class="pp-prev"></div>
+      <div class="fg"><label class="fl">Cuenta (opcional)</label><select class="fc" id="pp-acc"></select></div>
+      <div class="g2"><div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="pp-dt"></div><div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="pp-tm" step="1"></div></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-ppay')">Cancelar</button><button class="btn bp sm" id="pp-btn" onclick="execPP()">Registrar pago</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-merge">
+  <div class="md" style="max-width:420px">
+    <div class="mh"><span class="mttl">Cambiar de persona</span><button class="btn bg_ ico sm" onclick="cM('mo-merge')">✕</button></div>
+    <div class="mbody">
+      <div id="mg-info" style="background:var(--bg3);border-radius:var(--r2);padding:11px 13px;font-size:13px;color:var(--t2);margin-bottom:14px;border:1px solid var(--bdr)"></div>
+      <div class="fg"><label class="fl">Nombre final</label><input class="fc" type="text" id="mg-name" placeholder="Nombre" list="mg-list" autocomplete="off"><datalist id="mg-list"></datalist></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-merge')">Cancelar</button><button class="btn bp sm" onclick="execMerge()">Guardar</button></div>
   </div>
 </div>
 <div class="mo" id="mo-debt">
@@ -2738,7 +2775,7 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r43'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r44'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -10436,9 +10473,83 @@ function renderPersonSheet(){
   const tot=ds.reduce((s,d)=>s+M(d.amount),0),paid=ds.reduce((s,d)=>s+Math.min(M(d.paid||0),M(d.amount)),0);
   $('ps-ttl').textContent=ds[0].person;
   $('ps-sum').innerHTML=`<div class="m_ m_-${k==='owed'?'inc':'exp'}"><div class="ml">${k==='owed'?'Te debe':'Le debes'}</div><div class="mv">${fmt(Math.max(0,M(tot-paid)))}</div></div><div class="m_ m_-sav"><div class="ml">${k==='owed'?'Cobrado':'Pagado'}</div><div class="mv">${fmt(paid)}</div></div><div class="m_ m_-bal"><div class="ml">Deudas activas</div><div class="mv">${act.length}</div></div>`;
+  $('ps-acts').innerHTML=(act.length?`<button type="button" class="btn bp" onclick="openPPay()">${k==='owed'?'Registrar cobro':'Registrar pago'}</button>`:'')+`<button type="button" class="btn bg_" onclick="openMerge()">Unir con…</button>`;
   $('ps-list').innerHTML=(act.length?act.map(d=>debtCardHTML(k,d)).join(''):'<div style="color:var(--t3);text-align:center;padding:14px">Todo liquidado con esta persona</div>')+
-    (done.length?`<div class="slbl" style="margin:14px 0 8px">✓ Liquidadas (${done.length})</div>`+done.map(d=>debtCardHTML(k,d)).join(''):'');
+    (done.length?`<div class="slbl" style="margin:14px 0 8px">✓ Liquidadas (${done.length})</div>`+done.map(d=>debtCardHTML(k,d)).join(''):'')+psTimelineHTML(ds);
 }
+function psTimelineHTML(ds){
+  const rows=[];ds.forEach(d=>Store.getDebtHistory(d.id).forEach(t=>rows.push({t,d})));
+  rows.sort((a,b)=>(String(b.t.date)+'T'+(b.t.time||'00:00:00')).localeCompare(String(a.t.date)+'T'+(a.t.time||'00:00:00')));
+  const body=rows.length?rows.map(({t,d})=>{const a=Store.getAccountById(t.accountId);const out=t.type==='expense';
+    return`<div class="tl-row"><div class="tl-d">${fmtDate(t.date)}${t.time?' · '+fmtTime(t.time):''}</div><div class="tl-m"><b>${esc(d.desc||'Sin descripción')}</b><span>${esc(a?a.name:'Sin cuenta')}</span></div><div class="tl-a" style="color:${out?'var(--exp)':'var(--inc)'}">${out?'-':'+'}${fmt(t.amount)}</div></div>`}).join(''):'<div style="color:var(--t3);text-align:center;padding:10px">Sin movimientos todavía</div>';
+  return`<details class="more tl-box"><summary>Movimientos (${rows.length})</summary><div class="more-b">${body}</div></details>`;
+}
+// ---- abono a la persona: se reparte entre sus deudas ----
+function ppDebts(){return Store.getDebts(_psK).filter(d=>personKey(d.person)===_psKey&&d.amount-(d.paid||0)>0)}
+function ppAlloc(){
+  const v=M($('pp-amt').value)||0;const tg=$('pp-target').value;
+  let ds=ppDebts();
+  if(tg!=='auto')ds=ds.filter(d=>d.id===tg);
+  else ds=ds.slice().sort((a,b)=>String(a.start||'9999').localeCompare(String(b.start||'9999')));
+  let left=v;const al=[];
+  for(const d of ds){if(left<=0)break;const rem=M(d.amount-(d.paid||0));const a=M(Math.min(rem,left));al.push({d,a,rem});left=M(left-a)}
+  return{v,al,left};
+}
+function openPPay(){
+  const ds=ppDebts();if(!ds.length)return;
+  const k=_psK;const name=ds[0].person;const rem=ds.reduce((s,d)=>s+M(d.amount-(d.paid||0)),0);
+  $('pp-ttl').textContent=k==='owed'?'Cobro a '+name:'Pago a '+name;
+  $('pp-info').textContent=(k==='owed'?'Te debe ':'Le debes ')+fmt(M(rem))+' en '+ds.length+(ds.length===1?' deuda':' deudas');
+  $('pp-target').innerHTML='<option value="auto">Repartir (la más antigua primero)</option>'+ds.map(d=>`<option value="${d.id}">Solo a: ${esc(d.desc||'Sin descripción')} (resta ${fmt(M(d.amount-(d.paid||0)))})</option>`).join('');
+  $('pp-acc').innerHTML='<option value="">No mover dinero de una cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
+  $('pp-dt').value=td_();$('pp-tm').value=tnow_();$('pp-amt').value='';
+  $('pp-btn').textContent=k==='owed'?'Registrar cobro':'Registrar pago';
+  ppPreview();oM('mo-ppay');
+}
+function ppPreview(){
+  const{v,al,left}=ppAlloc();const el=$('pp-prev');
+  if(v<=0){el.innerHTML='<span style="color:var(--t3)">Escribe el monto para ver cómo se aplica.</span>';return}
+  el.innerHTML=al.map(x=>`<div class="pp-l"><span>${esc(x.d.desc||'Sin descripción')}${x.a>=x.rem?' · <b>liquida</b>':''}</span><b>${fmt(x.a)}</b></div>`).join('')+
+    (left>0?`<div class="pp-l pp-err">Sobran ${fmt(left)}: el monto es mayor a lo pendiente.</div>`:'');
+}
+function execPP(){
+  const{v,al,left}=ppAlloc();
+  if(!isValidAmount(v)){toast('Monto requerido (mayor a 0)',false);return}
+  if(left>0){toast('El monto es mayor a lo pendiente',false);return}
+  const k=_psK,accId=$('pp-acc').value,dt=$('pp-dt').value||td_(),tm=$('pp-tm').value||tnow_();
+  al.forEach(x=>applyDebtPay(k,x.d.id,x.a,accId,dt,tm));
+  cM('mo-ppay');renderDebts(k);renderLoansMetrics();renderDash();updateNW();
+  toast(al.length>1?'Pago repartido en '+al.length+' deudas':'Pago registrado');
+}
+// ---- unir / cambiar de persona ----
+let _mg={k:'',ids:[],fromSheet:false};
+function _mgList(k){
+  const seen=new Map();['owed','iowe'].forEach(kk=>Store.getDebts(kk).forEach(d=>{const g=personKey(d.person);if(g&&!seen.has(g))seen.set(g,d.person)}));
+  $('mg-list').innerHTML=[...seen.values()].sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<option value="${esc(n)}">`).join('');
+}
+function openMerge(){
+  const ds=Store.getDebts(_psK).filter(d=>personKey(d.person)===_psKey);if(!ds.length)return;
+  _mg={k:_psK,ids:ds.map(d=>d.id),fromSheet:true};
+  $('mg-info').textContent='Las '+ds.length+(ds.length===1?' deuda de ':' deudas de ')+ds[0].person+' pasarán a este nombre. Elige una persona que ya existe o escribe uno nuevo.';
+  _mgList();$('mg-name').value='';oM('mo-merge');
+}
+function openMoveDebt(k,id){
+  const d=Store.getDebtById(k,id);if(!d)return;
+  _mg={k,ids:[id],fromSheet:false};
+  $('mg-info').textContent='Esta deuda ('+(d.desc||'sin descripción')+') pasará a otra persona. Elige una que ya existe o escribe un nombre nuevo.';
+  _mgList();$('mg-name').value='';oM('mo-merge');
+}
+function execMerge(){
+  const nm=$('mg-name').value.trim();if(!nm){toast('Escribe el nombre',false);return}
+  // Si ya existe con otra escritura, se usa esa (así queda exactamente igual).
+  const key=personKey(nm);let final=nm;
+  ['owed','iowe'].forEach(kk=>Store.getDebts(kk).forEach(d=>{if(personKey(d.person)===key&&!_mg.ids.includes(d.id))final=d.person}));
+  _mg.ids.forEach(id=>Store.updateDebt(_mg.k,id,{person:final}));
+  cM('mo-merge');
+  if(_mg.fromSheet)_psKey=personKey(final);
+  renderDebts(_mg.k);toast('Persona actualizada');
+}
+
 function psNewDebt(){const nm=($('ps-ttl').textContent||'').trim();openDebtM(_psK);$('d-person').value=nm}
 function fillPersonList(){
   const seen=new Map();['owed','iowe'].forEach(kk=>Store.getDebts(kk).forEach(d=>{const g=personKey(d.person);if(g&&!seen.has(g))seen.set(g,d.person)}));
@@ -10456,7 +10567,7 @@ function debtCardHTML(k,d){
     // (filtrado por debtId) — el menú ⋮ y el botón de pago cortan la
     // propagación para no disparar el historial sin querer.
     const ini=(String(d.person||'?').trim()[0]||'?').toUpperCase();
-    const menuD=`[{label:'Ver historial',icon:'🕘',onClick:()=>openDebtHistory('${k}','${d.id}')},{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${d.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delD('${k}','${d.id}')}]`;
+    const menuD=`[{label:'Ver historial',icon:'🕘',onClick:()=>openDebtHistory('${k}','${d.id}')},{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${d.id}')},{label:'Cambiar de persona…',icon:'👤',onClick:()=>openMoveDebt('${k}','${d.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delD('${k}','${d.id}')}]`;
     return`<div class="debt-card card-click t-${k}${done?' is-done':''}" onclick="openDebtHistory('${k}','${d.id}')"><div class="debt-top"><span class="debt-av">${esc(ini)}</span><div class="debt-main"><div class="debt-n">${esc(d.person)}</div><div class="debt-m">${esc(d.desc)||(d.due?'':'Sin descripción')}${d.desc&&d.due?' · ':''}${d.due?'límite '+fmtDate(d.due):''}</div></div><div class="debt-amt"><b>${fmt(rem)}</b><span>de ${fmt(d.amount)}</span></div></div><div class="pw" style="margin:12px 0 6px"><div class="pb" style="width:${pct}%;background:${done?'var(--acg)':k==='owed'?'var(--inc)':'var(--exp)'}"></div></div><div class="debt-foot"><span>${pct}% ${k==='owed'?'cobrado':'pagado'} ${statusBadge}</span><div class="debt-act" onclick="event.stopPropagation()">${done?'':`<button type="button" class="btn bg_ sm" onclick="openDPayM('${k}','${d.id}')">+ Pago</button>`}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuD})">⋮</button></div></div>${extraLine}</div>`;
 }
 function renderDebts(k){
@@ -12084,32 +12195,27 @@ function openDPayM(k,id){
   $('dpay-acc').innerHTML='<option value="">No descontar de cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
   $('dpay-dt').value=td_();$('dpay-amt').value='';oM('mo-dpay');
 }
+// Registra UN pago a UNA deuda (lo usan "Registrar pago" y el abono a la persona).
+function applyDebtPay(k,id,v,accId,dt,tm){
+  const d=Store.recordDebtPayment(k,id,v);
+  if(!d)return null;
+  // Siempre queda un registro en el historial; accountId vacío no afecta ningún balance.
+  ensureCategory('Préstamos','expense');
+  Store.addTransaction({type:k==='iowe'?'expense':'income',amount:v,date:dt,time:tm,description:(k==='iowe'?'Pago a ':'Cobro de ')+d.person,category:'Préstamos',subcategory:k==='iowe'?'Debo':'Me deben',accountId:accId||'',debtId:id,notes:'Pago de préstamo'})
+  // Con mensualidades fijas, cada pago avanza el contador.
+  if(d.installments){
+    Store.updateDebt(k,id,{installments:{months:d.installments.months,paid:Math.min(d.installments.months,(d.installments.paid||0)+1)}});
+  }
+  return d;
+}
 function execDP(){
   const k=$('dpay-k').value;const id=$('dpay-id').value;
   const v=M($('dpay-amt').value)||0;if(!isValidAmount(v)){toast('Monto requerido (mayor a 0)',false);return}
   const d0=Store.getDebtById(k,id);if(!d0)return;
   const remaining=M(Math.max(0,d0.amount-(d0.paid||0)));
   if(v>remaining){toast(`No puedes ${k==='iowe'?'pagar':'cobrar'} más del restante: ${fmt(remaining)}`,false);return}
-  const d=Store.recordDebtPayment(k,id,v);
-  if(!d)return;
-  // Antes esta transacción SOLO se creaba si el pago estaba ligado a una
-  // cuenta — si pagabas sin ligar cuenta, no quedaba ningún registro en el
-  // historial, solo el total acumulado en la deuda. Ahora siempre se crea
-  // un registro de historial; accountId vacío simplemente no afecta ningún
-  // balance (Store.addTransaction ya maneja ese caso con seguridad).
-  // Categoría/subcategoría: igual que en el resto de la app, la sección
-  // ("Préstamos") es la categoría, y la dirección (Me deben/Debo) la
-  // subcategoría — mismo patrón que ya usa saveDebt() para el registro
-  // inicial del préstamo.
   const accId=$('dpay-acc').value;const dt=$('dpay-dt').value||td_();const tm=$('dpay-tm').value||tnow_();
-  ensureCategory('Préstamos','expense');
-  Store.addTransaction({type:k==='iowe'?'expense':'income',amount:v,date:dt,time:tm,description:(k==='iowe'?'Pago a ':'Cobro de ')+d.person,category:'Préstamos',subcategory:k==='iowe'?'Debo':'Me deben',accountId:accId||'',debtId:id,notes:'Pago de préstamo'});
-  // Si el préstamo usa mensualidades fijas, cada pago avanza el contador —
-  // igual que el patrón ya usado para MSI (un pago = una mensualidad,
-  // independientemente del monto exacto capturado).
-  if(d.installments){
-    Store.updateDebt(k,id,{installments:{months:d.installments.months,paid:Math.min(d.installments.months,(d.installments.paid||0)+1)}});
-  }
+  const d=applyDebtPay(k,id,v,accId,dt,tm);if(!d)return;
   cM('mo-dpay');renderDebts(k);renderLoansMetrics();renderDash();updateNW();
   if(d.paid>=d.amount)toast('¡Deuda liquidada! 🎉');else toast('Pago registrado');
 }
