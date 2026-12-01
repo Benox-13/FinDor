@@ -3139,7 +3139,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r52'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-01 · r53'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7170,6 +7170,13 @@ function openTxM(editId=null){
     $('tx-acc').value=tx.accountId||'';
     if(tx.accountId2)$('tx-acc2').value=tx.accountId2;
     onAccChange();
+    // r53: la casilla de MSI refleja la transacción que se edita (antes se
+    // quedaba como la dejó el último formulario y el cambio no se guardaba).
+    const _msiOk=$('tx-msi-wrap').style.display!=='none';
+    $('tx-msi').checked=_msiOk&&!!tx.msi;
+    $('tx-msi-mo').value=tx.msi&&tx.msi.months?tx.msi.months:3;
+    $('msi-opts').style.display=$('tx-msi').checked?'block':'none';
+    if($('tx-msi').checked)calcMsiPay();
     if(_editingTpLeg)prepareTpEdit(tx);
   } else {
     editingTxId=null;
@@ -7497,6 +7504,11 @@ async function saveTx(){
     const desc=$('tx-dsc').value||subcat||cat||'Sin descripción';
     // EDIT: Store.updateTransaction revierte el balance viejo y aplica el nuevo internamente
     const patch={type:txType,amount:amt,date:dt,time,description:desc,category:cat,subcategory:subcat||undefined,accountId:accId,accountId2:$('tx-acc2').value,notes:$('tx-notes').value};
+    // r53: MSI también se puede activar, cambiar o quitar al editar. Se
+    // conserva cualquier adelanto ya pagado (es dinero real que ya salió).
+    const _oldMsi=existing&&existing.msi;
+    if(msiOn)patch.msi={months:msiMo,monthly:amt/msiMo,advancePaid:M(_oldMsi?(_oldMsi.advancePaid!=null?_oldMsi.advancePaid:(_oldMsi.paidAmt||0)):0)};
+    else if(_oldMsi)patch.msi=null;
     Store.updateTransaction(editingTxId,patch);
     cM('mo-tx');renderTxP();renderDash();toast('Transacción actualizada');saveBtn.disabled=false;return;
   }
