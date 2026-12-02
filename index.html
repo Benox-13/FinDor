@@ -1607,6 +1607,48 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 
 .ps-done .more-b{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .ps-done{margin-top:14px}
+
+/* r56: dividir movimiento */
+.sp-info{font-size:13px;color:var(--t2);margin-bottom:12px}
+.sp-info b{font-family:var(--f-num);color:var(--txt)}
+.sp-row{border:1px solid var(--bdr);border-radius:var(--r2);background:var(--bg2);padding:12px;margin-bottom:10px}
+.sp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:32px}
+.sp-n{font-size:12.5px;font-weight:650;color:var(--t2)}
+.sp-seg{display:flex;gap:3px;padding:3px;background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;min-width:0;margin-bottom:10px}
+.sp-hint{font-size:12px;color:var(--t3);line-height:1.4}
+.sp-seg button{flex:1;border:0;background:none;padding:6px 6px;border-radius:7px;font:inherit;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sp-seg button.on{background:var(--bg2);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sp-seg button:disabled{opacity:.5;cursor:default}
+.sp-body{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:start}
+.sp-f{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sp-f .fc,.sp-amt{margin:0}
+.sp-amt{text-align:right;font-family:var(--f-num)}
+.sp-rest{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:4px}
+.sp-rest small{font-size:11.5px;color:var(--t3)}
+.sp-rest b{font-family:var(--f-num);font-size:17px;font-weight:600;color:var(--txt)}
+.sp-rest b.neg,.sp-foot .neg{color:var(--exp)}
+.sp-empty{font-size:12.5px;color:var(--t3);padding:6px 0}
+.sp-addb{width:100%;justify-content:center;border-style:dashed}
+.sp-foot{font-size:12.5px;color:var(--t3);text-align:center;margin:12px 0 4px}
+.sp-undo{display:block;margin:10px auto 0;border:0;background:none;color:var(--exp);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:8px}
+.sp-chip{color:var(--ac);font-weight:600}
+.sp-grp{border-bottom:1px solid var(--bdr)}
+.sp-grp>.tx-row{border-bottom:0}
+.sp-tg{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;flex:1;min-width:0}
+.sp-tg .tx-meta::after{content:' ▾';color:var(--t3)}
+.sp-grp.open .sp-tg .tx-meta::after{content:' ▴'}
+.sp-parts{display:none;padding:0 14px 10px 58px}
+.sp-grp.open .sp-parts{display:block}
+.sp-p{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-top:1px dashed var(--bdr)}
+.sp-pi{width:22px;text-align:center}
+.sp-pl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.sp-p b{font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:680px){
+  .sp-body{grid-template-columns:minmax(0,1fr) 112px}
+  .sp-seg button{padding:9px 4px;font-size:11.5px}
+  .sp-parts{padding-left:52px}
+  .sp-undo{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -2348,6 +2390,22 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 </div>
 
 <!-- ACCOUNT -->
+<!-- r56: dividir un movimiento en varias categorías / préstamos -->
+<div class="mo" id="mo-split">
+  <div class="md" style="max-width:560px">
+    <div class="mh"><span class="mttl">Dividir movimiento</span><button class="btn bg_ ico sm" onclick="cM('mo-split')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody">
+      <div class="sp-info" id="sp-info"></div>
+      <div class="g2"><div class="fg"><label class="fl" for="sp-desc">Descripción</label><input class="fc" id="sp-desc" type="text"></div><div class="fg"><label class="fl" for="sp-date">Fecha</label><input class="fc" id="sp-date" type="date"></div></div>
+      <datalist id="sp-person-list"></datalist>
+      <div id="sp-rows"></div>
+      <button type="button" class="btn bg_ sm sp-addb" onclick="spAdd()">+ Agregar parte</button>
+      <div class="sp-foot" id="sp-foot"></div>
+      <button type="button" class="sp-undo" id="sp-undo" onclick="spUndo()">Deshacer división (volver a un solo movimiento)</button>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-split')">Cancelar</button><button class="btn bp sm" onclick="spSave()">Guardar</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-acc">
   <div class="md">
     <div class="mh"><span class="mttl" id="acc-modal-title">Nueva cuenta</span><button class="btn bg_ ico sm" onclick="cM('mo-acc')">✕</button></div>
@@ -3149,7 +3207,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-02 · r55'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-02 · r56'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3684,6 +3742,7 @@ async function pullFromSupabase(){
         debtId:t.debt_id||undefined,goalId:t.goal_id||undefined,
         transferDirection:t.transfer_direction||undefined,linkedTxId:t.linked_tx_id||undefined,
         thirdPartyRef:t.third_party_ref||undefined,thirdPartyStatus:t.third_party_status||undefined,thirdPartyName:t.third_party_name||undefined,
+        splitId:t.split_id||undefined,
         childAlloc:(Array.isArray(t.child_alloc)&&t.child_alloc.length)?t.child_alloc.filter(a=>a&&a.child_id).map(a=>({childId:a.child_id,amount:centsToAmt(a.amount_cents)})):undefined,
       };
     });
@@ -3989,6 +4048,10 @@ function transactionToCloud(t,catId,subcatId){
     // movimiento es parte de una operación con terceros. Así, ningún otro
     // movimiento depende de que las columnas existan en Supabase.
     ...(t.thirdPartyRef?{third_party_ref:t.thirdPartyRef,third_party_status:t.thirdPartyStatus||'pending',third_party_name:t.thirdPartyName||null}:{}),
+    // r56: movimiento dividido — split_id SOLO se envía cuando el movimiento es
+    // (o acaba de dejar de ser) parte de una división; los demás no dependen
+    // de que la columna exista en Supabase.
+    ...(t.splitId!==undefined?{split_id:t.splitId||null}:{}),
     // Asignación a hijos: SOLO se envía cuando el movimiento la tiene (o cuando
     // se acaba de quitar: lista vacía, para limpiar la nube). Los demás
     // movimientos no dependen de que la columna exista. Importes en centavos.
@@ -7192,7 +7255,230 @@ function prepareTpEdit(tx){
   $('tx-tp-dir').value=tx.transferDirection;$('tx-tp-dir').disabled=true;
   $('tx-tp-name').value=tx.thirdPartyName||'';$('tx-tp-name').disabled=false;
 }
+// ==================== r56: DIVIDIR UN MOVIMIENTO ====================
+// Un cargo (o un ingreso) del banco se reparte en partes. Cada parte es una
+// transacción normal (misma fecha, hora, cuenta y descripción) y todas
+// comparten splitId = id de la transacción original. Así el saldo, la
+// factura de la tarjeta y la comparación con el banco ven el total, y
+// Presupuesto/Análisis/Dashboard cuentan cada parte en su categoría.
+// Tipos de parte:
+//   cat  → una categoría (y subcategoría)
+//   loan → préstamo nuevo: en un gasto «me debe» (deuda a favor), en un
+//          ingreso «me prestaron» (deuda tuya). Crea la deuda.
+//   pay  → abono a una deuda que ya existe: en un gasto pagas lo que debes,
+//          en un ingreso cobras lo que te deben.
+// En la nube viaja en la columna transactions.split_id (solo se envía en
+// movimientos divididos, así que nada más depende de que exista).
+let _sp=null;
+const _SP_MARK='Préstamo desde división';
+function spGroup(gid){return S.transactions.filter(t=>t.splitId===gid)}
+function spCanSplit(t){
+  if(!t)return false;
+  if(t.splitId)return true;
+  if(t.type!=='expense'&&t.type!=='income')return false;
+  return !t.msi&&!t.linkedTxId&&!t.thirdPartyRef&&!t.debtId&&!t.goalId&&!(Array.isArray(t.childAlloc)&&t.childAlloc.length)&&!txNoBalanceEffect(t);
+}
+function spWhyNot(t){
+  if(!t)return'';
+  if(t.type==='transfer')return'Las transferencias no se pueden dividir.';
+  if(t.msi)return'Las compras a MSI no se pueden dividir.';
+  if(t.thirdPartyRef)return'Los movimientos a nombre de terceros no se pueden dividir.';
+  if(t.debtId)return'Los movimientos de préstamos no se pueden dividir.';
+  if(t.goalId)return'Los abonos a objetivos no se pueden dividir.';
+  if(Array.isArray(t.childAlloc)&&t.childAlloc.length)return'Quita primero la asignación a hijos para dividirlo.';
+  return'Este movimiento no se puede dividir.';
+}
+function spKinds(type){
+  return type==='expense'
+    ?{newK:'owed',payK:'iowe',cat:'Categoría',loan:'Préstamo',pay:'Pago de deuda',loanPh:'¿Quién te debe?',loanHint:'Se crea en Préstamos como dinero que te deben.',payHint:'Abona a lo que le debes a esa persona.'}
+    :{newK:'iowe',payK:'owed',cat:'Categoría',loan:'Me prestaron',pay:'Cobro',loanPh:'¿Quién te prestó?',loanHint:'Se crea en Préstamos como dinero que debes.',payHint:'Cobra lo que esa persona te debe.'};
+}
+function _spDebtOf(t){
+  if(!t.debtId)return null;
+  for(const k of['owed','iowe']){const d=Store.getDebtById(k,t.debtId);if(d)return{k,d}}
+  return null;
+}
+function _spRowFromTx(t,type){
+  const K=spKinds(type);const base={txId:t.id,amount:M(t.amount),cat:'',sub:'',person:'',note:'',debtId:''};
+  if(t.debtId){
+    const f=_spDebtOf(t);
+    if(f&&f.k===K.newK&&(t.notes||'').indexOf(_SP_MARK)===0)return{...base,kind:'loan',person:f.d.person,note:f.d.desc||'',debtId:t.debtId,debtK:f.k};
+    if(f&&f.k===K.payK)return{...base,kind:'pay',debtId:t.debtId,debtK:f.k};
+    return{...base,kind:'cat',cat:t.category||'',sub:t.subcategory||'',lockedDebt:true};
+  }
+  return{...base,kind:'cat',cat:t.category||'',sub:t.subcategory||''};
+}
+function openSplit(id){
+  const t0=Store.getTransactionById(id);if(!t0)return;
+  const gid=t0.splitId||t0.id;
+  const orig=Store.getTransactionById(gid)||t0;
+  if(!spCanSplit(orig)){toast(spWhyNot(orig),false);return}
+  const acc=Store.getAccountById(orig.accountId);
+  if(acc&&acc.locked){toast(`"${acc.name}" está bloqueada — no se pueden cambiar sus movimientos.`,false);return}
+  const parts=orig.splitId?spGroup(gid).sort((a,b)=>(a.id===gid?-1:b.id===gid?1:0)):[orig];
+  const total=M(parts.reduce((x,p)=>x+M(p.amount),0));
+  _sp={gid,type:orig.type,total,accountId:orig.accountId,date:orig.date,time:orig.time,desc:orig.description||'',wasSplit:!!orig.splitId,
+    rows:parts.map(p=>_spRowFromTx(p,orig.type))};
+  if(_sp.rows.length===1)_sp.rows.push({kind:'cat',cat:'',sub:'',person:'',note:'',debtId:'',amount:''});
+  $('sp-desc').value=_sp.desc;$('sp-date').value=_sp.date;
+  $('sp-info').innerHTML=`${orig.type==='expense'?'Gasto':'Ingreso'} de <b>${fmt(total)}</b>${acc?' · '+esc(acc.name):''}`;
+  $('sp-undo').style.display=_sp.wasSplit?'':'none';
+  spRender();oM('mo-split');
+}
+function _spPersons(){
+  const seen=new Map();['owed','iowe'].forEach(kk=>Store.getDebts(kk).forEach(d=>{const g=personKey(d.person);if(g&&!seen.has(g))seen.set(g,d.person)}));
+  return[...seen.values()].sort((a,b)=>a.localeCompare(b,'es'));
+}
+function spRender(){
+  const K=spKinds(_sp.type);
+  const cats=S.categories.filter(c=>c.type===_sp.type&&c.name!=='Préstamos');
+  const payDebts=Store.getDebts(K.payK);
+  $('sp-person-list').innerHTML=_spPersons().map(n=>`<option value="${esc(n)}">`).join('');
+  $('sp-rows').innerHTML=_sp.rows.map((r,i)=>{
+    const seg=['cat','loan','pay'].map(k=>`<button type="button" class="${r.kind===k?'on':''}" ${r.lockedDebt?'disabled':''} onclick="spKind(${i},'${k}')">${K[k]}</button>`).join('');
+    let f='';
+    if(r.kind==='cat'){
+      const c=cats.find(x=>x.name===r.cat);
+      f=`<select class="fc" aria-label="Categoría de la parte ${i+1}" onchange="spSet(${i},'cat',this.value);spSet(${i},'sub','');spRender()"><option value="">Elige categoría</option>${cats.map(x=>`<option value="${esc(x.name)}"${x.name===r.cat?' selected':''}>${esc(x.icon||'')} ${esc(x.name)}</option>`).join('')}${r.cat&&!c?`<option selected value="${esc(r.cat)}">${esc(r.cat)}</option>`:''}</select>`+
+        (c&&(c.subs||[]).length?`<select class="fc" aria-label="Subcategoría de la parte ${i+1}" onchange="spSet(${i},'sub',this.value)"><option value="">Sin subcategoría</option>${c.subs.map(s=>`<option${s===r.sub?' selected':''}>${esc(s)}</option>`).join('')}</select>`:'');
+    }else if(r.kind==='loan'){
+      f=`<input class="fc" list="sp-person-list" placeholder="${K.loanPh}" aria-label="Persona" value="${esc(r.person)}" oninput="spSet(${i},'person',this.value)">
+         <input class="fc" placeholder="Nota (ej. Medicamentos)" aria-label="Nota del préstamo" value="${esc(r.note)}" oninput="spSet(${i},'note',this.value)"><div class="sp-hint">${K.loanHint}</div>`;
+    }else{
+      const opts=payDebts.filter(d=>d.id===r.debtId||M(d.amount-(d.paid||0))>0.004);
+      f=opts.length?`<select class="fc" aria-label="Deuda" onchange="spSet(${i},'debtId',this.value)"><option value="">Elige la deuda</option>${opts.map(d=>`<option value="${d.id}"${d.id===r.debtId?' selected':''}>${esc(d.person)}${d.desc?' · '+esc(d.desc):''} — resta ${fmt(M(d.amount-(d.paid||0)))}</option>`).join('')}</select><div class="sp-hint">${K.payHint}</div>`
+        :`<div class="sp-empty">${_sp.type==='expense'?'No tienes deudas pendientes por pagar.':'Nadie te debe ahora mismo.'}</div>`;
+    }
+    const isRest=i===0;
+    const amt=isRest?`<div class="sp-rest"><small>Recibe el resto</small><b id="sp-rest">—</b></div>`
+      :`<input class="fc sp-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Monto de la parte ${i+1}" value="${r.amount===''?'':r.amount}" oninput="spSet(${i},'amount',this.value);spSum()">`;
+    return`<div class="sp-row"><div class="sp-top"><span class="sp-n">Parte ${i+1}</span>${i>0?`<button type="button" class="btn bg_ ico sm" aria-label="Quitar parte ${i+1}" onclick="spDel(${i})">✕</button>`:''}</div><div class="sp-seg" role="group" aria-label="Tipo de la parte ${i+1}">${seg}</div>
+      <div class="sp-body"><div class="sp-f">${f}</div>${amt}</div>${r.lockedDebt?'<div class="sp-empty">Ligada a un préstamo: solo se puede cambiar el monto.</div>':''}</div>`;
+  }).join('');
+  spSum();
+}
+function spSet(i,k,v){if(_sp&&_sp.rows[i])_sp.rows[i][k]=v}
+function spKind(i,k){const r=_sp.rows[i];if(!r||r.lockedDebt)return;r.kind=k;r.debtId='';if(k!=='cat'){r.cat='';r.sub=''}spRender()}
+function spAdd(){_sp.rows.push({kind:'cat',cat:'',sub:'',person:'',note:'',debtId:'',amount:''});spRender();const ins=document.querySelectorAll('#sp-rows .sp-amt');if(ins.length)ins[ins.length-1].focus()}
+function spDel(i){_sp.rows.splice(i,1);spRender()}
+function spRest(){return M(_sp.total-_sp.rows.slice(1).reduce((x,r)=>x+(M(r.amount)||0),0))}
+function spSum(){
+  const rest=spRest();const el=$('sp-rest');
+  if(el){el.textContent=fmt(rest);el.className=rest<=0.004?'neg':''}
+  $('sp-foot').innerHTML=rest<=0.004?`<span class="neg">Las partes suman más que el total (${fmt(_sp.total)}).</span>`:`Total ${fmt(_sp.total)} · ${_sp.rows.length} parte${_sp.rows.length===1?'':'s'}`;
+}
+// Revisa que una parte de préstamo se pueda quitar: si su deuda ya tiene
+// cobros/pagos, no se borra (se perdería historia real).
+function _spLoanHasMoves(debtId,exceptTxId){
+  const f=['owed','iowe'].map(k=>({k,d:Store.getDebtById(k,debtId)})).find(x=>x.d);
+  if(!f)return false;
+  return S.transactions.some(t=>t.debtId===debtId&&t.id!==exceptTxId)||M(f.d.paidBaseline||0)>0;
+}
+async function spSave(){
+  const s=_sp;if(!s)return;
+  const K=spKinds(s.type);
+  const desc=($('sp-desc').value||'').trim()||s.desc||'Sin descripción';
+  const date=$('sp-date').value||s.date;
+  const rows=s.rows.map((r,i)=>({...r,amount:i===0?spRest():M(r.amount)||0}));
+  // ---- validar todo antes de tocar nada ----
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    if(!(r.amount>0.004))return toast(i===0?'La parte 1 se quedó sin monto: baja las demás partes.':`Escribe el monto de la parte ${i+1}.`,false);
+    if(r.kind==='cat'&&!r.cat)return toast(`Elige la categoría de la parte ${i+1}.`,false);
+    if(r.kind==='loan'&&!(r.person||'').trim())return toast(`Escribe la persona de la parte ${i+1}.`,false);
+    if(r.kind==='pay'){
+      if(!r.debtId)return toast(`Elige la deuda de la parte ${i+1}.`,false);
+      const d=Store.getDebtById(K.payK,r.debtId);if(!d)return toast(`La deuda de la parte ${i+1} ya no existe.`,false);
+      const prevSame=r.txId?(()=>{const t=Store.getTransactionById(r.txId);return t&&t.debtId===r.debtId?M(t.amount):0})():0;
+      const room=M(d.amount-(d.paid||0)+prevSame);
+      if(r.amount>room+0.004)return toast(`La parte ${i+1} es mayor a lo que resta de esa deuda (${fmt(room)}).`,false);
+    }
+  }
+  const oldParts=s.wasSplit?spGroup(s.gid):[Store.getTransactionById(s.gid)].filter(Boolean);
+  const keep=new Map();// txId -> row que lo conserva (mismo tipo)
+  rows.forEach(r=>{if(r.txId){const old=_spRowFromTx(Store.getTransactionById(r.txId)||{},s.type);if(old.kind===r.kind&&(r.kind!=='pay'||old.debtId===r.debtId))keep.set(r.txId,r);else r.txId=null}});
+  const removed=oldParts.filter(p=>!keep.has(p.id));
+  for(const p of removed){
+    const o=_spRowFromTx(p,s.type);
+    if(o.kind==='loan'&&_spLoanHasMoves(p.debtId,p.id))return toast(`El préstamo a ${o.person} ya tiene ${K.newK==='owed'?'cobros':'pagos'}: quítalos primero o déjalo como parte.`,false);
+  }
+  // la parte 1 siempre usa la transacción original (conserva ligas con vehículos, suscripciones, etc.)
+  if(rows[0].txId!==s.gid){
+    const o=Store.getTransactionById(s.gid);
+    if(o&&!keep.has(s.gid)){rows[0].txId=s.gid;rows[0]._reuse=true;keep.set(s.gid,rows[0]);
+      const i=removed.findIndex(p=>p.id===s.gid);if(i>=0){const p=removed[i];const ok=_spRowFromTx(p,s.type);if(ok.kind==='loan'&&_spLoanHasMoves(p.debtId,p.id))return toast('La parte 1 tiene un préstamo con movimientos; muévela a otra posición.',false);removed.splice(i,1);if(ok.kind==='loan')rows[0]._dropDebt={k:ok.debtK,id:p.debtId}}}
+  }
+  const single=rows.length===1;
+  const ok=await confirm_(single?'¿Volver a un solo movimiento?':'¿Guardar la división?',single?`Queda como un solo ${s.type==='expense'?'gasto':'ingreso'} de ${fmt(s.total)}.`:`${fmt(s.total)} en ${rows.length} partes. El saldo de la cuenta no cambia.`,'Guardar');
+  if(!ok)return;
+  ensureCategory('Préstamos','expense');
+  const base={type:s.type,date,time:s.time,description:desc,accountId:s.accountId};
+  const gid=single?null:s.gid;
+  const touchedDebts=new Set();
+  const txFor=(r)=>{
+    if(r.kind==='cat'){const prev=r.txId?Store.getTransactionById(r.txId):null;const pn=prev&&prev.notes||'';
+      return{...base,amount:r.amount,category:r.cat,subcategory:r.sub||undefined,debtId:null,...((pn.indexOf(_SP_MARK)===0||pn==='Pago de préstamo (división)')?{notes:''}:{})}}
+    if(r.kind==='pay'){const d=Store.getDebtById(K.payK,r.debtId);return{...base,amount:r.amount,category:'Préstamos',subcategory:K.payK==='iowe'?'Debo':'Me deben',debtId:r.debtId,notes:'Pago de préstamo (división)',description:desc}}
+    return null;
+  };
+  // 1) quitar partes que ya no están
+  removed.forEach(p=>{const o=_spRowFromTx(p,s.type);Store.deleteTransaction(p.id);if(o.kind==='loan'){Store.deleteDebt(o.debtK,p.debtId)}if(p.debtId)touchedDebts.add(p.debtId)});
+  // 2) actualizar / crear
+  rows.forEach(r=>{
+    if(r.kind==='loan'){
+      const person=r.person.trim();
+      if(r.txId&&!r._reuse){
+        const t=Store.getTransactionById(r.txId);
+        Store.updateDebt(K.newK,t.debtId,{person,desc:r.note||'',amount:r.amount,start:date});
+        Store.updateTransaction(r.txId,{...base,amount:r.amount,description:desc,notes:_SP_MARK+(r.note?' — '+r.note:''),splitId:gid});
+        Store.recalcDebtPaid(t.debtId);
+      }else{
+        const d=Store.addDebt(K.newK,{person,amount:r.amount,paid:0,paidBaseline:0,desc:r.note||'',start:date,due:'',accountId:s.accountId});
+        const patch={...base,amount:r.amount,category:'Préstamos',subcategory:K.newK==='owed'?'Me deben':'Debo',debtId:d.id,notes:_SP_MARK+(r.note?' — '+r.note:''),splitId:gid};
+        if(r.txId)Store.updateTransaction(r.txId,patch);else Store.addTransaction(patch);
+      }
+      return;
+    }
+    const patch={...txFor(r),splitId:gid};
+    if(r.txId){const prev=Store.getTransactionById(r.txId);if(prev&&prev.debtId&&prev.debtId!==patch.debtId)touchedDebts.add(prev.debtId);Store.updateTransaction(r.txId,patch)}
+    else Store.addTransaction(patch);
+    if(patch.debtId)touchedDebts.add(patch.debtId);
+  });
+  rows.forEach(r=>{if(r._dropDebt){Store.deleteDebt(r._dropDebt.k,r._dropDebt.id)}});
+  touchedDebts.forEach(id=>Store.recalcDebtPaid(id));
+  cM('mo-split');_sp=null;
+  renderTxP();renderDash();try{renderAccounts();renderDebts();renderBudget()}catch(e){}
+  toast(single?'Volvió a ser un solo movimiento':'Movimiento dividido');
+}
+async function spUndo(){
+  if(!_sp)return;
+  const c=_sp.rows.find(r=>r.kind==='cat'&&r.cat);
+  _sp.rows=[{kind:'cat',cat:c?c.cat:'',sub:c?c.sub:'',person:'',note:'',debtId:'',amount:'',txId:_sp.gid}];
+  if(!c){spRender();toast('Elige la categoría con la que queda el movimiento y pulsa Guardar.',false);return}
+  await spSave();
+}
+// Borrar desde Movimientos un movimiento dividido: se borran todas sus partes.
+async function spDeleteGroup(gid){
+  const parts=spGroup(gid);if(!parts.length)return;
+  const total=parts.reduce((x,p)=>x+M(p.amount),0);
+  const loans=parts.map(p=>({p,o:_spRowFromTx(p,p.type)})).filter(x=>x.o.kind==='loan');
+  const blocked=loans.find(x=>_spLoanHasMoves(x.p.debtId,x.p.id));
+  if(blocked)return toast(`El préstamo a ${blocked.o.person} ya tiene movimientos: quítalos primero.`,false);
+  const acc=Store.getAccountById(parts[0].accountId);
+  if(acc&&acc.locked)return toast(`"${acc.name}" está bloqueada — no se pueden eliminar movimientos de esta cuenta.`,false);
+  const ok=await confirm_('¿Eliminar el movimiento dividido?',`Se eliminan sus ${parts.length} partes (${fmt(total)})${loans.length?' y '+(loans.length===1?'el préstamo que creó':'los préstamos que creó'):''}. Se revierte el saldo de la cuenta.`,'Eliminar');
+  if(!ok)return;
+  const debts=new Set();
+  parts.forEach(p=>{Store.deleteTransaction(p.id);if(p.debtId)debts.add(p.debtId)});
+  loans.forEach(x=>Store.deleteDebt(x.o.debtK,x.p.debtId));
+  debts.forEach(id=>Store.recalcDebtPaid(id));
+  renderTxP();renderDash();try{renderAccounts();renderDebts()}catch(e){}
+  toast('Movimiento eliminado');
+}
+function spToggle(btn){const g=btn.closest('.sp-grp');if(g)g.classList.toggle('open');btn.setAttribute('aria-expanded',g&&g.classList.contains('open')?'true':'false')}
+
 function openTxM(editId=null){
+  if(editId){const _t=Store.getTransactionById(editId);if(_t&&_t.splitId){openSplit(editId);return}}
   editingTxId=editId;_editingTpLeg=false;resetTpUI();
   if(editId){
     const tx=S.transactions.find(t=>t.id===editId);if(!tx)return;
@@ -9325,8 +9611,32 @@ function renderTxP(){
     // transacción con las dos cuentas) no tiene un "lado" único, así que
     // ahí se deja sin signo, como siempre.
     const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':t.transferDirection==='out'?'-':''):'';
-    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta">${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta">${tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
+    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta">${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta">${tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
   };
+  // r56: un movimiento dividido se ve como UN renglón (con sus partes
+  // desplegables) cuando todas sus partes están en la vista; si un filtro
+  // deja ver solo algunas, cada parte sale sola con la marca «parte de».
+  const _inView=new Set(txs.map(t=>t.id));
+  const _spDone=new Set();
+  const _spLabel=p=>{const o=_spRowFromTx(p,p.type);if(o.kind==='loan')return(p.type==='expense'?'Préstamo · ':'Me prestó · ')+esc(o.person);if(o.kind==='pay'){const f=_spDebtOf(p);return(p.type==='expense'?'Pago a ':'Cobro de ')+esc(f?f.d.person:'')}return esc(p.category||'Sin categoría')+(p.subcategory?' · '+esc(p.subcategory):'')};
+  const itemsHTML=(items)=>items.map(t=>{
+    if(!t.splitId)return rowHTML(t);
+    const parts=spGroup(t.splitId);
+    if(!parts.every(p=>_inView.has(p.id))){
+      const tot=parts.reduce((x,p)=>x+M(p.amount),0);
+      return rowHTML(t).replace('<div class="tx-meta">',`<div class="tx-meta"><span class="sp-chip">✂ parte de ${fmt(tot)}</span> · `);
+    }
+    if(_spDone.has(t.splitId))return'';
+    _spDone.add(t.splitId);
+    const o=parts.find(p=>p.id===t.splitId)||parts[0];
+    const tot=parts.reduce((x,p)=>x+M(p.amount),0);
+    const a=Store.getAccountById(o.accountId);
+    const clr=o.type==='income'?'var(--inc)':'var(--exp)';
+    const ord=parts.slice().sort((x,y)=>(x.id===t.splitId?-1:y.id===t.splitId?1:M(y.amount)-M(x.amount)));
+    const meta=[`Dividido en ${parts.length}`,a?esc(a.name):'Sin cuenta'];if(o.time)meta.push(fmtTime(o.time));
+    return`<div class="sp-grp"><div class="tx-row"><div class="tx-icon">✂</div><button type="button" class="tx-main sp-tg" aria-expanded="false" onclick="spToggle(this)"><div class="tx-desc">${esc(o.description)}</div><div class="tx-meta">${meta.join(' · ')}</div></button><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${o.type==='expense'?'-':'+'}${fmt(tot)}</div><div class="tx-meta">${tl[o.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar división',icon:'✂',onClick:()=>openSplit('${o.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>spDeleteGroup('${t.splitId}')}])">⋮</button></div>
+      <div class="sp-parts">${ord.map(p=>`<div class="sp-p"><span class="sp-pi">${getCatIcon(p.category)}</span><span class="sp-pl">${_spLabel(p)}</span><b>${fmt(p.amount)}</b></div>`).join('')}</div></div>`;
+  }).join('');
 
   // Agrupar por fecha solo tiene sentido cuando el orden es por fecha —
   // si se ordena por monto, una agrupación por fecha se vería salteada
@@ -9374,10 +9684,10 @@ function renderTxP(){
       const dayNet=g.items.reduce((s_,t)=>s_+(t.type==='income'?M(t.amount):t.type==='expense'?-M(t.amount):0),0);
       const hasMoves=g.items.some(t=>t.type==='income'||t.type==='expense');
       const netHtml=hasMoves?`<span class="tx-day-net" style="color:${dayNet>=0?'var(--inc)':'var(--exp)'}">${dayNet>=0?'+':'−'}${fmt(Math.abs(dayNet))}</span>`:'';
-      return`<section class="tx-day"><div class="tx-date-hdr"><span class="tx-day-l">${esc(txGroupLabel(g.date))}</span><span class="tx-day-r">${balHtml}${netHtml}</span></div>${g.items.map(rowHTML).join('')}</section>`;
+      return`<section class="tx-day"><div class="tx-date-hdr"><span class="tx-day-l">${esc(txGroupLabel(g.date))}</span><span class="tx-day-r">${balHtml}${netHtml}</span></div>${itemsHTML(g.items)}</section>`;
     }).join('');
   } else {
-    tb.innerHTML=_strip+`<section class="tx-day">${txs.map(rowHTML).join('')}</section>`;
+    tb.innerHTML=_strip+`<section class="tx-day">${itemsHTML(txs)}</section>`;
   }
 }
 // "Hoy"/"Ayer" para los encabezados de grupo — si no aplica ninguno,
@@ -9396,6 +9706,7 @@ function txGroupLabel(dateStr){
 
 async function delTx(id){
   const tx=Store.getTransactionById(id);if(!tx)return;
+  if(tx.splitId)return spDeleteGroup(tx.splitId);
   const linked=tx.linkedTxId?Store.getTransactionById(tx.linkedTxId):null;
   const accountIds=[tx.accountId,tx.accountId2,linked?.accountId].filter(Boolean);
   const lockedAcc=accountIds.map(a=>Store.getAccountById(a)).find(a=>a?.locked);
@@ -11550,6 +11861,8 @@ function openDebtHistory(k,id){
 // solo (ver Store.updateTransaction → recalcDebtPaid).
 function editDebtHistTx(txId){ cM('mo-debt-hist'); openTxM(txId); }
 async function delDebtHistTx(k,id,txId){
+  const _t=Store.getTransactionById(txId);
+  if(_t&&_t.splitId){toast('Este movimiento es parte de una compra dividida: cámbialo desde Movimientos → Dividir.',false);return}
   const ok=await confirm_('¿Eliminar este movimiento?','Esto también actualizará el total pagado de la deuda.','Eliminar');
   if(!ok)return;
   Store.deleteTransaction(txId);
