@@ -1597,6 +1597,13 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .ts-d .t span{font-weight:650;color:var(--txt)}
 .ts-d small{color:var(--t3);font-size:11.5px;margin-top:4px}
 @media (max-width:680px){.ts-top b{font-size:14px}.bc-hist{min-height:48px}.bc-hist small{display:none}.bc-hist span{flex:1}.bc-hist-l{min-height:36px}}
+
+.ts-diff{border:1px solid color-mix(in srgb,var(--yel) 45%,var(--bdr));background:color-mix(in srgb,var(--yel) 9%,transparent);border-radius:var(--r2);padding:12px 14px;margin-bottom:12px;font-size:12.5px;color:var(--t2);line-height:1.5}
+.ts-diff>b{display:block;color:var(--txt);font-size:13.5px;margin-bottom:4px}
+.ts-diff p{margin:0 0 8px}
+.ts-diff p b{font-family:var(--f-num);color:var(--txt)}
+
+.tx-strip-n{font-size:12px;color:var(--t3);margin:-4px 0 12px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -3139,7 +3146,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-01 · r53'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-02 · r54'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6382,31 +6389,43 @@ function tdcStatements(a){
   const kNow=periodKeyForDate(todayStr,cd);
   if(!txs.length)return{list:[],open:{charges:0,payments:0},kNow};
   const kFirst=Math.min(kNow,...txs.map(t=>periodKeyForDate(t.date,cd)));
-  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0}))[f]+=v};
+  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0}))[f]+=v};
+  // r54: una transferencia marcada «Adelanto MSI» solo deja de contar como pago
+  // si ese adelanto está registrado en alguna compra a MSI (advancePaid). Si la
+  // compra se borró o perdió el dato, el dinero sí se pagó y cuenta como pago.
+  let advLeft=txs.filter(t=>t.msi&&t.type==='expense'&&t.accountId===a.id).reduce((x,t)=>x+M(t.msi.advancePaid!=null?t.msi.advancePaid:(t.msi.paidAmt||0)),0);
+  const advIds=new Set();
+  txs.filter(t=>t.type==='transfer'&&t.transferDirection==='in'&&t.accountId===a.id&&/Adelanto de pago a meses sin intereses/.test(t.notes||'')).sort((x,y)=>x.date.localeCompare(y.date))
+    .forEach(t=>{if(advLeft>=M(t.amount)-0.004){advIds.add(t.id);advLeft=M(advLeft-M(t.amount))}});
+  const isPay=t=>((t.type==='transfer'&&((t.accountId===a.id&&t.transferDirection==='in')||t.accountId2===a.id))||(t.type==='income'&&t.accountId===a.id))&&!advIds.has(t.id);
   txs.forEach(t=>{
     const k=periodKeyForDate(t.date,cd);
     if(isTdcCharge(t,a.id)&&!t.msi){bump(k,'charges',M(t.amount));bump(k,'n',1)}
-    else if(_tdcIsPay(t,a.id))bump(k,'payments',M(t.amount));
-    else if(t.type==='transfer'&&t.transferDirection==='in'&&t.accountId===a.id)bump(k,'adv',M(t.amount));
+    else if(isPay(t))bump(k,'payments',M(t.amount));
+    else if(advIds.has(t.id))bump(k,'adv',M(t.amount));
     if(t.msi&&t.type==='expense'&&t.accountId===a.id){
       const k0=periodKeyForDate(t.date,cd);
       for(let j=k0;j<kNow&&j<k0+(t.msi.months||0);j++){const v=msiPeriodAmount(t,ymdLocal(_tdcKeyStart(j,cd)),cd);if(v>0){bump(j,'msi',v)}}
-      bump(k0,'n',1);
+      bump(k0,'n',1);bump(k0,'newMsi',M(t.amount));
     }
   });
-  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0};
+  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0};
   // cadena desde 0
   const list=[];let Sv=0;
   for(let k=kFirst;k<kNow;k++){
     const x=g(k);const prev=Sv;Sv=M(prev-x.payments+x.charges+x.msi);
-    list.push({k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,amount:Sv});
+    list.push({k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,adv:x.adv,newMsi:x.newMsi,amount:Sv});
   }
   const open=g(kNow);
   // ajuste para cuadrar con la factura pendiente actual (deuda previa a tus registros)
   const inv=tdcInvoice(a,now);
   const chainPending=(list.length?list[list.length-1].amount:0)-open.payments;
-  const X=list.length?M((inv?inv.rawPending:chainPending)-chainPending):0;
-  if(Math.abs(X)>0.5)list.forEach((s,i)=>{s.amount=M(s.amount+X);s.prev=M(s.prev+X);if(i===0){s.opening=X;s.prev=M(s.prev-X)}});
+  // r54: las facturas salen SOLO de tus movimientos. Antes, si la deuda según
+  // el crédito disponible de la cuenta no cuadraba con tus movimientos, esa
+  // diferencia se sumaba a TODAS las facturas (por eso aparecía «pagaste de
+  // más» por el mismo monto en varios periodos). Ahora se informa aparte.
+  // Sin límite capturado (y disponible positivo) no hay forma de saber la deuda: no se compara.
+  const X=inv&&!inv.noDebtInfo?M(inv.rawPending-chainPending):0;
   // pagado hacia cada factura = pagos entre su corte y el siguiente
   list.forEach((s,i)=>{
     const next=i+1<list.length?list[i+1]:null;
@@ -6415,9 +6434,17 @@ function tdcStatements(a){
     s.due=_tdcDueAfter(s.cut,a.payDay);
     s.latest=!next;
   });
-  return{list:list.reverse(),open:{charges:open.charges,payments:open.payments,start:_tdcKeyStart(kNow,cd)},inv,kNow};
+  return{list:list.reverse(),open:{charges:open.charges,payments:open.payments,start:_tdcKeyStart(kNow,cd)},inv,kNow,diff:X,chainPending:M(chainPending)};
 }
 let _tsAcc=null;
+async function tsFixBalance(id,newBal){
+  const a=S.accounts.find(x=>x.id===id);if(!a)return;
+  const ok=await confirm_('¿Ajustar el crédito disponible?',`${esc(a.name)} pasará de ${fmt(a.balance)} a ${fmt(newBal)} de crédito disponible, para que cuadre con tus movimientos. Hazlo solo si ya revisaste que tus movimientos coinciden con tu banco. No se crea ninguna transacción.`,'Ajustar');
+  if(!ok)return;
+  Store.updateAccount(id,{balance:newBal});
+  renderTdcStatements();try{renderAccounts();renderBilling&&renderBilling()}catch(e){}
+  toast('Crédito disponible ajustado');
+}
 function openTdcStatements(id){_tsAcc=id;renderTdcStatements();oM('mo-tdcst')}
 function renderTdcStatements(){
   const a=S.accounts.find(x=>x.id===_tsAcc);if(!a){cM('mo-tdcst');return}
@@ -6426,26 +6453,41 @@ function renderTdcStatements(){
   if(!R){body.innerHTML='<p class="bx-muted">Configura el día de corte de esta tarjeta en Cuentas para ver sus facturas.</p>';return}
   const t0=new Date();t0.setHours(0,0,0,0);
   const fd=d=>d?fmtDate(ymdLocal(d)):'—';
-  const pend=R.inv?R.inv.pending:0;
+  const pend=Math.max(0,R.chainPending||0);
   const yrAgo=new Date(t0.getFullYear()-1,t0.getMonth(),t0.getDate());
   const last12=R.list.filter(s=>s.cut>yrAgo);
   const fact12=last12.reduce((x,s)=>x+s.charges+s.msi,0),paid12=last12.reduce((x,s)=>x+s.paidAfter,0);
   let h=`<div class="ts-top"><div>Por pagar hoy<b class="${pend>0.004?'neg':''}">${fmt(pend)}</b></div><div>Facturado 12 meses<b>${_f0(fact12)}</b></div><div>Pagado 12 meses<b>${_f0(paid12)}</b></div></div>`;
+  if(Math.abs(R.diff||0)>0.5){
+    const d=R.diff,newBal=M(M(a.balance||0)+d);
+    h+=`<div class="ts-diff"><b>Diferencia de ${fmt(Math.abs(d))} con el crédito disponible</b>
+      <p>Según tus movimientos debes <b>${fmt(Math.max(0,R.chainPending))}</b> de facturas, pero con el crédito disponible de la cuenta (${fmt(a.balance)}) saldría <b>${fmt(Math.max(0,R.inv.rawPending))}</b>. ${d<0
+        ?`La cuenta tiene ${fmt(-d)} más de crédito disponible del que explican tus movimientos: suele pasar si editaste el disponible a mano, si registraste un pago dos veces fuera de la tarjeta, o si un gasto se borró.`
+        :`Debes ${fmt(d)} más de lo que explican tus movimientos: puede ser deuda que la tarjeta ya tenía antes de registrarla, o intereses y comisiones que no registraste.`}</p>
+      <p>Las facturas de abajo salen solo de tus movimientos. Compara con tu banco: si tus movimientos están bien, ajusta el crédito disponible.</p>
+      <button type="button" class="btn bg_ sm" onclick="tsFixBalance('${a.id}',${newBal})">Ajustar disponible a ${fmt(newBal)}</button></div>`;
+  }
   h+=`<div class="ts-open"><span>Periodo actual · desde ${fd(R.open.start)}</span><span>Cargos <b>${fmt(R.open.charges)}</b> · Pagos <b>${fmt(R.open.payments)}</b></span><small>Se factura en el próximo corte${R.inv?' ('+fd(R.inv.nextCut)+')':''}. Las mensualidades MSI se suman al cortar.</small></div>`;
   if(!R.list.length){h+='<p class="bx-muted" style="margin-top:14px">Todavía no hay facturas cerradas: la primera aparece después del próximo corte.</p>';body.innerHTML=h;return}
   h+=R.list.slice(0,24).map(s=>{
     let st,cls;
-    if(s.amount<=0.004){st='Sin saldo';cls='none'}
+    if(s.amount<=0.004){st=s.amount<-0.5?'Saldo a favor':'Sin saldo';cls='none'}
     else if(s.pending<=0.004){st='Pagada';cls='ok'}
     else if(!s.latest){st=s.paidAfter>0.004?'Parcial':'Sin pagar';cls='part'}
     else if(s.due&&t0>s.due){st='Vencida';cls='over'}
     else{st=s.paidAfter>0.004?'Parcial':'Por pagar';cls=s.paidAfter>0.004?'part':'due'}
-    const pf=s.amount>0?Math.min(100,s.paidAfter/s.amount*100):0;
+    // r54: «Pagado» de una factura es lo que se aplicó a ELLA (hasta su monto).
+    // Lo que pagaste de más después del corte abona a compras del periodo
+    // siguiente y se dice aparte (antes salía como si hubieras pagado de más).
+    const paidF=Math.min(s.paidAfter,Math.max(0,s.amount)),extra=M(s.paidAfter-paidF);
+    const pf=s.amount>0?Math.min(100,paidF/s.amount*100):0;
+    const carry=M(s.prev-s.payments);
+    const carryTxt=carry>0.5?`<div class="ts-note">Incluye <b>${fmt(carry)}</b> que no se pagó de la factura anterior.</div>`:'';
     const note=s.pending>0.004?(s.latest?`Falta <b>${fmt(s.pending)}</b>${s.due?' · vence '+fd(s.due):''}`:`<b>${fmt(s.pending)}</b> pasaron a la factura siguiente`):(s.amount>0.004?'Pagada completa':'No hubo nada que pagar');
     return`<details class="ts-it ts-${cls}"${s.latest?' open':''}><summary>
       <div class="ts-h"><span><b>Corte ${fd(s.cut)}</b><small>${s.due?'Vence '+fd(s.due):'Periodo '+fd(s.start)+' → '+fd(new Date(s.cut.getTime()-864e5))}</small></span><em>${st}</em></div>
-      <div class="ts-n"><div>Facturado<b>${fmt(s.amount)}</b></div><div>Pagado<b>${fmt(s.paidAfter)}</b></div></div>
-      <div class="ts-bar"><i style="width:${pf.toFixed(1)}%"></i></div><div class="ts-note">${note}</div></summary>
+      <div class="ts-n"><div>Facturado<b>${fmt(s.amount)}</b></div><div>Pagado<b>${fmt(paidF)}</b></div></div>
+      <div class="ts-bar"><i style="width:${pf.toFixed(1)}%"></i></div><div class="ts-note">${note}</div>${carryTxt}${extra>0.5?`<div class="ts-note">Además abonaste <b>${fmt(extra)}</b> a compras del periodo siguiente.</div>`:''}</summary>
       <div class="ts-d">
         ${s.opening?`<div><span>Saldo inicial (antes de tus registros)</span><b>${fmt(s.opening)}</b></div>`:''}
         <div><span>Saldo anterior</span><b>${fmt(s.prev)}</b></div>
@@ -6453,6 +6495,8 @@ function renderTdcStatements(){
         <div><span>Compras y disposiciones</span><b>+${fmt(s.charges)}</b></div>
         ${s.msi>0?`<div><span>Mensualidades MSI</span><b>+${fmt(s.msi)}</b></div>`:''}
         <div class="t"><span>Saldo al corte</span><b>${fmt(s.amount)}</b></div>
+        ${s.newMsi>0?`<div><span>Compras nuevas a MSI (se cobran por mensualidad, no completas)</span><b>${fmt(s.newMsi)}</b></div>`:''}
+        ${s.adv>0?`<div><span>Adelantos a MSI (bajan el MSI, no esta factura)</span><b>${fmt(s.adv)}</b></div>`:''}
         <small>Periodo ${fd(s.start)} → ${fd(new Date(s.cut.getTime()-864e5))}</small>
       </div></details>`;
   }).join('');
@@ -7507,7 +7551,7 @@ async function saveTx(){
     // r53: MSI también se puede activar, cambiar o quitar al editar. Se
     // conserva cualquier adelanto ya pagado (es dinero real que ya salió).
     const _oldMsi=existing&&existing.msi;
-    if(msiOn)patch.msi={months:msiMo,monthly:amt/msiMo,advancePaid:M(_oldMsi?(_oldMsi.advancePaid!=null?_oldMsi.advancePaid:(_oldMsi.paidAmt||0)):0)};
+    if(msiOn){patch.msi={months:msiMo,monthly:amt/msiMo,advancePaid:M(_oldMsi?(_oldMsi.advancePaid!=null?_oldMsi.advancePaid:(_oldMsi.paidAmt||0)):0)};if(_oldMsi&&Array.isArray(_oldMsi.advances))patch.msi.advances=_oldMsi.advances}
     else if(_oldMsi)patch.msi=null;
     Store.updateTransaction(editingTxId,patch);
     cM('mo-tx');renderTxP();renderDash();toast('Transacción actualizada');saveBtn.disabled=false;return;
@@ -9139,15 +9183,12 @@ function msiBillingForPeriod(acc,periodStartStr){
   const rows=[];
   S.transactions.forEach(t=>{
     if(!t.msi||t.type!=='expense'||t.accountId!==acc.id)return;
-    const st=msiStatus(t);
-    const idx=pSel-periodKeyForDate(t.date,cut); // 0 = periodo de la compra
-    if(idx<0||idx>=st.effectiveMonths)return;
-    const monthly=msiPeriodAmount(t,periodStartStr,cut);
-    // Un adelanto solo acorta lo que viene: en periodos ya cerrados no cuenta.
-    const adv=idx>=st.elapsed?st.advancePaid:0;
-    rows.push({t,monthly,n:idx+1,months:t.msi.months,
-      leftMonths:Math.max(0,st.effectiveMonths-(idx+1)),
-      balanceAfter:(idx+1>=t.msi.months)?0:Math.max(0,M(t.amount)-(idx+1)*M(t.msi.monthly)-adv)});
+    const sc=msiSchedule(t);if(!sc)return;
+    const idx=pSel-sc.p0; // 0 = periodo de la compra
+    if(idx<0||idx>=sc.bills.length||!(sc.bills[idx]>0.004))return;
+    rows.push({t,monthly:sc.bills[idx],n:idx+1,months:t.msi.months,
+      leftMonths:sc.bills.slice(idx+1).filter(v=>v>0.004).length,
+      balanceAfter:sc.owedAfter[idx]||0});
   });
   rows.sort((a,b)=>a.t.date<b.t.date?1:a.t.date>b.t.date?-1:0);
   return{rows,total:rows.reduce((s,r)=>M(s+r.monthly),0),open:pSel>=pToday,hasAdv:rows.some(r=>M(r.t.msi.advancePaid||0)>0)};
@@ -9240,7 +9281,21 @@ function renderTxP(){
   // Tira de totales de lo que se está viendo (respeta filtros y búsqueda; sin transferencias)
   const _sInc=txs.filter(t=>t.type==='income').reduce((a_,t)=>a_+M(t.amount),0);
   const _sExp=txs.filter(t=>t.type==='expense').reduce((a_,t)=>a_+M(t.amount),0);
-  const _strip=txs.length?`<div class="tx-strip"><div><span>Ingresos</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>Gastos</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>`:'';
+  // r54: viendo un periodo de facturación de una tarjeta, los totales son los
+  // de la FACTURA: cargos normales + mensualidades MSI que caen en el periodo
+  // (aunque la compra sea de antes), y pagos aparte. Antes sumaba las compras a
+  // MSI completas (6,000 en vez de 1,000) y no veía las mensualidades de
+  // compras anteriores, así que no cuadraba con Facturación.
+  if(isTDC&&billingPeriod&&acc){
+    const _ch=txs.filter(t=>isTdcCharge(t,acc.id)&&!t.msi).reduce((x,t)=>x+M(t.amount),0);
+    const _mb=msiBillingForPeriod(acc,dateFrom).total;
+    const _pay=txs.filter(t=>((t.type==='transfer'&&((t.accountId===acc.id&&t.transferDirection==='in')||t.accountId2===acc.id))||(t.type==='income'&&t.accountId===acc.id))).reduce((x,t)=>x+M(t.amount),0);
+    const _nm=txs.filter(t=>t.msi&&t.type==='expense').reduce((x,t)=>x+M(t.amount),0);
+    const _open=periodKeyForDate(dateFrom,acc.cutDay)>=periodKeyForDate(td_(),acc.cutDay);
+    summaryBar.innerHTML=`${txs.length} movimientos · ${_open?'se factura al corte':'facturado en este periodo'}: <span style="font-family:'DM Mono',monospace;color:var(--exp)">${fmt(_ch+_mb)}</span>`;
+    var _tdcStrip=`<div class="tx-strip"><div><span>Cargos</span><b style="color:var(--exp)">${fmt(_ch)}</b></div><div><span>Mensualidades MSI</span><b style="color:var(--pur,var(--exp))">${fmt(_mb)}</b></div><div><span>Pagos</span><b style="color:var(--inc)">${fmt(_pay)}</b></div></div>${_nm>0.004?`<div class="tx-strip-n">Compras a MSI en este periodo: ${fmt(_nm)}. No suman completas: solo su mensualidad.</div>`:''}`;
+  }
+  const _strip=typeof _tdcStrip==='string'?_tdcStrip:txs.length?`<div class="tx-strip"><div><span>Ingresos</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>Gastos</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>`:'';
 
   if(!txs.length){
     // Sin movimientos EN ESTE MES/FILTRO no significa "sin transacciones": solo se dice "todavía" si de verdad no hay ninguna.
@@ -9258,7 +9313,7 @@ function renderTxP(){
     if(t.subcategory)metaParts.push(esc(t.subcategory));
     metaParts.push(a?esc(a.name):'Sin cuenta');
     if(t.time)metaParts.push(fmtTime(t.time));
-    if(t.msi)metaParts.push(`${t.msi.months} MSI`);
+    if(t.msi)metaParts.push(`${t.msi.months} MSI · ${fmt(t.msi.monthly)}/mes`);
     if(t.thirdPartyRef)metaParts.push(`🤝 ${esc(t.thirdPartyName||'Terceros')} · ${t.thirdPartyStatus==='completed'?'Completada':'Pendiente'}`);
     if(Array.isArray(t.childAlloc)&&t.childAlloc.length)metaParts.push(`👶 ${t.childAlloc.map(a=>{const k=Store.getChildById(a.childId);return esc(k?k.name:'hijo')}).join(', ')}`);
     // Signo del monto: gasto siempre resta, ingreso siempre suma; una
@@ -9833,7 +9888,7 @@ function tdcInvoice(a,now){
   let pending,rawPending;
   if(noDebtInfo){rawPending=M(spend-paid);pending=Math.max(0,rawPending)}
   else{
-    const debt=creditCardDebt(a);
+    const debt=M(a.limit||0)>0?M(M(a.limit)-M(a.balance||0)):M(-M(a.balance||0)); // sin recortar: un saldo a favor también cuenta
     const openCharges=S.transactions.filter(t=>isTdcCharge(t,a.id)&&!t.msi&&t.date>=cutStr).reduce((x,t)=>x+M(t.amount),0);
     const msiUnbilled=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
     rawPending=M(debt-openCharges-msiUnbilled);
@@ -9844,11 +9899,55 @@ function tdcInvoice(a,now){
     payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth(),a.payDay);
     if(payDate<=lastCut)payDate=cutDateOf(lastCut.getFullYear(),lastCut.getMonth()+1,a.payDay);
   }
-  return{lastCut,prevCut,nextCut,periodStart:cutStr,spend,paid,pending,rawPending,payDate};
+  return{lastCut,prevCut,nextCut,periodStart:cutStr,spend,paid,pending,rawPending,payDate,noDebtInfo};
 }
 // msiStatus: cuántos meses de este MSI ya transcurrieron (por día de
 // corte de la tarjeta, no por transacciones), cuánto se ha adelantado, y
 // cuánto falta.
+// r54: CALENDARIO DE MSI. Cada compra a MSI tiene un calendario de cobros
+// por periodo (índice 0 = periodo de la compra, se factura en el corte
+// siguiente). Un adelanto reduce lo que se debe DESDE el periodo en que se
+// hizo, y el plazo se acorta: las mensualidades siguen igual y la última
+// cobra solo lo que falta. Antes el adelanto no tenía fecha y la última
+// mensualidad se cobraba completa: con 6,000 a 6 meses y un adelanto de
+// 2,500, la última factura cobraba 1,000 en vez de 500, y eso descuadraba
+// Facturación contra «Facturas por mes».
+// Fechas de los adelantos: msi.advances [{date,amount}] (nuevo, viaja en el
+// JSON de msi, sin SQL). Para adelantos anteriores sin fecha se buscan sus
+// transferencias «Adelanto MSI: …»; si no se encuentran, se toman como de hoy.
+let _msiCache=null;
+function _msiC(){if(!_msiCache){_msiCache=new Map();setTimeout(()=>{_msiCache=null},0)}return _msiCache}
+function msiAdvanceEvents(t){
+  const tot=M(t.msi.advancePaid!=null?t.msi.advancePaid:(t.msi.paidAmt||0));
+  if(!(tot>0))return[];
+  let ev;
+  if(Array.isArray(t.msi.advances)&&t.msi.advances.length)ev=t.msi.advances.filter(x=>x&&x.date&&M(x.amount)>0).map(x=>({date:x.date,amount:M(x.amount)}));
+  else ev=S.transactions.filter(x=>x.type==='transfer'&&x.transferDirection==='in'&&x.accountId===t.accountId&&/Adelanto de pago a meses sin intereses/.test(x.notes||'')&&x.description==='Adelanto MSI: '+t.description&&x.date>=t.date).map(x=>({date:x.date,amount:M(x.amount)}));
+  ev.sort((a,b)=>a.date.localeCompare(b.date));
+  const out=[];let acc=0;
+  for(const e of ev){if(acc>=tot-0.004)break;const v=M(Math.min(e.amount,tot-acc));out.push({date:e.date,amount:v});acc=M(acc+v)}
+  if(tot-acc>0.004)out.push({date:td_(),amount:M(tot-acc)});
+  return out;
+}
+function msiSchedule(t){
+  const acc=Store.getAccountById(t.accountId);const cd=acc&&acc.cutDay;
+  if(!cd)return null;
+  const key=t.id+'|'+t.amount+'|'+t.date+'|'+cd+'|'+JSON.stringify(t.msi)+'|'+td_();
+  const C=_msiC();if(C.has(key))return C.get(key);
+  const months=Math.max(1,parseInt(t.msi.months,10)||1),monthly=M(t.msi.monthly),total=M(t.amount);
+  const p0=periodKeyForDate(t.date,cd);
+  const events=msiAdvanceEvents(t).map(e=>({...e,idx:Math.max(0,periodKeyForDate(e.date,cd)-p0)}));
+  const advAt={};events.forEach(e=>{advAt[e.idx]=M((advAt[e.idx]||0)+e.amount)});
+  const bills=[],owedAfter=[];let owed=total;
+  for(let i=0;i<months;i++){
+    owed=M(owed-(advAt[i]||0));
+    if(owed<=0.004){owed=0;bills.push(0);owedAfter.push(0);continue}
+    const b=i===months-1?owed:Math.min(monthly,owed);
+    bills.push(M(b));owed=M(owed-b);owedAfter.push(owed);
+  }
+  const r={p0,cd,months,monthly,total,bills,owedAfter,events,advTotal:M(events.reduce((x,e)=>x+e.amount,0))};
+  C.set(key,r);return r;
+}
 function msiStatus(t){
   const months=t.msi.months,monthly=M(t.msi.monthly);
   // paidAmt es el campo de la mecánica vieja ("pago del mes" manual) que
@@ -9856,37 +9955,31 @@ function msiStatus(t){
   // reales que ya se hubieran hecho con ese mecanismo.
   const advancePaid=M(t.msi.advancePaid!=null?t.msi.advancePaid:(t.msi.paidAmt||0));
   const total=M(t.amount);
-  const acc=Store.getAccountById(t.accountId);
-  if(!acc||!acc.cutDay){
+  const sc=msiSchedule(t);
+  if(!sc){
     // Sin día de corte configurado no se puede ubicar el periodo — se
     // muestra el total menos cualquier adelanto, sin "meses transcurridos".
     const remainingBalance=Math.max(0,total-advancePaid);
     return{months,monthly,advancePaid,elapsed:0,remainingBalance,remainingMonths:monthly>0?Math.ceil(remainingBalance/monthly):0,effectiveMonths:months,noCutDay:true};
   }
-  const pToday=periodKeyForDate(td_(),acc.cutDay);
-  const pPurchase=periodKeyForDate(t.date,acc.cutDay);
-  const elapsed=Math.max(0,Math.min(months,pToday-pPurchase));
-  // Al llegar al último mes la compra queda saldada: la última mensualidad absorbe el residuo de centavos (antes quedaba $0.01 'por pagar' para siempre).
-  const owedBeforeAdvance=elapsed>=months?0:Math.max(0,total-elapsed*monthly);
-  const remainingBalance=Math.max(0,owedBeforeAdvance-advancePaid);
-  const remainingMonths=monthly>0?Math.ceil(remainingBalance/monthly):0;
-  const effectiveMonths=Math.min(months,elapsed+remainingMonths);
+  const pToday=periodKeyForDate(td_(),sc.cd);
+  const elapsed=Math.max(0,Math.min(sc.months,pToday-sc.p0));
+  const billed=sc.bills.slice(0,elapsed).reduce((x,v)=>x+v,0);
+  const remainingBalance=Math.max(0,M(total-billed-sc.advTotal));
+  const remainingMonths=sc.bills.slice(elapsed).filter(v=>v>0.004).length;
+  let last=-1;sc.bills.forEach((v,i)=>{if(v>0.004)last=i});
+  const effectiveMonths=last+1;
   return{months,monthly,advancePaid,elapsed,remainingBalance,remainingMonths,effectiveMonths,noCutDay:false};
 }
 // msiPeriodAmount: cuánto aporta ESTA transacción a un periodo de
 // facturación específico (identificado por cualquier fecha dentro de ese
-// periodo). Gasto normal (sin MSI): el monto completo, igual que antes.
-// MSI: solo la mensualidad, y solo mientras ese periodo siga dentro de
-// los meses todavía activos (effectiveMonths) — así un adelanto de pago
-// también acorta lo que aparece en Facturación hacia adelante.
+// periodo). Gasto normal (sin MSI): el monto completo. MSI: lo que su
+// calendario cobra en ese periodo (mensualidad, o lo que falte en la última).
 function msiPeriodAmount(t,periodDateStr,cutDay){
   if(!t.msi||!cutDay)return M(t.amount);
-  const pIdx=periodKeyForDate(periodDateStr,cutDay)-periodKeyForDate(t.date,cutDay);
-  const st=msiStatus(t);
-  if(!(pIdx>=0&&pIdx<st.effectiveMonths))return 0;
-  // Última mensualidad (sin adelantos): lo que falta para sumar exactamente el total.
-  if(pIdx===st.months-1&&!st.advancePaid)return Math.max(0,M(M(t.amount)-(st.months-1)*st.monthly));
-  return M(t.msi.monthly);
+  const sc=msiSchedule(t);if(!sc)return M(t.amount);
+  const idx=periodKeyForDate(periodDateStr,sc.cd)-sc.p0;
+  return idx>=0&&idx<sc.bills.length?sc.bills[idx]:0;
 }
 // Lista de MSI desplegable: empieza CERRADA (la pantalla de Cuentas queda
 // más corta) y recuerda lo que elijas en este dispositivo. Es solo preferencia
@@ -9953,8 +10046,11 @@ function execMsiAdvance(){
   const inTx=Store.addTransaction({type:'transfer',amount:amt,date:td_(),time:tnow_(),description:desc,category:transferCat.name,accountId:tx.accountId,transferDirection:'in',linkedTxId:outTx.id,notes:'Adelanto de pago a meses sin intereses'});
   Store.updateTransaction(outTx.id,{linkedTxId:inTx.id});
   const advancePaid=M(tx.msi.advancePaid!=null?tx.msi.advancePaid:(tx.msi.paidAmt||0))+amt;
-  Store.updateTransaction(tx.id,{msi:{months:tx.msi.months,monthly:tx.msi.monthly,advancePaid}});
-  const newSt=msiStatus({...tx,msi:{...tx.msi,advancePaid}});
+  // r54: cada adelanto se guarda con su fecha para que el calendario sepa desde qué factura aplica.
+  const prevEv=msiAdvanceEvents(tx).map(e=>({date:e.date,amount:e.amount}));
+  const advances=[...prevEv,{date:td_(),amount:M(amt)}];
+  Store.updateTransaction(tx.id,{msi:{months:tx.msi.months,monthly:tx.msi.monthly,advancePaid,advances}});
+  const newSt=msiStatus({...tx,msi:{...tx.msi,advancePaid,advances}});
   cM('mo-msi-pay');renderMSI();renderAccounts();renderDash();
   toast(`Adelanto registrado — te falta ${fmt(newSt.remainingBalance)}`);
 }
