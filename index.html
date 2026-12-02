@@ -1604,6 +1604,9 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .ts-diff p b{font-family:var(--f-num);color:var(--txt)}
 
 .tx-strip-n{font-size:12px;color:var(--t3);margin:-4px 0 12px;line-height:1.45}
+
+.ps-done .more-b{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.ps-done{margin-top:14px}
 </style>
 </head>
 <body>
@@ -3146,7 +3149,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-02 · r54'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-02 · r55'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -11379,7 +11382,7 @@ function personCardHTML(k,g,arr){
   const meta=arr.length+' deudas'+(dues.length?' · próximo límite '+fmtDate(dues[0]):'');
   return`<div class="debt-card card-click pgrp t-${k}" onclick="openPersonSheet('${k}','${_pkAttr(g)}')"><div class="debt-top"><span class="debt-av">${esc(ini)}</span><div class="debt-main"><div class="debt-n">${esc(name)}</div><div class="debt-m">${esc(meta)}</div></div><div class="debt-amt"><b>${fmt(rem)}</b><span>de ${fmt(tot)}</span></div></div><div class="pw" style="margin:12px 0 6px"><div class="pb" style="width:${pct}%;background:${k==='owed'?'var(--inc)':'var(--exp)'}"></div></div><div class="debt-foot"><span>${pct}% ${k==='owed'?'cobrado':'pagado'} ${ov?'<span class="bdg bdg-r">Vencida</span>':''}</span><span class="pg-go">Ver deudas ›</span></div></div>`;
 }
-function openPersonSheet(k,keyEnc){_psK=k;_psKey=decodeURIComponent(keyEnc);renderPersonSheet();oM('mo-person')}
+function openPersonSheet(k,keyEnc){_psK=k;_psKey=decodeURIComponent(keyEnc);_psDoneOpen=false;renderPersonSheet();oM('mo-person')}
 function renderPersonSheet(){
   const k=_psK;const ds=Store.getDebts(k).filter(d=>personKey(d.person)===_psKey);
   if(!ds.length){cM('mo-person');return}
@@ -11389,8 +11392,11 @@ function renderPersonSheet(){
   $('ps-sum').innerHTML=`<div class="m_ m_-${k==='owed'?'inc':'exp'}"><div class="ml">${k==='owed'?'Te debe':'Le debes'}</div><div class="mv">${fmt(Math.max(0,M(tot-paid)))}</div></div><div class="m_ m_-sav"><div class="ml">${k==='owed'?'Cobrado':'Pagado'}</div><div class="mv">${fmt(paid)}</div></div><div class="m_ m_-bal"><div class="ml">Deudas activas</div><div class="mv">${act.length}</div></div>`;
   $('ps-acts').innerHTML=(act.length?`<button type="button" class="btn bp" onclick="openPPay()">${k==='owed'?'Registrar cobro':'Registrar pago'}</button>`:'')+`<button type="button" class="btn bg_" onclick="openMerge()">Unir con…</button>`;
   $('ps-list').innerHTML=(act.length?act.map(d=>debtCardHTML(k,d)).join(''):'<div style="color:var(--t3);text-align:center;padding:14px">Todo liquidado con esta persona</div>')+
-    (done.length?`<div class="slbl" style="margin:14px 0 8px">✓ Liquidadas (${done.length})</div>`+done.map(d=>debtCardHTML(k,d)).join(''):'')+psTimelineHTML(ds);
+    (done.length?`<details class="more tl-box ps-done"${_psDoneOpen?' open':''} ontoggle="_psDoneOpen=this.open"><summary>✓ Liquidadas (${done.length})</summary><div class="more-b">${done.map(d=>debtCardHTML(k,d)).join('')}</div></details>`:'')+psTimelineHTML(ds);
 }
+// r55: las deudas liquidadas de una persona van plegadas, como en la lista
+// principal. Se recuerda si las abriste mientras la hoja siga abierta.
+let _psDoneOpen=false;
 function psTimelineHTML(ds){
   const rows=[];ds.forEach(d=>Store.getDebtHistory(d.id).forEach(t=>rows.push({t,d})));
   rows.sort((a,b)=>(String(b.t.date)+'T'+(b.t.time||'00:00:00')).localeCompare(String(a.t.date)+'T'+(a.t.time||'00:00:00')));
