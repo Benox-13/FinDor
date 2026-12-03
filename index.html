@@ -1649,6 +1649,40 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   .sp-parts{padding-left:52px}
   .sp-undo{min-height:44px}
 }
+
+/* r57: salud financiera */
+.fh-why{font-size:11.5px;color:var(--t3);margin-top:6px;line-height:1.35}
+.fh-why b{color:var(--t2)}
+.fh-top{display:flex;align-items:center;gap:18px;padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--bdr)}
+.fh-g{width:150px;flex:none}
+.fh-v{font-family:var(--f-num);font-size:40px;font-weight:700;line-height:1}
+.fh-v small{font-size:15px;color:var(--t3);font-weight:500;margin-left:2px}
+.fh-l{font-size:14px;color:var(--t2);margin-top:4px;font-weight:600}
+.fh-w{font-size:12.5px;color:var(--t3);margin-top:8px}
+.fh-w b{color:var(--txt)}
+.fh-row{padding:14px 0;border-bottom:1px solid var(--bdr)}
+.fh-row.na{opacity:.75}
+.fh-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+.fh-n{font-size:14px;font-weight:650;color:var(--txt);display:flex;align-items:baseline;gap:8px}
+.fh-n small{font-size:11.5px;font-weight:500;color:var(--t3)}
+.fh-h>b{font-family:var(--f-num);font-size:18px;font-weight:700}
+.fh-bar{height:7px;border-radius:999px;background:var(--bg4);overflow:hidden;margin-bottom:9px}
+.fh-bar i{display:block;height:100%;border-radius:999px}
+.fh-d{font-size:13px;color:var(--t2);line-height:1.5}
+.fh-d b,.fh-tip b{font-family:var(--f-num);font-weight:600;color:var(--txt)}
+.fh-tip{font-size:12.5px;color:var(--t2);margin-top:7px;padding:8px 10px;border-radius:var(--r2);background:var(--bg3);line-height:1.45}
+.fh-tip::before{content:'💡 '}
+.fh-foot{font-size:11.5px;color:var(--t3);line-height:1.5;margin:12px 0 0}
+@media (max-width:680px){.fh-top{gap:12px}.fh-g{width:118px}.fh-v{font-size:34px}}
+
+.fh-plan{margin:14px 0 2px;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--bdr2);background:var(--bg3)}
+.fh-plan.ok{font-size:13px;color:var(--t2)}
+.fh-ph{font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:8px}
+.fh-plan ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.fh-plan li{font-size:13px;color:var(--t2);line-height:1.45}
+.fh-plan li span b{color:var(--txt)}
+.fh-plan li{position:relative;padding-right:62px}
+.fh-plan li em{position:absolute;right:0;top:0;font-style:normal;font-family:var(--f-num);font-weight:700;font-size:12.5px;color:var(--inc)}
 </style>
 </head>
 <body>
@@ -1871,6 +1905,10 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
     <div class="slbl">Datos clave</div>
     <div id="an-insights" class="an-stats"></div>
   </div>
+
+  <!-- r57: salud financiera con desglose (no depende del periodo elegido) -->
+  <div class="an-h">Salud financiera</div>
+  <div class="card fh-card" id="an-health"></div>
 
   <div class="an-h">Flujo de dinero</div>
   <div class="card"><div class="slbl">Ingresos y gastos por mes</div><div class="cht"><canvas id="ch-ie"></canvas></div></div>
@@ -3207,7 +3245,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-02 · r56'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-02 · r57'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7089,44 +7127,20 @@ function renderDash(){
       </div>
     </div>`];
   };
-  // Salud financiera: un puntaje 0-100 que combina tres cosas simples y
-  // transparentes (no es una fórmula mágica, se puede recalcular a mano):
-  // 1) tu tasa de ahorro de este mes,
-  // 2) qué % de tus categorías presupuestadas están dentro de su límite,
-  // 3) cuánto debes comparado con ~3 meses de tu ingreso promedio.
+  // r57: salud financiera — el cálculo vive en finHealth() (ver su
+  // comentario); aquí solo el resumen. Al tocarla se abre el desglose en Análisis.
   const buildHealth=()=>{
-    const savScore=Math.max(0,Math.min(100,sav));
-    let budgetScore=70; // neutral si no hay presupuestos configurados todavía
-    // Usa el presupuesto RESUELTO de este mes (propio o heredado de un mes
-    // anterior) — antes recorría S.budgets tal cual, que ahora tiene una
-    // fila por cada mes histórico, no solo la de este mes.
-    const curPeriod=`${yr}-${String(mo+1).padStart(2,'0')}`;
-    const expCatsForHealth=S.categories.filter(c=>c.type==='expense');
-    const budgetsThisMonth=expCatsForHealth.map(c=>({category:c.name,bgt:budgetForPeriod(c.name,curPeriod)})).filter(x=>x.bgt&&x.bgt.limit>0);
-    if(budgetsThisMonth.length){
-      const within=budgetsThisMonth.filter(({category,bgt})=>{
-        const sp=mtxs.filter(t=>t.type==='expense'&&(t.category===category||getCatParent(t.category)===category)).reduce((a,t)=>a+M(t.amount),0);
-        return sp<=bgt.limit;
-      }).length;
-      budgetScore=Math.round(within/budgetsThisMonth.length*100);
-    }
-    const last3Inc=[0,1,2].map(i=>{
-      const d=new Date(yr,mo-i,1);
-      return S.transactions.filter(t=>t.type==='income'&&dateLocal(t.date).getMonth()===d.getMonth()&&dateLocal(t.date).getFullYear()===d.getFullYear()).reduce((a,t)=>a+M(t.amount),0);
-    });
-    const avgInc=(last3Inc.reduce((a,v)=>a+v,0)/3)||inc||0;
-    const ioweTotal=S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
-    const debtScore=avgInc>0?Math.max(0,Math.min(100,100-(ioweTotal/(avgInc*3))*100)):(ioweTotal>0?0:100);
-    const health=Math.round((savScore+budgetScore+debtScore)/3);
-    const healthLabel=health>=80?'Excelente':health>=60?'Buena':health>=40?'Regular':'Necesita atención';
-    const healthColor=health>=80?'var(--inc)':health>=60?'#ffb340':health>=40?'#fb923c':'var(--exp)';
-    return[`<div class="card dcard-half" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <div style="flex-shrink:0">
+    let H;try{H=finHealth()}catch(e){console.warn('finHealth',e);H={score:null}}
+    if(H.score==null)return[`<div class="card dcard-half"><div class="slbl">${slblBadge('💚','#30d693')} Salud financiera</div><div style="color:var(--t3);font-size:13px;padding:8px 0">Registra ingresos y gastos para calcularla.</div></div>`];
+    const c=fhColor(H.score);
+    const why=H.worst&&H.parts[H.worst.k].score<80?`<div class="fh-why">Lo que más te baja: <b>${FH_NAMES[H.worst.k]}</b></div>`:'';
+    return[`<div class="card dcard-half card-click" onclick="goHealth()" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="min-width:0">
         <div class="slbl">${slblBadge('💚','#30d693')} Salud financiera</div>
-        <div style="font-family:'DM Mono',monospace;font-size:26px;font-weight:700;color:${healthColor}">${health}</div>
-        <div style="font-size:12px;color:var(--t3)">${healthLabel}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:26px;font-weight:700;color:${c}">${H.score}</div>
+        <div style="font-size:12px;color:var(--t3)">${fhLabel(H.score)}</div>${why}
       </div>
-      <div style="width:135px;flex-shrink:0">${healthGaugeSVG(health)}</div>
+      <div style="width:135px;flex-shrink:0">${healthGaugeSVG(H.score)}</div>
     </div>`];
   };
   const buildGoals=()=>{
@@ -10479,7 +10493,193 @@ function anRankHTML(entries,palette,total){
     return`<div class="an-rk"><span class="an-dot" style="background:${c}"></span><span class="an-rk-n">${esc(k)}</span><span class="an-rk-v">${fmt(v)}</span><span class="an-rk-p">${p<1&&p>0?'<1':Math.round(p)}%</span><span class="an-rk-bar"><i style="width:${Math.max(2,p)}%;background:${c}"></i></span></div>`;
   }).join('');
 }
+// ==================== r57: SALUD FINANCIERA ====================
+// Un puntaje 0-100 que promedia cinco partes, cada una con su peso. Todo se
+// calcula con tus datos a HOY (no depende del periodo elegido en Análisis).
+//  · Ahorro (25):      ingresos reales − gastos reales de los últimos 90 días.
+//  · Presupuesto (20): cómo vas contra el RITMO del mes (o el mes pasado si
+//                      el mes apenas empieza).
+//  · Tarjetas (25):    si pagaste completas tus últimas facturas antes de su
+//                      fecha límite, y cuánto de tu crédito usas.
+//  · Deudas (15):      lo que debes en Préstamos contra tu ingreso mensual.
+//  · Colchón (15):     cuántos meses de gastos cubre tu dinero en débito y efectivo.
+// «Real» = sin transferencias, préstamos/cobros, movimientos de inversión,
+// abonos a objetivos ni operaciones de terceros. Las compras a MSI cuentan
+// por mensualidad (lo que se factura en el periodo), no completas.
+// Una parte sin datos (ej. sin presupuesto o sin tarjetas) no se califica y
+// su peso se reparte entre las demás.
+const FH_W={sav:25,bud:20,tdc:25,debt:15,cush:15};
+function fhIsReal(t){
+  if(t.type!=='income'&&t.type!=='expense')return false;
+  if(t.debtId||t.category==='Préstamos'||t.thirdPartyRef||t.goalId||txNoBalanceEffect(t))return false;
+  if(t.notes==='Movimiento de inversión'||t.category==='Inversiones')return false;
+  return true;
+}
+function fhColor(v){return v==null?'var(--t3)':v>=80?'var(--inc)':v>=60?'var(--yel)':v>=40?'#fb923c':'var(--exp)'}
+function fhLabel(v){return v>=80?'Excelente':v>=60?'Buena':v>=40?'Regular':'Necesita atención'}
+const _cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function finHealth(){
+  const now=new Date();const today=td_();
+  const from=new Date(now);from.setDate(from.getDate()-89);const fromS=ymdLocal(from);
+  // ---- flujo real de 90 días ----
+  let I=0,E=0,invIn=0,invOut=0;
+  S.transactions.forEach(t=>{
+    if(!t.date||t.date>today)return;
+    if((t.notes==='Movimiento de inversión'||t.category==='Inversiones')&&t.date>=fromS&&(t.type==='income'||t.type==='expense')){if(t.type==='income')invIn+=M(t.amount);else invOut+=M(t.amount)}
+    if(!fhIsReal(t))return;
+    if(t.type==='income'){if(t.date>=fromS)I+=M(t.amount);return}
+    if(t.msi){
+      const sc=msiSchedule(t);
+      if(!sc){if(t.date>=fromS)E+=M(t.amount);return}
+      sc.bills.forEach((v,i)=>{const cut=ymdLocal(_tdcKeyStart(sc.p0+i+1,sc.cd));if(v>0&&cut>=fromS&&cut<=today)E+=v});
+      return;
+    }
+    if(t.date>=fromS)E+=M(t.amount);
+  });
+  const mInc=I/3,mExp=E/3;
+  const parts={};
+  // ---- 1) Ahorro ----
+  if(I>0){
+    const r=(I-E)/I;
+    const sc=r>=0.2?100:r>=0?40+r/0.2*60:r>-0.2?40+r/0.2*40:0;
+    const need=Math.max(0,(0.2*I-(I-E))/3);
+    parts.sav={score:Math.round(_cl(sc,0,100)),rate:r,I,E,
+      detail:`Últimos 90 días: entraron <b>${fmt(I)}</b> y salieron <b>${fmt(E)}</b> → ${r>=0?'ahorraste':'gastaste de más'} <b>${Math.round(Math.abs(r)*100)}%</b>${r>=0?' de lo que ganaste':''}.`,
+      tip:r>=0.2?'Vas arriba de la meta de 20 %. Mantén el ritmo.':`Para ahorrar 20 % necesitarías gastar unos <b>${_f0(need)}</b> menos al mes.`};
+  }else parts.sav={score:null,detail:'Sin ingresos registrados en los últimos 90 días (sin contar préstamos, cobros ni inversiones).',tip:''};
+  // ---- 2) Presupuesto ----
+  const early=now.getDate()<5;
+  const X=bxStats(early?-1:0);
+  if(X.own&&X.lim>0){
+    let w=0,acc=0;const bad=[];
+    X.cats.filter(c=>c.limit>0).forEach(c=>{
+      let s;
+      if(X.isCur){
+        const pace=c.limit*Math.max(X.el,1/X.dim);
+        if(c.spent<=pace)s=100;
+        else if(c.spent<=c.limit)s=100-50*(c.spent-pace)/Math.max(1,c.limit-pace);
+        else s=40*(1-Math.min(1,(c.spent-c.limit)/c.limit/0.5));
+        if(c.spent>pace*1.05)bad.push({n:c.cat.name,v:c.spent-(c.spent>c.limit?c.limit:pace),over:c.spent>c.limit});
+      }else{
+        s=c.spent<=c.limit?100:40*(1-Math.min(1,(c.spent-c.limit)/c.limit/0.5));
+        if(c.spent>c.limit)bad.push({n:c.cat.name,v:c.spent-c.limit,over:true});
+      }
+      w+=c.limit;acc+=c.limit*s;
+    });
+    const mname=_bxMonthName(X.period,true);
+    bad.sort((a,b)=>b.v-a.v);
+    parts.bud={score:Math.round(acc/w),
+      detail:(early?`El mes apenas empieza: se califica ${esc(mname)}. `:'')+(bad.length?`${bad.length} de ${X.cats.filter(c=>c.limit>0).length} categorías van ${X.isCur?'arriba del ritmo':'pasadas de su límite'}.`:`Todas tus categorías ${X.isCur?'van dentro del ritmo del mes':'quedaron dentro de su límite'}.`),
+      tip:bad.length?bad.slice(0,3).map(b=>`${esc(b.n)}: ${_f0(b.v)} ${b.over?'arriba del límite':'arriba del ritmo'}`).join(' · '):'Sigue así.'};
+  }else{
+    const mname=_bxMonthName(X.period,true);
+    parts.bud={score:null,detail:`${mname.charAt(0).toUpperCase()+mname.slice(1)} no tiene presupuesto, así que esta parte no se califica.`,tip:'Crea el presupuesto del mes en Presupuesto para que cuente.'};
+  }
+  // ---- 3) Tarjetas ----
+  const cards=S.accounts.filter(a=>a.type==='credit'&&!a.archived);
+  if(cards.length){
+    const t0=new Date();t0.setHours(0,0,0,0);
+    const rows=[];let sum=0;
+    cards.forEach(a=>{
+      const lim=M(a.limit||0);const debt=lim>0?Math.max(0,lim-M(a.balance||0)):Math.max(0,-M(a.balance||0));
+      const util=lim>0?debt/lim:null;
+      const uScore=util==null?null:util<=0.3?100:util>=0.9?0:100-(util-0.3)/0.6*100;
+      let pScore=null,worst=null,overdue=null;
+      if(a.cutDay&&a.payDay){
+        const R=tdcStatements(a);
+        const due=(R&&R.list||[]).filter(s=>s.due&&s.due<t0&&s.amount>0.5).slice(0,3);
+        if(due.length){
+          const sc=due.map(s=>{
+            const c0=ymdLocal(s.cut),d0=ymdLocal(s.due);
+            const paid=S.transactions.filter(t=>t.date>=c0&&t.date<=d0&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0);
+            const ratio=Math.min(1,paid/s.amount);
+            const v=ratio>=0.995?100:ratio*60;
+            if(!worst||v<worst.v)worst={v,s,paid,ratio};
+            return v;
+          });
+          pScore=sc.reduce((x,v)=>x+v,0)/sc.length;
+        }
+        const last=R&&R.list&&R.list[0];
+        if(last&&last.latest&&last.due&&last.due<t0&&last.pending>0.5)overdue={amount:last.pending,cut:last.cut,due:last.due};
+      }
+      const score=pScore==null?uScore:uScore==null?pScore:0.75*pScore+0.25*uScore;
+      rows.push({a,util,uScore,pScore,worst,overdue,score});
+    });
+    const valid=rows.filter(r=>r.score!=null);
+    if(valid.length){
+      const sc=valid.reduce((x,r)=>x+r.score,0)/valid.length;
+      const det=valid.map(r=>{
+        const bits=[];
+        if(r.pScore!=null)bits.push(r.worst&&r.worst.v<100?`la factura del ${fmtDate(ymdLocal(r.worst.s.cut))} la pagaste al ${Math.round(r.worst.ratio*100)}% antes de su fecha límite`:'pagaste completas tus últimas facturas a tiempo');
+        if(r.util!=null)bits.push(`usas el ${Math.round(r.util*100)}% de tu crédito`);
+        return`<b>${esc(r.a.name)}</b>: ${bits.join(' y ')}.`;
+      }).join(' ');
+      const od=valid.find(r=>r.overdue);
+      const hiU=valid.filter(r=>r.util!=null&&r.util>0.3).sort((x,y)=>y.util-x.util)[0];
+      parts.tdc={score:Math.round(sc),detail:det,
+        tip:od?`Paga <b>${fmt(od.overdue.amount)}</b> de la factura del ${fmtDate(ymdLocal(od.overdue.cut))} de ${esc(od.a.name)}: venció el ${fmtDate(ymdLocal(od.overdue.due))}.`
+          :hiU?`Usar menos del 30 % de tu crédito es lo sano; en ${esc(hiU.a.name)} serían unos ${_f0(Math.max(0,hiU.util-0.3)*M(hiU.a.limit))} menos de deuda.`:'Bien: pagas completo y usas poco crédito.'};
+    }else parts.tdc={score:null,detail:'Configura el límite, el día de corte y el de pago de tus tarjetas para calificarlas.',tip:''};
+  }
+  // ---- 4) Deudas ----
+  const iowe=Store.getDebts('iowe').filter(d=>M(d.amount-(d.paid||0))>0.004);
+  const owe=iowe.reduce((x,d)=>x+M(d.amount-(d.paid||0)),0);
+  const od=iowe.filter(d=>d.due&&daysUntil(d.due)<0);
+  if(owe<=0.004)parts.debt={score:100,detail:'No debes nada en Préstamos.',tip:''};
+  else if(mInc>0){
+    const mo=owe/mInc;
+    parts.debt={score:Math.round(_cl(100-mo*25-od.length*15,0,100)),
+      detail:`Debes <b>${fmt(owe)}</b> a ${new Set(iowe.map(d=>personKey(d.person))).size} persona${new Set(iowe.map(d=>personKey(d.person))).size===1?'':'s'}: equivale a <b>${mo.toFixed(1)}</b> meses de tu ingreso${od.length?`, y ${od.length} ya ${od.length===1?'venció':'vencieron'}`:''}.`,
+      tip:od.length?`Ponte al corriente con ${od.slice(0,2).map(d=>esc(d.person)).join(' y ')}.`:mo>1?'Abajo de un mes de ingreso es lo sano.':'Vas bien.'};
+  }else parts.debt={score:0,detail:`Debes <b>${fmt(owe)}</b> y no hay ingresos en los últimos 90 días para compararlo.`,tip:''};
+  // ---- 5) Colchón ----
+  const liquid=S.accounts.filter(a=>(a.type==='debit'||a.type==='cash')&&!a.archived).reduce((x,a)=>x+Math.max(0,M(a.balance||0)),0)-(Store.thirdPartyHeld?Store.thirdPartyHeld():0);
+  if(mExp>0){
+    const mo=Math.max(0,liquid)/mExp;
+    const sc=mo>=6?100:mo>=3?70+(mo-3)/3*30:mo>=1?35+(mo-1)/2*35:mo*35;
+    parts.cush={score:Math.round(sc),
+      detail:`Tienes <b>${fmt(Math.max(0,liquid))}</b> en débito y efectivo: alcanza para <b>${mo.toFixed(1)}</b> meses de tus gastos (${fmt(mExp)} al mes).`,
+      tip:mo>=3?'Buen colchón para imprevistos.':`La meta sana es 3 a 6 meses: <b>${_f0(mExp*3)}</b> a ${_f0(mExp*6)}.`};
+  }else parts.cush={score:null,detail:'Sin gastos en los últimos 90 días para comparar.',tip:''};
+  // ---- total ----
+  let tw=0,ts=0;Object.keys(FH_W).forEach(k=>{const p=parts[k];if(p&&p.score!=null){tw+=FH_W[k];ts+=FH_W[k]*p.score}});
+  // Sin ingresos ni gastos recientes no hay con qué calificar (evita un 100 «vacío»).
+  const score=tw&&(parts.sav.score!=null||(parts.cush&&parts.cush.score!=null))?Math.round(ts/tw):null;
+  let worst=null;Object.keys(FH_W).forEach(k=>{const p=parts[k];if(p&&p.score!=null){const loss=(100-p.score)*FH_W[k];if(!worst||loss>worst.loss)worst={k,loss}}});
+  return{score,parts,worst,invIn,invOut,I,E};
+}
+// r57: «Qué hacer primero» — las acciones con más impacto en el puntaje:
+// cuántos puntos del total subirías si esa parte llegara a 100.
+function fhPlan(H){
+  let tw=0;Object.keys(FH_W).forEach(k=>{const p=H.parts[k];if(p&&p.score!=null)tw+=FH_W[k]});
+  const acts=Object.keys(FH_W).map(k=>({k,p:H.parts[k]})).filter(x=>x.p&&x.p.score!=null&&x.p.score<80&&x.p.tip)
+    .map(x=>({...x,pts:Math.round((100-x.p.score)*FH_W[x.k]/tw)})).filter(x=>x.pts>=1).sort((a,b)=>b.pts-a.pts).slice(0,3);
+  // una parte sin calificar también es una acción (ej. crear el presupuesto)
+  const na=Object.keys(FH_W).map(k=>({k,p:H.parts[k]})).filter(x=>x.p&&x.p.score==null&&x.p.tip);
+  if(!acts.length&&!na.length)return'<div class="fh-plan ok">Vas bien en todo. Revisa esta sección cada mes para mantenerlo.</div>';
+  return`<div class="fh-plan"><div class="fh-ph">Qué hacer primero</div><ol>${acts.map(a=>`<li><span><b>${FH_NAMES[a.k]}</b> · ${a.p.tip}</span><em>+${a.pts} pts</em></li>`).join('')}${na.slice(0,Math.max(0,3-acts.length)).map(a=>`<li><span><b>${FH_NAMES[a.k]}</b> · ${a.p.tip}</span><em>cuenta</em></li>`).join('')}</ol></div>`;
+}
+const FH_NAMES={sav:'Ahorro',bud:'Presupuesto',tdc:'Tarjetas',debt:'Deudas',cush:'Colchón'};
+function renderAnHealth(){
+  const el=$('an-health');if(!el)return;
+  const H=finHealth();
+  if(H.score==null){el.innerHTML='<p class="bx-muted">Registra ingresos y gastos para calcular tu salud financiera.</p>';return}
+  const rows=Object.keys(FH_W).filter(k=>H.parts[k]).map(k=>{
+    const p=H.parts[k];const c=fhColor(p.score);
+    return`<div class="fh-row${p.score==null?' na':''}"><div class="fh-h"><span class="fh-n">${FH_NAMES[k]}<small>${p.score==null?'no se califica':'peso '+FH_W[k]+'%'}</small></span><b style="color:${c}">${p.score==null?'—':p.score}</b></div>
+      <div class="fh-bar"><i style="width:${p.score||0}%;background:${c}"></i></div>
+      <div class="fh-d">${p.detail}</div>${p.tip?`<div class="fh-tip">${p.tip}</div>`:''}</div>`;
+  }).join('');
+  const inv=H.invIn+H.invOut>0.5?` Movimientos de inversión en 90 días: metiste ${fmt(H.invOut)} y sacaste ${fmt(H.invIn)}.`:'';
+  el.innerHTML=`<div class="fh-top"><div class="fh-g">${healthGaugeSVG(H.score)}</div><div><div class="fh-v" style="color:${fhColor(H.score)}">${H.score}<small>/100</small></div><div class="fh-l">${fhLabel(H.score)}</div>${H.worst&&H.parts[H.worst.k].score<80?`<div class="fh-w">Lo que más te baja: <b>${FH_NAMES[H.worst.k]}</b></div>`:''}</div></div>
+    ${fhPlan(H)}
+    ${rows}
+    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, movimientos de inversión, abonos a objetivos ni operaciones de terceros; las compras a MSI cuentan por mensualidad.${inv}</p>`;
+}
+function goHealth(){go('analysis');setTimeout(()=>{const e=$('an-health');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)}
+
 function renderAnalysis(){
+  try{renderAnHealth()}catch(e){console.warn('renderAnHealth',e)}
   const txs=getPeriodTxs();
   const inc=txs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=txs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
