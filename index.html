@@ -1683,6 +1683,12 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .fh-plan li span b{color:var(--txt)}
 .fh-plan li{position:relative;padding-right:62px}
 .fh-plan li em{position:absolute;right:0;top:0;font-style:normal;font-family:var(--f-num);font-weight:700;font-size:12.5px;color:var(--inc)}
+
+.fh-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:10px;padding:10px 14px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--bdr);font-size:13.5px;font-weight:650;color:var(--txt);-webkit-tap-highlight-color:transparent}
+.fh-more>summary::-webkit-details-marker{display:none}
+.fh-more>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s;color:var(--t3)}
+.fh-more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.fh-top{border-bottom:0;padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -3245,7 +3251,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-02 · r57'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-02 · r58'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -10672,11 +10678,15 @@ function renderAnHealth(){
   }).join('');
   const inv=H.invIn+H.invOut>0.5?` Movimientos de inversión en 90 días: metiste ${fmt(H.invOut)} y sacaste ${fmt(H.invIn)}.`:'';
   el.innerHTML=`<div class="fh-top"><div class="fh-g">${healthGaugeSVG(H.score)}</div><div><div class="fh-v" style="color:${fhColor(H.score)}">${H.score}<small>/100</small></div><div class="fh-l">${fhLabel(H.score)}</div>${H.worst&&H.parts[H.worst.k].score<80?`<div class="fh-w">Lo que más te baja: <b>${FH_NAMES[H.worst.k]}</b></div>`:''}</div></div>
+    <details class="fh-more"${_fhOpen()?' open':''} ontoggle="_fhSetOpen(this.open)"><summary><span>Ver qué hacer y el desglose</span></summary>
     ${fhPlan(H)}
     ${rows}
-    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, movimientos de inversión, abonos a objetivos ni operaciones de terceros; las compras a MSI cuentan por mensualidad.${inv}</p>`;
+    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, movimientos de inversión, abonos a objetivos ni operaciones de terceros; las compras a MSI cuentan por mensualidad.${inv}</p></details>`;
 }
-function goHealth(){go('analysis');setTimeout(()=>{const e=$('an-health');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)}
+// r58: el desglose va plegado por default; se recuerda si lo abriste (solo en este navegador).
+function _fhOpen(){try{return localStorage.getItem('finance_v4_fhOpen')==='1'}catch(e){return false}}
+function _fhSetOpen(v){try{localStorage.setItem('finance_v4_fhOpen',v?'1':'0')}catch(e){}}
+function goHealth(){go('analysis');setTimeout(()=>{const e=$('an-health');if(!e)return;const d=e.querySelector('details.fh-more');if(d)d.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})},250)}
 
 function renderAnalysis(){
   try{renderAnHealth()}catch(e){console.warn('renderAnHealth',e)}
