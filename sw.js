@@ -1,4 +1,11 @@
-// Service Worker de Fînance — v2
+// Service Worker de Fînance — v3
+//
+// Cambios de la v3 (respecto a la v2):
+// 1) La revisión de "hay una versión nueva" (index.html?chk=...) ya no pasa por aquí:
+//    antes cada revisión (hasta una por hora) se guardaba como una copia más de la app
+//    (~1 MB cada una) y nunca se borraba. Ahora va directo a la red.
+// 2) Caché nueva (v3): al activarse se borra la v2, con todas esas copias acumuladas.
+// 3) Supabase JS fijo en la versión 2.119.2 (antes "@2", que cambiaba sola).
 //
 // Qué SÍ cachea: el archivo de la app (index.html), el manifest, los íconos y las dos
 // librerías externas (Chart.js, Supabase JS) — así la app puede abrirse aunque no haya
@@ -19,7 +26,7 @@
 // 4) Un enlace con parámetros (por ejemplo el de recuperar contraseña) también abre la app
 //    sin internet.
 
-const CACHE_NAME = 'finance-shell-v2';
+const CACHE_NAME = 'finance-shell-v3';
 const NAV_TIMEOUT_MS = 3000;
 const SHELL_FILES = [
   './',
@@ -30,7 +37,7 @@ const SHELL_FILES = [
   './icon-512-maskable.png',
   './apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -121,6 +128,8 @@ self.addEventListener('fetch', (event) => {
   // Candado de seguridad: nunca interceptar ni cachear nada hacia Supabase.
   if (url.hostname.endsWith('supabase.co')) return;
   if (request.method !== 'GET') return;
+  // Revisión de versión nueva: siempre a la red y sin guardar copia.
+  if (url.origin === self.location.origin && url.searchParams.has('chk')) return;
 
   const esNavegacion = request.mode === 'navigate' && url.origin === self.location.origin;
   event.respondWith(esNavegacion ? handleNavigation(request, event) : handleAsset(request, event));

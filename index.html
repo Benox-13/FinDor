@@ -29,7 +29,7 @@ var l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts';l.href
 
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 /* ============ DESIGN TOKENS — MoneyCoach inspired ============ */
@@ -2206,9 +2206,10 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   <div id="cfg-notif" style="display:none">
     <div class="ss"><h3><span class="h-ic" data-ic="bell" data-size="15"></span>Alertas</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-y" data-ic="chart"></div><div><div class="si-l">Presupuesto excedido</div></div></div><label class="sw"><input type="checkbox" id="n-bgt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="card"></div><div><div class="si-l">Deudas próximas a vencer</div></div></div><label class="sw"><input type="checkbox" id="n-dbt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="repeat"></div><div><div class="si-l">Suscripciones por cobrar (3 días)</div></div></div><label class="sw"><input type="checkbox" id="n-sub" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="card"></div><div><div class="si-l">Deudas por vencer y vencidas</div></div></div><label class="sw"><input type="checkbox" id="n-dbt" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="repeat"></div><div><div class="si-l">Suscripciones por cobrar o atrasadas</div></div></div><label class="sw"><input type="checkbox" id="n-sub" checked onchange="saveNotif()"><span class="sl"></span></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="target"></div><div><div class="si-l">Objetivos completados</div></div></div><label class="sw"><input type="checkbox" id="n-gol" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="card"></div><div><div class="si-l">Pago de tarjetas</div><div style="font-size:11.5px;color:var(--t3)">5 días antes de la fecha límite y si la factura venció</div></div></div><label class="sw"><input type="checkbox" id="n-tdc" checked onchange="saveNotif()"><span class="sl"></span></label></div>
     </div>
   </div>
   </div>
@@ -3251,7 +3252,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-02 · r58'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-07 · r59'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3643,7 +3644,7 @@ function renderAll_(){
 function normNotif(n){
   n=n||{};
   const pick=(...vals)=>{for(const v of vals)if(typeof v==='boolean')return v;return true};
-  return{bgt:pick(n.bgt,n.budget),dbt:pick(n.dbt,n.debts),sub:pick(n.sub,n.subs),gol:pick(n.gol,n.goals)};
+  return{bgt:pick(n.bgt,n.budget),dbt:pick(n.dbt,n.debts),sub:pick(n.sub,n.subs),gol:pick(n.gol,n.goals),tdc:pick(n.tdc,n.cards)};
 }
 // Los ajustes ahora usan la MISMA cola de reintentos persistida que el resto
 // de las entidades. BUG REAL: pushSettings() subía una sola vez y, si no había
@@ -11028,7 +11029,7 @@ function renderAnalysisCommitments(){
     </div>
     <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Próximos vencimientos</div>
     ${debtRows}
-    <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('debts')">Ver deudas →</button>
+    <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('loans')">Ver deudas →</button>
   </div>`);
 
   // ---- Suscripciones: costo acumulado histórico total + ranking de las
@@ -12313,7 +12314,7 @@ function renderSettings(){
   $('cfg-datefmt').value=S.settings.dateFormat||'dmy';$('cfg-timefmt').value=S.settings.timeFormat||'24h';
   if($('cfg-daily-balance'))$('cfg-daily-balance').checked=!!S.settings.showDailyBalance;
   const dw=S.dw;['txs','cats','accs','goals','budget','upcoming','subs','debts'].forEach(k=>{const el=$('w-'+k);if(el)el.checked=!!dw[k]});
-  const nt=S.notif||{};['bgt','dbt','sub','gol'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
+  const nt=S.notif||{};['bgt','dbt','sub','gol','tdc'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
   document.querySelectorAll('.swatch[data-a]').forEach(s=>{s.classList.toggle('sel',s.dataset.a===(S.settings.accent||'green'))});
 }
 function renderProfStats(){
@@ -12470,7 +12471,7 @@ function moveDashWidget(key,dir){
   renderDashOrderList();renderDash();
 }
 function saveDW(){['txs','cats','accs','tdc','goals','budget','upcoming','subs','debts','health'].forEach(k=>{const el=$('w-'+k);if(el)S.dw[k]=el.checked});save();pushSettings();renderDash();toast('Dashboard actualizado')}
-function saveNotif(){S.notif=normNotif(S.notif);['bgt','dbt','sub','gol'].forEach(k=>{const el=$('n-'+k);if(el)S.notif[k]=el.checked});save();pushSettings();toast('Preferencias guardadas')}
+function saveNotif(){S.notif=normNotif(S.notif);['bgt','dbt','sub','gol','tdc'].forEach(k=>{const el=$('n-'+k);if(el)S.notif[k]=el.checked});save();pushSettings();toast('Preferencias guardadas')}
 function downloadJSON(obj,filename){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(obj,null,2));a.download=filename;a.click()}
 function exportData(){downloadJSON(S,'finance-backup.json');toast('Datos exportados')}
 // Importar respaldo: antes se reemplazaba todo con CUALQUIER JSON (por ejemplo
@@ -13775,7 +13776,9 @@ function checkNotifications(){
     S.subscriptions.forEach(s=>{
       if(s.status&&s.status!=='active')return;
       const dl=daysUntil(s.nextDate);
-      if(dl>=0&&dl<=3)alerts.push({type:'warn',msg:'🔔 '+s.name+' vence en '+dl+'d ('+fmt(s.cost)+')',action:"go('subscriptions')"});
+      // r59: también las atrasadas (antes desaparecían al pasar la fecha)
+      if(dl<0)alerts.push({type:'warn',msg:'🔔 '+s.name+': su cobro era el '+fmtDate(s.nextDate)+' — renuévala o páusala',action:"go('subscriptions')"});
+      else if(dl<=3)alerts.push({type:'warn',msg:'🔔 '+s.name+(dl===0?' se cobra hoy':' se cobra en '+dl+'d')+' ('+fmt(s.cost)+')',action:"go('subscriptions')"});
     });
   }
   // Debts due in 7 days
@@ -13783,14 +13786,29 @@ function checkNotifications(){
     [...S.debts_iowe,...S.debts_owed].forEach(d=>{
       if(!d.due)return;const rem=d.amount-(d.paid||0);if(rem<=0)return;
       const dl=daysUntil(d.due);
-      if(dl>=0&&dl<=7)alerts.push({type:'warn',msg:'📅 Deuda con '+d.person+' vence en '+dl+'d',action:"go('loans')"});
+      const owed=S.debts_owed.includes(d);
+      // r59: las vencidas también avisan (antes solo las de los próximos 7 días)
+      if(dl<0)alerts.push({type:'warn',msg:'📅 '+(owed?d.person+' te debe ':'Le debes a '+d.person+' ')+fmt(rem)+' — venció el '+fmtDate(d.due),action:"go('loans')"});
+      else if(dl<=7)alerts.push({type:'warn',msg:'📅 '+(owed?d.person+' te paga ':'Pagas a '+d.person+' ')+fmt(rem)+(dl===0?' hoy':' en '+dl+'d'),action:"go('loans')"});
+    });
+  }
+  // r59: tarjetas — fecha límite de pago cercana o factura vencida
+  if(S.notif.tdc!==false){
+    const t0=new Date();t0.setHours(0,0,0,0);
+    S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
+      let inv;try{inv=tdcInvoice(a,new Date())}catch(e){return}
+      if(!inv||!(inv.pending>0.5)||!inv.payDate)return;
+      const dl=Math.round((inv.payDate-t0)/864e5);
+      if(dl<0)alerts.push({type:'warn',msg:'💳 '+a.name+': factura vencida, faltan '+fmt(inv.pending)+' (venció el '+fmtDate(ymdLocal(inv.payDate))+')',action:"go('billing')"});
+      else if(dl<=5)alerts.push({type:'warn',msg:'💳 Paga '+fmt(inv.pending)+' de '+a.name+(dl===0?' hoy':' antes del '+fmtDate(ymdLocal(inv.payDate))),action:"go('billing')"});
     });
   }
   // Goals close to target
   if(S.notif.gol!==false){
     S.goals.forEach(g=>{
       const p=(g.saved||0)/g.target;
-      if(p>=1)alerts.push({type:'ok',msg:'🎉 ¡Meta alcanzada! '+g.name,action:"go('goals')"});
+      // r59: «meta alcanzada» se avisa hasta que la tocas (antes se quedaba para siempre)
+      if(p>=1){if(!_goalSeen().includes(g.id))alerts.push({type:'ok',msg:'🎉 ¡Meta alcanzada! '+g.name,action:`_goalSeenAdd('${g.id}');go('goals')`})}
       else if(p>=0.9)alerts.push({type:'info',msg:'🎯 '+g.name+' al '+(p*100).toFixed(0)+'%',action:"go('goals')"});
     });
   }
@@ -13806,6 +13824,8 @@ function checkNotifications(){
     list.innerHTML=alerts.map(a=>`<div onclick="${a.action};toggleNotifPanel()" style="padding:7px 6px;border-bottom:1px solid var(--bdr);cursor:pointer;border-left:2px solid ${colors[a.type]};padding-left:8px;margin-bottom:2px" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='none'">${a.msg}</div>`).join('');
   }
 }
+function _goalSeen(){try{return JSON.parse(localStorage.getItem('finance_v4_goalSeen')||'[]')}catch(e){return[]}}
+function _goalSeenAdd(id){try{const a=_goalSeen();if(!a.includes(id)){a.push(id);localStorage.setItem('finance_v4_goalSeen',JSON.stringify(a))}}catch(e){}}
 function toggleNotifPanel(){const p=$('notif-panel');if(p){p.style.display=p.style.display==='none'?'block':'none';if(p.style.display==='block')checkNotifications()}}
 
 // ==================== NET WORTH HISTORY ====================
