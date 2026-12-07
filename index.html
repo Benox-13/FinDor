@@ -1756,7 +1756,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 @media (max-width:899px){
   .iv-pstats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
   .iv-ins.bx-grid{grid-template-columns:1fr}
-  #investment-detail .det-head{flex-wrap:wrap}
+  #investment-detail .det-head,#vehicle-detail .det-head{flex-wrap:wrap}
   .iv-acts{width:100%}
   .iv-acts .btn{flex:1}
   .iv-nav .iv-seg{flex:1;min-width:0}
@@ -1767,6 +1767,124 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 [data-skin=cobalto] .iv-hero .bx-h-val.iv-pos{color:#fff}
 [data-skin=cobalto] .iv-hero .iv-warn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
 [data-skin=cobalto] .iv-hero .iv-warn b{color:#fff}
+
+/* ============ r61: Vehículos rediseñados ============ */
+.vh-stack{height:12px}
+.vh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:6px}
+.vh-grid>.card{margin:0;min-width:0}
+.vh-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vh-3>div:nth-child(4){grid-column:auto}
+.vh-st{margin-top:14px;display:flex;flex-direction:column;font-size:13px}
+.vh-st>div{display:grid;grid-template-columns:minmax(0,1.6fr) .7fr .8fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--bdr);align-items:baseline}
+.vh-st>div:last-child{border-bottom:0}
+.vh-st>div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+.vh-st>div span:not(:first-child),.vh-st b{text-align:right;font-family:var(--f-num,'DM Mono',monospace);font-variant-numeric:tabular-nums;color:var(--t2)}
+.vh-st b{font-weight:600;color:var(--txt)}.vh-st b.iv-neg{color:var(--exp)}
+.vh-st .vh-st-h span{font-family:inherit!important;font-size:11.5px;color:var(--t3)!important}
+.vh-q{font-style:normal;font-size:12px!important;color:var(--t3)}
+.vh-fin .iv-lim-t{margin-bottom:-18px}
+.vh-due{color:var(--yel)}
+.vh-wbal{font-family:var(--f-disp,var(--f-num));font-weight:var(--w-disp,600);font-size:34px;letter-spacing:-.5px;margin:2px 0 12px;font-variant-numeric:tabular-nums}
+.vh-cand{margin-top:14px;padding:12px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--bdr)}
+.vh-cand-h{font-size:12.5px;font-weight:600;margin-bottom:6px}
+.vh-cand-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12.5px;color:var(--t2)}
+.vh-cand-r:last-child{border-bottom:0}
+.vh-cand-r>span:first-child{min-width:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.vh-cand-r b{font-family:var(--f-num,'DM Mono',monospace);color:var(--txt);font-weight:600}
+.vh-cand-r>span:last-child{display:flex;gap:6px;flex:none}
+.vh-tops{margin-top:10px}
+.vh-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vh-rems{display:flex;flex-direction:column}
+.vh-rem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.vh-rem:last-child{border-bottom:0}
+.vh-rem>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vh-rem small{font-size:12px;color:var(--t3)}
+.vh-rem.soon small{color:var(--yel)}.vh-rem.over small{color:var(--exp)}
+.vh-rem>span{display:flex;gap:6px;flex:none}
+.vh-dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:7px;vertical-align:1px}
+.vh-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+@media (max-width:899px){.vh-grid{grid-template-columns:1fr}}
+
+.an-stats{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}.an-stat{min-width:0;padding-right:12px}.an-stat-s{white-space:normal}
+/* ============ r62: Análisis ============ */
+.an-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:-4px 0 16px;border-bottom:1px solid var(--bdr)}
+.an-tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px 11px;font:inherit;font-size:13.5px;font-weight:600;color:var(--t3);cursor:pointer;margin-bottom:-1px}
+.an-tab.on{color:var(--txt);border-bottom-color:var(--txt)}
+.an-tab:focus-visible{outline:2px solid var(--ac);outline-offset:-2px;border-radius:6px}
+#page-analysis .an-sec>.card{margin-bottom:14px}
+.an-excl{padding:12px 24px 16px;border-top:1px solid var(--bdr);font-size:12.5px;color:var(--t2)}
+.an-excl:empty{display:none}
+.an-excl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.an-excl-r{display:flex;flex-wrap:wrap;gap:4px 18px}
+.an-excl-r b{color:var(--txt);font-weight:600;margin-right:4px}
+.an-excl-r em{font-style:normal;font-family:var(--f-num,'DM Mono',monospace);font-weight:600}
+.an-wl{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.5;color:var(--t2)}
+.an-wl b{color:var(--txt);font-family:var(--f-num);font-weight:600}
+.an-wl b.iv-pos{color:var(--inc)}.an-wl b.iv-neg{color:var(--exp)}
+.an-chg{display:flex;flex-direction:column}
+.an-chg>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.an-chg>div:last-child{border-bottom:0}
+.an-chg-n{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-chg-bar{height:6px;border-radius:999px;background:var(--bg4);overflow:hidden}
+.an-chg-bar i{display:block;height:100%;border-radius:999px}
+.an-chg-bar i.up{background:var(--exp)}.an-chg-bar i.dn{background:var(--inc)}
+.an-chg b{font-family:var(--f-num,'DM Mono',monospace);font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
+.an-chg small{grid-column:1/-1;font-size:11.5px;color:var(--t3);margin-top:2px}
+.an-fixed-d{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bdr);font-size:12.5px;color:var(--t3)}
+.an-fixed-d b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;color:var(--t2);text-align:right}
+.an-g2{margin-bottom:14px}
+.an-big{display:flex;flex-direction:column}
+.an-big>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.an-big>div:last-child{border-bottom:0}
+.an-big span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.an-big span b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-big small{font-size:11.5px;color:var(--t3)}
+.an-big em{font-style:normal;font-family:var(--f-num,'DM Mono',monospace);font-weight:600;color:var(--exp);white-space:nowrap}
+.an-yr strong{font-weight:650;color:var(--txt)}
+@media (max-width:899px){.an-g2.bx-grid{grid-template-columns:1fr}.an-excl{padding:12px 18px 14px}}
+
+/* ============ r63: Categorías ============ */
+.cat-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.cat-seg{grid-template-columns:repeat(2,minmax(110px,1fr));margin:0}
+.cat-seg .p2b small{opacity:.65;font-weight:600;margin-left:3px}
+.cat-list{padding:4px 0}
+.cat-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto 14px;gap:12px;align-items:center;width:100%;padding:12px 16px;background:none;border:0;border-bottom:1px solid var(--bdr);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cat-row:last-child{border-bottom:0}
+.cat-row:hover{background:var(--bg3)}
+.cat-row:focus-visible{outline:2px solid var(--ac);outline-offset:-2px;border-radius:8px}
+.cat-ic{width:38px;height:38px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px}
+.cat-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cat-main b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-main small{font-size:12px;color:var(--t3)}
+.cat-sys{font-style:normal;font-size:10.5px;font-weight:600;color:var(--t3);background:var(--bg3);border:1px solid var(--bdr);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.cat-ub i{display:block;height:100%;border-radius:999px}
+.cat-ub{display:block;height:4px;border-radius:999px;background:var(--bg4);margin-top:5px;overflow:hidden;max-width:220px}
+.cat-num{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cat-num b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.cat-num small{font-size:11px;color:var(--t3)}
+.cat-chev{color:var(--t3);font-size:18px}
+.cat-ok{font-size:13px;color:var(--t2);margin-bottom:14px}
+.cat-rev{margin-bottom:14px}
+.cat-ri{padding:12px 0;border-top:1px solid var(--bdr)}
+.cat-ri-t{font-weight:650;font-size:14px}
+.cat-ri .bx-muted{margin:4px 0 10px}
+.cat-rtx{display:flex;flex-direction:column;gap:8px}
+.cat-rtx>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:10px;align-items:center}
+.cat-rtx span{display:flex;flex-direction:column;min-width:0}
+.cat-rtx b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-rtx small{font-size:11.5px;color:var(--t3)}
+.cat-rtx select{font-size:12.5px;padding:7px 10px}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cat-subs{display:flex;flex-direction:column;margin-bottom:6px}
+.cat-subs>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.cat-subs>div:last-child{border-bottom:0}
+.cat-subs span{display:flex;flex-direction:column;min-width:0}
+.cat-subs b{font-size:13.5px;font-weight:600}
+.cat-subs small{font-size:11.5px;color:var(--t3)}
+.cat-nosub b{color:var(--t2);font-weight:500}
+.cat-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr)}
+.cat-del{color:var(--exp)}
+@media (max-width:599px){.cat-rtx>div{grid-template-columns:1fr}.cat-row{padding:12px}}
 </style>
 </head>
 <body>
@@ -1963,15 +2081,22 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       <button class="btn bg_ sm" onclick="exportReport()">↓ Reporte</button>
     </div>
   </div>
-  <div class="pb2 an-seg" role="tablist" aria-label="Periodo">
+  <div class="pb2 an-seg" id="an-per-seg" role="tablist" aria-label="Periodo">
     <button class="p2b on" onclick="setPeriod('month',this)">Mes</button>
     <button class="p2b" onclick="setPeriod('3m',this)">3 meses</button>
     <button class="p2b" onclick="setPeriod('6m',this)">6 meses</button>
     <button class="p2b" onclick="setPeriod('year',this)">Año</button>
     <button class="p2b" onclick="setPeriod('all',this)">Todo</button>
   </div>
+  <div class="an-tabs" id="an-tabs" role="tablist" aria-label="Sección">
+    <button class="an-tab on" data-t="res" onclick="anSetTab('res')">Resumen</button>
+    <button class="an-tab" data-t="gas" onclick="anSetTab('gas')">Gastos</button>
+    <button class="an-tab" data-t="ing" onclick="anSetTab('ing')">Ingresos</button>
+    <button class="an-tab" data-t="pat" onclick="anSetTab('pat')">Patrimonio</button>
+  </div>
 
-  <!-- Resumen: balance como cifra principal + tres datos en una franja -->
+  <!-- ===== RESUMEN ===== -->
+  <div class="an-sec" data-sec="res">
   <div class="an-hero">
     <div class="an-hero-top">
       <div class="an-hero-lbl">Balance del periodo</div>
@@ -1983,58 +2108,62 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       <div class="m_ m_-exp"><div class="ml">Gastos</div><div class="mv" id="an-exp">$0</div></div>
       <div class="m_ m_-sav"><div class="ml">Tasa de ahorro</div><div class="mv" id="an-sav">0%</div></div>
     </div>
+    <div class="an-excl" id="an-excl"></div>
   </div>
-
+  <div class="card an-words" id="an-words"></div>
   <div class="card an-keys">
     <div class="slbl">Datos clave</div>
     <div id="an-insights" class="an-stats"></div>
   </div>
-
+  <div class="card" id="an-pace-card"><div class="bx-card-h"><h3>Ritmo del mes</h3><small id="an-pace-sub"></small></div><div class="cht" style="height:210px"><canvas id="ch-pace"></canvas></div><div class="bx-note" id="an-pace-note"></div></div>
+  <div class="card"><div class="slbl">Ingresos y gastos por mes</div><div class="cht"><canvas id="ch-ie"></canvas></div></div>
   <!-- r57: salud financiera con desglose (no depende del periodo elegido) -->
   <div class="an-h">Salud financiera</div>
   <div class="card fh-card" id="an-health"></div>
+  </div>
 
-  <div class="an-h">Flujo de dinero</div>
-  <div class="card"><div class="slbl">Ingresos y gastos por mes</div><div class="cht"><canvas id="ch-ie"></canvas></div></div>
-  <div class="card"><div class="slbl">Tendencia de balance</div><div class="cht" style="height:200px"><canvas id="ch-trend"></canvas></div></div>
-
-  <div class="an-h">En qué gastas</div>
+  <!-- ===== GASTOS ===== -->
+  <div class="an-sec" data-sec="gas" style="display:none">
+  <div class="card" id="an-changed"></div>
   <div class="card"><div class="slbl">Gastos por categoría</div>
     <div class="an-donut"><div class="cht"><canvas id="ch-cat"></canvas></div><div class="an-rank" id="an-cat-rank"></div></div>
   </div>
-  <div class="card"><div class="slbl">Ingresos por categoría</div>
-    <div class="an-donut"><div class="cht"><canvas id="ch-inccat"></canvas></div><div class="an-rank" id="an-inc-rank"></div></div>
+  <div class="card" id="an-fixed"></div>
+  <div class="bx-grid an-g2">
+    <div class="card" id="an-where"></div>
+    <div class="card" id="an-big"></div>
   </div>
   <div class="card"><div class="slbl">Gasto por día de la semana</div><div class="cht" style="height:200px"><canvas id="ch-weekday"></canvas></div></div>
-
-  <div class="an-h">Patrimonio</div>
-  <div class="card"><div class="slbl">Evolución del patrimonio</div><div class="cht" style="height:180px"><canvas id="ch-nw-report"></canvas></div><div id="nw-chart-note" style="display:none;font-size:11px;color:var(--t3);margin-top:8px;line-height:1.5">Desde nov 2026 el patrimonio incluye la deuda de tarjetas de crédito; los meses anteriores no la incluyen, por eso puede verse un escalón en ese mes.</div></div>
-
-  <!-- TENDENCIAS MÁS PROFUNDAS -->
-  <div class="an-h">Tendencias</div>
   <div class="card" style="margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
       <div class="slbl" style="margin:0">Evolución de una categoría</div>
-      <select class="fc" id="an-cat-select" style="max-width:220px;font-size:12px;padding:6px 10px" onchange="renderCatTrendChart()"></select>
+      <select class="fc" id="an-cat-select" aria-label="Categoría" style="max-width:220px;font-size:12px;padding:6px 10px" onchange="renderCatTrendChart()"></select>
     </div>
     <div class="cht" style="height:180px"><canvas id="ch-cat-trend"></canvas></div>
   </div>
   <div class="card" style="margin-bottom:14px"><div class="slbl">Gasto por cuenta</div><div class="cht"><canvas id="ch-acc-spend"></canvas></div></div>
+  </div>
 
-  <!-- VEHÍCULOS E INVERSIONES — datos que Money Coach ni maneja. -->
-  <div class="an-h">Vehículos e inversiones</div>
-  <div class="g2" id="an-vehicles-investments"></div>
-
-  <!-- PROYECCIÓN DE FLUJO DE CAJA -->
+  <!-- ===== INGRESOS ===== -->
+  <div class="an-sec" data-sec="ing" style="display:none">
+  <div class="card"><div class="slbl">Ingresos por categoría</div>
+    <div class="an-donut"><div class="cht"><canvas id="ch-inccat"></canvas></div><div class="an-rank" id="an-inc-rank"></div></div>
+  </div>
+  <div class="card"><div class="slbl">Tendencia de balance</div><div class="cht" style="height:200px"><canvas id="ch-trend"></canvas></div></div>
   <div class="an-h">Proyección del próximo mes</div>
   <div class="card" id="an-cashflow" style="margin-bottom:14px"></div>
+  <div class="an-h">Proyección del año</div>
+  <div class="card" id="an-year"></div>
+  </div>
 
-  <!-- RESUMEN CONSOLIDADO DE COMPROMISOS — estilo MoneyCoach: hoy Deudas,
-       Suscripciones y Metas viven cada una en su propia sección, sin una
-       vista de conjunto que responda "¿cómo van TODOS mis compromisos
-       juntos?" de un vistazo. -->
+  <!-- ===== PATRIMONIO ===== -->
+  <div class="an-sec" data-sec="pat" style="display:none">
+  <div class="card"><div class="slbl">Evolución del patrimonio</div><div class="cht" style="height:180px"><canvas id="ch-nw-report"></canvas></div><div id="nw-chart-note" style="display:none;font-size:11px;color:var(--t3);margin-top:8px;line-height:1.5">Desde nov 2026 el patrimonio incluye la deuda de tarjetas de crédito; los meses anteriores no la incluyen, por eso puede verse un escalón en ese mes.</div></div>
   <div class="an-h">Resumen de compromisos</div>
   <div class="g3" id="an-commitments"></div>
+  <div class="an-h">Vehículos e inversiones</div>
+  <div class="g2" id="an-vehicles-investments"></div>
+  </div>
 </div>
 
 <!-- BUDGET -->
@@ -2268,11 +2397,12 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
     </div>
   </div>
   <div id="cfg-categorias" style="display:none">
-    <div class="ph" style="margin-bottom:12px"><div style="font-size:13px;color:var(--t2)">Categorías de ingresos y gastos</div><button class="btn bp sm" onclick="openCatM()">+ Nueva categoría</button></div>
-    <div class="g2">
-      <div><div class="slbl" style="margin-bottom:8px"><span class="h-ic" data-ic="arrowIn" data-size="15"></span>Ingresos</div><div id="cats-income"></div></div>
-      <div><div class="slbl" style="margin-bottom:8px"><span class="h-ic" data-ic="arrowOut" data-size="15"></span>Gastos</div><div id="cats-expense"></div></div>
+    <div id="cat-review"></div>
+    <div class="cat-bar">
+      <div class="an-seg cat-seg" id="cat-seg" role="tablist" aria-label="Tipo de categoría"></div>
+      <button class="btn bp sm" onclick="openCatM()">+ Nueva categoría</button>
     </div>
+    <div id="cat-list"></div>
   </div>
   <div id="cfg-historial" style="display:none">
     <div class="ss"><h3><span class="h-ic" data-ic="trend" data-size="15"></span>Historial de patrimonio neto</h3>
@@ -2289,6 +2419,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="target"></div><div><div class="si-l">Objetivos completados</div></div></div><label class="sw"><input type="checkbox" id="n-gol" checked onchange="saveNotif()"><span class="sl"></span></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="card"></div><div><div class="si-l">Pago de tarjetas</div><div style="font-size:11.5px;color:var(--t3)">5 días antes de la fecha límite y si la factura venció</div></div></div><label class="sw"><input type="checkbox" id="n-tdc" checked onchange="saveNotif()"><span class="sl"></span></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-y" data-ic="chart"></div><div><div class="si-l">Límite de inversiones</div><div style="font-size:11.5px;color:var(--t3)">Al llegar al 80% del límite mensual de depósitos y si lo pasas</div></div></div><label class="sw"><input type="checkbox" id="n-inv" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="bell"></div><div><div class="si-l">Vehículos</div><div style="font-size:11.5px;color:var(--t3)">Recordatorios 15 días antes y saldo bajo del monedero</div></div></div><label class="sw"><input type="checkbox" id="n-veh" checked onchange="saveNotif()"><span class="sl"></span></label></div>
     </div>
   </div>
   </div>
@@ -2298,7 +2429,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 <!-- VEHICLES -->
 <div id="page-vehicles" class="page">
   <div class="ph">
-    <div><div class="pt">Vehículos</div><div class="ps">Control por vehículo y tipo de combustible</div></div>
+    <div><div class="pt">Vehículos</div><div class="ps">Cuánto te cuesta cada vehículo al mes</div></div>
     <button class="btn bp" onclick="openVehicleM()">+ Agregar vehículo</button>
   </div>
   <div id="vehicles-list" style="margin-bottom:24px"></div>
@@ -2308,12 +2439,17 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
         <button class="btn bg_ det-back" onclick="closeVehicleDetail()" aria-label="Volver a vehículos"><span data-ic="chevLeft" data-size="18"></span></button>
         <div class="pt det-title" id="vd-title"></div>
       </div>
-      <button class="btn bp" id="vd-add-btn" onclick="openVRec(currentVehicleId)">+ Registro</button>
+      <div class="iv-acts">
+        <button class="btn bg_" id="vd-more">Más ▾</button>
+        <button class="btn bp" id="vd-add-btn" onclick="openVRec(currentVehicleId)">+ Registro</button>
+      </div>
     </div>
-    <div class="det-stats" id="vd-stats"></div>
-    <div id="vd-financing" style="display:none;margin-bottom:16px"></div>
-    <div class="pill-tabs" id="vd-tabs"></div>
-    <div class="card rec-card"><div class="tw"><table class="rec-tbl rec-v"><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Cantidad</th><th>Costo</th><th></th></tr></thead><tbody id="vd-tb"></tbody></table></div></div>
+    <div id="vd-stats"></div>
+    <div class="bx-nav iv-nav" id="vd-per"></div>
+    <div id="vd-chart"></div>
+    <div id="vd-financing"></div>
+    <div class="bx-sec"><h3>Registros</h3><div class="bx-fil" id="vd-tabs"></div></div>
+    <div id="vd-moves"></div>
   </div>
 </div>
 
@@ -2887,24 +3023,46 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 <!-- CAT -->
 <div class="mo" id="mo-cat">
   <div class="md" style="max-width:400px">
-    <div class="mh"><span class="mttl">Nueva categoría</span><button class="btn bg_ ico sm" onclick="cM('mo-cat')">✕</button></div>
+    <div class="mh"><span class="mttl" id="ct-ttl">Nueva categoría</span><button class="btn bg_ ico sm" onclick="cM('mo-cat')">✕</button></div>
     <div class="mbody">
-      <div class="fg"><label class="fl">Nombre</label><input class="fc" type="text" id="ct-name" placeholder="Ej: Alimentación"></div>
+      <input type="hidden" id="ct-eid">
+      <div class="fg"><label class="fl" for="ct-name">Nombre</label><input class="fc" type="text" id="ct-name" placeholder="Ej: Alimentación"><div id="ct-help" style="font-size:11px;color:var(--t3);margin-top:4px"></div></div>
       <div class="g2">
         <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('ct-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="ct-icon" placeholder="🛒" maxlength="2"></div>
-        <div class="fg"><label class="fl">Tipo</label><select class="fc" id="ct-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div>
+        <div class="fg" id="ct-type-g"><label class="fl" for="ct-type">Tipo</label><select class="fc" id="ct-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div>
       </div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-cat')">Cancelar</button><button class="btn bp sm" onclick="saveCat()">Guardar</button></div>
   </div>
 </div>
 
+<!-- CATEGORY DETAIL (r63) -->
+<div class="mo" id="mo-catd">
+  <div class="md" style="max-width:520px">
+    <div class="mh"><span class="mttl" id="catd-ttl">Categoría</span><button class="btn bg_ ico sm" onclick="cM('mo-catd')">✕</button></div>
+    <div class="mbody" id="catd-body"></div>
+  </div>
+</div>
+<!-- CATEGORY MOVE (r63) -->
+<div class="mo" id="mo-catmv">
+  <div class="md" style="max-width:440px">
+    <div class="mh"><span class="mttl">Mover movimientos</span><button class="btn bg_ ico sm" onclick="cM('mo-catmv')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="mv-cid"><input type="hidden" id="mv-sub">
+      <p class="bx-muted" id="mv-info" style="margin-top:0"></p>
+      <div class="fg"><label class="fl" for="mv-to">Categoría destino</label><select class="fc" id="mv-to"></select></div>
+      <div class="sr" id="mv-del-g" style="padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)"><div><div class="si-l" style="font-size:13px" id="mv-del-lbl">Eliminar después</div><div class="si-s" id="mv-del-s">Sus suscripciones también se mueven</div></div><label class="sw"><input type="checkbox" id="mv-del"><span class="sl"></span></label></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-catmv')">Cancelar</button><button class="btn bp sm" onclick="saveCatMv()">Mover</button></div>
+  </div>
+</div>
+
 <!-- SUBCAT -->
 <div class="mo" id="mo-scat">
   <div class="md" style="max-width:400px">
-    <div class="mh"><span class="mttl">Nueva subcategoría</span><button class="btn bg_ ico sm" onclick="cM('mo-scat')">✕</button></div>
+    <div class="mh"><span class="mttl" id="sc-ttl">Nueva subcategoría</span><button class="btn bg_ ico sm" onclick="cM('mo-scat')">✕</button></div>
     <div class="mbody">
-      <input type="hidden" id="sc-pid">
+      <input type="hidden" id="sc-pid"><input type="hidden" id="sc-old">
       <div class="fg"><label class="fl">Nombre</label><input class="fc" type="text" id="sc-name" placeholder="Ej: Restaurantes"></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-scat')">Cancelar</button><button class="btn bp sm" onclick="saveSCat()">Guardar</button></div>
@@ -3074,6 +3232,60 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   </div>
 </div>
 
+<!-- VEHICLE QUICK VALUE MODAL (r61: km / saldo del crédito / monedero) -->
+<div class="mo" id="mo-vq">
+  <div class="md">
+    <div class="mh"><span class="mttl" id="vq-ttl">Actualizar</span><button class="btn bg_ ico sm" onclick="cM('mo-vq')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="vq-vid"><input type="hidden" id="vq-kind">
+      <p class="bx-muted" id="vq-help" style="margin-top:0"></p>
+      <div class="g2">
+        <div class="fg"><label class="fl" id="vq-lbl" for="vq-amt">Cantidad</label><input class="fc" type="number" id="vq-amt" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="fg" id="vq-dt-g"><label class="fl" for="vq-dt">Fecha</label><input class="fc" type="date" id="vq-dt"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-vq')">Cancelar</button><button class="btn bp sm" onclick="saveVQ()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- VEHICLE REMINDER MODAL (r61) -->
+<div class="mo" id="mo-vrem">
+  <div class="md">
+    <div class="mh"><span class="mttl" id="vrm-ttl">Nuevo recordatorio</span><button class="btn bg_ ico sm" onclick="cM('mo-vrem')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="vrm-vid"><input type="hidden" id="vrm-rid">
+      <div class="vh-chips">
+        <button type="button" class="p2b" onclick="vRemPreset('Seguro',12)">Seguro</button>
+        <button type="button" class="p2b" onclick="vRemPreset('Refrendo',12)">Refrendo</button>
+        <button type="button" class="p2b" onclick="vRemPreset('Servicio',12)">Servicio</button>
+        <button type="button" class="p2b" onclick="vRemPreset('Rotar llantas',6)">Llantas</button>
+      </div>
+      <div class="fg"><label class="fl" for="vrm-name">¿Qué hay que hacer?</label><input class="fc" type="text" id="vrm-name" placeholder="Ej: Renovar seguro"></div>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="vrm-due">Fecha</label><input class="fc" type="date" id="vrm-due"></div>
+        <div class="fg"><label class="fl" for="vrm-every">Se repite</label><select class="fc" id="vrm-every"><option value="0">No se repite</option><option value="1">Cada mes</option><option value="3">Cada 3 meses</option><option value="6">Cada 6 meses</option><option value="12">Cada año</option><option value="24">Cada 2 años</option></select></div>
+      </div>
+      <div style="font-size:11px;color:var(--t3)">Te avisa en Alertas 15 días antes. Al tocar «Hecho», pasa a la siguiente fecha.</div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-vrem')">Cancelar</button><button class="btn bp sm" onclick="saveVRem()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- VEHICLE WALLET MODAL (r61: monedero de carga) -->
+<div class="mo" id="mo-vwal">
+  <div class="md">
+    <div class="mh"><span class="mttl">Monedero de carga</span><button class="btn bg_ ico sm" onclick="cM('mo-vwal')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="vw-vid">
+      <p class="bx-muted" style="margin-top:0">Para apps donde recargas saldo y luego cargas con ese saldo (como Fazt). Tus recargas las sigues registrando en Movimientos; aquí solo confirmas cuáles son recargas y la app descuenta cada carga.</p>
+      <div class="fg"><label class="fl" for="vw-st">Estación o app</label><input class="fc" type="text" id="vw-st" list="vw-st-list" placeholder="Ej: Fazt"><datalist id="vw-st-list"></datalist>
+        <div style="font-size:11px;color:var(--t3);margin-top:4px">Debe coincidir con lo que escribes en las cargas.</div></div>
+      <div class="fg" id="vw-bal-g"><label class="fl" for="vw-bal">Saldo que tienes hoy en la app ($)</label><input class="fc" type="number" id="vw-bal" step="0.01" min="0" inputmode="decimal"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" id="vw-del" onclick="delVWal()">Quitar monedero</button><button class="btn bg_ sm" onclick="cM('mo-vwal')">Cancelar</button><button class="btn bp sm" onclick="saveVWal()">Guardar</button></div>
+  </div>
+</div>
+
 <!-- VEHICLE RECORD MODAL -->
 <div class="mo" id="mo-vrec">
   <div class="md">
@@ -3087,17 +3299,20 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       <div class="fg"><label class="fl">Tipo</label><select class="fc" id="vr-type" onchange="onVrTypeChange()"></select></div>
       <div class="fg" id="vr-qty-wrap">
         <label class="fl" id="vr-qty-label">Cantidad</label>
-        <input class="fc" type="number" id="vr-qty" placeholder="0" step="0.01">
+        <input class="fc" type="number" id="vr-qty" placeholder="0" step="0.01" inputmode="decimal" oninput="vrSuggestCost()">
       </div>
-      <div class="fg"><label class="fl">Costo ($)</label><input class="fc" type="number" id="vr-cost" placeholder="0.00" step="0.01"></div>
+      <div class="vh-chips" id="vr-st" style="display:none" aria-label="Tus estaciones"></div>
+      <div class="fg"><label class="fl">Costo ($)</label><input class="fc" type="number" id="vr-cost" placeholder="0.00" step="0.01" inputmode="decimal" oninput="_vrSug=false;$('vr-cost-h').textContent=''">
+        <div id="vr-cost-h" style="font-size:11px;color:var(--t3);margin-top:4px"></div></div>
       <details class="more"><summary>Más opciones (odómetro, notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Odómetro (km opcional)</label><input class="fc" type="number" id="vr-km" placeholder="Km actuales del vehículo"></div>
-      <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="vr-notes" placeholder="Detalle adicional"></div>
+      <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="vr-notes" placeholder="Estación o detalle" oninput="vrStationsUI()"></div>
       </div></details>
       <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">¿Generar transacción?</div><div class="si-s">Descuenta este costo de una cuenta</div></div>
         <label class="sw"><input type="checkbox" id="vr-autotx" onchange="togVrAutotx()"><span class="sl"></span></label>
       </div>
+      <div id="vr-wal-h" class="iv-warn" style="display:none;margin-top:10px"></div>
       <div id="vr-tx-fields-g" class="g2" style="display:none">
         <div class="fg"><label class="fl">Cuenta</label><select class="fc" id="vr-acc"></select></div>
         <div class="fg"><label class="fl">Categoría</label><select class="fc" id="vr-cat"></select></div>
@@ -3351,7 +3566,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-07 · r60'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-07 · r63'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3743,7 +3958,7 @@ function renderAll_(){
 function normNotif(n){
   n=n||{};
   const pick=(...vals)=>{for(const v of vals)if(typeof v==='boolean')return v;return true};
-  return{bgt:pick(n.bgt,n.budget),dbt:pick(n.dbt,n.debts),sub:pick(n.sub,n.subs),gol:pick(n.gol,n.goals),tdc:pick(n.tdc,n.cards),inv:pick(n.inv)};
+  return{bgt:pick(n.bgt,n.budget),dbt:pick(n.dbt,n.debts),sub:pick(n.sub,n.subs),gol:pick(n.gol,n.goals),tdc:pick(n.tdc,n.cards),inv:pick(n.inv),veh:pick(n.veh)};
 }
 // Los ajustes ahora usan la MISMA cola de reintentos persistida que el resto
 // de las entidades. BUG REAL: pushSettings() subía una sola vez y, si no había
@@ -4000,6 +4215,11 @@ async function pullFromSupabase(){
       financed:v.extra?.financed||false,
       monthlyPayment:v.extra?.monthly_payment_cents!=null?centsToAmt(v.extra.monthly_payment_cents):undefined,
       totalMonths:v.extra?.total_months||undefined,
+      reminders:Array.isArray(v.extra?.reminders)?v.extra.reminders:[],
+      odo:Array.isArray(v.extra?.odo)?v.extra.odo:[],
+      loanBal:Array.isArray(v.extra?.loan_bal)?v.extra.loan_bal.map(o=>({dt:o.dt,amount:centsToAmt(o.amount_cents)})):[],
+      wallet:v.extra?.wallet&&v.extra.wallet.station?{station:v.extra.wallet.station,since:v.extra.wallet.since,start:centsToAmt(v.extra.wallet.start_cents||0),topups:v.extra.wallet.topups||[],ignored:v.extra.wallet.ignored||[]}:null,
+      icon:v.extra?.icon||'',
       records:results.vehicle_records.filter(r=>r.vehicle_id===v.id).map(r=>({
         id:r.id,dt:r.dt,tm:r.tm||null,type:r.type,qty:r.qty||0,cost:centsToAmt(r.cost_cents),km:r.km||0,notes:r.notes||'',txId:r.tx_id||null,
       })),
@@ -4258,8 +4478,15 @@ function subscriptionToCloud(s,catId){
     ...((s.childInfo||s.childInfoTouched)?{child_info:s.childInfo||null}:{})};
 }
 function vehicleToCloud(v){
-  const hasExtra=v.financed||v.monthlyPayment!=null||v.totalMonths!=null;
-  const extra=hasExtra?{financed:!!v.financed,monthly_payment_cents:v.monthlyPayment!=null?amtToCents(v.monthlyPayment):null,total_months:v.totalMonths||null}:null;
+  // r61: recordatorios, odómetro, saldo del crédito, monedero e ícono también viajan en "extra"
+  const more={};
+  if(v.reminders&&v.reminders.length)more.reminders=v.reminders;
+  if(v.odo&&v.odo.length)more.odo=v.odo;
+  if(v.loanBal&&v.loanBal.length)more.loan_bal=v.loanBal.map(o=>({dt:o.dt,amount_cents:amtToCents(o.amount)}));
+  if(v.wallet&&v.wallet.station)more.wallet={...v.wallet,start_cents:amtToCents(v.wallet.start||0),start:undefined};
+  if(v.icon)more.icon=v.icon;
+  const hasExtra=v.financed||v.monthlyPayment!=null||v.totalMonths!=null||Object.keys(more).length>0;
+  const extra=hasExtra?{financed:!!v.financed,monthly_payment_cents:v.monthlyPayment!=null?amtToCents(v.monthlyPayment):null,total_months:v.totalMonths||null,...more}:null;
   return{id:v.id,user_id:currentUserId,name:v.name,brand:v.brand||null,model:v.model||null,
     year:v.year||null,fuel_type:v.fuelType,plate:v.plate||null,color:v.color||null,extra};
 }
@@ -5779,6 +6006,13 @@ const Store = {
     save();
     if(sb&&currentUserId)cloudWrite(sb.from('categories').insert(categoryToCloud(cat)),`crear categoría ${cat.name}`);
     return cat;
+  },
+  // r63: renombrar / cambiar ícono (en la nube las transacciones van por id)
+  updateCategory(id,patch){
+    const c=this.getCategoryById(id);if(!c)return null;
+    Object.assign(c,patch);if(patch.name)sortCategoriesAlpha();save();
+    if(sb&&currentUserId&&isUUID(id)){const up={};if(patch.name!==undefined)up.name=patch.name;if(patch.icon!==undefined)up.icon=patch.icon;cloudWrite(sb.from('categories').update(up).eq('id',id),'actualizar categoría '+c.name)}
+    return c;
   },
   deleteCategory(id){
     S.categories=S.categories.filter(c=>c.id!==id);
@@ -10495,7 +10729,176 @@ function execMsiAdvance(){
 // ==================== ANALYSIS ====================
 let anPeriod='month';let ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,chVeh;
 
-function setPeriod(p,el){anPeriod=p;document.querySelectorAll('.p2b').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderAnalysis()}
+// ==================== r62: Análisis con números reales ====================
+// Por defecto Análisis cuenta solo gasto e ingreso REAL (igual que la salud
+// financiera): sin inversiones, préstamos, metas ni movimientos de terceros.
+let _anAll=(()=>{try{return localStorage.getItem('finance_v4_anAll')==='1'}catch(e){return false}})();
+let _anTab='res';
+function anIsCounted(t){return _anAll||t.type==='transfer'||fhIsReal(t)}
+function anBase(){return S.transactions.filter(anIsCounted)}
+function anToggleAll(){_anAll=!_anAll;try{localStorage.setItem('finance_v4_anAll',_anAll?'1':'0')}catch(e){}renderAnalysis()}
+function anSetTab(t){
+  _anTab=t;
+  document.querySelectorAll('#an-tabs .an-tab').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  document.querySelectorAll('#page-analysis .an-sec').forEach(s=>s.style.display=s.dataset.sec===t?'':'none');
+  renderAnalysis();
+}
+function anExclGroup(t){
+  if(t.notes==='Movimiento de inversión'||t.category==='Inversiones')return 'Inversiones';
+  if(t.debtId||t.category==='Préstamos')return 'Préstamos';
+  if(t.goalId)return 'Metas';
+  if(t.thirdPartyRef)return 'De terceros';
+  return 'Otros';
+}
+function anExclHTML(raw){
+  const ex=raw.filter(t=>(t.type==='income'||t.type==='expense')&&!fhIsReal(t));
+  if(!ex.length)return '';
+  const g={};ex.forEach(t=>{const k=anExclGroup(t);const o=g[k]||(g[k]={i:0,o:0});if(t.type==='income')o.i+=M(t.amount);else o.o+=M(t.amount)});
+  const rows=Object.entries(g).sort((a,b)=>(b[1].i+b[1].o)-(a[1].i+a[1].o)).map(([k,o])=>`<span><b>${k}</b>${o.i?` entró <em class="iv-pos">${fmt(M(o.i))}</em>`:''}${o.i&&o.o?' ·':''}${o.o?` salió <em class="iv-neg">${fmt(M(o.o))}</em>`:''}</span>`).join('');
+  return`<div class="an-excl-h"><span>${_anAll?'Estás viendo todo, incluyendo movimientos que no son gasto ni ingreso real:':'No se cuentan como gasto ni ingreso:'}</span><button class="btn bg_ sm" onclick="anToggleAll()">${_anAll?'Ver solo lo real':'Incluir todo'}</button></div><div class="an-excl-r">${rows}</div>`;
+}
+// Promedio de los últimos 3 meses completos con movimientos reales.
+function anAvg3(){
+  const now=new Date();const out=[];
+  for(let i=1;i<=6&&out.length<3;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const tx=S.transactions.filter(t=>t.date.startsWith(k)&&fhIsReal(t));if(!tx.length)continue;
+    out.push({k,inc:tx.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0),exp:tx.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0)});
+  }
+  if(!out.length)return null;
+  return{n:out.length,months:out.map(x=>x.k),inc:M(out.reduce((a,x)=>a+x.inc,0)/out.length),exp:M(out.reduce((a,x)=>a+x.exp,0)/out.length)};
+}
+// Pagos fijos al mes que ya sabes que vienen.
+function anFixedMonthly(){
+  const subs=M(S.subscriptions.filter(s=>(s.status||'active')==='active').reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33),0));
+  const debts=M(Store.getDebts('iowe').filter(d=>d.installments&&d.installments.months&&(d.installments.paid||0)<d.installments.months).reduce((a,d)=>a+M(d.amount/d.installments.months),0));
+  let msi=0;try{msi=M(S.transactions.filter(t=>t.msi&&msiStatus(t).remainingBalance>0).reduce((a,t)=>a+M(t.msi.monthly),0))}catch(e){}
+  let veh=0;const vlist=[];try{(S.vehicles||[]).forEach(v=>{const F=vFin(v);if(F&&F.left>0&&F.last>0){veh+=F.last;vlist.push(v.name)}})}catch(e){}
+  veh=M(veh);
+  return{subs,debts,msi,veh,vlist,total:M(subs+debts+msi+veh)};
+}
+function anCumByDay(k){
+  const{y,m}=invYM(k);const days=new Date(y,m,0).getDate();const arr=new Array(days).fill(0);
+  anBase().forEach(t=>{if(t.type==='expense'&&t.date.startsWith(k)){const d=+t.date.slice(8,10);if(d>=1&&d<=days)arr[d-1]+=M(t.amount)}});
+  let c=0;return arr.map(v=>M(c+=v));
+}
+let chPace=null,chInvAn=null;
+function anPace(){
+  const now=new Date();const k0=td_().slice(0,7);const dd=now.getDate();
+  const cur=anCumByDay(k0);const days=cur.length;
+  const prevs=[1,2,3].map(i=>invAddMonth(k0,-i)).map(k=>({k,c:anCumByDay(k)})).filter(x=>x.c[x.c.length-1]>0);
+  const at=(c,i)=>c[Math.min(i,c.length-1)];
+  const spent=cur[dd-1]||0;
+  let est=null;if(prevs.length)est=M(spent+prevs.reduce((a,x)=>a+(x.c[x.c.length-1]-at(x.c,dd-1)),0)/prevs.length);
+  const p1=prevs.find(x=>x.k===invAddMonth(k0,-1));
+  return{k0,dd,days,cur,prevs,spent,est,p1,avg:prevs.length?Array.from({length:days},(_,i)=>M(prevs.reduce((a,x)=>a+at(x.c,i),0)/prevs.length)):null};
+}
+function renderAnPace(P){
+  const sub=$('an-pace-sub'),note=$('an-pace-note');if(!sub)return;
+  sub.innerHTML=`Llevas <b>${fmt(P.spent)}</b> al día ${P.dd}`;
+  note.innerHTML=P.est!==null?`Si el resto del mes gastas como en tus últimos ${P.prevs.length===1?'mes':P.prevs.length+' meses'}, cerrarías ${invMonthLbl(P.k0,true).split(' de ')[0]} en unos <b>${fmt(P.est)}</b>.`:'Con un mes completo de historial se calcula cómo vas a cerrar el mes.';
+  if(chPace)try{chPace.destroy()}catch(e){}chPace=null;
+  const cv=$('ch-pace');if(!cv||typeof Chart==='undefined')return;
+  const labels=Array.from({length:P.days},(_,i)=>String(i+1));
+  const exp=anC('exp'),nw=anC('nw');const t3=cssv('--t3')||'#999';
+  const ds=[{label:'Este mes',data:P.cur.slice(0,P.dd),borderColor:exp,backgroundColor:hexA(exp,.08),fill:true,borderWidth:2.5,pointRadius:0,tension:.2}];
+  if(P.p1)ds.push({label:'Mes pasado',data:P.p1.c.slice(0,P.days),borderColor:nw,borderWidth:1.75,pointRadius:0,tension:.2,fill:false});
+  if(P.avg&&P.prevs.length>1)ds.push({label:'Promedio '+P.prevs.length+' meses',data:P.avg,borderColor:t3,borderDash:[5,4],borderWidth:1.5,pointRadius:0,tension:.2,fill:false});
+  const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:10}}catch(e){}
+  chPace=new Chart(cv,{type:'line',data:{labels,datasets:ds},options:o});
+}
+function anCatMap(txs,type){const m={};txs.filter(t=>t.type===type).forEach(t=>{const k=getCatParent(t.category)||t.category||'Sin categoría';m[k]=M((m[k]||0)+M(t.amount))});return m}
+function anChanged(cur,prev){
+  const a=anCatMap(cur,'expense'),b=anCatMap(prev,'expense');
+  const keys=[...new Set([...Object.keys(a),...Object.keys(b)])];
+  return keys.map(k=>({k,cur:a[k]||0,prev:b[k]||0,diff:M((a[k]||0)-(b[k]||0))})).filter(x=>x.diff!==0).sort((x,y)=>Math.abs(y.diff)-Math.abs(x.diff));
+}
+function renderAnChanged(rows){
+  const el=$('an-changed');if(!el)return;
+  if(anPeriod==='all'){el.innerHTML=`<div class="bx-card-h"><h3>Lo que cambió</h3></div><p class="bx-muted" style="margin:0">Elige Mes, 3 meses, 6 meses o Año para comparar contra el periodo anterior.</p>`;return}
+  const top=rows.slice(0,7);const mx=Math.max(1,...top.map(x=>Math.abs(x.diff)));
+  el.innerHTML=`<div class="bx-card-h"><h3>Lo que cambió</h3><small>contra el periodo anterior${esc(_anCmpNote)}</small></div>
+    ${top.length?`<div class="an-chg">${top.map(x=>{const up=x.diff>0;const pct=x.prev>0?Math.round(x.diff/x.prev*100):null;return`<div><span class="an-chg-n">${esc(x.k)}</span><span class="an-chg-bar"><i class="${up?'up':'dn'}" style="width:${Math.max(3,Math.abs(x.diff)/mx*100).toFixed(1)}%"></i></span><b class="${up?'iv-neg':'iv-pos'}">${up?'+':'−'}${fmt(Math.abs(x.diff))}</b><small>${pct===null?'nuevo':(pct>0?'+':'')+pct+'%'} · ${fmt(x.prev)} → ${fmt(x.cur)}</small></div>`}).join('')}</div>`
+    :'<p class="bx-muted" style="margin:0">Sin cambios entre periodos.</p>'}`;
+}
+function renderAnFixed(F,A){
+  const el=$('an-fixed');if(!el)return;
+  if(!A){el.innerHTML=`<div class="bx-card-h"><h3>Gastos fijos y variables</h3></div><p class="bx-muted" style="margin:0">Con un mes completo de movimientos se calcula cuánto de tu ingreso ya está comprometido.</p>`;return}
+  const variable=M(Math.max(0,A.exp-F.total));const base=Math.max(A.inc,A.exp,1);const rest=M(A.inc-A.exp);
+  const seg=(v,c)=>v>0?`<i style="flex:${v};background:${c}"></i>`:'';
+  el.innerHTML=`<div class="bx-card-h"><h3>Gastos fijos y variables</h3><small>promedio de ${A.n===1?'tu último mes':'tus últimos '+A.n+' meses'} completos</small></div>
+    <div class="bx-stack vh-stack">${seg(F.total,anC('nw'))}${seg(variable,'#f0a020')}${rest>0?seg(rest,anC('inc')):''}</div>
+    <div class="bx-leg">
+      <span style="--c:${anC('nw')}">Fijos al mes${A.inc>0?' · '+Math.round(F.total/A.inc*100)+'% de tu ingreso':''}</span><b>${fmt(F.total)}</b>
+      <span style="--c:#f0a020">Variables (todo lo demás)</span><b>${fmt(variable)}</b>
+      <span style="--c:${rest>=0?anC('inc'):anC('exp')}">${rest>=0?'Te queda':'Te falta'} contra tu ingreso de ${fmt(A.inc)}</span><b class="${rest<0?'iv-neg':''}">${rest<0?'−':''}${fmt(Math.abs(rest))}</b>
+    </div>
+    <div class="an-fixed-d">${[['Mensualidades de vehículos'+(F.vlist.length?' ('+F.vlist.map(esc).join(', ')+')':''),F.veh],['Mensualidades MSI',F.msi],['Suscripciones',F.subs],['Mensualidades de deudas',F.debts]].filter(x=>x[1]>0).map(x=>`<span>${x[0]}</span><b>${fmt(x[1])}</b>`).join('')}</div>`;
+}
+function anDescKey(t){return ((t.description||'').trim()||(t.category||'Sin descripción')).toLowerCase()}
+function renderAnWhere(txs,exp){
+  const el=$('an-where');if(!el)return;
+  const g={};txs.filter(t=>t.type==='expense').forEach(t=>{const k=anDescKey(t);const o=g[k]||(g[k]={names:{},n:0,s:0});const nm=(t.description||'').trim()||t.category||'Sin descripción';o.names[nm]=(o.names[nm]||0)+1;o.n++;o.s+=M(t.amount)});
+  const rows=Object.values(g).map(o=>({name:Object.entries(o.names).sort((a,b)=>b[1]-a[1])[0][0],n:o.n,s:M(o.s)})).sort((a,b)=>b.s-a.s).slice(0,8);
+  el.innerHTML=`<div class="bx-card-h"><h3>Dónde gastas</h3><small>agrupado por descripción</small></div>${rows.length?anRankHTML(rows.map(r=>[r.name+(r.n>1?' ('+r.n+')':''),r.s]),anPalette(),exp):'<p class="bx-muted" style="margin:0">Sin gastos en el periodo.</p>'}`;
+}
+function anIsFixedTx(t){
+  if(/^Mensualidad — /.test(t.description||''))return true;
+  try{const L=Store.findVehicleRecordByTxId(t.id);if(L&&L.record.type==='installment')return true}catch(e){}
+  // pago de mensualidad registrado a mano con el mismo nombre que en el vehículo (ej. "EX-8")
+  const d=(t.description||'').trim().toLowerCase();
+  if(d&&(S.vehicles||[]).some(v=>(v.records||[]).some(r=>r.type==='installment'&&(r.notes||'').trim().toLowerCase()===d)))return true;
+  return false;
+}
+function anBigList(txs){
+  const ex=txs.filter(t=>t.type==='expense');if(!ex.length)return{list:[],thr:0};
+  const am=ex.map(t=>M(t.amount)).sort((a,b)=>a-b);const med=am[Math.floor(am.length/2)];
+  const thr=Math.max(1000,med*4);
+  return{list:ex.filter(t=>M(t.amount)>=thr&&!anIsFixedTx(t)).sort((a,b)=>M(b.amount)-M(a.amount)),thr};
+}
+function renderAnBig(B,exp){
+  const el=$('an-big');if(!el)return;
+  const sum=M(B.list.reduce((a,t)=>a+M(t.amount),0));
+  el.innerHTML=`<div class="bx-card-h"><h3>Gastos grandes</h3>${B.list.length?`<small>${B.list.length} suman <b>${fmt(sum)}</b></small>`:''}</div>
+    ${B.list.length?`<div class="an-big">${B.list.slice(0,8).map(t=>`<div><span><b>${esc(t.description||t.category||'Gasto')}</b><small>${fmtDate(t.date)}${t.category?' · '+esc(t.category):''}</small></span><em>${fmt(t.amount)}</em></div>`).join('')}</div>
+      <p class="bx-muted" style="margin:10px 0 0">Gastos de ${fmt(B.thr)} o más, fuera de tus mensualidades. Sin ellos, tu gasto del periodo sería de <b>${fmt(M(exp-sum))}</b>.</p>`
+    :'<p class="bx-muted" style="margin:0">Ningún gasto fuera de lo normal en este periodo.</p>'}`;
+}
+function renderAnWords(o){
+  const el=$('an-words');if(!el)return;
+  const L=[];const perName={month:'este mes','3m':'los últimos 3 meses','6m':'los últimos 6 meses',year:'este año',all:'todo tu historial'}[anPeriod];
+  if(anPeriod==='month'){
+    L.push(`Llevas <b>${fmt(o.exp)}</b> de gasto este mes${o.expChange!==null&&o.prevExp>0?`, <b class="${o.expChange>0?'iv-neg':'iv-pos'}">${Math.abs(o.expChange)}% ${o.expChange>=0?'más':'menos'}</b> que el mes pasado a estas alturas`:''}.`);
+    if(o.pace&&o.pace.est!==null)L.push(`Si sigues como en tus últimos meses, cerrarías el mes en unos <b>${fmt(o.pace.est)}</b>.`);
+  } else L.push(`En ${perName} gastaste <b>${fmt(o.exp)}</b> e ingresaste <b>${fmt(o.inc)}</b>.`);
+  if(o.inc>0)L.push(o.bal>=0?`Ahorras el <b class="iv-pos">${o.sav}%</b> de lo que ingresas.`:`Gastas <b class="iv-neg">${fmt(-o.bal)}</b> más de lo que ingresas.`);
+  else if(o.exp>0)L.push('Aún no hay ingresos registrados en este periodo.');
+  const up=o.changed.filter(x=>x.diff>0)[0];if(up&&anPeriod!=='all')L.push(`Lo que más subió: <b>${esc(up.k)}</b> (+${fmt(up.diff)}).`);
+  if(o.big.list.length){const s=M(o.big.list.reduce((a,t)=>a+M(t.amount),0));L.push(`${o.big.list.length===1?'Un gasto grande':o.big.list.length+' gastos grandes'} suma${o.big.list.length===1?'':'n'} <b>${fmt(s)}</b> (${o.big.list.slice(0,3).map(t=>esc(t.description||t.category||'')).join(', ')}${o.big.list.length>3?'…':''}).`)}
+  el.innerHTML=`<div class="bx-card-h"><h3>En resumen</h3></div><ul class="an-wl">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+function renderAnYear(A){
+  const el=$('an-year');if(!el)return;
+  const now=new Date();const y=now.getFullYear();const mo=now.getMonth();
+  const ytd=S.transactions.filter(t=>t.date.startsWith(String(y))&&fhIsReal(t));
+  const yi=M(ytd.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0)),ye=M(ytd.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0));
+  const first=S.transactions.length?S.transactions.reduce((a,t)=>t.date<a?t.date:a,S.transactions[0].date):null;
+  if(!A){el.innerHTML='<p class="bx-muted" style="margin:0">Con un mes completo de movimientos se calcula una proyección.</p>';return}
+  const dim=new Date(y,mo+1,0).getDate();const left=(11-mo)+(dim-now.getDate())/dim;
+  const fp=normFin(S.finProfile);const bon=(fp.bonuses||[]).filter(b=>b.amount>0&&b.month>=mo+1);
+  const bonSum=M(bon.reduce((a,b)=>a+M(b.amount),0));const allBon=M((fp.bonuses||[]).reduce((a,b)=>a+M(b.amount||0),0));
+  const rate=M(A.inc-A.exp);const close=M(yi-ye+rate*left+bonSum);const next12=M(rate*12+allBon);
+  el.innerHTML=`<div class="bx-leg an-yr">
+      <span style="--c:var(--t3)">Llevas en ${y} (ingresos − gastos reales)</span><b class="${yi-ye<0?'iv-neg':''}">${yi-ye<0?'−':''}${fmt(Math.abs(yi-ye))}</b>
+      <span style="--c:var(--t3)">Tu ritmo al mes (promedio de ${A.n} ${A.n===1?'mes':'meses'})</span><b class="${rate<0?'iv-neg':'iv-pos'}">${rate<0?'−':'+'}${fmt(Math.abs(rate))}</b>
+      ${bon.map(b=>`<span style="--c:var(--inc)">${esc(b.name||'Bono')} (${new Date(y,b.month-1,1).toLocaleDateString('es-MX',{month:'long'})})</span><b class="iv-pos">+${fmt(b.amount)}</b>`).join('')}
+      <span style="--c:${anC('nw')}"><strong>Cierre estimado de ${y}</strong></span><b class="${close<0?'iv-neg':'iv-pos'}">${close<0?'−':'+'}${fmt(Math.abs(close))}</b>
+      <span style="--c:${anC('nw')}">En los próximos 12 meses a este ritmo${allBon?' (con tus bonos)':''}</span><b class="${next12<0?'iv-neg':'iv-pos'}">${next12<0?'−':'+'}${fmt(Math.abs(next12))}</b>
+    </div>
+    <p class="bx-muted" style="margin:12px 0 0">${first&&first.slice(0,4)===String(y)&&first>y+'-01-31'?'Tus movimientos empiezan el '+fmtDate(first)+', así que «Llevas en '+y+'» cuenta desde ahí. ':''}${bon.some(b=>b.month===mo+1)?'Los bonos de este mes se suman si aún no los recibes. ':''}Los bonos salen de tu Situación financiera en Ajustes.</p>`;
+}
+
+function setPeriod(p,el){anPeriod=p;document.querySelectorAll('#an-per-seg .p2b').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderAnalysis()}
 
 // Días REALMENTE transcurridos dentro del periodo elegido — para "Este
 // mes" a mitad de mes son los días que van, no los 30 del mes completo.
@@ -10513,8 +10916,8 @@ function daysElapsedInPeriod(){
   return Math.max(1,Math.round((now-oldest)/864e5)+1);
 }
 
-function getPeriodTxs(){
-  const now=new Date();const all=S.transactions;
+function getPeriodTxs(raw){
+  const now=new Date();const all=raw?S.transactions:anBase();
   if(anPeriod==='month'){const m=now.getMonth(),y=now.getFullYear();return all.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===m&&d.getFullYear()===y})}
   if(anPeriod==='3m'){const c=monthsAgo(3);return all.filter(t=>dateLocal(t.date)>=c)}
   if(anPeriod==='6m'){const c=monthsAgo(6);return all.filter(t=>dateLocal(t.date)>=c)}
@@ -10528,7 +10931,7 @@ function getPeriodTxs(){
 // de comparación se oculta sola en ese caso).
 let _anCmpNote='';
 function getPreviousPeriodTxs(){
-  const now=new Date();const all=S.transactions;
+  const now=new Date();const all=anBase();
   _anCmpNote='';
   // r47: el mes y el año en curso van a medias, así que se comparan contra los MISMOS días del periodo anterior
   // (antes: día 1 de este mes contra el mes pasado completo → "-100%" engañoso).
@@ -10861,8 +11264,9 @@ function renderAnalysis(){
     months=getLast6Months();
     labels=months.map(m=>{const d=dateLocal(m+'-01');return d.toLocaleDateString('es-MX',{month:'short',year:'2-digit'})});
   }
-  const incM=months.map(m=>S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
-  const expM=months.map(m=>S.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
+  const _base=anBase();
+  const incM=months.map(m=>_base.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
+  const expM=months.map(m=>_base.filter(t=>t.type==='expense'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
   if(ch1)ch1.destroy();
   ch1=new Chart($('ch-ie'),{type:'bar',data:{labels,datasets:[{label:'Ingresos',data:incM,backgroundColor:anC('inc'),borderRadius:6,maxBarThickness:26},{label:'Gastos',data:expM,backgroundColor:anC('exp'),borderRadius:6,maxBarThickness:26}]},options:anOpts({legend:true})});
 
@@ -10942,6 +11346,15 @@ function renderAnalysis(){
   renderAnalysisCommitments();
   renderAnalysisVehiclesInvestments();
   renderAnalysisCashflow();
+  // r62: secciones nuevas
+  const _ex=$('an-excl');if(_ex)_ex.innerHTML=anExclHTML(getPeriodTxs(true));
+  let pace=null;try{pace=anPace();renderAnPace(pace)}catch(e){console.warn('pace',e)}
+  const changed=anChanged(txs,prevTxs);renderAnChanged(changed);
+  const A=anAvg3();renderAnFixed(anFixedMonthly(),A);
+  renderAnWhere(txs,exp);
+  const big=anBigList(txs);renderAnBig(big,exp);
+  renderAnWords({inc,exp,bal,sav,expChange,prevExp,pace,changed,big});
+  renderAnYear(A);
 }
 
 // ---- Proyección del próximo mes: suma lo que YA sabes que vas a pagar
@@ -10950,119 +11363,58 @@ function renderAnalysis(){
 // realmente libre antes de gastar nada discrecional. Es una proyección,
 // no una promesa — si cambia algo (cancelas una suscripción, te suben el
 // sueldo) el número se recalcula solo la próxima vez que entres aquí.
-function renderAnalysisCashflow(){
-  const el=$('an-cashflow');if(!el)return;
-
-  // Suscripciones activas, a su costo mensual equivalente.
-  const subsMonthly=S.subscriptions.filter(s=>(s.status||'active')==='active')
-    .reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33),0);
-
-  // Deudas que debes (iowe) con mensualidad fija definida y que todavía
-  // no se terminan de pagar.
-  const debtsMonthly=Store.getDebts('iowe')
-    .filter(d=>d.installments&&d.installments.months&&(d.installments.paid||0)<d.installments.months)
-    .reduce((a,d)=>a+M(d.amount/d.installments.months),0);
-
-  // MSI activos — su mensualidad de siempre, mientras les quede saldo.
-  const msiMonthly=S.transactions.filter(t=>t.msi&&msiStatus(t).remainingBalance>0)
-    .reduce((a,t)=>a+M(t.msi.monthly),0);
-
-  const totalComprometido=M(subsMonthly+debtsMonthly+msiMonthly);
-
-  // Ingreso esperado: promedio de tus últimos 3 meses con ingresos
-  // reales — no un número inventado ni un objetivo, tu propio historial.
-  const now=new Date();
-  const last3=[0,1,2].map(i=>{const d=new Date(now.getFullYear(),now.getMonth()-i,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
-  const incByMonth=last3.map(m=>S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
-  const monthsWithData=incByMonth.filter(v=>v>0).length;
-  const ingresoEsperado=monthsWithData?M(incByMonth.reduce((a,v)=>a+v,0)/monthsWithData):0;
-  const libre=M(ingresoEsperado-totalComprometido);
-
-  if(!ingresoEsperado&&!totalComprometido){
-    el.innerHTML=emptyState('📅','Sin datos suficientes','Registra algunos ingresos y compromisos (suscripciones, deudas o MSI) para ver tu proyección del próximo mes.','','');
-    return;
-  }
-  el.innerHTML=`
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:16px">
-      <div><div style="font-size:11px;color:var(--t3)">Ingreso esperado${monthsWithData<3?' (promedio de '+monthsWithData+' mes'+(monthsWithData===1?'':'es')+')':' (promedio 3 meses)'}</div><div style="font-family:'DM Mono',monospace;font-size:22px;color:var(--inc)">${fmt(ingresoEsperado)}</div></div>
-      <div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Te queda libre</div><div style="font-family:'DM Mono',monospace;font-size:22px;color:${libre>=0?'var(--inc)':'var(--exp)'}">${libre>=0?'':'-'}${fmt(Math.abs(libre))}</div></div>
-    </div>
-    <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Ya comprometido: ${fmt(totalComprometido)}</div>
-    <div style="display:flex;flex-direction:column;gap:6px">
-      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);display:inline-flex;align-items:center;gap:7px">${icon('repeat',15)}Suscripciones</span><span style="font-family:'DM Mono',monospace">${fmt(subsMonthly)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);display:inline-flex;align-items:center;gap:7px">${icon('card',15)}Mensualidades de deudas</span><span style="font-family:'DM Mono',monospace">${fmt(debtsMonthly)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--t2);display:inline-flex;align-items:center;gap:7px">${icon('wallet',15)}Mensualidades MSI</span><span style="font-family:'DM Mono',monospace">${fmt(msiMonthly)}</span></div>
-    </div>`;
-}
 
 // ---- Vehículos e Inversiones: costo mensual real de vehículos (sí hay
 // fecha real por registro, se puede graficar en el tiempo) + resumen
 // consolidado de inversiones (el "valor actual" es un número que se
 // actualiza a mano, sin historial — por honestidad no se inventa una
 // gráfica de evolución que la app no puede respaldar con datos reales).
-function renderAnalysisVehiclesInvestments(){
-  const el=$('an-vehicles-investments');if(!el)return;
-  const cards=[];
-
-  // ---- Vehículos: costo mensual (últimos 6 meses), sumando TODOS los
-  // vehículos si tienes más de uno.
-  const vehicles=Store.getVehicles();
-  const allVRecs=vehicles.flatMap(v=>(v.records||[]).map(r=>({...r,vName:v.name})));
-  const months=getLast6Months();
-  const monthLabels=months.map(m=>{const d=dateLocal(m+'-01');return d.toLocaleDateString('es-MX',{month:'short'})});
-  const monthVals=months.map(m=>allVRecs.filter(r=>r.dt&&r.dt.startsWith(m)).reduce((a,r)=>a+M(r.cost||0),0));
-  const lifetimeTotal=allVRecs.reduce((a,r)=>a+M(r.cost||0),0);
-  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">🚗 Vehículos${vehicles.length>1?` (${vehicles.length})`:''}</div>
-    ${vehicles.length?`<div style="margin-bottom:10px"><div style="font-size:11px;color:var(--t3)">Gasto total histórico</div><div style="font-family:'DM Mono',monospace;font-size:20px;color:var(--exp)">${fmt(lifetimeTotal)}</div></div>
-    <div class="cht" style="height:130px"><canvas id="ch-vehicle-cost"></canvas></div>
-    <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('vehicles')">Ver vehículos →</button>`
-    :'<div style="font-size:12px;color:var(--t3);padding:8px 0">Sin vehículos registrados</div>'}
-  </div>`);
-
-  // ---- Inversiones: resumen consolidado — aportado, valor actual y
-  // ganancia/pérdida TOTAL entre todas, más un ranking por rendimiento %.
-  const investments=Store.getInvestments();
-  const invRows=investments.map(v=>{
-    const recs=v.records||[];
-    const aportado=recs.filter(r=>r.type==='aporte').reduce((a,r)=>a+M(r.amount||0),0);
-    const retirado=recs.filter(r=>r.type==='retiro').reduce((a,r)=>a+M(r.amount||0),0);
-    const valorActual=M(v.currentValue||0);
-    const ganancia=valorActual+retirado-aportado;
-    const pct=aportado>0?(ganancia/aportado*100):null;
-    return{name:v.name,icon:(INV_TYPES[v.type]||INV_TYPES.otro).icon,aportado,valorActual,ganancia,pct};
-  });
-  const totalAportado=invRows.reduce((a,r)=>a+r.aportado,0);
-  const totalValorActual=invRows.reduce((a,r)=>a+r.valorActual,0);
-  const totalGanancia=invRows.reduce((a,r)=>a+r.ganancia,0);
-  const totalPct=totalAportado>0?(totalGanancia/totalAportado*100):null;
-  const ranked=invRows.filter(r=>r.pct!==null).sort((a,b)=>b.pct-a.pct).slice(0,4);
-  const invRankRows=ranked.length?ranked.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr)"><div style="font-size:12px;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.icon)} ${esc(r.name)}</div><span style="font-family:'DM Mono',monospace;font-size:12px;color:${r.pct>=0?'var(--inc)':'var(--exp)'};flex-shrink:0;margin-left:8px">${r.pct>=0?'+':''}${r.pct.toFixed(1)}%</span></div>`).join(''):'<div style="font-size:12px;color:var(--t3);padding:8px 0">Sin aportes registrados todavía</div>';
-  cards.push(`<div class="card"><div class="slbl" style="margin-bottom:10px">📈 Inversiones${investments.length>1?` (${investments.length})`:''}</div>
-    ${investments.length?`<div style="display:flex;justify-content:space-between;margin-bottom:12px">
-      <div><div style="font-size:11px;color:var(--t3)">Valor actual total</div><div style="font-family:'DM Mono',monospace;font-size:17px">${fmt(totalValorActual)}</div></div>
-      <div style="text-align:right"><div style="font-size:11px;color:var(--t3)">Ganancia/pérdida</div><div style="font-family:'DM Mono',monospace;font-size:17px;color:${totalGanancia>=0?'var(--inc)':'var(--exp)'}">${totalGanancia>=0?'+':''}${fmt(totalGanancia)}${totalPct!==null?` (${totalPct>=0?'+':''}${totalPct.toFixed(1)}%)`:''}</div></div>
-    </div>
-    <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Ranking por rendimiento</div>
-    ${invRankRows}
-    <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('investments')">Ver inversiones →</button>`
-    :'<div style="font-size:12px;color:var(--t3);padding:8px 0">Sin inversiones registradas</div>'}
-  </div>`);
-
-  el.innerHTML=cards.join('');
-
-  // El canvas de vehículos se crea DESPUÉS de innerHTML, para que ya
-  // exista en el DOM cuando Chart.js lo busca.
-  if(vehicles.length){
-    const dark=uiIsDark();
-    const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
-    if(chVeh)chVeh.destroy();
-    chVeh=new Chart($('ch-vehicle-cost'),{type:'bar',data:{labels:monthLabels,datasets:[{data:monthVals,backgroundColor:'rgba(78,158,255,.45)',borderColor:'#4e9eff',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:gridC},ticks:{callback:v=>fmt(v)}}}}});
+function renderAnalysisCashflow(){
+  const el=$('an-cashflow');if(!el)return;
+  const F=anFixedMonthly();const A=anAvg3();
+  const ingresoEsperado=A?A.inc:0;const libre=M(ingresoEsperado-F.total);
+  if(!ingresoEsperado&&!F.total){
+    el.innerHTML=emptyState('📅','Sin datos suficientes','Registra algunos ingresos y compromisos (suscripciones, deudas, MSI o la mensualidad de un vehículo) para ver tu proyección del próximo mes.','','');
+    return;
   }
+  const row=(ic,l,v)=>v>0?`<span style="--c:var(--t3)">${l}</span><b>${fmt(v)}</b>`:'';
+  el.innerHTML=`<div class="iv-pstats vh-3" style="margin-bottom:14px">
+      <div><span>Ingreso esperado</span><b>${fmt(ingresoEsperado)}</b></div>
+      <div><span>Ya comprometido</span><b>${fmt(F.total)}</b></div>
+      <div><span>Te queda libre</span><b class="${libre<0?'iv-neg':'iv-pos'}">${libre<0?'−':''}${fmt(Math.abs(libre))}</b></div>
+    </div>
+    <div class="bx-leg">${row('car','Mensualidades de vehículos',F.veh)}${row('wallet','Mensualidades MSI',F.msi)}${row('repeat','Suscripciones',F.subs)}${row('card','Mensualidades de deudas',F.debts)}</div>
+    <p class="bx-muted" style="margin:12px 0 0">El ingreso esperado es tu ingreso real promedio de ${A?(A.n===1?'tu último mes completo':'tus últimos '+A.n+' meses completos'):'—'}, sin inversiones ni préstamos.</p>`;
 }
 
-// ---- Tendencias más profundas: evolución de una categoría elegida (6
-// meses) y comparación de gasto entre cuentas (dentro del periodo de
-// arriba, anPeriod) ----
+function renderAnalysisVehiclesInvestments(){
+  const el=$('an-vehicles-investments');if(!el)return;
+  const cards=[];const nowK=td_().slice(0,7);const fromK=invAddMonth(nowK,-5);
+  const vehicles=Store.getVehicles();
+  let vser=null;
+  if(vehicles.length){
+    vser=vSumSeries(vehicles,fromK,nowK);const A=vAvg(vehicles);
+    cards.push(`<div class="card"><div class="bx-card-h"><h3>Vehículos</h3><small>${A?'promedio <b>'+fmt(A.avg)+'</b> al mes':''}</small></div>
+      <div class="cht" style="height:170px"><canvas id="ch-vehicle-cost"></canvas></div>
+      <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('vehicles')">Ver vehículos</button></div>`);
+  } else cards.push(`<div class="card"><div class="bx-card-h"><h3>Vehículos</h3></div><p class="bx-muted" style="margin:0">Sin vehículos registrados.</p></div>`);
+  const invs=Store.getInvestments();let iser=null;
+  if(invs.length){
+    const rows=invs.map(v=>({v,s:invStats(v)})).filter(x=>x.s.n);
+    const res=M(rows.reduce((a,x)=>a+x.s.res,0)),dep=M(rows.reduce((a,x)=>a+x.s.dep,0));
+    iser=invSumSeries(invs,fromK,nowK);
+    cards.push(`<div class="card"><div class="bx-card-h"><h3>Inversiones</h3><small>resultado <b class="iv-${invCls(res)}">${invSigned(res)}</b>${dep>0?' · '+invPct(res/dep*100):''}</small></div>
+      <div class="cht" style="height:170px"><canvas id="ch-inv-an"></canvas></div>
+      <div class="bx-leg" style="margin-top:10px">${rows.sort((a,b)=>b.s.res-a.s.res).map(x=>`<span style="--c:${x.v.color||'var(--t3)'}">${esc(x.v.name)}</span><b class="iv-${invCls(x.s.res)}">${invSigned(x.s.res)}</b>`).join('')}</div>
+      <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('investments')">Ver inversiones</button></div>`);
+  } else cards.push(`<div class="card"><div class="bx-card-h"><h3>Inversiones</h3></div><p class="bx-muted" style="margin:0">Sin inversiones registradas.</p></div>`);
+  el.innerHTML=cards.join('');
+  if(chVeh){try{chVeh.destroy()}catch(e){}chVeh=null}
+  if(vser&&vser.some(x=>x.tot>0))chVeh=vChart('ch-vehicle-cost',vser,null);
+  if(chInvAn){try{chInvAn.destroy()}catch(e){}chInvAn=null}
+  if(iser&&iser.some(x=>x.act))chInvAn=invChart('ch-inv-an',iser,0,null);
+}
+
 function renderAnalysisTrends(){
   const sel=$('an-cat-select');
   if(sel){
@@ -11079,7 +11431,7 @@ function renderCatTrendChart(){
   const catName=sel.value;
   const months=getLast6Months();
   const labels=months.map(m=>{const d=dateLocal(m+'-01');return d.toLocaleDateString('es-MX',{month:'short',year:'2-digit'})});
-  const vals=months.map(m=>S.transactions.filter(t=>t.type==='expense'&&t.category===catName&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
+  const _b=anBase();const vals=months.map(m=>_b.filter(t=>t.type==='expense'&&(t.category===catName||getCatParent(t.category)===catName)&&t.date.startsWith(m)).reduce((a,t)=>a+M(t.amount),0));
   const dark=uiIsDark();
   const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   if(ch8)ch8.destroy();
@@ -12298,48 +12650,231 @@ async function delG(id){const ok=await confirm_('¿Eliminar objetivo?','');if(!o
 
 // EV legacy removed — tracking unificado en Vehículos
 
-// ==================== CATEGORIES ====================
-function openCatM(){$('ct-name').value='';$('ct-icon').value='';$('ct-type').value='expense';oM('mo-cat')}
-function saveCat(){const n=$('ct-name').value.trim();if(!n){toast('Nombre requerido',false);return}Store.addCategory({name:n,icon:$('ct-icon').value||'📌',type:$('ct-type').value});cM('mo-cat');renderCats();populateTxCatFilter();toast('Categoría creada')}
-function openSCatM(cid){$('sc-pid').value=cid;$('sc-name').value='';oM('mo-scat')}
-function saveSCat(){const cid=$('sc-pid').value;const n=$('sc-name').value.trim();if(!n){toast('Nombre requerido',false);return}const c=Store.addSubcategory(cid,n);if(c){cM('mo-scat');renderCats();toast('Subcategoría agregada')}}
+// ==================== CATEGORIES (r63: revisión y rediseño) ====================
+// Modelo: categoría {id,name,icon,type,subs:[nombres]}. Las transacciones
+// guardan t.category (nombre de la categoría) y t.subcategory (nombre de la
+// subcategoría). En la nube se ligan por id, así que renombrar aquí solo
+// actualiza el nombre en la nube y las referencias locales por nombre.
+const CAT_SYS=['Préstamos','Transferencia','Inversiones','Hijos'];
+let _catType='expense',_catOpen=null;
+function catIsSys(c){return CAT_SYS.includes(c.name)}
+function catTwin(c){return S.categories.some(x=>x!==c&&x.name===c.name)}
+function catTxs(c,sub){const tw=catTwin(c);return S.transactions.filter(t=>t.category===c.name&&(!tw||t.type===c.type)&&(sub===undefined||(sub===null?!t.subcategory:t.subcategory===sub)))}
+function catMoneyTxs(c,sub){return catTxs(c,sub).filter(t=>t.type==='income'||t.type==='expense')}
+function catStats(c,sub){
+  const tx=catMoneyTxs(c,sub);const all=catTxs(c,sub);const nowK=td_().slice(0,7);
+  const mon=M(tx.filter(t=>t.date.startsWith(nowK)).reduce((a,t)=>a+M(t.amount),0));
+  const ks=[1,2,3].map(i=>invAddMonth(nowK,-i));
+  const avg=M(ks.reduce((a,k)=>a+tx.filter(t=>t.date.startsWith(k)).reduce((s,t)=>s+M(t.amount),0),0)/3);
+  return{n:all.length,nMoney:tx.length,total:M(tx.reduce((a,t)=>a+M(t.amount),0)),mon,avg,last:all.reduce((a,t)=>t.date>a?t.date:a,'')};
+}
+function catOptions(type,sel){
+  return S.categories.filter(c=>c.type===type&&c.name!=='Transferencia').sort((a,b)=>alfaES(a.name,b.name)).map(c=>`<optgroup label="${esc(c.icon)} ${esc(c.name)}"><option value="${esc(c.name)}||"${sel===c.name+'||'?' selected':''}>${esc(c.name)}</option>${[...new Set(c.subs||[])].map(s=>`<option value="${esc(c.name)}||${esc(s)}"${sel===c.name+'||'+s?' selected':''}>${esc(c.name)} › ${esc(s)}</option>`).join('')}</optgroup>`).join('');
+}
+function catIconBad(c){return !c.icon||c.icon==='📌'||/�/.test(c.icon)}
+function catReview(){
+  const R=[];
+  const unc=S.transactions.filter(t=>(t.type==='income'||t.type==='expense')&&!t.category);
+  if(unc.length)R.push({k:'unc',title:unc.length===1?'Un movimiento sin categoría':unc.length+' movimientos sin categoría',why:'No aparecen en ninguna categoría de Análisis ni de Presupuesto.',tx:unc});
+  const tr=S.transactions.filter(t=>(t.type==='income'||t.type==='expense')&&t.category==='Transferencia');
+  if(tr.length)R.push({k:'tr',title:(tr.length===1?'Un gasto':tr.length+' gastos')+' con la categoría «Transferencia»',why:'«Transferencia» es para mover dinero entre tus cuentas. Si fue un pago a alguien o una compra, ponle su categoría real; si fue un préstamo, regístralo en Préstamos.',tx:tr});
+  const dup=S.categories.filter(c=>(c.subs||[]).length!==new Set(c.subs||[]).size);
+  if(dup.length)R.push({k:'dup',title:'Subcategorías repetidas',why:dup.map(c=>esc(c.name)).join(', ')+' tiene'+(dup.length>1?'n':'')+' subcategorías con el mismo nombre dos veces.',cats:dup});
+  const ico=S.categories.filter(catIconBad);
+  if(ico.length)R.push({k:'ico',title:ico.length===1?'Una categoría sin ícono propio':ico.length+' categorías sin ícono propio',why:'Tienen el ícono genérico 📌 o un ícono que no se ve bien.',cats:ico});
+  const usedSub=new Set(S.subscriptions.map(s=>s.category));const usedB=new Set((S.budgets||[]).map(b=>b.category));
+  const unused=S.categories.filter(c=>!catIsSys(c)&&!catTxs(c).length&&!usedSub.has(c.name)&&!usedB.has(c.name));
+  if(unused.length)R.push({k:'unused',title:unused.length===1?'Una categoría sin usar':unused.length+' categorías sin usar',why:'No tienen movimientos, suscripciones ni presupuesto. Puedes borrarlas para que tus listas sean más cortas.',cats:unused});
+  return R;
+}
+function renderCatReview(){
+  const el=$('cat-review');if(!el)return;
+  const R=catReview();
+  if(!R.length){el.innerHTML=`<div class="card cat-ok">Tus categorías están en orden.</div>`;return}
+  el.innerHTML=`<div class="card cat-rev"><div class="bx-card-h"><h3>Revisión</h3><small>${R.length===1?'1 cosa por revisar':R.length+' cosas por revisar'}</small></div>${R.map(r=>{
+    let body='';
+    if(r.tx)body=`<div class="cat-rtx">${r.tx.slice(0,12).map(t=>`<div><span><b>${esc(t.description||'Sin descripción')}</b><small>${fmtDate(t.date)} · ${t.type==='income'?'ingreso':'gasto'} · ${fmt(t.amount)}</small></span><select class="fc" aria-label="Categoría para ${esc(t.description||'el movimiento')}" onchange="catAssign('${t.id}',this.value)"><option value="">Elegir categoría…</option>${catOptions(t.type,'')}</select></div>`).join('')}${r.tx.length>12?`<small class="bx-muted">Y ${r.tx.length-12} más.</small>`:''}</div>`;
+    else if(r.k==='dup')body=`<button class="btn bg_ sm" onclick="catDedupeAll()">Quitar repetidas</button>`;
+    else if(r.k==='ico')body=`<div class="cat-chips">${r.cats.map(c=>`<button class="btn bg_ sm" onclick="openCatM('${c.id}')">${esc(c.icon||'')} ${esc(c.name)} · cambiar</button>`).join('')}</div>`;
+    else if(r.k==='unused')body=`<div class="cat-chips">${r.cats.map(c=>`<button class="btn bg_ sm" onclick="delCat('${c.id}')">${esc(c.icon||'')} ${esc(c.name)} (${c.type==='income'?'ingreso':'gasto'}) · borrar</button>`).join('')}</div>`;
+    return`<div class="cat-ri"><div class="cat-ri-t">${r.title}</div><p class="bx-muted">${r.why}</p>${body}</div>`;
+  }).join('')}</div>`;
+}
+function catAssign(txId,val){
+  if(!val)return;const[cat,sub]=val.split('||');
+  Store.updateTransaction(txId,{category:cat,subcategory:sub||undefined});
+  toast('Movido a '+cat+(sub?' › '+sub:''));renderCats();try{populateTxCatFilter()}catch(e){}
+}
+function catSetType(t){_catType=t;renderCats()}
+function renderCats(){
+  renderCatReview();
+  const seg=$('cat-seg');
+  if(seg)seg.innerHTML=[['expense','Gastos'],['income','Ingresos']].map(([k,l])=>`<button class="p2b ${_catType===k?'on':''}" onclick="catSetType('${k}')">${l} <small>${S.categories.filter(c=>c.type===k).length}</small></button>`).join('');
+  const el=$('cat-list');if(!el)return;
+  const all=S.categories.filter(c=>c.type===_catType).map(c=>({c,s:catStats(c)})).sort((a,b)=>(b.s.avg-a.s.avg)||(b.s.n-a.s.n)||alfaES(a.c.name,b.c.name));
+  const rows=all.filter(r=>!catIsSys(r.c)),sys=all.filter(r=>catIsSys(r.c));
+  const mx=Math.max(1,...rows.map(r=>r.s.avg));
+  const rowHTML=({c,s})=>{const subs=new Set(c.subs||[]).size;
+    return`<button class="cat-row" onclick="openCatD('${c.id}')"><span class="cat-ic">${esc(c.icon||'•')}</span>
+      <span class="cat-main"><b>${esc(c.name)}</b><small>${s.n?s.n+(s.n===1?' movimiento':' movimientos'):'Sin movimientos'}${subs?' · '+subs+(subs===1?' subcategoría':' subcategorías'):''}</small>
+        ${s.avg>0?`<span class="cat-ub"><i style="width:${Math.min(100,Math.max(2,s.avg/mx*100)).toFixed(1)}%;background:${_catType==='income'?'var(--inc)':'var(--exp)'}"></i></span>`:''}</span>
+      <span class="cat-num">${s.avg>0?`<b>${fmt(s.avg)}</b><small>al mes</small>`:s.mon>0?`<b>${fmt(s.mon)}</b><small>este mes</small>`:''}</span><span class="cat-chev" aria-hidden="true">›</span></button>`};
+  el.innerHTML=all.length?`${rows.length?`<div class="card cat-list">${rows.map(rowHTML).join('')}</div>`:''}
+    ${sys.length?`<div class="bx-sec" style="margin:18px 0 8px"><h3>Categorías que usa la app</h3></div><p class="bx-muted" style="margin:0 2px 8px">Préstamos, inversiones, transferencias e hijos. No cuentan como gasto real en Análisis (salvo Hijos) y no se pueden renombrar.</p><div class="card cat-list">${sys.map(r=>rowHTML({c:r.c,s:r.s,sys:true})).join('')}</div>`:''}
+    <p class="bx-muted" style="margin:8px 2px 0">«Al mes» es el promedio de los últimos 3 meses completos. Toca una categoría para ver sus subcategorías, renombrarla, mover sus movimientos o borrarla.</p>`
+    :`<div class="card"><p class="bx-muted" style="margin:0">Sin categorías de ${_catType==='income'?'ingreso':'gasto'}.</p></div>`;
+}
+function openCatD(id){
+  const c=S.categories.find(x=>x.id===id);if(!c)return;_catOpen=id;
+  $('catd-ttl').textContent=(c.icon||'')+' '+c.name;
+  const s=catStats(c);const subs=[...new Set(c.subs||[])];
+  const subRows=subs.map(sb=>({sb,s:catStats(c,sb)})).sort((a,b)=>b.s.total-a.s.total);
+  const none=catStats(c,null);
+  $('catd-body').innerHTML=`
+    <div class="iv-pstats" style="margin-bottom:16px"><div><span>Este mes</span><b>${fmt(s.mon)}</b></div><div><span>Promedio al mes</span><b>${fmt(s.avg)}</b></div><div><span>Total</span><b>${fmt(s.total)}</b></div><div><span>Movimientos</span><b>${s.n}</b></div></div>
+    ${catIsSys(c)?`<div class="iv-warn" style="margin:0 0 14px">La app usa esta categoría por su nombre (${c.name==='Hijos'?'en Hijos':c.name==='Transferencia'?'para transferencias entre cuentas':'para separarla de tu gasto real'}), así que solo se le puede cambiar el ícono.</div>`:''}
+    <div class="bx-card-h"><h3>Subcategorías</h3><button class="btn bg_ sm" onclick="openSCatM('${c.id}')">+ Subcategoría</button></div>
+    ${subRows.length||none.n?`<div class="cat-subs">${subRows.map(({sb,s:ss})=>`<div><span><b>${esc(sb)}</b><small>${ss.n?ss.n+(ss.n===1?' movimiento':' movimientos')+' · '+fmt(ss.total):'Sin usar'}</small></span><button class="btn bg_ ico sm" aria-label="Opciones de ${esc(sb)}" data-sub="${esc(sb)}" onclick="catSubMenu(this)">⋮</button></div>`).join('')}
+      ${none.n&&subs.length?`<div class="cat-nosub"><span><b>Sin subcategoría</b><small>${none.n} ${none.n===1?'movimiento':'movimientos'} · ${fmt(none.total)}</small></span></div>`:''}</div>`
+      :'<p class="bx-muted">Sin subcategorías.</p>'}
+    <div class="cat-acts">
+      <button class="btn bg_ sm" onclick="openCatM('${c.id}')">${catIsSys(c)?'Cambiar ícono':'Editar nombre e ícono'}</button>
+      ${catMoneyTxs(c).length?`<button class="btn bg_ sm" onclick="openCatMv('${c.id}')">Mover sus movimientos a…</button>`:''}
+      ${catIsSys(c)?'':`<button class="btn bg_ sm cat-del" onclick="delCat('${c.id}')">Eliminar categoría</button>`}
+    </div>`;
+  oM('mo-catd');
+}
+function catSubMenu(btn){
+  const c=S.categories.find(x=>x.id===_catOpen);if(!c)return;const sb=btn.dataset.sub;
+  const n=catMoneyTxs(c,sb).length;
+  showRowMenu(btn,[{label:'Renombrar',icon:'✎',onClick:()=>openSCatM(c.id,sb)},...(n?[{label:'Mover sus movimientos…',icon:'→',onClick:()=>openCatMv(c.id,sb)}]:[]),{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delSCat(c.id,sb)}]);
+}
+function catRefresh(){renderCats();try{populateTxCatFilter()}catch(e){}if(_catOpen&&$('mo-catd').classList.contains('op'))openCatD(_catOpen)}
+
+// ---- crear / editar categoría
+function openCatM(id){
+  const c=id?S.categories.find(x=>x.id===id):null;
+  $('ct-eid').value=c?c.id:'';$('ct-ttl').textContent=c?'Editar categoría':'Nueva categoría';
+  $('ct-name').value=c?c.name:'';$('ct-icon').value=c&&!/�/.test(c.icon||'')?(c.icon||''):'';$('ct-type').value=c?c.type:_catType;
+  $('ct-name').disabled=!!(c&&catIsSys(c));$('ct-type-g').style.display=c?'none':'';
+  $('ct-help').textContent=c?(catIsSys(c)?'La app usa esta categoría por su nombre; solo puedes cambiar el ícono.':'Al renombrarla se actualizan tus movimientos, suscripciones y presupuestos.'):'';
+  oM('mo-cat');
+}
+function saveCat(){
+  const eid=$('ct-eid').value;const n=$('ct-name').value.trim();const icon=$('ct-icon').value.trim()||'📌';
+  if(!n){toast('Nombre requerido',false);return}
+  if(!eid){
+    if(S.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast('Ya existe una categoría con ese nombre',false);return}
+    Store.addCategory({name:n,icon,type:$('ct-type').value});cM('mo-cat');_catType=$('ct-type').value;catRefresh();toast('Categoría creada');return;
+  }
+  const c=S.categories.find(x=>x.id===eid);if(!c)return;
+  if(n!==c.name){
+    if(catIsSys(c)){toast('Esta categoría no se puede renombrar',false);return}
+    if(catTwin(c)){toast('Hay otra categoría con el mismo nombre; no se puede renombrar',false);return}
+    if(S.categories.some(x=>x!==c&&x.name.toLowerCase()===n.toLowerCase())){toast('Ya existe una categoría con ese nombre',false);return}
+    catRename(c,n);
+  }
+  if(icon!==c.icon)Store.updateCategory(c.id,{icon});
+  cM('mo-cat');catRefresh();toast('Categoría actualizada');
+}
+function catRenameKey(obj,old,nw){if(obj&&Object.prototype.hasOwnProperty.call(obj,old)){obj[nw]=obj[old];delete obj[old];return true}return false}
+function catRename(c,nw){
+  const old=c.name;
+  S.transactions.forEach(t=>{if(t.category===old)t.category=nw});
+  (S.subscriptions||[]).forEach(s=>{if(s.category===old)s.category=nw});
+  (S.budgets||[]).forEach(b=>{if(b.category===old)b.category=nw});
+  let alts=false;Object.values(S.budgetAlts||{}).forEach(a=>{if(a&&a.limits&&catRenameKey(a.limits,old,nw))alts=true});
+  let ch=false;(S.childBudgets||[]).forEach(r=>{if(r.category===old){r.category=nw;ch=true}});
+  (S.customSections||[]).forEach(sec=>(sec.records||[]).forEach(r=>{if(r.cat===old)r.cat=nw}));
+  Store.updateCategory(c.id,{name:nw});
+  if(alts)pushSettings();
+  if(ch&&sb&&currentUserId)cloudWrite(sb.from('child_budgets').update({category:nw}).eq('user_id',currentUserId).eq('category',old),'renombrar categoría en presupuestos de hijos');
+}
+// ---- subcategorías
+function openSCatM(cid,old){
+  $('sc-pid').value=cid;$('sc-old').value=old||'';$('sc-name').value=old||'';
+  $('sc-ttl').textContent=old?'Renombrar subcategoría':'Nueva subcategoría';
+  oM('mo-scat');
+}
+function saveSCat(){
+  const cid=$('sc-pid').value;const old=$('sc-old').value;const n=$('sc-name').value.trim();
+  if(!n){toast('Nombre requerido',false);return}
+  const c=S.categories.find(x=>x.id===cid);if(!c)return;
+  if((c.subs||[]).some(s=>s.toLowerCase()===n.toLowerCase()&&s!==old)){toast('Ya existe esa subcategoría',false);return}
+  if(!old){Store.addSubcategory(cid,n);cM('mo-scat');catRefresh();toast('Subcategoría agregada');return}
+  if(n===old){cM('mo-scat');return}
+  c.subs=[...new Set((c.subs||[]).map(s=>s===old?n:s))].sort(alfaES);
+  const tw=catTwin(c);
+  S.transactions.forEach(t=>{if(t.category===c.name&&(!tw||t.type===c.type)&&t.subcategory===old)t.subcategory=n});
+  const shared=S.categories.some(x=>x!==c&&(x.subs||[]).includes(old));
+  if(!shared){(S.budgets||[]).forEach(b=>{if(b.category===old)b.category=n});let alts=false;Object.values(S.budgetAlts||{}).forEach(a=>{if(a&&a.limits&&catRenameKey(a.limits,old,n))alts=true});if(alts)pushSettings()}
+  save();
+  if(sb&&currentUserId&&isUUID(cid))cloudWrite(sb.from('subcategories').update({name:n}).eq('category_id',cid).eq('name',old),'renombrar subcategoría');
+  cM('mo-scat');catRefresh();toast('Subcategoría renombrada');
+}
+async function delSCat(cid,s){
+  const c=S.categories.find(x=>x.id===cid);if(!c)return;
+  const tx=catMoneyTxs(c,s);
+  const ok=await confirm_('¿Eliminar subcategoría?',tx.length?`Sus ${tx.length} movimiento${tx.length===1?'':'s'} se quedan en «${c.name}», sin subcategoría.`:`No hay movimientos en «${s}».`);if(!ok)return;
+  tx.forEach(t=>Store.updateTransaction(t.id,{subcategory:undefined}));
+  Store.deleteSubcategory(cid,s);catRefresh();toast('Subcategoría eliminada');
+}
+// Quita subcategorías repetidas: borra todas las copias en la nube y deja una.
+async function catDedupeAll(){
+  const cats=S.categories.filter(c=>(c.subs||[]).length!==new Set(c.subs||[]).size);
+  for(const c of cats){
+    const dups=[...new Set(c.subs.filter((s,i)=>c.subs.indexOf(s)!==i))];
+    c.subs=[...new Set(c.subs)];save();
+    if(sb&&currentUserId&&isUUID(c.id)){
+      for(const name of dups){
+        try{
+          const {data}=await sb.from('subcategories').select('id').eq('category_id',c.id).eq('name',name).is('deleted_at',null);
+          const ids=(data||[]).map(r=>r.id).slice(1);
+          if(ids.length)await sb.from('subcategories').update({deleted_at:new Date().toISOString()}).in('id',ids);
+        }catch(e){console.warn('dedupe',e)}
+      }
+    }
+  }
+  catRefresh();toast('Subcategorías repetidas eliminadas');
+}
+// ---- mover movimientos y borrar
+function openCatMv(cid,sub){
+  const c=S.categories.find(x=>x.id===cid);if(!c)return;
+  const tx=catMoneyTxs(c,sub===undefined?undefined:sub);
+  $('mv-cid').value=cid;$('mv-sub').value=sub===undefined?'\u0000':sub;
+  $('mv-info').innerHTML=`Se moverán <b>${tx.length}</b> movimiento${tx.length===1?'':'s'} de <b>${esc(c.name)}${sub!==undefined?' › '+esc(sub):''}</b> a:`;
+  const own=sub!==undefined?`${c.name}||${sub}`:null;
+  $('mv-to').innerHTML='<option value="">Elegir…</option>'+catOptions(c.type,'').replace(own?`<option value="${esc(own)}">`:'\u0001','<option value="'+esc(own||'')+'" disabled>');
+  $('mv-del-lbl').textContent=sub!==undefined?'Eliminar «'+sub+'» después':'Eliminar «'+c.name+'» después';
+  $('mv-del-s').textContent=sub!==undefined?'Sus movimientos ya estarán en la nueva categoría':'Sus suscripciones también se mueven';
+  $('mv-del').checked=false;$('mv-del-g').style.display=catIsSys(c)&&sub===undefined?'none':'';
+  oM('mo-catmv');
+}
+async function saveCatMv(){
+  const cid=$('mv-cid').value;const raw=$('mv-sub').value;const sub=raw==='\u0000'?undefined:raw;
+  const c=S.categories.find(x=>x.id===cid);if(!c)return;
+  const val=$('mv-to').value;if(!val){toast('Elige a dónde moverlos',false);return}
+  const[cat,toSub]=val.split('||');
+  if(cat===c.name&&(toSub||undefined)===sub){toast('Elige otra categoría',false);return}
+  const tx=catMoneyTxs(c,sub);
+  tx.forEach(t=>Store.updateTransaction(t.id,{category:cat,subcategory:toSub||undefined}));
+  if(sub===undefined)(S.subscriptions||[]).filter(s=>s.category===c.name).forEach(s=>Store.updateSubscription(s.id,{category:cat}));
+  const del=$('mv-del').checked;
+  cM('mo-catmv');
+  if(del){
+    if(sub!==undefined)Store.deleteSubcategory(cid,sub);
+    else{Store.deleteCategory(cid);cM('mo-catd');_catOpen=null}
+  }
+  catRefresh();toast(tx.length+(tx.length===1?' movimiento movido':' movimientos movidos')+(del?' y '+(sub!==undefined?'subcategoría':'categoría')+' eliminada':''));
+}
 async function delCat(id){
   const c=S.categories.find(x=>x.id===id);if(!c)return;
-  const n=S.transactions.filter(t=>t.category===c.name).length;
-  const msg=n?`${n} transacción${n!==1?'es':''} con esta categoría perderán su clasificación.`:'No hay transacciones usando esta categoría.';
-  const ok=await confirm_('¿Eliminar categoría?',msg);if(!ok)return;
-  Store.deleteCategory(id);renderCats();populateTxCatFilter();toast('Eliminada');
-}
-async function delSCat(cid,s){const ok=await confirm_('¿Eliminar subcategoría?',`Se quitará "${s}" — las transacciones que la usan perderán esa clasificación.`);if(!ok)return;Store.deleteSubcategory(cid,s);renderCats()}
-function togCB(id){$('cb-'+id)?.classList.toggle('op')}
-function renderCats(){
-  const rSec=(type,eid)=>{
-    const el=$(eid);if(!el)return;
-    const cats=S.categories.filter(c=>c.type===type);
-    el.innerHTML=cats.map(c=>{
-      // Estadística de uso — cuántas transacciones y cuánto dinero hay
-      // registrado bajo esta categoría, para que no sea solo una lista de
-      // nombres sino que ayude a entender cómo se usa de verdad.
-      const catTxs=S.transactions.filter(t=>t.category===c.name);
-      const total=catTxs.reduce((a,t)=>a+M(t.amount),0);
-      const usageLabel=catTxs.length?`${catTxs.length} movimiento${catTxs.length!==1?'s':''} · ${fmt(total)}`:'Sin movimientos todavía';
-      // Vínculo Sección→Categoría: por ahora el único caso donde se puede
-      // afirmar con certeza que una categoría pertenece a una sección fija
-      // es "Préstamos" (las demás secciones dejan elegir cualquier
-      // categoría libremente, así que no hay un vínculo fijo que mostrar).
-      const sectionBadge=c.name==='Préstamos'?'<span class="bdg bdg-b" style="margin-left:6px">🔗 Sección Préstamos</span>':'';
-      return`<div class="cs"><div class="ch" onclick="togCB('${c.id}')"><div style="display:flex;align-items:center;gap:10px"><div class="ic-badge ic-badge-n" style="width:30px;height:30px;font-size:14px">${esc(c.icon)}</div><div><div style="font-size:13px;font-weight:500">${esc(c.name)}<span style="font-size:11px;color:var(--t3);font-weight:400"> · ${c.subs?.length||0} subcategoría${c.subs?.length!==1?'s':''}</span>${sectionBadge}</div><div style="font-size:11px;color:var(--t3)">${usageLabel}</div></div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Agregar subcategoría',icon:'+',onClick:()=>openSCatM('${c.id}')},{label:'Eliminar categoría',icon:'✕',danger:true,onClick:()=>delCat('${c.id}')}])">⋮</button></div></div><div class="cb" id="cb-${c.id}"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px">${(c.subs||[]).map(s=>`<span class="cpill">${esc(s)}<span class="dx" data-cid="${c.id}" data-sub="${esc(s)}">×</span></span>`).join('')||'<span style="color:var(--t3);font-size:12px">Sin subcategorías</span>'}</div></div></div>`;
-    }).join('')||`<div style="color:var(--t3);font-size:13px;padding:8px">Sin categorías</div>`;
-    // Auditoría #2: antes se pasaba el nombre de la subcategoría directo
-    // dentro de un onclick="delSCat('id','${s}')" — si el nombre traía una
-    // comilla simple, rompía el atributo (inyección). Ahora se lee de
-    // dataset, que preserva el string tal cual sin poder escapar del
-    // atributo.
-    el.querySelectorAll('.dx[data-sub]').forEach(x=>{
-      x.addEventListener('click',()=>delSCat(x.dataset.cid,x.dataset.sub));
-    });
-  };
-  rSec('income','cats-income');rSec('expense','cats-expense');
+  if(catIsSys(c)){toast('La app usa esta categoría; no se puede borrar',false);return}
+  const tx=catMoneyTxs(c);
+  if(tx.length){openCatMv(id);$('mv-del').checked=true;toast('Primero elige a dónde mover sus movimientos');return}
+  const subs=(S.subscriptions||[]).filter(s=>s.category===c.name).length;
+  const ok=await confirm_('¿Eliminar categoría?',subs?`${subs} suscripción${subs===1?'':'es'} usa${subs===1?'':'n'} esta categoría y se quedará${subs===1?'':'n'} sin ella.`:'No tiene movimientos.');if(!ok)return;
+  Store.deleteCategory(id);if(_catOpen===id){cM('mo-catd');_catOpen=null}catRefresh();toast('Categoría eliminada');
 }
 
 // ==================== SETTINGS ====================
@@ -12415,7 +12950,7 @@ function renderSettings(){
   $('cfg-datefmt').value=S.settings.dateFormat||'dmy';$('cfg-timefmt').value=S.settings.timeFormat||'24h';
   if($('cfg-daily-balance'))$('cfg-daily-balance').checked=!!S.settings.showDailyBalance;
   const dw=S.dw;['txs','cats','accs','goals','budget','upcoming','subs','debts'].forEach(k=>{const el=$('w-'+k);if(el)el.checked=!!dw[k]});
-  const nt=S.notif||{};['bgt','dbt','sub','gol','tdc','inv'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
+  const nt=S.notif||{};['bgt','dbt','sub','gol','tdc','inv','veh'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
   document.querySelectorAll('.swatch[data-a]').forEach(s=>{s.classList.toggle('sel',s.dataset.a===(S.settings.accent||'green'))});
 }
 function renderProfStats(){
@@ -12572,7 +13107,7 @@ function moveDashWidget(key,dir){
   renderDashOrderList();renderDash();
 }
 function saveDW(){['txs','cats','accs','tdc','goals','budget','upcoming','subs','debts','health'].forEach(k=>{const el=$('w-'+k);if(el)S.dw[k]=el.checked});save();pushSettings();renderDash();toast('Dashboard actualizado')}
-function saveNotif(){S.notif=normNotif(S.notif);['bgt','dbt','sub','gol','tdc','inv'].forEach(k=>{const el=$('n-'+k);if(el)S.notif[k]=el.checked});save();pushSettings();toast('Preferencias guardadas')}
+function saveNotif(){S.notif=normNotif(S.notif);['bgt','dbt','sub','gol','tdc','inv','veh'].forEach(k=>{const el=$('n-'+k);if(el)S.notif[k]=el.checked});save();pushSettings();toast('Preferencias guardadas')}
 function downloadJSON(obj,filename){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(obj,null,2));a.download=filename;a.click()}
 function exportData(){downloadJSON(S,'finance-backup.json');toast('Datos exportados')}
 // Importar respaldo: antes se reemplazaba todo con CUALQUIER JSON (por ejemplo
@@ -12942,6 +13477,122 @@ const V_COLORS=['#30d693','#4e9eff','#a855f7','#ffb340','#ff5f6d','#fb923c','#f4
 
 let currentVehicleId=null;
 let evCurVTab='all';
+// ==================== VEHÍCULOS (r61: rediseño) ====================
+// Costo = todo lo que registras en el vehículo (mensualidad, carga, etc.).
+// Datos del vehículo que no son movimientos (recordatorios, odómetro,
+// saldo del crédito, monedero) viajan en el campo "extra" de la nube.
+let _vPer='month',_vOff=0,_chVL=null,_chVD=null;
+const V_TYPE_SHORT={charge:'Carga',maintenance:'Mantenimiento',parking:'Estacionamiento',wash:'Lavado',insurance:'Seguro',installment:'Mensualidad',other:'Otros'};
+const V_TYPE_ORDER=['installment','charge','maintenance','insurance','parking','wash','other'];
+function vCol(t){return({installment:anC('nw'),charge:'#f0a020',maintenance:'#a855f7',insurance:'#14b8a6',parking:'#e8618c',wash:'#38bdf8',other:'#94a3b8'})[t]||'#94a3b8'}
+function vFt(v){return V_FUEL_TYPES[v&&v.fuelType]||V_FUEL_TYPES.gasoline}
+function vRecs(v){return (v.records||[]).filter(r=>r.dt)}
+function vFirstKey(v){const r=vRecs(v);return r.length?r.reduce((a,x)=>x.dt<a?x.dt:a,r[0].dt).slice(0,7):td_().slice(0,7)}
+function vStation(r){return (r.notes||'').trim()}
+function vSeries(v,fromK,toK){
+  const by={};vRecs(v).forEach(r=>{const k=r.dt.slice(0,7);if(k<fromK||k>toK)return;const o=by[k]||(by[k]={by:{},tot:0,qty:0,n:0});o.by[r.type]=M((o.by[r.type]||0)+M(r.cost||0));o.tot=M(o.tot+M(r.cost||0));if(r.type==='charge'){o.qty+=M(r.qty||0);o.n++}});
+  const out=[];for(let k=fromK,g=0;k<=toK&&g<600;k=invAddMonth(k,1),g++){const o=by[k]||{by:{},tot:0,qty:0,n:0};out.push({k,...o})}
+  return out;
+}
+// Promedio mensual de los últimos 6 meses completos (sin el mes actual).
+function vAvg(list){
+  const nowK=td_().slice(0,7);
+  const first=list.reduce((a,v)=>{const f=vFirstKey(v);return f<a?f:a},nowK);
+  let from=invAddMonth(nowK,-6);if(first>from)from=first;
+  const to=invAddMonth(nowK,-1);if(from>to)return null;
+  let tot=0,n=0;for(let k=from;k<=to;k=invAddMonth(k,1)){n++;list.forEach(v=>vSeries(v,k,k).forEach(x=>tot+=x.tot))}
+  return n?{avg:M(tot/n),n}:null;
+}
+function vFin(v){
+  if(!v.financed)return null;
+  const ins=vRecs(v).filter(r=>r.type==='installment').sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')));
+  const total=parseInt(v.totalMonths)||0;const paid=ins.length;const paidAmt=M(ins.reduce((a,r)=>a+M(r.cost||0),0));
+  const last=ins.length?M(ins[ins.length-1].cost||0):M(v.monthlyPayment||0);const first=ins.length?M(ins[0].cost||0):last;
+  const left=Math.max(0,total-paid);const est=M(left*last);
+  const startK=ins.length?ins[0].dt.slice(0,7):null;const endK=startK&&total?invAddMonth(startK,total-1):null;
+  const bal=(v.loanBal||[]).slice().sort((a,b)=>a.dt.localeCompare(b.dt)).pop()||null;
+  return{total,paid,paidAmt,last,first,left,est,endK,bal,pct:total?Math.min(100,paid/total*100):0};
+}
+function vOdo(v){
+  const pts=[...(v.odo||[]).map(o=>({dt:o.dt,km:M(o.km)})),...vRecs(v).filter(r=>M(r.km)>0).map(r=>({dt:r.dt,km:M(r.km)}))].filter(p=>p.km>0).sort((a,b)=>a.dt.localeCompare(b.dt)||a.km-b.km);
+  if(!pts.length)return{pts,cur:null};
+  const cur=pts[pts.length-1];const res={pts,cur};
+  const f=pts[0];const days=Math.round((dateLocal(cur.dt)-dateLocal(f.dt))/864e5);const km=M(cur.km-f.km);
+  if(pts.length>=2&&days>=7&&km>0){
+    const inSpan=vRecs(v).filter(r=>r.dt>f.dt&&r.dt<=cur.dt);
+    const qty=inSpan.filter(r=>r.type==='charge').reduce((a,r)=>a+M(r.qty||0),0);
+    const eCost=inSpan.filter(r=>r.type==='charge').reduce((a,r)=>a+M(r.cost||0),0);
+    const tCost=inSpan.reduce((a,r)=>a+M(r.cost||0),0);
+    Object.assign(res,{km,days,perMonth:Math.round(km/days*30.4),kmPerUnit:qty>0?km/qty:null,ePerKm:eCost/km,tPerKm:tCost/km,since:f.dt});
+  }
+  return res;
+}
+// ---- Monedero (saldo prepagado de una app de carga)
+function vWalletOn(v){return !!(v.wallet&&v.wallet.station)}
+function vIsWalletCharge(v,r){return vWalletOn(v)&&r.type==='charge'&&vStation(r).toLowerCase()===v.wallet.station.trim().toLowerCase()}
+function vWallet(v){
+  if(!vWalletOn(v))return null;const w=v.wallet;const since=w.since||'0000';
+  const tops=(w.topups||[]).map(id=>Store.getTransactionById(id)).filter(t=>t&&((t.date+'T'+(t.time||'00:00:00'))>=since));
+  const charges=vRecs(v).filter(r=>vIsWalletCharge(v,r)&&((r.dt+'T'+(r.tm||'00:00:00'))>=since));
+  const inTot=M(tops.reduce((a,t)=>a+M(t.amount),0)),outTot=M(charges.reduce((a,r)=>a+M(r.cost||0),0));
+  const bal=M(M(w.start||0)+inTot-outTot);
+  const recent=vRecs(v).filter(r=>vIsWalletCharge(v,r)).slice(-10);const avgCharge=recent.length?recent.reduce((a,r)=>a+M(r.cost||0),0)/recent.length:0;
+  return{bal,inTot,outTot,tops,charges,avgCharge,left:avgCharge>0?Math.floor(Math.max(0,bal)/avgCharge):null};
+}
+function vLinkedTxIds(){const s=new Set();(S.vehicles||[]).forEach(v=>{(v.records||[]).forEach(r=>{if(r.txId)s.add(r.txId)});((v.wallet&&v.wallet.topups)||[]).forEach(id=>s.add(id))});(S.investments||[]).forEach(v=>(v.records||[]).forEach(r=>{if(r.txId)s.add(r.txId)}));return s}
+// Movimientos de tus cuentas que podrían ser recargas del monedero.
+function vWalletCandidates(v){
+  if(!vWalletOn(v))return[];const w=v.wallet;const since=(w.since||'0000').slice(0,10);
+  const used=vLinkedTxIds();const ign=new Set(w.ignored||[]);const st=w.station.toLowerCase();
+  const tops=(w.topups||[]).map(id=>Store.getTransactionById(id)).filter(Boolean);
+  const cats=new Set(tops.map(t=>t.category));if(!cats.size)cats.add('Transporte');
+  // tope de monto: evita proponer mensualidades u otros pagos grandes
+  const cap=Math.max(3000,...tops.map(t=>M(t.amount)*3));
+  const notes=new Set(vRecs(v).map(r=>(r.notes||'').trim().toLowerCase()).filter(Boolean));
+  return S.transactions.filter(t=>{const d=(t.description||'').trim();const dl=d.toLowerCase();
+    if(t.type!=='expense'||t.date<since||used.has(t.id)||ign.has(t.id)||d.includes('— '+v.name)||notes.has(dl))return false;
+    if(/recarga/i.test(d)||dl.includes(st))return true;
+    return cats.has(t.category)&&M(t.amount)<=cap;
+  }).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+}
+function vWalletMark(vid,txId,yes){
+  const v=Store.getVehicleById(vid);if(!v||!v.wallet)return;const w={...v.wallet};
+  if(yes)w.topups=[...new Set([...(w.topups||[]),txId])];else w.ignored=[...new Set([...(w.ignored||[]),txId])];
+  Store.updateVehicle(vid,{wallet:w});renderVehicles();toast(yes?'Recarga agregada al monedero':'Listo, no se contará');
+}
+function vWalletUnmark(vid,txId){
+  const v=Store.getVehicleById(vid);if(!v||!v.wallet)return;const w={...v.wallet,topups:(v.wallet.topups||[]).filter(x=>x!==txId),ignored:[...new Set([...(v.wallet.ignored||[]),txId])]};
+  Store.updateVehicle(vid,{wallet:w});renderVehicles();toast('Recarga quitada del monedero');
+}
+// ---- Recordatorios
+function vRemDays(r){return Math.round((dateLocal(r.due)-dateLocal(td_()))/864e5)}
+function vRemTxt(r){const d=vRemDays(r);return d<0?'venció hace '+(-d)+(d===-1?' día':' días'):d===0?'es hoy':d===1?'mañana':'en '+d+' días'}
+function vNextRem(v){return (v.reminders||[]).filter(r=>r.due).slice().sort((a,b)=>a.due.localeCompare(b.due))[0]||null}
+// Re-vincula registros que perdieron su transacción (misma fecha, monto y
+// descripción "Tipo — Vehículo"). No crea ni borra nada.
+function vRelink(v){
+  const used=vLinkedTxIds();let n=0;
+  vRecs(v).forEach(r=>{
+    if(r.txId)return;
+    const desc=(V_TYPE_LABELS[r.type]||'')+' — '+v.name;
+    const t=S.transactions.find(t=>!used.has(t.id)&&t.type==='expense'&&t.date===r.dt&&Math.abs(M(t.amount)-M(r.cost))<0.005&&(t.description||'').trim()===desc);
+    if(t){used.add(t.id);Store.updateVehicleRecord(v.id,r.id,{txId:t.id});n++}
+  });
+  return n;
+}
+function vStack(by,tot){
+  const ks=V_TYPE_ORDER.filter(k=>by[k]>0);if(!ks.length||!(tot>0))return '';
+  return`<div class="bx-stack vh-stack">${ks.map(k=>`<i style="flex:${by[k]};background:${vCol(k)}" title="${V_TYPE_SHORT[k]}"></i>`).join('')}</div>
+    <div class="bx-leg">${ks.map(k=>`<span style="--c:${vCol(k)}">${V_TYPE_SHORT[k]} · ${Math.round(by[k]/tot*100)}%</span><b>${fmt(by[k])}</b>`).join('')}</div>`;
+}
+function vChart(cid,series,old){
+  if(old)try{old.destroy()}catch(e){}
+  const cv=$(cid);if(!cv||typeof Chart==='undefined')return null;
+  const ks=V_TYPE_ORDER.filter(k=>series.some(x=>x.by[k]>0));
+  const o=anOpts({legend:true});o.scales.x.stacked=true;o.scales.y.stacked=true;
+  try{o.scales.x.ticks=Object.assign({},o.scales.x.ticks,{maxRotation:0,autoSkip:true,autoSkipPadding:12})}catch(e){}
+  return new Chart(cv,{type:'bar',data:{labels:series.map((x,i)=>invAxisLbl(x.k,i)),datasets:ks.map(k=>({label:V_TYPE_SHORT[k],data:series.map(x=>x.by[k]||0),backgroundColor:hexA(vCol(k),.85),borderRadius:3,maxBarThickness:26,stack:'c'}))},options:o});
+}
 
 function renderVehicles(){
   const g=$('vehicles-list');const d=$('vehicle-detail');
@@ -12951,88 +13602,273 @@ function renderVehicles(){
     renderVehicleDetail(currentVehicleId);return;
   } else if(currentVehicleId&&!stillExists){currentVehicleId=null;}
   g.style.display='';d.style.display='none';
+  if(_chVL){try{_chVL.destroy()}catch(e){}_chVL=null}
   const vehicles=Store.getVehicles();
   if(!vehicles.length){
-    g.innerHTML=emptyState('🚗','Sin vehículos','Agrega tu primer vehículo para llevar el control de gastos, mantenimiento y mensualidades.','+ Nuevo vehículo',"openVehicleM()");
+    g.innerHTML=emptyState('🚗','Sin vehículos','Agrega tu primer vehículo para saber cuánto te cuesta al mes: mensualidad, carga o gasolina, mantenimiento y lo demás.','+ Nuevo vehículo',"openVehicleM()");
     return;
   }
-  const _now=new Date();
-  const vstats=vehicles.map(v=>{const recs=v.records||[];return{tot:recs.reduce((a,r)=>a+M(r.cost||0),0),mon:recs.filter(r=>{const d=dateLocal(r.dt);return d.getMonth()===_now.getMonth()&&d.getFullYear()===_now.getFullYear()}).reduce((a,r)=>a+M(r.cost||0),0)}});
-  const vTot=vstats.reduce((a,x)=>a+x.tot,0),vMon=vstats.reduce((a,x)=>a+x.mon,0);
-  g.innerHTML=`<div class="goal-sum"><div><span>Vehículos</span><b>${vehicles.length}</b></div><div><span>Gasto este mes</span><b style="color:var(--exp)">${fmt(vMon)}</b></div><div><span>Gasto total</span><b>${fmt(vTot)}</b></div></div><div class="g3">`+vehicles.map((v,i)=>{
-    const ft=V_FUEL_TYPES[v.fuelType]||V_FUEL_TYPES.gasoline;
-    const st=vstats[i];
-    const sub=[v.brand,v.model,v.year].filter(Boolean).map(esc).join(' ');
+  const nowK=td_().slice(0,7);const y=nowK.slice(0,4);
+  const mon=vSumSeries(vehicles,nowK,nowK)[0];const yr=vSumSeries(vehicles,y+'-01',nowK);
+  const yTot=M(yr.reduce((a,x)=>a+x.tot,0));const A=vAvg(vehicles);
+  const firstK=vehicles.reduce((a,v)=>{const f=vFirstKey(v);return f<a?f:a},nowK);
+  const fromK=firstK<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):firstK;
+  const ser=vSumSeries(vehicles,fromK,nowK);
+  const diff=A?M(mon.tot-A.avg):null;
+  const alerts=[];vehicles.forEach(v=>{(v.reminders||[]).forEach(r=>{const dd=vRemDays(r);if(dd<=15)alerts.push(`${esc(r.name)} de ${esc(v.name)} ${vRemTxt(r)}`)});const w=vWallet(v);if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push(`Tu saldo de ${esc(v.wallet.station)} (${fmt(w.bal)}) no alcanza para otra carga`)});
+  let html=`<div class="card bx-hero iv-hero">
+    <div class="bx-h-lbl">Lo que te ${vehicles.length>1?'costaron tus vehículos':'costó '+esc(vehicles[0].name)} este mes</div>
+    <div class="bx-h-val">${fmt(mon.tot)}</div>
+    <div class="bx-h-sub">${A?(true?`Mes en curso. Tu promedio es de <b>${fmt(A.avg)}</b> al mes; el mes pasado fue de <b>${fmt(vSumSeries(vehicles,invAddMonth(nowK,-1),invAddMonth(nowK,-1))[0].tot)}</b>`:diff>0?`<b class="iv-neg">${fmt(diff)} más</b> que tu promedio de ${fmt(A.avg)} al mes`:diff<0?`<b class="iv-pos">${fmt(-diff)} menos</b> que tu promedio de ${fmt(A.avg)} al mes`:`Igual que tu promedio de ${fmt(A.avg)} al mes`):'Todavía no hay meses completos para sacar un promedio'}</div>
+    <div class="bx-real iv-real3">
+      <div>Promedio mensual<b>${A?fmt(A.avg):'—'}</b><small>${A?'últimos '+A.n+(A.n===1?' mes':' meses'):''}</small></div>
+      <div>En ${y}<b>${fmt(yTot)}</b></div>
+      <div>Vehículos<b>${vehicles.length}</b></div>
+    </div>
+    ${alerts.length?`<div class="iv-warn">${alerts.slice(0,3).join('<br>')}</div>`:''}
+  </div>`;
+  if(ser.some(x=>x.tot>0))html+=`<div class="card iv-chcard"><div class="bx-card-h"><h3>Costo por mes</h3><small>${fromK>firstK?'Últimos 12 meses':'Desde '+invMonthLbl(firstK,true)}</small></div><div class="cht" style="height:210px"><canvas id="ch-veh-list"></canvas></div></div>`;
+  html+=`<div class="bx-sec"><h3>Tus vehículos</h3></div><div class="g3">`+vehicles.map(v=>{
+    const ft=vFt(v);const sub=[v.brand,v.model,v.year].filter(Boolean).map(esc).join(' ');
+    const fk=vFirstKey(v);const f2=fk<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):fk;
+    const sr=vSeries(v,f2,nowK).map(x=>x.tot);const m=vSeries(v,nowK,nowK)[0];
+    const F=vFin(v);const W=vWallet(v);const R=vNextRem(v);
     return`<div class="asset-card card-click" style="--vc:${v.color||'var(--ac)'}" onclick="openVehicleDetail('${v.id}')">
-      <div class="asset-top"><span class="asset-ic">${ft.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${sub||'Sin datos del modelo'}${v.plate?' · '+esc(v.plate):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVehicleM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVehicle('${v.id}')}])">⋮</button></div></div>
-      <div class="asset-stats"><div><span>Este mes</span><b style="color:var(--exp)">${fmt(st.mon)}</b></div><div><span>Total</span><b>${fmt(st.tot)}</b></div></div>
-      <div class="asset-tags"><span class="bdg bdg-n">${ft.label}</span>${v.financed?`<span class="bdg bdg-y">Financiado${v.monthlyPayment?' · '+fmt(v.monthlyPayment)+'/mes':''}</span>`:''}</div>
+      <div class="asset-top"><span class="asset-ic">${v.icon?esc(v.icon):ft.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${sub||ft.label}${v.plate?' · '+esc(v.plate):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" aria-label="Más opciones de ${esc(v.name)}" onclick="showRowMenu(this,[{label:'+ Registro',icon:'＋',onClick:()=>openVRec('${v.id}')},{label:'Editar',icon:'✎',onClick:()=>openVehicleM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVehicle('${v.id}')}])">⋮</button></div></div>
+      <div class="iv-cres"><span>Este mes</span><b>${fmt(m.tot)}</b>${m.qty>0?`<em class="vh-q">${M(m.qty)} ${ft.energyUnit}</em>`:''}</div>
+      ${sr.length>1&&sr.some(x=>x!==sr[0])?`<div class="iv-spark">${sparklineSVG(sr,v.color||anC('nw'),200,40)}</div>`:''}
+      ${F&&F.total?`<div class="vh-fin"><div class="iv-lim-t"><span>Mensualidad ${Math.min(F.paid,F.total)} de ${F.total}</span><b>${F.left?'faltan '+F.left:'liquidado'}</b></div><div class="bx-meter iv-meter"><i style="width:${F.pct.toFixed(1)}%"></i></div></div>`:''}
+      <div class="iv-cmeta">${W?`<span>Saldo ${esc(v.wallet.station)} <b class="${W.bal<0?'iv-neg':''}">${fmt(W.bal)}</b></span>`:''}${R?`<span class="${vRemDays(R)<=15?'vh-due':''}">${esc(R.name)} ${vRemTxt(R)}</span>`:''}</div>
     </div>`;
   }).join('')+'</div>';
+  g.innerHTML=html;
+  if(ser.some(x=>x.tot>0))_chVL=vChart('ch-veh-list',ser,null);
+}
+function vSumSeries(list,fromK,toK){
+  const base=[];for(let k=fromK,g=0;k<=toK&&g<600;k=invAddMonth(k,1),g++)base.push({k,by:{},tot:0,qty:0,n:0});
+  list.forEach(v=>vSeries(v,fromK,toK).forEach((x,i)=>{const b=base[i];for(const t in x.by)b.by[t]=M((b.by[t]||0)+x.by[t]);b.tot=M(b.tot+x.tot);b.qty+=x.qty;b.n+=x.n}));
+  return base;
 }
 
-function openVehicleDetail(id){_saveScroll('list:vehicles');currentVehicleId=id;evCurVTab='all';renderVehicles();_scTop()}
-function closeVehicleDetail(){currentVehicleId=null;renderVehicles();_restoreScroll('list:vehicles')}
+function openVehicleDetail(id){
+  _saveScroll('list:vehicles');currentVehicleId=id;evCurVTab='all';_vPer='month';_vOff=0;
+  const v=Store.getVehicleById(id);let n=0;try{if(v)n=vRelink(v)}catch(e){}
+  renderVehicles();_scTop();
+  if(n)toast(n===1?'Se volvió a ligar 1 registro con su transacción':'Se volvieron a ligar '+n+' registros con sus transacciones');
+}
+function closeVehicleDetail(){currentVehicleId=null;if(_chVD){try{_chVD.destroy()}catch(e){}_chVD=null}renderVehicles();_restoreScroll('list:vehicles')}
+function vSetPer(p){_vPer=p;_vOff=0;renderVehicleDetail(currentVehicleId)}
+function vPerNav(d){_vOff+=d;renderVehicleDetail(currentVehicleId)}
+function vPerToday(){_vOff=0;renderVehicleDetail(currentVehicleId)}
+function vRange(v){
+  const nowK=td_().slice(0,7);
+  if(_vPer==='month'){const k=invAddMonth(nowK,_vOff);return{fromK:k,toK:k,label:invMonthLbl(k,true),name:'en '+invMonthLbl(k,true)}}
+  if(_vPer==='year'){const y=Number(nowK.slice(0,4))+_vOff;const to=(y+'-12')<nowK?y+'-12':nowK;const f=vFirstKey(v);const from=f>y+'-01'&&f<=to?f:y+'-01';return{fromK:from,toK:to,label:String(y),name:'en '+y}}
+  const f=vFirstKey(v);return{fromK:f<nowK?f:nowK,toK:nowK,label:'Todo',name:'desde '+invMonthLbl(f,true)};
+}
+function vMore(id){
+  return `showRowMenu(this,[{label:'Actualizar kilometraje',icon:'⏱',onClick:()=>openVQ('${id}','km')},{label:'Agregar recordatorio',icon:'⏰',onClick:()=>openVRem('${id}')},{label:'Monedero de carga',icon:'💳',onClick:()=>openVWal('${id}')},{label:'Saldo del crédito',icon:'🏦',onClick:()=>openVQ('${id}','loan')},{label:'Editar vehículo',icon:'✎',onClick:()=>openVehicleM('${id}')}])`;
+}
 
 function renderVehicleDetail(id){
   const v=Store.getVehicleById(id);if(!v)return;
-  const ft=V_FUEL_TYPES[v.fuelType]||V_FUEL_TYPES.gasoline;
-  $('vd-title').textContent=ft.icon+' '+v.name;
-  const recs=v.records||[];
-  const totalCost=recs.reduce((a,r)=>a+M(r.cost||0),0);
-  const chargeCost=recs.filter(r=>r.type==='charge').reduce((a,r)=>a+M(r.cost||0),0);
-  const maintCost=recs.filter(r=>r.type==='maintenance').reduce((a,r)=>a+M(r.cost||0),0);
-  const installmentCost=recs.filter(r=>r.type==='installment').reduce((a,r)=>a+M(r.cost||0),0);
-  const otherCost=recs.filter(r=>['parking','wash','insurance','other'].includes(r.type)).reduce((a,r)=>a+M(r.cost||0),0);
-  $('vd-stats').innerHTML=`
-    <div class="ev-s"><div class="ev-v">${fmt(installmentCost)}</div><div class="ev-l">mensualidad</div></div>
-    <div class="ev-s"><div class="ev-v" style="color:var(--yel)">${fmt(chargeCost)}</div><div class="ev-l">${v.fuelType==='electric'?'cargas':'combustible'}</div></div>
-    <div class="ev-s"><div class="ev-v" style="color:var(--blu)">${fmt(maintCost)}</div><div class="ev-l">mantenimiento</div></div>
-    <div class="ev-s"><div class="ev-v" style="color:var(--pur)">${fmt(otherCost)}</div><div class="ev-l">parking+lavado+seguro</div></div>`;
-  // Tarjeta de progreso de mensualidades — solo si el vehículo está
-  // marcado como financiado. El conteo de "pagadas" se calcula contando
-  // los registros de tipo 'installment' que ya existen — así nunca se
-  // desincroniza con la realidad (a diferencia de guardar un contador
-  // aparte que podría quedar desactualizado si borras/editas un registro).
-  const finEl=$('vd-financing');
-  if(v.financed&&v.monthlyPayment&&v.totalMonths){
-    const paidCount=recs.filter(r=>r.type==='installment').length;
-    const paidAmount=recs.filter(r=>r.type==='installment').reduce((a,r)=>a+M(r.cost||0),0);
-    const totalAmount=v.monthlyPayment*v.totalMonths;
-    const remaining=Math.max(0,totalAmount-paidAmount);
-    const pct=Math.min(100,Math.round(paidCount/v.totalMonths*100));
-    finEl.style.display='block';
-    finEl.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:13px;color:var(--t2)">Mensualidad ${Math.min(paidCount,v.totalMonths)} de ${v.totalMonths}</span><span style="font-size:12px;color:var(--t3)">${fmt(v.monthlyPayment)}/mes</span></div><div class="pw" style="margin-bottom:8px"><div class="pb" style="width:${pct}%;background:var(--ac)"></div></div><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--inc)">Pagado: ${fmt(paidAmount)}</span><span style="color:var(--exp)">Falta: ${fmt(remaining)}</span></div></div>`;
-  } else {
-    finEl.style.display='none';finEl.innerHTML='';
+  const ft=vFt(v);const nowK=td_().slice(0,7);
+  $('vd-title').textContent=(v.icon||ft.icon)+' '+v.name;
+  $('vd-more').setAttribute('onclick',vMore(id));
+  const R=vRange(v);
+  const ser=vSeries(v,R.fromK,R.toK);
+  const P={by:{},tot:0,qty:0,n:0};ser.forEach(x=>{for(const t in x.by)P.by[t]=M((P.by[t]||0)+x.by[t]);P.tot=M(P.tot+x.tot);P.qty+=x.qty;P.n+=x.n});
+  const A=vAvg([v]);
+  let sub='';
+  const curM=_vPer==='month'&&R.fromK===nowK;
+  if(curM&&A)sub=`Mes en curso. Tu promedio es de <b>${fmt(A.avg)}</b> al mes`;
+  else if(_vPer==='month'&&A){const df=M(P.tot-A.avg);sub=df>0?`<b class="iv-neg">${fmt(df)} más</b> que tu promedio de ${fmt(A.avg)} al mes`:df<0?`<b class="iv-pos">${fmt(-df)} menos</b> que tu promedio de ${fmt(A.avg)} al mes`:`Igual que tu promedio de ${fmt(A.avg)}`}
+  else if(_vPer!=='month'){const months=ser.length;sub=`${fmt(M(P.tot/Math.max(1,months)))} al mes en promedio (${months} ${months===1?'mes':'meses'})`}
+  $('vd-stats').innerHTML=`<div class="card bx-hero iv-hero">
+    <div class="bx-h-lbl">Lo que te costó ${R.name}</div>
+    <div class="bx-h-val">${fmt(P.tot)}</div>
+    ${sub?`<div class="bx-h-sub">${sub}</div>`:''}
+    <div style="margin-top:18px">${vStack(P.by,P.tot)||'<div class="bx-note" style="margin:0">Sin registros en este periodo.</div>'}</div>
+  </div>`;
+  $('vd-per').innerHTML=`<div class="an-seg iv-seg" role="tablist">${[['month','Mes'],['year','Año'],['all','Todo']].map(([k,l])=>`<button class="p2b ${_vPer===k?'on':''}" role="tab" aria-selected="${_vPer===k}" onclick="vSetPer('${k}')">${l}</button>`).join('')}</div>
+    ${_vPer!=='all'?`<div class="bx-mo"><button onclick="vPerNav(-1)" aria-label="Periodo anterior">‹</button><span class="mlbl">${esc(R.label)}</span><button onclick="vPerNav(1)" aria-label="Periodo siguiente" ${_vOff>=0?'disabled':''}>›</button></div>${_vOff?'<button class="btn bg_ sm bx-today" onclick="vPerToday()">Hoy</button>':''}`:''}`;
+  if(_chVD){try{_chVD.destroy()}catch(e){}_chVD=null}
+  const showChart=_vPer!=='month'&&ser.length>1&&ser.some(x=>x.tot>0);
+  $('vd-chart').innerHTML=showChart?`<div class="card iv-chcard"><div class="bx-card-h"><h3>Costo por mes</h3><small>${esc(R.label)}</small></div><div class="cht" style="height:220px"><canvas id="ch-veh-detail"></canvas></div></div>`:'';
+  if(showChart)_chVD=vChart('ch-veh-detail',ser,null);
+  // ---- tarjetas
+  const cards=[];
+  // Carga / combustible
+  const chP=vRecs(v).filter(r=>r.type==='charge'&&r.dt.slice(0,7)>=R.fromK&&r.dt.slice(0,7)<=R.toK);
+  const unit=ft.energyUnit;const eName=v.fuelType==='electric'?'Carga':'Combustible';
+  if(vRecs(v).some(r=>r.type==='charge')){
+    const q=M(chP.reduce((a,r)=>a+M(r.qty||0),0)),c=M(chP.reduce((a,r)=>a+M(r.cost||0),0));
+    const qn=chP.filter(r=>M(r.qty)>0);const qq=qn.reduce((a,r)=>a+M(r.qty),0),qc=qn.reduce((a,r)=>a+M(r.cost||0),0);
+    const st={};qn.forEach(r=>{const k=vStation(r)||'Sin estación';const o=st[k]||(st[k]={n:0,q:0,c:0});o.n++;o.q+=M(r.qty);o.c+=M(r.cost||0)});
+    const rows=Object.entries(st).sort((a,b)=>b[1].c-a[1].c);
+    const best=rows.length>1?Math.min(...rows.map(([k,o])=>o.c/o.q)):null;
+    cards.push(`<div class="card"><div class="bx-card-h"><h3>${eName}</h3><small>${chP.length} ${chP.length===1?'carga':'cargas'}</small></div>
+      ${chP.length?`<div class="iv-pstats vh-3"><div><span>${unit}</span><b>${q.toLocaleString('es-MX',{maximumFractionDigits:1})}</b></div><div><span>Costo</span><b>${fmt(c)}</b></div><div><span>Precio por ${unit}</span><b>${qq>0?fmt(qc/qq):'—'}</b></div></div>
+      ${rows.length?`<div class="vh-st"><div class="vh-st-h"><span>Estación</span><span>Cargas</span><span>${unit}</span><span>$/${unit}</span></div>${rows.map(([k,o])=>{const p=o.c/o.q;const hi=best!==null&&p>best*1.1;return`<div><span>${esc(k)}</span><span>${o.n}</span><span>${Math.round(o.q)}</span><b class="${hi?'iv-neg':''}">${fmt(p)}</b></div>`}).join('')}</div>
+      ${best!==null&&rows.some(([k,o])=>o.c/o.q>best*1.1)?`<p class="bx-muted" style="margin:10px 0 0">En rojo: más de 10% arriba de tu estación más barata.</p>`:''}`:''}`
+      :`<p class="bx-muted">Sin cargas en este periodo.</p>`}
+    </div>`);
   }
-  // Tabs
-  const tabs=$('vd-tabs');
-  tabs.innerHTML=`<button class="tab ${evCurVTab==='all'?'on':''}" onclick="setVTab('all',this)">Todos</button>`+
-    V_REC_TYPES.map(t=>`<button class="tab ${evCurVTab===t?'on':''}" onclick="setVTab('${t}',this)">${V_TYPE_LABELS[t]}</button>`).join('');
-  // Table
-  let shown=evCurVTab==='all'?recs:recs.filter(r=>r.type===evCurVTab);
+  // Kilometraje
+  const O=vOdo(v);
+  cards.push(`<div class="card"><div class="bx-card-h"><h3>Kilometraje</h3>${O.cur?`<small>${Math.round(O.cur.km).toLocaleString('es-MX')} km al ${fmtDate(O.cur.dt)}</small>`:''}</div>
+    ${O.km?`<div class="iv-pstats vh-3"><div><span>Km al mes</span><b>${O.perMonth.toLocaleString('es-MX')}</b></div>${O.kmPerUnit?`<div><span>Km por ${unit}</span><b>${O.kmPerUnit.toFixed(1)}</b></div>`:''}<div><span>${eName} por km</span><b>${fmt(O.ePerKm)}</b></div><div><span>Costo total por km</span><b>${fmt(O.tPerKm)}</b></div></div>
+      <p class="bx-muted" style="margin:10px 0 0">Calculado con ${Math.round(O.km).toLocaleString('es-MX')} km recorridos desde el ${fmtDate(O.since)}.</p>`
+    :`<p class="bx-muted">${O.cur?'Con otra lectura en unos días':'Si anotas el odómetro de vez en cuando (por ejemplo, una vez al mes)'} se calcula cuántos km haces al mes, cuántos km por ${unit} y cuánto te cuesta cada km.</p>`}
+    <button class="btn bg_ sm" onclick="openVQ('${id}','km')">Actualizar kilometraje</button></div>`);
+  // Financiamiento
+  const F=vFin(v);
+  if(F&&F.total){
+    cards.push(`<div class="card"><div class="bx-card-h"><h3>Financiamiento</h3><small>${F.paid>=F.total?'Liquidado':'Mensualidad '+F.paid+' de '+F.total}</small></div>
+      <div class="bx-meter iv-meter"><i style="width:${F.pct.toFixed(1)}%"></i></div>
+      <div class="bx-leg">
+        <span style="--c:var(--inc)">Pagado (${F.paid} mensualidades)</span><b>${fmt(F.paidAmt)}</b>
+        ${F.left?`<span style="--c:var(--t3)">Falta, estimado (${F.left} × ${fmt(F.last)})</span><b>${fmt(F.est)}</b>`:''}
+        ${F.bal?`<span style="--c:${anC('nw')}">Saldo según tu banco al ${fmtDate(F.bal.dt)}</span><b>${fmt(F.bal.amount)}</b>`:''}
+        ${F.endK&&F.left?`<span style="--c:var(--t3)">Última mensualidad</span><b>${invCap(invMonthLbl(F.endK,true))}</b>`:''}
+      </div>
+      ${F.paid>1&&F.last!==F.first?`<p class="bx-muted" style="margin:12px 0 0">Tu mensualidad ${F.last<F.first?'bajó':'subió'} de ${fmt(F.first)} a ${fmt(F.last)}. El estimado usa la más reciente.</p>`:''}
+      <button class="btn bg_ sm" style="margin-top:12px" onclick="openVQ('${id}','loan')">${F.bal?'Actualizar saldo del banco':'Anotar saldo del banco'}</button></div>`);
+  }
+  // Monedero
+  const W=vWallet(v);
+  if(W){
+    const cand=vWalletCandidates(v);
+    cards.push(`<div class="card"><div class="bx-card-h"><h3>Monedero ${esc(v.wallet.station)}</h3><small>${W.left===null?'':W.left<1?'no alcanza para otra carga':'alcanza para ~'+W.left+(W.left===1?' carga':' cargas')}</small></div>
+      <div class="vh-wbal ${W.bal<0?'iv-neg':''}">${fmt(W.bal)}</div>
+      <div class="bx-leg"><span style="--c:var(--t3)">Saldo inicial (${fmtDate(v.wallet.since.slice(0,10))})</span><b>${fmt(v.wallet.start||0)}</b><span style="--c:var(--inc)">Recargas (${W.tops.length})</span><b>+${fmt(W.inTot)}</b><span style="--c:var(--exp)">Cargas en ${esc(v.wallet.station)} (${W.charges.length})</span><b>−${fmt(W.outTot)}</b></div>
+      ${cand.length?`<div class="vh-cand"><div class="vh-cand-h">¿Alguno de estos movimientos es una recarga de ${esc(v.wallet.station)}?</div>${cand.map(t=>`<div class="vh-cand-r"><span>${fmtDate(t.date)} · ${esc(t.description||t.category||'')}<b>${fmt(t.amount)}</b></span><span><button class="btn bp sm" onclick="vWalletMark('${id}','${t.id}',true)">Sí</button><button class="btn bg_ sm" onclick="vWalletMark('${id}','${t.id}',false)">No</button></span></div>`).join('')}</div>`:''}
+      ${W.tops.length?`<details class="more vh-tops"><summary>Recargas contadas</summary><div class="more-b">${W.tops.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<div class="vh-cand-r"><span>${fmtDate(t.date)} · ${esc(t.description||'')}<b>${fmt(t.amount)}</b></span><button class="btn bg_ sm" onclick="vWalletUnmark('${id}','${t.id}')">Quitar</button></div>`).join('')}</div></details>`:''}
+      <div class="vh-btns"><button class="btn bg_ sm" onclick="openVQ('${id}','wallet')">Ajustar saldo</button><button class="btn bg_ sm" onclick="openVWal('${id}')">Configurar</button></div>
+      <p class="bx-muted" style="margin:10px 0 0">Sigue registrando tus recargas en Movimientos como siempre: aquí te preguntamos cuáles son de ${esc(v.wallet.station)}. Las cargas en ${esc(v.wallet.station)} no deben generar transacción.</p></div>`);
+  }
+  // Recordatorios
+  const rems=(v.reminders||[]).slice().sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+  cards.push(`<div class="card"><div class="bx-card-h"><h3>Recordatorios</h3></div>
+    ${rems.length?`<div class="vh-rems">${rems.map(r=>{const dd=vRemDays(r);return`<div class="vh-rem ${dd<0?'over':dd<=15?'soon':''}"><div><b>${esc(r.name)}</b><small>${fmtDate(r.due)} · ${vRemTxt(r)}${r.every?' · cada '+r.every+(r.every===1?' mes':' meses'):''}</small></div><span><button class="btn bg_ sm" onclick="vRemDone('${id}','${r.id}')">Hecho</button><button class="btn bg_ ico sm" aria-label="Opciones del recordatorio" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVRem('${id}','${r.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>vRemDel('${id}','${r.id}')}])">⋮</button></span></div>`}).join('')}</div>`
+    :`<p class="bx-muted">Seguro, refrendo, servicio… Te avisamos en Alertas 15 días antes.</p>`}
+    <button class="btn bg_ sm" style="margin-top:10px" onclick="openVRem('${id}')">+ Recordatorio</button></div>`);
+  $('vd-financing').style.display='';
+  $('vd-financing').innerHTML=`<div class="vh-grid">${cards.join('')}</div>`;
+  // ---- movimientos agrupados por mes
+  const inR=vRecs(v).filter(r=>r.dt.slice(0,7)>=R.fromK&&r.dt.slice(0,7)<=R.toK);
+  const counts={all:inR.length};inR.forEach(r=>counts[r.type]=(counts[r.type]||0)+1);
+  if(evCurVTab!=='all'&&!counts[evCurVTab])evCurVTab='all';
+  $('vd-tabs').innerHTML=[['all','Todos'],...V_TYPE_ORDER.filter(t=>counts[t]).map(t=>[t,V_TYPE_SHORT[t]])].map(([k,l])=>`<button class="p2b ${evCurVTab===k?'on':''}" onclick="setVTab('${k}',this)">${l} <small>${counts[k]}</small></button>`).join('');
+  let shown=evCurVTab==='all'?inR:inR.filter(r=>r.type===evCurVTab);
   shown=[...shown].sort((a,b)=>(b.dt+(b.tm||'')).localeCompare(a.dt+(a.tm||'')));
-  $('vd-tb').innerHTML=shown.length?shown.map(r=>`<tr>
-    <td style="color:var(--t2)">${fmtDate(r.dt)}${r.tm?' · '+fmtTime(r.tm):''}</td>
-    <td><span class="bdg bdg-n">${V_TYPE_LABELS[r.type]||r.type}</span></td>
-    <td class="${r.notes?'':'emp'}" style="color:var(--t2)">${esc(r.notes)||'—'}</td>
-    <td class="${r.qty?'':'emp'}" style="font-family:'DM Mono',monospace">${r.qty?r.qty+' '+ft.energyUnit:'—'}</td>
-    <td style="font-family:'DM Mono',monospace;color:var(--yel)">${fmt(r.cost)}</td>
-    <td><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVRec('${id}','${r.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVRec('${id}','${r.id}')}])">⋮</button></td>
-  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:22px">Sin registros para este filtro</td></tr>';
-  // Add record button
-  // Add record btn handled by static button in vehicles-detail ph
+  const totK={};ser.forEach(x=>totK[x.k]=x.tot);
+  const groups=[];shown.forEach(r=>{const k=r.dt.slice(0,7);let gq=groups[groups.length-1];if(!gq||gq.k!==k){gq={k,rows:[]};groups.push(gq)}gq.rows.push(r)});
+  $('vd-moves').innerHTML=groups.length?groups.map(gq=>`<div class="card iv-mgroup"><div class="iv-mh"><span>${invCap(invMonthLbl(gq.k,true))}</span><small>Total del mes <b>${fmt(totK[gq.k]||0)}</b></small></div>`+gq.rows.map(r=>{
+      const d=dateLocal(r.dt);
+      const sub=[r.type==='charge'&&M(r.qty)>0?M(r.qty)+' '+unit+(M(r.qty)>0&&M(r.cost)>0?' · '+fmt(M(r.cost)/M(r.qty))+'/'+unit:''):'',r.notes?esc(r.notes):'',M(r.km)>0?Math.round(r.km).toLocaleString('es-MX')+' km':'',r.txId?'en tus cuentas':vIsWalletCharge(v,r)?'monedero':''].filter(Boolean).join(' · ');
+      return`<div class="iv-row"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-MX',{month:'short'})}</small></div>
+        <div class="iv-mid"><span class="iv-t"><i class="vh-dot" style="background:${vCol(r.type)}"></i>${V_TYPE_SHORT[r.type]||r.type}</span>${sub?`<small>${sub}</small>`:''}</div>
+        <div class="iv-amt">${fmt(r.cost)}</div>
+        <button class="btn bg_ ico sm" title="Más opciones" aria-label="Opciones del registro" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVRec('${id}','${r.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVRec('${id}','${r.id}')}])">⋮</button></div>`;
+    }).join('')+'</div>').join(''):`<div class="card iv-mgroup"><div class="bx-note" style="margin:0;padding:8px 2px">Sin registros en este periodo.</div></div>`;
 }
 
-function setVTab(t,el){evCurVTab=t;document.querySelectorAll('#vd-tabs .tab').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');renderVehicleDetail(currentVehicleId)}
+function setVTab(t,el){evCurVTab=t;renderVehicleDetail(currentVehicleId)}
+
+// ---- Modal rápido: kilometraje / saldo del crédito / ajustar monedero
+function openVQ(vid,kind){
+  const v=Store.getVehicleById(vid);if(!v)return;
+  $('vq-vid').value=vid;$('vq-kind').value=kind;$('vq-dt').value=td_();$('vq-dt').max=td_();$('vq-amt').value='';
+  const O=vOdo(v),F=vFin(v),W=vWallet(v);
+  const cfg={km:['Actualizar kilometraje','Km en el odómetro',O.cur?`Última lectura: ${Math.round(O.cur.km).toLocaleString('es-MX')} km el ${fmtDate(O.cur.dt)}.`:'Escribe los km que marca el tablero hoy.'],
+    loan:['Saldo del crédito','Saldo pendiente ($)',`Lo que te dice tu banco o financiera que debes hoy.${F&&F.bal?' Último: '+fmt(F.bal.amount)+' el '+fmtDate(F.bal.dt)+'.':''}`],
+    wallet:['Ajustar saldo del monedero','Saldo en la app hoy ($)',`Escribe el saldo que ves en la app de ${esc(v.wallet?.station||'')}. Desde ahora se cuenta a partir de ese saldo.${W?' Saldo calculado: '+fmt(W.bal)+'.':''}`]}[kind];
+  $('vq-ttl').textContent=cfg[0]+' — '+v.name;$('vq-lbl').textContent=cfg[1];$('vq-help').innerHTML=cfg[2];
+  $('vq-dt-g').style.display=kind==='wallet'?'none':'';
+  oM('mo-vq');setTimeout(()=>{try{$('vq-amt').focus()}catch(e){}},60);
+}
+function saveVQ(){
+  const vid=$('vq-vid').value,kind=$('vq-kind').value;const v=Store.getVehicleById(vid);if(!v)return;
+  const raw=$('vq-amt').value;if(raw===''){toast('Escribe una cantidad',false);return}
+  const n=M(raw);if(n<0){toast('No puede ser negativo',false);return}
+  const dt=$('vq-dt').value||td_();if(dt>td_()){toast('La fecha no puede ser futura',false);return}
+  if(kind==='km'){
+    const O=vOdo(v);if(!(n>0)){toast('Escribe los km',false);return}
+    if(O.cur&&n<O.cur.km&&dt>=O.cur.dt){toast('Es menos que tu última lectura ('+Math.round(O.cur.km).toLocaleString('es-MX')+' km)',false);return}
+    Store.updateVehicle(vid,{odo:[...(v.odo||[]).filter(o=>o.dt!==dt),{dt,km:n}]});toast('Kilometraje guardado');
+  } else if(kind==='loan'){
+    Store.updateVehicle(vid,{loanBal:[...(v.loanBal||[]).filter(o=>o.dt!==dt),{dt,amount:n}]});toast('Saldo guardado');
+  } else {
+    if(!v.wallet)return;const now=td_()+'T'+tnow_();
+    Store.updateVehicle(vid,{wallet:{...v.wallet,since:now,start:n}});toast('Saldo del monedero ajustado');
+  }
+  cM('mo-vq');renderVehicles();
+}
+// ---- Recordatorios
+function openVRem(vid,rid=null){
+  const v=Store.getVehicleById(vid);if(!v)return;
+  $('vrm-vid').value=vid;$('vrm-rid').value=rid||'';
+  const r=rid?(v.reminders||[]).find(x=>x.id===rid):null;
+  $('vrm-ttl').textContent=(r?'Editar recordatorio':'Nuevo recordatorio')+' — '+v.name;
+  $('vrm-name').value=r?r.name:'';$('vrm-due').value=r?r.due:'';$('vrm-every').value=String(r?r.every||0:12);
+  oM('mo-vrem');
+}
+function vRemPreset(name,every){$('vrm-name').value=name;$('vrm-every').value=String(every)}
+function saveVRem(){
+  const vid=$('vrm-vid').value,rid=$('vrm-rid').value;const v=Store.getVehicleById(vid);if(!v)return;
+  const name=$('vrm-name').value.trim();if(!name){toast('Escribe qué hay que hacer',false);return}
+  const due=$('vrm-due').value;if(!due){toast('Elige la fecha',false);return}
+  const every=parseInt($('vrm-every').value)||0;
+  const list=(v.reminders||[]).slice();
+  if(rid){const i=list.findIndex(x=>x.id===rid);if(i>=0)list[i]={...list[i],name,due,every}}
+  else list.push({id:uid(),name,due,every});
+  Store.updateVehicle(vid,{reminders:list});cM('mo-vrem');renderVehicles();toast('Recordatorio guardado');
+}
+function vAddMonthsYmd(ymd,n){const d=dateLocal(ymd);const day=d.getDate();const t=new Date(d.getFullYear(),d.getMonth()+n,1);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(day,last));return ymdLocal(t)}
+function vRemDone(vid,rid){
+  const v=Store.getVehicleById(vid);if(!v)return;const r=(v.reminders||[]).find(x=>x.id===rid);if(!r)return;
+  let list;
+  if(r.every){let due=r.due;const t=td_();do{due=vAddMonthsYmd(due,r.every)}while(due<=t);list=v.reminders.map(x=>x.id===rid?{...x,due}:x);toast('Listo. Próximo: '+fmtDate(due))}
+  else{list=v.reminders.filter(x=>x.id!==rid);toast('Recordatorio completado')}
+  Store.updateVehicle(vid,{reminders:list});renderVehicles();
+}
+async function vRemDel(vid,rid){
+  const ok=await confirm_('¿Eliminar recordatorio?','');if(!ok)return;
+  const v=Store.getVehicleById(vid);if(!v)return;Store.updateVehicle(vid,{reminders:(v.reminders||[]).filter(x=>x.id!==rid)});renderVehicles();
+}
+// ---- Monedero: configuración
+function vStations(v){const c={};vRecs(v).filter(r=>r.type==='charge'&&vStation(r)).forEach(r=>{const k=vStation(r);c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function openVWal(vid){
+  const v=Store.getVehicleById(vid);if(!v)return;
+  $('vw-vid').value=vid;
+  const st=vStations(v);
+  $('vw-st-list').innerHTML=st.map(s=>`<option value="${esc(s)}">`).join('');
+  $('vw-st').value=v.wallet?.station||st[0]||'';
+  $('vw-bal').value='';$('vw-bal-g').style.display=v.wallet?'none':'';
+  $('vw-del').style.display=v.wallet?'':'none';
+  oM('mo-vwal');
+}
+function saveVWal(){
+  const vid=$('vw-vid').value;const v=Store.getVehicleById(vid);if(!v)return;
+  const station=$('vw-st').value.trim();if(!station){toast('Escribe la estación o app',false);return}
+  if(v.wallet){Store.updateVehicle(vid,{wallet:{...v.wallet,station}});cM('mo-vwal');renderVehicles();toast('Monedero actualizado');return}
+  const raw=$('vw-bal').value;if(raw===''){toast('Escribe el saldo que tienes hoy',false);return}
+  const start=M(raw);if(start<0){toast('No puede ser negativo',false);return}
+  Store.updateVehicle(vid,{wallet:{station,since:td_()+'T'+tnow_(),start,topups:[],ignored:[]}});
+  cM('mo-vwal');renderVehicles();toast('Monedero activado');
+}
+async function delVWal(){
+  const vid=$('vw-vid').value;const ok=await confirm_('¿Quitar el monedero?','Tus cargas y movimientos no se borran.','Quitar');if(!ok)return;
+  Store.updateVehicle(vid,{wallet:null});cM('mo-vwal');renderVehicles();
+}
 
 function openVehicleM(editId=null){
   $('v-eid').value=editId||'';
   if(editId){
     const v=Store.getVehicleById(editId);if(!v)return;
     $('v-name').value=v.name;$('v-brand').value=v.brand||'';$('v-model').value=v.model||'';
-    $('v-year').value=v.year||'';$('v-fuel').value=v.fuelType||'gasoline';$('v-plate').value=v.plate||'';
+    $('v-year').value=v.year||'';$('v-fuel').value=v.fuelType||'gasoline';$('v-plate').value=v.plate||'';$('v-icon').value=v.icon||'';
     $('vehicle-modal-title').textContent='Editar vehículo';
     // Set color
     vColor=v.color||V_COLORS[0];document.querySelectorAll('#v-colors .swatch').forEach(s=>s.classList.toggle('sel',s.dataset.c===vColor));
@@ -13040,7 +13876,7 @@ function openVehicleM(editId=null){
     $('v-monthly').value=v.monthlyPayment||'';$('v-months').value=v.totalMonths||'';
     togVFinanced();
   } else {
-    ['v-name','v-brand','v-model','v-year','v-plate','v-monthly','v-months'].forEach(i=>$(i).value='');
+    ['v-name','v-brand','v-model','v-year','v-plate','v-monthly','v-months','v-icon'].forEach(i=>$(i).value='');
     $('v-fuel').value='gasoline';vColor=V_COLORS[0];
     document.querySelectorAll('#v-colors .swatch').forEach((s,i)=>{s.classList.toggle('sel',i===0)});
     $('vehicle-modal-title').textContent='Nuevo vehículo';
@@ -13059,7 +13895,7 @@ async function saveVehicle(){
   const name=$('v-name').value.trim();if(!name){toast('Nombre requerido',false);return}
   const eid=$('v-eid').value;
   const financed=$('v-financed').checked;
-  const obj={name,brand:$('v-brand').value,model:$('v-model').value,year:$('v-year').value,fuelType:$('v-fuel').value,plate:$('v-plate').value,color:vColor,
+  const obj={name,brand:$('v-brand').value,model:$('v-model').value,year:$('v-year').value,fuelType:$('v-fuel').value,plate:$('v-plate').value,icon:$('v-icon').value.trim(),color:vColor,
     financed,monthlyPayment:financed?(M($('v-monthly').value)||0):undefined,totalMonths:financed?(parseInt($('v-months').value)||0):undefined};
   if(eid){
     const ok=await confirm_('¿Guardar cambios?','Se actualizará este vehículo.','Guardar');
@@ -13106,13 +13942,16 @@ function openVRec(vid,editId=null){
     $('vr-type').value='charge';
     $('vr-autotx').checked=false;
   }
+  _vrSug=false;$('vr-cost-h').textContent='';
   togVrAutotx();
   onVrTypeChange();
+  vrStationsUI();
   oM('mo-vrec');
 }
 
 function togVrAutotx(){
   $('vr-tx-fields-g').style.display=$('vr-autotx').checked?'grid':'none';
+  try{vrWalletHint()}catch(e){}
 }
 
 function onVrTypeChange(){
@@ -13123,9 +13962,45 @@ function onVrTypeChange(){
   $('vr-qty-label').textContent=ft.energyLabel;
   // Si es una mensualidad y el vehículo tiene una mensualidad configurada,
   // la sugerimos como costo por default (el usuario la puede cambiar).
-  if(t==='installment'&&v?.monthlyPayment&&!$('vr-cost').value){
-    $('vr-cost').value=v.monthlyPayment;
+  // r61: sugiere la mensualidad más reciente (baja un poco cada mes)
+  if(t==='installment'&&!$('vr-cost').value){
+    const F=v?vFin(v):null;const sug=F&&F.last?F.last:v?.monthlyPayment;
+    if(sug)$('vr-cost').value=sug;
   }
+  vrStationsUI();
+}
+// r61: botones con tus estaciones y costo sugerido con el último precio
+let _vrSug=false;
+function vrStationsUI(){
+  const box=$('vr-st');if(!box)return;
+  const v=Store.getVehicleById($('vr-vid').value);const t=$('vr-type').value;
+  if(!v||t!=='charge'){box.innerHTML='';box.style.display='none';vrWalletHint();return}
+  const st=vStations(v).slice(0,5);const cur=$('vr-notes').value.trim().toLowerCase();
+  box.style.display=st.length?'':'none';
+  box.innerHTML=st.map(s=>`<button type="button" class="p2b ${cur===s.toLowerCase()?'on':''}" onclick="vrPickStation(this.textContent)">${esc(s)}</button>`).join('');
+  vrWalletHint();
+}
+function vrPickStation(s){
+  $('vr-notes').value=s;const det=$('vr-notes').closest('details');if(det)det.open=true;
+  _vrSug=_vrSug||!$('vr-cost').value;vrSuggestCost();vrStationsUI();
+}
+function vrLastPrice(v,station){
+  const rs=vRecs(v).filter(r=>r.type==='charge'&&M(r.qty)>0&&M(r.cost)>0&&(!station||vStation(r).toLowerCase()===station.toLowerCase())).sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')));
+  const r=rs[rs.length-1];return r?M(r.cost)/M(r.qty):null;
+}
+function vrSuggestCost(){
+  const v=Store.getVehicleById($('vr-vid').value);if(!v||$('vr-type').value!=='charge'||$('vr-eid').value)return;
+  const q=M($('vr-qty').value);if(!(q>0))return;
+  if($('vr-cost').value&&!_vrSug)return;
+  const p=vrLastPrice(v,$('vr-notes').value.trim())||vrLastPrice(v,null);if(!p)return;
+  $('vr-cost').value=Math.round(q*p);_vrSug=true;
+  $('vr-cost-h').textContent='Sugerido con tu último precio ('+fmt(p)+' por '+vFt(v).energyUnit+'). Cámbialo si pagaste otra cantidad.';
+}
+function vrWalletHint(){
+  const h=$('vr-wal-h');if(!h)return;const v=Store.getVehicleById($('vr-vid').value);
+  const on=v&&$('vr-type').value==='charge'&&vWalletOn(v)&&$('vr-notes').value.trim().toLowerCase()===v.wallet.station.trim().toLowerCase();
+  h.style.display=on&&$('vr-autotx').checked?'':'none';
+  if(on)h.textContent='Las cargas en '+v.wallet.station+' se pagan con tu monedero: si generas transacción, ese dinero se contaría dos veces.';
 }
 
 async function saveVRec(){
@@ -13175,7 +14050,7 @@ async function saveVRec(){
     Store.addVehicleRecord(vid,{...obj,txId});
     toast('Registro guardado');
   }
-  cM('mo-vrec');renderVehicleDetail(vid);
+  cM('mo-vrec');renderVehicles();
 }
 
 async function delVRec(vid,rid){
@@ -13186,7 +14061,7 @@ async function delVRec(vid,rid){
   // quedaba huérfana en Transacciones, sin ningún registro de vehículo
   // que la respaldara.
   if(r?.txId)Store.deleteTransaction(r.txId);
-  Store.deleteVehicleRecord(vid,rid);renderVehicleDetail(vid);toast('Eliminado');
+  Store.deleteVehicleRecord(vid,rid);renderVehicles();toast('Eliminado');
 }
 
 // ==================== INVERSIONES (r60: rediseño) ====================
@@ -14177,6 +15052,17 @@ function checkNotifications(){
       else if(md>=lim*.8)alerts.push({type:'info',msg:'🎲 '+v.name+': llevas '+fmt(md)+' de '+fmt(lim)+' este mes',action:`go('investments');openInvestmentDetail('${v.id}')`});
     });
   }
+  // r61: recordatorios de vehículos y saldo del monedero
+  if(S.notif.veh!==false){
+    (S.vehicles||[]).forEach(v=>{
+      (v.reminders||[]).forEach(r=>{if(!r.due)return;const dd=vRemDays(r);
+        if(dd<0)alerts.push({type:'warn',msg:'🚗 '+r.name+' de '+v.name+': venció el '+fmtDate(r.due),action:`go('vehicles');openVehicleDetail('${v.id}')`});
+        else if(dd<=15)alerts.push({type:dd<=3?'warn':'info',msg:'🚗 '+r.name+' de '+v.name+' '+vRemTxt(r)+' ('+fmtDate(r.due)+')',action:`go('vehicles');openVehicleDetail('${v.id}')`});
+      });
+      let w=null;try{w=vWallet(v)}catch(e){}
+      if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push({type:'info',msg:'💳 Saldo de '+v.wallet.station+': '+fmt(w.bal)+', no alcanza para otra carga',action:`go('vehicles');openVehicleDetail('${v.id}')`});
+    });
+  }
   // Goals close to target
   if(S.notif.gol!==false){
     S.goals.forEach(g=>{
@@ -14232,7 +15118,7 @@ function renderNWHistory(){
 
 // ==================== EXPORT CSV ====================
 function exportCSV(){
-  const txs=getPeriodTxs();
+  const txs=getPeriodTxs(true);
   const rows=[['Fecha','Descripción','Tipo','Categoría','Cuenta','Monto','MSI']];
   txs.forEach(t=>{
     const acc=S.accounts.find(a=>a.id===t.accountId);
