@@ -1689,6 +1689,84 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .fh-more>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s;color:var(--t3)}
 .fh-more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .fh-top{border-bottom:0;padding-bottom:4px}
+
+/* ============ r60: Inversiones rediseñadas ============ */
+.iv-hero .bx-h-val.iv-pos,.iv-pos{color:var(--inc)}
+.iv-hero .bx-h-val.iv-neg,.iv-neg{color:var(--exp)}
+.iv-real3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.iv-real3 small{font-size:11px;color:var(--t3);margin-top:1px}
+.iv-real3 small.stale{color:var(--yel)}
+.iv-warn{margin-top:14px;padding:11px 13px;border-radius:var(--r2);background:color-mix(in srgb,var(--yel) 12%,transparent);border:1px solid color-mix(in srgb,var(--yel) 35%,transparent);font-size:12.5px;line-height:1.5;color:var(--t2)}
+.iv-warn b{color:var(--txt);font-family:var(--f-num);font-weight:600}
+.iv-warn .btn{margin-left:6px;vertical-align:middle}
+.iv-chcard{margin-bottom:14px}
+.iv-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.iv-nav .iv-seg{grid-template-columns:repeat(3,minmax(64px,1fr));margin:0;min-width:210px}
+.iv-pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.iv-pstats div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.iv-pstats span{font-size:12px;color:var(--t3)}
+.iv-pstats b{font-family:var(--f-num,'DM Mono',monospace);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-card{gap:10px}
+.iv-cres{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.iv-cres span{width:100%;font-size:11px;color:var(--t3)}
+.iv-cres b{font-family:var(--f-num,'DM Mono',monospace);font-size:24px;font-weight:600;letter-spacing:-.4px}
+.iv-cres em{font-style:normal;font-family:var(--f-num,'DM Mono',monospace);font-size:13px;font-weight:600}
+.iv-spark{margin:0 -2px;opacity:.9}
+.iv-cmeta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--t3);flex-wrap:wrap}
+.iv-cmeta b{font-family:var(--f-num,'DM Mono',monospace);color:var(--t2);font-weight:600}
+.iv-age{font-size:11.5px;color:var(--t3);border-top:1px solid var(--bdr);padding-top:9px}
+.iv-age.stale{color:var(--yel)}
+.iv-age.stale::before{content:'●';margin-right:6px;font-size:9px;vertical-align:1px}
+.iv-empty{font-size:12.5px;color:var(--t3)}
+.iv-lim-t{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--t3);margin-bottom:-18px}
+.iv-lim-t b{font-family:var(--f-num,'DM Mono',monospace);color:var(--t2);font-weight:600}
+.iv-lim.over .iv-lim-t b{color:var(--exp)}.iv-lim.risk .iv-lim-t b{color:var(--yel)}
+.iv-meter{margin:26px 0 6px;height:8px}
+.iv-ins{margin-bottom:14px}
+.iv-ins1{margin-bottom:14px}
+.iv-wl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.iv-wl div{display:flex;flex-direction:column;gap:2px}
+.iv-wl b{font-family:var(--f-disp,var(--f-num));font-size:30px;font-weight:var(--w-disp,600);line-height:1}
+.iv-wl .pos b{color:var(--inc)}.iv-wl .neg b{color:var(--exp)}
+.iv-wl span{font-size:12px;color:var(--t3)}
+.iv-wlbar{height:8px}
+.iv-vh{display:flex;flex-direction:column}
+.iv-vh div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.iv-vh div:last-child{border-bottom:0}
+.iv-vh span{color:var(--t2)}
+.iv-vh b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;text-align:right}
+.iv-vh em{font-style:normal;font-family:var(--f-num,'DM Mono',monospace);font-size:12px;color:var(--t3);min-width:92px;text-align:right}
+.iv-vh em.iv-pos{color:var(--inc)}.iv-vh em.iv-neg{color:var(--exp)}
+.iv-mgroup{margin-bottom:12px;padding:6px 16px 4px}
+.iv-mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0 8px;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.iv-mh span{font-weight:650;font-size:14px}
+.iv-mh small{font-size:12px;color:var(--t3)}
+.iv-mh small b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;margin-left:4px}
+.iv-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bdr)}
+.iv-row:last-child{border-bottom:0}
+.iv-day{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.iv-day b{font-family:var(--f-num,'DM Mono',monospace);font-size:17px;font-weight:600}
+.iv-day small{font-size:10.5px;color:var(--t3);text-transform:lowercase}
+.iv-mid{display:flex;flex-direction:column;gap:2px;min-width:0}
+.iv-mid small{font-size:12px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-t{font-size:13.5px;font-weight:600}
+.iv-t-valor{color:var(--t2)}
+.iv-amt{font-family:var(--f-num,'DM Mono',monospace);font-size:15px;font-weight:600;white-space:nowrap;color:var(--t2)}
+.iv-amt.iv-pos{color:var(--inc)}.iv-amt.iv-neg{color:var(--exp)}
+@media (max-width:899px){
+  .iv-pstats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .iv-ins.bx-grid{grid-template-columns:1fr}
+  #investment-detail .det-head{flex-wrap:wrap}
+  .iv-acts{width:100%}
+  .iv-acts .btn{flex:1}
+  .iv-nav .iv-seg{flex:1;min-width:0}
+  .iv-real3{gap:8px}
+  .iv-real3 b{font-size:15px}
+}
+[data-skin=cobalto] .iv-hero{--yel:#FFD36B}
+[data-skin=cobalto] .iv-hero .bx-h-val.iv-pos{color:#fff}
+[data-skin=cobalto] .iv-hero .iv-warn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+[data-skin=cobalto] .iv-hero .iv-warn b{color:#fff}
 </style>
 </head>
 <body>
@@ -2210,6 +2288,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="repeat"></div><div><div class="si-l">Suscripciones por cobrar o atrasadas</div></div></div><label class="sw"><input type="checkbox" id="n-sub" checked onchange="saveNotif()"><span class="sl"></span></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="target"></div><div><div class="si-l">Objetivos completados</div></div></div><label class="sw"><input type="checkbox" id="n-gol" checked onchange="saveNotif()"><span class="sl"></span></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="card"></div><div><div class="si-l">Pago de tarjetas</div><div style="font-size:11.5px;color:var(--t3)">5 días antes de la fecha límite y si la factura venció</div></div></div><label class="sw"><input type="checkbox" id="n-tdc" checked onchange="saveNotif()"><span class="sl"></span></label></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-y" data-ic="chart"></div><div><div class="si-l">Límite de inversiones</div><div style="font-size:11.5px;color:var(--t3)">Al llegar al 80% del límite mensual de depósitos y si lo pasas</div></div></div><label class="sw"><input type="checkbox" id="n-inv" checked onchange="saveNotif()"><span class="sl"></span></label></div>
     </div>
   </div>
   </div>
@@ -2241,7 +2320,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 <!-- INVESTMENTS PAGE (misma estructura que vehículos) -->
 <div id="page-investments" class="page">
   <div class="ph">
-    <div><div class="pt">Inversiones</div><div class="ps">Apuestas, cripto y negocios</div></div>
+    <div><div class="pt">Inversiones</div><div class="ps">Lo que depositas, lo que retiras y cuánto vale hoy</div></div>
     <button class="btn bp" onclick="openInvestmentM()">+ Agregar inversión</button>
   </div>
   <div id="investments-list" style="margin-bottom:24px"></div>
@@ -2251,21 +2330,17 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
         <button class="btn bg_ det-back" onclick="closeInvestmentDetail()" aria-label="Volver a inversiones"><span data-ic="chevLeft" data-size="18"></span></button>
         <div class="pt det-title" id="id-title"></div>
       </div>
-      <button class="btn bp" id="id-add-btn" onclick="openIRec(currentInvestmentId)">+ Movimiento</button>
+      <div class="iv-acts">
+        <button class="btn bg_" onclick="openIVal(currentInvestmentId)">Actualizar valor</button>
+        <button class="btn bp" id="id-add-btn" onclick="openIRec(currentInvestmentId)">+ Movimiento</button>
+      </div>
     </div>
-    <div class="det-stats" id="id-stats"></div>
-    <div class="det-month">
-      <button class="btn bg_ sm" onclick="invMonthNav(-1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">‹</button>
-      <span id="id-month-lbl" class="mlbl" style="font-size:14px;font-weight:600;min-width:150px;text-align:center"></span>
-      <button class="btn bg_ sm" onclick="invMonthNav(1)" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">›</button>
-      <button class="btn bg_ sm" onclick="invMonthToday()" style="font-size:12px">Hoy</button>
-    </div>
-    <div class="card" style="margin-bottom:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:13px;color:var(--t2)">Ganancia/pérdida de este mes</span>
-      <span id="id-month-gan" style="font-family:'DM Mono',monospace;font-size:16px;font-weight:600"></span>
-    </div>
-    <div class="pill-tabs" id="id-tabs"></div>
-    <div class="card rec-card"><div class="tw"><table class="rec-tbl rec-i"><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Monto</th><th></th></tr></thead><tbody id="id-tb"></tbody></table></div></div>
+    <div id="id-hero"></div>
+    <div class="bx-nav iv-nav" id="id-per"></div>
+    <div id="id-period"></div>
+    <div id="id-insights"></div>
+    <div class="bx-sec"><h3>Movimientos</h3><div class="bx-fil" id="id-tabs"></div></div>
+    <div id="id-moves"></div>
   </div>
 </div>
 
@@ -3040,14 +3115,21 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       <input type="hidden" id="inv-eid">
       <div class="fg"><label class="fl">Nombre</label><input class="fc" type="text" id="inv-name" placeholder="Ej: Bet365, Binance, Mi taquería..."></div>
       <div class="fg"><label class="fl">Tipo</label>
-        <select class="fc" id="inv-type">
+        <select class="fc" id="inv-type" onchange="onInvTypeChange()">
           <option value="apuesta">🎲 Apuesta</option>
           <option value="cripto">₿ Cripto</option>
           <option value="negocio">🏢 Negocio</option>
+          <option value="ahorro">🏦 Ahorro con rendimiento (CETES, Nu…)</option>
+          <option value="acciones">📊 Acciones / fondos</option>
+          <option value="inmueble">🏠 Inmueble</option>
+          <option value="otro">💼 Otro</option>
         </select>
       </div>
-      <div class="fg"><label class="fl">Valor actual ($)</label><input class="fc" type="number" id="inv-value" placeholder="0.00" step="0.01">
-        <div style="font-size:11px;color:var(--t3);margin-top:4px">Actualízalo cuando quieras — no se calcula solo, tú decides cuánto vale hoy</div>
+      <div class="fg" id="inv-value-g"><label class="fl">¿Cuánto tienes invertido hoy? ($)</label><input class="fc" type="number" id="inv-value" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+        <div style="font-size:11px;color:var(--t3);margin-top:4px">Opcional. Se registra como depósito inicial (sin mover tus cuentas) para que el resultado empiece en $0. Después actualizas el valor desde el detalle.</div>
+      </div>
+      <div class="fg" id="inv-limit-g" style="display:none"><label class="fl">Límite de depósitos por mes ($)</label><input class="fc" type="number" id="inv-limit" placeholder="Sin límite" step="0.01" min="0" inputmode="decimal">
+        <div style="font-size:11px;color:var(--t3);margin-top:4px">Opcional. Te avisa al llegar al 80% y si lo pasas. Déjalo vacío para no usarlo.</div>
       </div>
       <div class="fg"><label class="fl">Color</label>
         <div style="display:flex;gap:7px;margin-top:4px" id="inv-colors">
@@ -3064,6 +3146,23 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
       </div></details>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-investment')">Cancelar</button><button class="btn bp sm" onclick="saveInvestment()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- INVESTMENT VALUE MODAL (r60) -->
+<div class="mo" id="mo-ival">
+  <div class="md">
+    <div class="mh"><span class="mttl" id="ival-ttl">Actualizar valor</span><button class="btn bg_ ico sm" onclick="cM('mo-ival')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="iv-eid"><input type="hidden" id="iv-iid">
+      <p class="bx-muted" id="iv-help" style="margin-top:0"></p>
+      <div class="g2">
+        <div class="fg"><label class="fl">¿Cuánto vale? ($)</label><input class="fc" type="number" id="iv-amt" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="iv-dt"></div>
+      </div>
+      <div class="fg"><label class="fl">Nota</label><input class="fc" type="text" id="iv-notes" placeholder="Opcional"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-ival')">Cancelar</button><button class="btn bp sm" onclick="saveIVal()">Guardar valor</button></div>
   </div>
 </div>
 
@@ -3252,7 +3351,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-07 · r59'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-07 · r60'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -3644,7 +3743,7 @@ function renderAll_(){
 function normNotif(n){
   n=n||{};
   const pick=(...vals)=>{for(const v of vals)if(typeof v==='boolean')return v;return true};
-  return{bgt:pick(n.bgt,n.budget),dbt:pick(n.dbt,n.debts),sub:pick(n.sub,n.subs),gol:pick(n.gol,n.goals),tdc:pick(n.tdc,n.cards)};
+  return{bgt:pick(n.bgt,n.budget),dbt:pick(n.dbt,n.debts),sub:pick(n.sub,n.subs),gol:pick(n.gol,n.goals),tdc:pick(n.tdc,n.cards),inv:pick(n.inv)};
 }
 // Los ajustes ahora usan la MISMA cola de reintentos persistida que el resto
 // de las entidades. BUG REAL: pushSettings() subía una sola vez y, si no había
@@ -3668,7 +3767,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -3948,6 +4047,8 @@ async function pullFromSupabase(){
     const newFin=setRow?.preferences?.finProfile?normFin(setRow.preferences.finProfile):normFin(S.finProfile);
     // r51: planes alternativos de presupuesto (viajan en preferencias). Si la nube aún no los tiene, se conservan los locales.
     const newAlts=(setRow?.preferences?.budgetAlts&&typeof setRow.preferences.budgetAlts==='object')?setRow.preferences.budgetAlts:(S.budgetAlts||{});
+    // r60: límites mensuales de depósito por inversión (viajan en preferencias).
+    const newInvLim=(setRow?.preferences?.invLimits&&typeof setRow.preferences.invLimits==='object')?setRow.preferences.invLimits:(S.invLimits||{});
 
     // --- net worth history ---
     // Historial de patrimonio: se FUSIONA con lo local en vez de reemplazarlo.
@@ -3970,7 +4071,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;
     S.nwHistory=newNwHistory;
     save();
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
@@ -4913,7 +5014,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -4937,7 +5038,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -10928,7 +11029,7 @@ function renderAnalysisVehiclesInvestments(){
     const valorActual=M(v.currentValue||0);
     const ganancia=valorActual+retirado-aportado;
     const pct=aportado>0?(ganancia/aportado*100):null;
-    return{name:v.name,icon:(INV_TYPES[v.type]||INV_TYPES.negocio).icon,aportado,valorActual,ganancia,pct};
+    return{name:v.name,icon:(INV_TYPES[v.type]||INV_TYPES.otro).icon,aportado,valorActual,ganancia,pct};
   });
   const totalAportado=invRows.reduce((a,r)=>a+r.aportado,0);
   const totalValorActual=invRows.reduce((a,r)=>a+r.valorActual,0);
@@ -12314,7 +12415,7 @@ function renderSettings(){
   $('cfg-datefmt').value=S.settings.dateFormat||'dmy';$('cfg-timefmt').value=S.settings.timeFormat||'24h';
   if($('cfg-daily-balance'))$('cfg-daily-balance').checked=!!S.settings.showDailyBalance;
   const dw=S.dw;['txs','cats','accs','goals','budget','upcoming','subs','debts'].forEach(k=>{const el=$('w-'+k);if(el)el.checked=!!dw[k]});
-  const nt=S.notif||{};['bgt','dbt','sub','gol','tdc'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
+  const nt=S.notif||{};['bgt','dbt','sub','gol','tdc','inv'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
   document.querySelectorAll('.swatch[data-a]').forEach(s=>{s.classList.toggle('sel',s.dataset.a===(S.settings.accent||'green'))});
 }
 function renderProfStats(){
@@ -12471,7 +12572,7 @@ function moveDashWidget(key,dir){
   renderDashOrderList();renderDash();
 }
 function saveDW(){['txs','cats','accs','tdc','goals','budget','upcoming','subs','debts','health'].forEach(k=>{const el=$('w-'+k);if(el)S.dw[k]=el.checked});save();pushSettings();renderDash();toast('Dashboard actualizado')}
-function saveNotif(){S.notif=normNotif(S.notif);['bgt','dbt','sub','gol','tdc'].forEach(k=>{const el=$('n-'+k);if(el)S.notif[k]=el.checked});save();pushSettings();toast('Preferencias guardadas')}
+function saveNotif(){S.notif=normNotif(S.notif);['bgt','dbt','sub','gol','tdc','inv'].forEach(k=>{const el=$('n-'+k);if(el)S.notif[k]=el.checked});save();pushSettings();toast('Preferencias guardadas')}
 function downloadJSON(obj,filename){const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(obj,null,2));a.download=filename;a.click()}
 function exportData(){downloadJSON(S,'finance-backup.json');toast('Datos exportados')}
 // Importar respaldo: antes se reemplazaba todo con CUALQUIER JSON (por ejemplo
@@ -12788,6 +12889,7 @@ if(!S.vehicles)S.vehicles=[];
 if(!S.customSections)S.customSections=[];
 if(S.budgetRollover===undefined)S.budgetRollover=false;
 if(!S.budgetAlts||typeof S.budgetAlts!=='object'||Array.isArray(S.budgetAlts))S.budgetAlts={};
+if(!S.invLimits||typeof S.invLimits!=='object'||Array.isArray(S.invLimits))S.invLimits={};
 S.finProfile=normFin(S.finProfile);
 try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
@@ -12827,9 +12929,9 @@ const V_FUEL_TYPES={electric:{label:'Eléctrico',icon:'⚡',energyUnit:'kWh',ene
 // como pasa con una transferencia), así que si generas transacción, un
 // Depósito cuenta como gasto real y un Retiro como ingreso real — se
 // reflejan en "Gastos mes"/"Ingresos mes" del Dashboard a propósito.
-const INV_TYPES={apuesta:{label:'Apuesta',icon:'🎲'},cripto:{label:'Cripto',icon:'₿'},negocio:{label:'Negocio',icon:'🏢'}};
+const INV_TYPES={apuesta:{label:'Apuesta',icon:'🎲'},cripto:{label:'Cripto',icon:'₿'},negocio:{label:'Negocio',icon:'🏢'},ahorro:{label:'Ahorro con rendimiento',icon:'🏦'},acciones:{label:'Acciones / fondos',icon:'📊'},inmueble:{label:'Inmueble',icon:'🏠'},otro:{label:'Otro',icon:'💼'}};
 const INV_REC_TYPES=['aporte','retiro'];
-const INV_TYPE_LABELS={aporte:'Depósito',retiro:'Retiro'};
+const INV_TYPE_LABELS={aporte:'Depósito',retiro:'Retiro',valor:'Valor'};
 const INV_REC_TX_TYPE={aporte:'expense',retiro:'income'};
 const INV_REC_TRANSFER_DIR={aporte:'out',retiro:'in'};
 // Para colorear +/- en la tabla de movimientos.
@@ -13087,12 +13189,101 @@ async function delVRec(vid,rid){
   Store.deleteVehicleRecord(vid,rid);renderVehicleDetail(vid);toast('Eliminado');
 }
 
-// ==================== INVERSIONES (mismo patrón que Vehículos) ====================
+// ==================== INVERSIONES (r60: rediseño) ====================
+// Modelo: cada inversión tiene movimientos (depósito/retiro) y, desde r60,
+// "fotos" del valor con fecha (type:'valor'). Resultado = valor de hoy +
+// retirado − depositado. El resultado de un mes = retirado − depositado +
+// (valor al cierre del mes − valor al cierre del mes anterior); así la suma
+// de todos los meses da exactamente el resultado total.
 let currentInvestmentId=null;
 let evCurITab='all';
-let _invMonthOffset=0;
-function invMonthNav(d){_invMonthOffset+=d;renderInvestmentDetail(currentInvestmentId)}
-function invMonthToday(){_invMonthOffset=0;renderInvestmentDetail(currentInvestmentId)}
+let _invPer='all',_invOff=0;
+let _chInvL=null,_chInvD=null;
+function invYM(k){const[y,m]=k.split('-').map(Number);return{y,m}}
+function invAddMonth(k,n){const{y,m}=invYM(k);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function invMonthEnd(k){const{y,m}=invYM(k);return k+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')}
+function invMonthLbl(k,long){const{y,m}=invYM(k);return new Date(y,m-1,1).toLocaleDateString('es-MX',long?{month:'long',year:'numeric'}:{month:'short',year:'numeric'}).replace('.','')}
+function invAxisLbl(k,i){const{y,m}=invYM(k);const mo=new Date(y,m-1,1).toLocaleDateString('es-MX',{month:'short'}).replace('.','');return i===0||m===1?mo+' '+y:mo}
+function invCap(t){return t?t.charAt(0).toUpperCase()+t.slice(1):t}
+function invType(v){return INV_TYPES[v&&v.type]||INV_TYPES.otro}
+function invVals(v){return (v.records||[]).filter(r=>r.type==='valor'&&r.dt).sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')))}
+function invCurrent(v){const s=invVals(v);return s.length?M(s[s.length-1].amount||0):M(v.currentValue||0)}
+// Valor al cierre de un día. Una inversión vieja sin fotos (valor sin fecha)
+// cuenta su valor desde hoy.
+function invValueAt(v,ymd,snaps){
+  snaps=snaps||invVals(v);
+  if(!snaps.length)return ymd>=td_()?M(v.currentValue||0):0;
+  let val=0;for(const s of snaps){if(s.dt<=ymd)val=M(s.amount||0);else break}
+  return val;
+}
+function invStats(v){
+  let dep=0,wd=0,first=null;
+  (v.records||[]).forEach(r=>{
+    if(r.dt&&(!first||r.dt<first))first=r.dt;
+    if(r.type==='aporte')dep+=M(r.amount||0);else if(r.type==='retiro')wd+=M(r.amount||0);
+  });
+  const snaps=invVals(v),value=invCurrent(v);dep=M(dep);wd=M(wd);
+  const res=M(value+wd-dep);
+  const lastVal=snaps.length?snaps[snaps.length-1].dt:null;
+  const age=lastVal?Math.max(0,Math.round((dateLocal(td_())-dateLocal(lastVal))/864e5)):null;
+  return{dep,wd,value,res,pct:dep>0?res/dep*100:null,first,lastVal,age,stale:!lastVal||age>30,snaps,n:(v.records||[]).length};
+}
+function invFirstKey(v){const s=invStats(v);return s.first?s.first.slice(0,7):td_().slice(0,7)}
+// Serie mensual [{k,dep,wd,dv,res}] de fromK a toK (inclusive).
+function invSeries(v,fromK,toK){
+  const snaps=invVals(v),by={};
+  (v.records||[]).forEach(r=>{
+    if(!r.dt||r.type==='valor')return;const k=r.dt.slice(0,7);const o=by[k]||(by[k]={dep:0,wd:0});
+    if(r.type==='aporte')o.dep+=M(r.amount||0);else if(r.type==='retiro')o.wd+=M(r.amount||0);
+  });
+  const out=[];let prev=invValueAt(v,invMonthEnd(invAddMonth(fromK,-1)),snaps);
+  for(let k=fromK,guard=0;k<=toK&&guard<600;k=invAddMonth(k,1),guard++){
+    const o=by[k]||{dep:0,wd:0};const ve=invValueAt(v,invMonthEnd(k),snaps);
+    const dv=M(ve-prev);out.push({k,dep:M(o.dep),wd:M(o.wd),dv,res:M(o.wd-o.dep+dv),act:o.dep>0||o.wd>0||dv!==0});prev=ve;
+  }
+  return out;
+}
+function invSumSeries(list,fromK,toK){
+  const base=[];for(let k=fromK,g=0;k<=toK&&g<600;k=invAddMonth(k,1),g++)base.push({k,dep:0,wd:0,dv:0,res:0,act:false});
+  list.forEach(v=>invSeries(v,fromK,toK).forEach((x,i)=>{const b=base[i];b.dep=M(b.dep+x.dep);b.wd=M(b.wd+x.wd);b.dv=M(b.dv+x.dv);b.res=M(b.res+x.res);b.act=b.act||x.act}));
+  return base;
+}
+function invSigned(n){return (n>0?'+':n<0?'−':'')+fmt(Math.abs(n))}
+function invCls(n){return n>0?'pos':n<0?'neg':''}
+function invPct(p){return p===null||!isFinite(p)?'':(p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(1)+'%'}
+function invAgeTxt(s){
+  if(!s.lastVal)return s.value>0?'Valor sin fecha':'Valor sin actualizar';
+  if(s.age===0)return 'Valor actualizado hoy';
+  if(s.age===1)return 'Valor actualizado ayer';
+  return 'Valor actualizado hace '+s.age+' días';
+}
+function invLimit(id){const l=(S.invLimits||{})[id];return l>0?M(l):0}
+function invSetLimit(id,lim){
+  if(!S.invLimits||typeof S.invLimits!=='object')S.invLimits={};
+  const cur=invLimit(id);lim=M(lim)||0;if(cur===lim)return;
+  if(lim>0)S.invLimits[id]=lim;else delete S.invLimits[id];
+  save();pushSettings();
+}
+function invMonthDeposits(v,k){k=k||td_().slice(0,7);return M((v.records||[]).filter(r=>r.type==='aporte'&&r.dt&&r.dt.startsWith(k)).reduce((a,r)=>a+M(r.amount||0),0))}
+// Mantiene currentValue (lo que se guarda en la nube y usa Análisis) igual a
+// la foto de valor más reciente.
+function invSyncValue(iid){
+  const v=Store.getInvestmentById(iid);if(!v)return;
+  const s=invVals(v);const c=s.length?M(s[s.length-1].amount||0):0;
+  if(M(v.currentValue||0)!==c)Store.updateInvestment(iid,{currentValue:c});
+}
+function invChart(canvasId,series,cumStart,old){
+  if(old)try{old.destroy()}catch(e){}
+  const cv=$(canvasId);if(!cv||typeof Chart==='undefined')return null;
+  let c=cumStart||0;const cum=series.map(x=>(c=M(c+x.res)));
+  const inc=anC('inc'),exp=anC('exp'),nw=anC('nw');
+  const o=anOpts({legend:true,noZero:true});
+  try{o.scales.x.ticks=Object.assign({},o.scales.x.ticks,{maxRotation:0,autoSkip:true,autoSkipPadding:12})}catch(e){}
+  return new Chart(cv,{data:{labels:series.map((x,i)=>invAxisLbl(x.k,i)),datasets:[
+    {type:'line',label:'Acumulado',data:cum,borderColor:nw,backgroundColor:nw,borderWidth:2,pointRadius:series.length>14?0:2.5,pointBackgroundColor:nw,cubicInterpolationMode:'monotone',order:1},
+    {type:'bar',label:'Resultado del mes',data:series.map(x=>x.res),backgroundColor:series.map(x=>hexA(x.res>=0?inc:exp,.72)),borderRadius:5,maxBarThickness:24,order:2}
+  ]},options:o});
+}
 
 function renderInvestments(){
   const g=$('investments-list');const d=$('investment-detail');
@@ -13103,126 +13294,291 @@ function renderInvestments(){
   } else if(currentInvestmentId&&!stillExists){currentInvestmentId=null;}
   g.style.display='';d.style.display='none';
   const investments=Store.getInvestments();
+  if(_chInvL){try{_chInvL.destroy()}catch(e){}_chInvL=null}
   if(!investments.length){
-    g.innerHTML=emptyState('📈','Sin inversiones','Agrega tu primera inversión — apuestas, cripto o negocios — para llevar aportes, ingresos, gastos y el valor actual.','+ Nueva inversión',"openInvestmentM()");
+    g.innerHTML=emptyState('📈','Sin inversiones','Agrega tu primera inversión (apuestas, cripto, negocios, CETES, acciones, inmuebles…) para llevar lo que depositas, lo que retiras y cuánto vale.','+ Nueva inversión',"openInvestmentM()");
     return;
   }
-  const iRows=investments.map(v=>{
-    const recs=v.records||[];
-    const aportado=recs.filter(r=>r.type==='aporte').reduce((a,r)=>a+M(r.amount||0),0);
-    const retirado=recs.filter(r=>r.type==='retiro').reduce((a,r)=>a+M(r.amount||0),0);
-    const valorActual=M(v.currentValue||0);
-    const ganancia=valorActual+retirado-aportado;
-    return{v,aportado,valorActual,ganancia,pctGan:aportado>0?(ganancia/aportado*100):null};
-  });
-  const iVal=iRows.reduce((a,x)=>a+x.valorActual,0),iGan=iRows.reduce((a,x)=>a+x.ganancia,0);
-  g.innerHTML=`<div class="goal-sum"><div><span>Valor total</span><b>${fmt(iVal)}</b></div><div><span>Ganancia / pérdida</span><b style="color:${iGan>=0?'var(--inc)':'var(--exp)'}">${iGan>=0?'+':'−'}${fmt(Math.abs(iGan))}</b></div><div><span>Inversiones</span><b>${iRows.length}</b></div></div><div class="g3">`+iRows.map(({v,valorActual,ganancia,pctGan})=>{
-    const it=INV_TYPES[v.type]||INV_TYPES.negocio;
-    return`<div class="asset-card card-click" style="--vc:${v.color||'var(--ac)'}" onclick="openInvestmentDetail('${v.id}')">
-      <div class="asset-top"><span class="asset-ic">${it.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${it.label}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openInvestmentM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delInvestment('${v.id}')}])">⋮</button></div></div>
-      <div class="asset-big"><span>Valor actual</span><b>${fmt(valorActual)}</b></div>
-      <div class="asset-tags"><span class="gain-chip ${ganancia>=0?'up':'down'}">${ganancia>=0?'▲ +':'▼ −'}${fmt(Math.abs(ganancia))}${pctGan!==null?` · ${pctGan>=0?'+':''}${pctGan.toFixed(1)}%`:''}</span></div>
+  const rows=investments.map(v=>({v,s:invStats(v)}));
+  const T=rows.reduce((a,{s})=>({dep:a.dep+s.dep,wd:a.wd+s.wd,value:a.value+s.value,res:a.res+s.res}),{dep:0,wd:0,value:0,res:0});
+  ['dep','wd','value','res'].forEach(k=>T[k]=M(T[k]));
+  const pct=T.dep>0?T.res/T.dep*100:null;
+  const nowK=td_().slice(0,7);
+  const firstK=rows.reduce((a,{s})=>s.first&&s.first.slice(0,7)<a?s.first.slice(0,7):a,nowK);
+  const fromK=firstK<invAddMonth(nowK,-23)?invAddMonth(nowK,-23):firstK;
+  const series=invSumSeries(investments,fromK,nowK);
+  const before=fromK>firstK?invSumSeries(investments,firstK,invAddMonth(fromK,-1)).reduce((a,x)=>a+x.res,0):0;
+  const stale=rows.filter(({s})=>s.stale&&s.n>0).length;
+  let html=`<div class="card bx-hero iv-hero">
+    <div class="bx-h-lbl">Resultado de tus inversiones</div>
+    <div class="bx-h-val iv-${invCls(T.res)}">${invSigned(T.res)}</div>
+    <div class="bx-h-sub">${pct!==null?`<b class="iv-${invCls(T.res)}">${invPct(pct)}</b> sobre ${fmt(T.dep)} depositados`:'Aún no registras depósitos'}</div>
+    <div class="bx-real iv-real3">
+      <div>Valor hoy<b>${fmt(T.value)}</b></div>
+      <div>Depositado<b>${fmt(T.dep)}</b></div>
+      <div>Retirado<b>${fmt(T.wd)}</b></div>
+    </div>
+    ${stale?`<div class="iv-warn">${stale===1?'Una inversión tiene':stale+' inversiones tienen'} el valor sin actualizar en más de 30 días. El resultado supone que su valor no ha cambiado.</div>`:''}
+  </div>`;
+  if(series.some(x=>x.act)){
+    html+=`<div class="card iv-chcard"><div class="bx-card-h"><h3>Resultado por mes</h3><small>${fromK>firstK?'Últimos 24 meses':'Desde '+invMonthLbl(firstK,true)}</small></div>
+      <div class="cht" style="height:210px"><canvas id="ch-inv-list"></canvas></div></div>`;
+  }
+  html+=`<div class="bx-sec"><h3>Tus inversiones</h3></div><div class="g3 iv-grid">`+rows.map(({v,s})=>{
+    const it=invType(v);
+    const fk=s.first?s.first.slice(0,7):nowK;const fk2=fk<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):fk;
+    const sr=invSeries(v,fk2,nowK);let c=fk2>fk?invSeries(v,fk,invAddMonth(fk2,-1)).reduce((a,x)=>a+x.res,0):0;
+    const cum=sr.map(x=>(c+=x.res));
+    const lim=invLimit(v.id);const mdep=lim?invMonthDeposits(v):0;
+    return`<div class="asset-card card-click iv-card" style="--vc:${v.color||'var(--ac)'}" onclick="openInvestmentDetail('${v.id}')">
+      <div class="asset-top"><span class="asset-ic">${it.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${esc(it.label)}${s.first?' · desde '+invMonthLbl(s.first.slice(0,7)):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" aria-label="Más opciones de ${esc(v.name)}" onclick="showRowMenu(this,[{label:'Actualizar valor',icon:'＄',onClick:()=>openIVal('${v.id}')},{label:'Editar',icon:'✎',onClick:()=>openInvestmentM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delInvestment('${v.id}')}])">⋮</button></div></div>
+      ${s.n?`<div class="iv-cres"><span>Resultado</span><b class="iv-${invCls(s.res)}">${invSigned(s.res)}</b>${s.pct!==null?`<em class="iv-${invCls(s.res)}">${invPct(s.pct)}</em>`:''}</div>
+      ${cum.length>1&&cum.some(x=>x!==cum[0])?`<div class="iv-spark">${sparklineSVG(cum,v.color||anC('nw'),200,40)}</div>`:''}
+      <div class="iv-cmeta"><span>Valor hoy <b>${fmt(s.value)}</b></span><span>Depositado <b>${fmt(s.dep)}</b></span></div>
+      ${lim?`<div class="iv-lim ${mdep>lim?'over':mdep>=lim*.8?'risk':''}"><div class="iv-lim-t"><span>Depósitos este mes</span><b>${fmt(mdep)} de ${fmt(lim)}</b></div><div class="bx-meter iv-meter ${mdep>lim?'over':mdep>=lim*.8?'risk':''}"><i style="width:${Math.min(100,lim>0?mdep/lim*100:0).toFixed(1)}%"></i></div></div>`:''}
+      <div class="iv-age ${s.stale?'stale':''}">${invAgeTxt(s)}</div>`
+      :`<div class="iv-empty">Sin movimientos todavía. Toca para agregar el primero.</div>`}
     </div>`;
   }).join('')+'</div>';
+  g.innerHTML=html;
+  if(series.some(x=>x.act))_chInvL=invChart('ch-inv-list',series,before,null);
 }
 
-function openInvestmentDetail(id){_saveScroll('list:investments');currentInvestmentId=id;evCurITab='all';_invMonthOffset=0;renderInvestments();_scTop()}
-function closeInvestmentDetail(){currentInvestmentId=null;renderInvestments();_restoreScroll('list:investments')}
+function openInvestmentDetail(id){_saveScroll('list:investments');currentInvestmentId=id;evCurITab='all';_invPer='all';_invOff=0;renderInvestments();_scTop()}
+function closeInvestmentDetail(){currentInvestmentId=null;if(_chInvD){try{_chInvD.destroy()}catch(e){}_chInvD=null}renderInvestments();_restoreScroll('list:investments')}
+function invSetPer(p){_invPer=p;_invOff=0;renderInvestmentDetail(currentInvestmentId)}
+function invPerNav(d){_invOff+=d;renderInvestmentDetail(currentInvestmentId)}
+function invPerToday(){_invOff=0;renderInvestmentDetail(currentInvestmentId)}
+// Compatibilidad: nombres viejos por si algo los llama.
+function invMonthNav(d){invPerNav(d)}
+function invMonthToday(){invPerToday()}
+// Rango del periodo elegido: {fromK,toK,label}
+function invRange(v){
+  const nowK=td_().slice(0,7);
+  if(_invPer==='month'){const k=invAddMonth(nowK,_invOff);return{fromK:k,toK:k,label:invMonthLbl(k,true)}}
+  if(_invPer==='year'){const y=Number(nowK.slice(0,4))+_invOff;return{fromK:y+'-01',toK:(y+'-12')<nowK?y+'-12':nowK<y+'-01'?y+'-12':nowK,label:String(y)}}
+  const f=invFirstKey(v);return{fromK:f<nowK?f:nowK,toK:nowK,label:'Todo'};
+}
 
 function renderInvestmentDetail(id){
   const v=Store.getInvestmentById(id);if(!v)return;
-  const it=INV_TYPES[v.type]||INV_TYPES.negocio;
+  const it=invType(v);
   $('id-title').textContent=it.icon+' '+v.name;
-  const recs=v.records||[];
-  // Los totales de arriba (aportado/valor actual/ganancia total) son de
-  // TODA la vida de la inversión — no cambian con el filtro de mes, ese
-  // filtro es solo para la lista y la ganancia "de este mes" de abajo.
-  const aportado=recs.filter(r=>r.type==='aporte').reduce((a,r)=>a+M(r.amount||0),0);
-  const retirado=recs.filter(r=>r.type==='retiro').reduce((a,r)=>a+M(r.amount||0),0);
-  const valorActual=M(v.currentValue||0);
-  const ganancia=valorActual+retirado-aportado;
-  const pctGan=aportado>0?(ganancia/aportado*100):null;
-  $('id-stats').innerHTML=`
-    <div class="ev-s"><div class="ev-v" style="color:var(--t2)">${fmt(valorActual)}</div><div class="ev-l">valor actual</div></div>
-    <div class="ev-s"><div class="ev-v">${fmt(aportado)}</div><div class="ev-l">aportado</div></div>
-    <div class="ev-s"><div class="ev-v" style="color:${ganancia>=0?'var(--inc)':'var(--exp)'}">${ganancia>=0?'+':''}${fmt(ganancia)}</div><div class="ev-l">ganancia/pérdida${pctGan!==null?` (${pctGan>=0?'+':''}${pctGan.toFixed(1)}%)`:''}</div></div>
-    <div class="ev-s"><div class="ev-v" style="color:var(--blu)">${fmt(retirado)}</div><div class="ev-l">retirado</div></div>`;
-  // Filtro de mes — mismo patrón que Presupuesto (_budgetOffset).
-  const now=new Date();
-  const target=new Date(now.getFullYear(),now.getMonth()+_invMonthOffset,1);
-  const mo=target.getMonth(),yr=target.getFullYear();
-  $('id-month-lbl').textContent=target.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
-  const inMonth=r=>{const d=dateLocal(r.dt);return d.getMonth()===mo&&d.getFullYear()===yr};
-  const monthRecs=recs.filter(inMonth);
-  // Ganancia/pérdida DE ESTE MES: lo retirado este mes menos lo aportado
-  // este mes — no incluye el valor actual (ese es un corte de HOY, no
-  // tiene sentido "de marzo" por ejemplo).
-  const monthRetirado=monthRecs.filter(r=>r.type==='retiro').reduce((a,r)=>a+M(r.amount||0),0);
-  const monthAportado=monthRecs.filter(r=>r.type==='aporte').reduce((a,r)=>a+M(r.amount||0),0);
-  const monthGan=monthRetirado-monthAportado;
-  const mge=$('id-month-gan');
-  mge.textContent=(monthGan>=0?'+':'')+fmt(monthGan);
-  mge.style.color=monthGan>=0?'var(--inc)':'var(--exp)';
-  // Tabs
-  const tabs=$('id-tabs');
-  tabs.innerHTML=`<button class="tab ${evCurITab==='all'?'on':''}" onclick="setITab('all',this)">Todos</button>`+
-    INV_REC_TYPES.map(t=>`<button class="tab ${evCurITab===t?'on':''}" onclick="setITab('${t}',this)">${INV_TYPE_LABELS[t]}</button>`).join('');
-  // Table — filtrada por el mes seleccionado arriba, y por el tab de tipo.
-  let shown=evCurITab==='all'?monthRecs:monthRecs.filter(r=>r.type===evCurITab);
+  const s=invStats(v);
+  const nowK=td_().slice(0,7);
+  // --- resumen de toda la vida de la inversión
+  const zeroNote=s.stale&&s.n>0?`<div class="iv-warn">${s.lastVal?`El último valor que registraste es del ${fmtDate(s.lastVal)}.`:`Nunca has registrado cuánto vale.`} El resultado supone que hoy vale <b>${fmt(s.value)}</b>${v.type==='apuesta'&&s.value===0?' (que no te queda saldo en '+esc(v.name)+')':''}. <button class="btn bg_ sm" onclick="openIVal('${v.id}')">Actualizar valor</button></div>`:'';
+  $('id-hero').innerHTML=`<div class="card bx-hero iv-hero">
+    <div class="bx-h-lbl">Resultado${s.first?' desde '+invMonthLbl(s.first.slice(0,7),true):''}</div>
+    <div class="bx-h-val iv-${invCls(s.res)}">${invSigned(s.res)}</div>
+    <div class="bx-h-sub">${s.pct!==null?`<b class="iv-${invCls(s.res)}">${invPct(s.pct)}</b> sobre lo depositado`:s.n?'Sin depósitos registrados: todo lo retirado cuenta como ganancia':'Agrega tu primer movimiento para empezar'}</div>
+    <div class="bx-real iv-real3">
+      <div>Valor hoy<b>${fmt(s.value)}</b><small class="${s.stale?'stale':''}">${invAgeTxt(s)}</small></div>
+      <div>Depositado<b>${fmt(s.dep)}</b></div>
+      <div>Retirado<b>${fmt(s.wd)}</b></div>
+    </div>
+    ${zeroNote}
+  </div>`;
+  // --- selector de periodo
+  const R=invRange(v);
+  $('id-per').innerHTML=`<div class="an-seg iv-seg" role="tablist">${[['month','Mes'],['year','Año'],['all','Todo']].map(([k,l])=>`<button class="p2b ${_invPer===k?'on':''}" role="tab" aria-selected="${_invPer===k}" onclick="invSetPer('${k}')">${l}</button>`).join('')}</div>
+    ${_invPer!=='all'?`<div class="bx-mo"><button onclick="invPerNav(-1)" aria-label="Periodo anterior">‹</button><span class="mlbl">${esc(R.label)}</span><button onclick="invPerNav(1)" aria-label="Periodo siguiente" ${_invOff>=0?'disabled':''}>›</button></div>${_invOff?'<button class="btn bg_ sm bx-today" onclick="invPerToday()">Hoy</button>':''}`:''}`;
+  // --- periodo: totales + gráfica
+  const ser=invSeries(v,R.fromK,R.toK>nowK?nowK:R.toK);
+  const P=ser.reduce((a,x)=>({dep:a.dep+x.dep,wd:a.wd+x.wd,dv:a.dv+x.dv,res:a.res+x.res}),{dep:0,wd:0,dv:0,res:0});
+  ['dep','wd','dv','res'].forEach(k=>P[k]=M(P[k]));
+  const showChart=_invPer!=='month'&&ser.length>1&&ser.some(x=>x.act);
+  const perName=_invPer==='month'?'del mes':_invPer==='year'?'del año':'total';
+  if(_chInvD){try{_chInvD.destroy()}catch(e){}_chInvD=null}
+  $('id-period').innerHTML=`<div class="card iv-chcard">
+    <div class="bx-card-h"><h3>${_invPer==='all'?'Resultado por mes':'Resultado '+perName}</h3>${_invPer==='all'?'':`<small>${esc(R.label)}</small>`}</div>
+    ${_invPer==='all'?'':`<div class="iv-pstats">
+      <div><span>Depositado</span><b>${fmt(P.dep)}</b></div>
+      <div><span>Retirado</span><b>${fmt(P.wd)}</b></div>
+      <div><span>Cambio de valor</span><b class="iv-${invCls(P.dv)}">${invSigned(P.dv)}</b></div>
+      <div><span>Resultado</span><b class="iv-${invCls(P.res)}">${invSigned(P.res)}</b></div>
+    </div>`}
+    ${showChart?`<div class="cht" style="height:210px;${_invPer==='all'?'':'margin-top:14px'}"><canvas id="ch-inv-detail"></canvas></div><div class="bx-note">Barras: resultado de cada mes (retirado − depositado + cambio de valor). Línea: acumulado${_invPer==='year'?' del año':''}.</div>`:''}
+    ${!ser.some(x=>x.act)?`<div class="bx-note">Sin movimientos en este periodo.</div>`:''}
+  </div>`;
+  if(showChart)_chInvD=invChart('ch-inv-detail',ser,0,null);
+  // --- análisis según el tipo
+  $('id-insights').innerHTML=invInsightsHTML(v,s);
+  // --- movimientos agrupados por mes
+  const counts={all:0,aporte:0,retiro:0,valor:0};
+  const inR=(v.records||[]).filter(r=>r.dt&&r.dt.slice(0,7)>=R.fromK&&r.dt.slice(0,7)<=R.toK);
+  inR.forEach(r=>{counts.all++;if(counts[r.type]!==undefined)counts[r.type]++});
+  const tabs=[['all','Todos'],['aporte','Depósitos'],['retiro','Retiros'],['valor','Valor']];
+  if(evCurITab!=='all'&&!counts[evCurITab])evCurITab='all';
+  $('id-tabs').innerHTML=tabs.filter(([k])=>k==='all'||counts[k]).map(([k,l])=>`<button class="p2b ${evCurITab===k?'on':''}" onclick="setITab('${k}',this)">${l} <small>${counts[k]}</small></button>`).join('');
+  let shown=evCurITab==='all'?inR:inR.filter(r=>r.type===evCurITab);
   shown=[...shown].sort((a,b)=>(b.dt+(b.tm||'')).localeCompare(a.dt+(a.tm||'')));
-  $('id-tb').innerHTML=shown.length?shown.map(r=>{
-    const pol=INV_REC_DISPLAY_SIGN[r.type];
-    return`<tr>
-    <td style="color:var(--t2)">${fmtDate(r.dt)}${r.tm?' · '+fmtTime(r.tm):''}</td>
-    <td><span class="bdg bdg-n">${INV_TYPE_LABELS[r.type]||r.type}</span></td>
-    <td class="${r.notes?'':'emp'}" style="color:var(--t2)">${esc(r.notes)||'—'}</td>
-    <td style="font-family:'DM Mono',monospace;color:${pol==='in'?'var(--inc)':'var(--exp)'}">${pol==='in'?'+':'-'}${fmt(r.amount)}</td>
-    <td><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openIRec('${id}','${r.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delIRec('${id}','${r.id}')}])">⋮</button></td>
-  </tr>`;
-  }).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--t3);padding:22px">Sin movimientos para este mes/filtro</td></tr>';
+  const resByK={};ser.forEach(x=>resByK[x.k]=x.res);
+  const groups=[];shown.forEach(r=>{const k=r.dt.slice(0,7);let gq=groups[groups.length-1];if(!gq||gq.k!==k){gq={k,rows:[]};groups.push(gq)}gq.rows.push(r)});
+  $('id-moves').innerHTML=groups.length?groups.map(gq=>{
+    const res=resByK[gq.k];
+    return`<div class="card iv-mgroup"><div class="iv-mh"><span>${invCap(invMonthLbl(gq.k,true))}</span>${res!==undefined?`<small>Resultado del mes <b class="iv-${invCls(res)}">${invSigned(res)}</b></small>`:''}</div>`+
+    gq.rows.map(r=>{
+      const d=dateLocal(r.dt);const isV=r.type==='valor';const sign=r.type==='retiro'?'pos':r.type==='aporte'?'neg':'';
+      const edit=isV?`openIVal('${id}','${r.id}')`:`openIRec('${id}','${r.id}')`;
+      const sub=[r.notes?esc(r.notes):'',r.txId?'en tus cuentas':''].filter(Boolean).join(' · ');
+      return`<div class="iv-row"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-MX',{month:'short'})}</small></div>
+        <div class="iv-mid"><span class="iv-t iv-t-${r.type}">${isV?'Valor actualizado':(INV_TYPE_LABELS[r.type]||r.type)}</span>${sub?`<small>${sub}</small>`:''}</div>
+        <div class="iv-amt ${sign?'iv-'+sign:''}">${isV?fmt(r.amount):(r.type==='retiro'?'+':'−')+fmt(r.amount)}</div>
+        <button class="btn bg_ ico sm" title="Más opciones" aria-label="Opciones del movimiento" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>${edit}},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delIRec('${id}','${r.id}')}])">⋮</button></div>`;
+    }).join('')+'</div>';
+  }).join(''):`<div class="card iv-mgroup"><div class="bx-note" style="margin:0;padding:8px 2px">Sin movimientos en este periodo.</div></div>`;
 }
 
-function setITab(t,el){evCurITab=t;document.querySelectorAll('#id-tabs .tab').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');renderInvestmentDetail(currentInvestmentId)}
+function invInsightsHTML(v,s){
+  const nowK=td_().slice(0,7);
+  if(!s.n)return '';
+  if(v.type==='apuesta'){
+    const ser=invSeries(v,invFirstKey(v),nowK).filter(x=>x.act);
+    const won=ser.filter(x=>x.res>0),lost=ser.filter(x=>x.res<0);
+    const best=ser.reduce((a,x)=>!a||x.res>a.res?x:a,null),worst=ser.reduce((a,x)=>!a||x.res<a.res?x:a,null);
+    const depMonths=ser.filter(x=>x.dep>0);const avgDep=depMonths.length?M(depMonths.reduce((a,x)=>a+x.dep,0)/depMonths.length):0;
+    const lim=invLimit(v.id),mdep=invMonthDeposits(v);
+    const lst=lim?(mdep>lim?'over':mdep>=lim*.8?'risk':''):'';
+    return`<div class="bx-grid iv-ins">
+      <div class="card"><div class="bx-card-h"><h3>Cómo te ha ido</h3><small>${ser.length} ${ser.length===1?'mes':'meses'} con movimiento</small></div>
+        <div class="iv-wl"><div class="pos"><b>${won.length}</b><span>${won.length===1?'mes ganado':'meses ganados'}</span></div><div class="neg"><b>${lost.length}</b><span>${lost.length===1?'mes perdido':'meses perdidos'}</span></div></div>
+        ${ser.length?`<div class="bx-stack iv-wlbar"><i style="flex:${won.length||0.0001};background:var(--inc)"></i><i style="flex:${lost.length||0.0001};background:var(--exp)"></i>${ser.length-won.length-lost.length?`<i style="flex:${ser.length-won.length-lost.length};background:var(--bg5)"></i>`:''}</div>`:''}
+        <div class="bx-leg">
+          ${best&&best.res>0?`<span style="--c:var(--inc)">Mejor mes · ${invMonthLbl(best.k,true)}</span><b class="iv-pos">${invSigned(best.res)}</b>`:''}
+          ${worst&&worst.res<0?`<span style="--c:var(--exp)">Peor mes · ${invMonthLbl(worst.k,true)}</span><b class="iv-neg">${invSigned(worst.res)}</b>`:''}
+          <span style="--c:var(--t3)">Depósito promedio por mes</span><b>${fmt(avgDep)}</b>
+        </div>
+      </div>
+      <div class="card"><div class="bx-card-h"><h3>Límite mensual</h3>${lim?`<small><b>${fmt(mdep)}</b> de ${fmt(lim)}</small>`:''}</div>
+        ${lim?`<div class="bx-meter iv-meter ${lst}"><i style="width:${Math.min(100,mdep/lim*100).toFixed(1)}%"></i></div>
+          <div class="bx-mlbl"><span>${mdep>lim?'Pasaste el límite por <b>'+fmt(M(mdep-lim))+'</b>':'Te quedan <b>'+fmt(M(lim-mdep))+'</b> este mes'}</span></div>
+          <p class="bx-muted" style="margin:12px 0 10px">Te avisamos en Alertas al llegar al 80% y si lo pasas.</p>
+          <button class="btn bg_ sm" onclick="openInvestmentM('${v.id}')">Cambiar límite</button>`
+        :`<p class="bx-muted">Pon un tope a lo que depositas cada mes. Este mes llevas <b>${fmt(mdep)}</b> depositados; tu promedio es ${fmt(avgDep)}.</p>
+          <button class="btn bg_ sm" onclick="openInvestmentM('${v.id}')">Definir límite</button>`}
+      </div>
+    </div>`;
+  }
+  if(v.type==='negocio'){
+    const by={};let tot=0;
+    (v.records||[]).filter(r=>r.type==='retiro').forEach(r=>{const n=(r.notes||'').trim();const key=n.toLowerCase()||'—';const o=by[key]||(by[key]={name:n||'Sin nota',amt:0,n:0});o.amt+=M(r.amount||0);o.n++;tot+=M(r.amount||0)});
+    const ent=Object.values(by).sort((a,b)=>b.amt-a.amt);
+    if(!ent.length)return '';
+    const pal=[anC('inc'),anC('nw'),'#a855f7','#ffb340','#ff7043','#f472b6','#34d399','#4e9eff'];
+    return`<div class="card iv-ins1"><div class="bx-card-h"><h3>Retiros por nota</h3><small>Total <b>${fmt(M(tot))}</b></small></div>
+      <p class="bx-muted">Agrupa tus retiros según lo que escribiste en la nota (por ejemplo, de quién vino el dinero).</p>
+      ${anRankHTML(ent.map(e=>[e.name+(e.n>1?' ('+e.n+')':''),M(e.amt)]),pal,tot)}</div>`;
+  }
+  // Resto de tipos: historial de valor
+  const snaps=s.snaps.slice().reverse().slice(0,8);
+  return`<div class="card iv-ins1"><div class="bx-card-h"><h3>Historial de valor</h3>${s.snaps.length?`<small>${s.snaps.length} ${s.snaps.length===1?'registro':'registros'}</small>`:''}</div>
+    ${snaps.length?`<div class="iv-vh">${snaps.map((x,i)=>{const prev=snaps[i+1];const ch=prev?M(M(x.amount)-M(prev.amount)):null;return`<div><span>${fmtDate(x.dt)}</span><b>${fmt(x.amount)}</b><em class="iv-${ch===null?'':invCls(ch)}">${ch===null?'primer registro':invSigned(ch)}</em></div>`}).join('')}</div>
+      <p class="bx-muted" style="margin:10px 0 0">El cambio entre registros incluye lo que depositaste o retiraste en medio.</p>`
+    :`<p class="bx-muted">Actualiza el valor cada mes (lo que verías si vendieras o retiraras todo hoy) para ver cómo crece tu inversión.</p><button class="btn bg_ sm" onclick="openIVal('${v.id}')">Actualizar valor</button>`}
+  </div>`;
+}
+
+function setITab(t,el){evCurITab=t;renderInvestmentDetail(currentInvestmentId)}
 
 let invColor=V_COLORS[0];
 function selInvColor(c,el){invColor=c;document.querySelectorAll('#inv-colors .swatch').forEach(s=>s.classList.remove('sel'));el.classList.add('sel')}
+function onInvTypeChange(){
+  const t=$('inv-type').value;
+  $('inv-limit-g').style.display=t==='apuesta'?'':'none';
+  const ph={apuesta:'Ej: Caliente, Bet365…',cripto:'Ej: Binance, Bitso…',negocio:'Ej: Mi taquería, Logenik…',ahorro:'Ej: CETES, Nu, Mercado Pago…',acciones:'Ej: GBM, fondo de inversión…',inmueble:'Ej: Terreno en Zapopan…',otro:'Nombre'};
+  $('inv-name').placeholder=ph[t]||'Nombre';
+}
 
 function openInvestmentM(editId=null){
   $('inv-eid').value=editId||'';
   if(editId){
     const v=Store.getInvestmentById(editId);if(!v)return;
-    $('inv-name').value=v.name;$('inv-type').value=v.type;$('inv-value').value=v.currentValue||'';$('inv-notes').value=v.notes||'';
+    $('inv-name').value=v.name;$('inv-type').value=INV_TYPES[v.type]?v.type:'otro';$('inv-value').value='';$('inv-notes').value=v.notes||'';
+    $('inv-limit').value=invLimit(v.id)||'';
+    $('inv-value-g').style.display='none';
     $('investment-modal-title').textContent='Editar inversión';
     invColor=v.color||V_COLORS[0];document.querySelectorAll('#inv-colors .swatch').forEach(s=>s.classList.toggle('sel',s.dataset.c===invColor));
   } else {
-    ['inv-name','inv-value','inv-notes'].forEach(i=>$(i).value='');
+    ['inv-name','inv-value','inv-notes','inv-limit'].forEach(i=>$(i).value='');
     $('inv-type').value='cripto';invColor=V_COLORS[0];
+    $('inv-value-g').style.display='';
     document.querySelectorAll('#inv-colors .swatch').forEach((s,i)=>{s.classList.toggle('sel',i===0)});
     $('investment-modal-title').textContent='Nueva inversión';
   }
+  onInvTypeChange();
   oM('mo-investment');
 }
 
 async function saveInvestment(){
   const name=$('inv-name').value.trim();if(!name){toast('Nombre requerido',false);return}
-  const eid=$('inv-eid').value;
-  const obj={name,type:$('inv-type').value,currentValue:M($('inv-value').value)||0,color:invColor,notes:$('inv-notes').value};
+  const eid=$('inv-eid').value;const type=$('inv-type').value;
+  const lim=type==='apuesta'?(M($('inv-limit').value)||0):0;
+  if(lim<0){toast('El límite no puede ser negativo',false);return}
+  const obj={name,type,color:invColor,notes:$('inv-notes').value};
   if(eid){
     const ok=await confirm_('¿Guardar cambios?','Se actualizará esta inversión.','Guardar');
     if(!ok)return;
-    Store.updateInvestment(eid,obj);toast('Inversión actualizada');
+    Store.updateInvestment(eid,obj);invSetLimit(eid,lim);toast('Inversión actualizada');
   }
-  else{Store.addInvestment(obj);toast('Inversión agregada')}
+  else{
+    const val=M($('inv-value').value)||0;
+    if(val<0){toast('El valor no puede ser negativo',false);return}
+    const v=Store.addInvestment({...obj,currentValue:val});
+    // Lo que ya tenías invertido entra como depósito inicial (sin mover tus
+    // cuentas) más una foto del valor: así el resultado empieza en $0 y no
+    // cuenta como ganancia algo que ya era tuyo.
+    if(val>0){
+      const t0=tnow_();
+      Store.addInvestmentRecord(v.id,{dt:td_(),tm:t0,type:'aporte',amount:val,notes:'Valor inicial',txId:null});
+      Store.addInvestmentRecord(v.id,{dt:td_(),tm:t0,type:'valor',amount:val,notes:'',txId:null});
+    }
+    invSetLimit(v.id,lim);
+    toast('Inversión agregada');
+  }
   cM('mo-investment');renderInvestments();
 }
 
 async function delInvestment(id){
   const ok=await confirm_('¿Eliminar inversión?','Se eliminarán todos sus movimientos.');if(!ok)return;
-  Store.deleteInvestment(id);if(currentInvestmentId===id)currentInvestmentId=null;renderInvestments();toast('Inversión eliminada');
+  Store.deleteInvestment(id);invSetLimit(id,0);if(currentInvestmentId===id)currentInvestmentId=null;renderInvestments();toast('Inversión eliminada');
+}
+
+// ---- Actualizar valor (foto con fecha)
+function openIVal(iid,editId=null){
+  const v=Store.getInvestmentById(iid);if(!v)return;
+  $('iv-iid').value=iid;$('iv-eid').value=editId||'';
+  const help={apuesta:`Tu saldo en ${esc(v.name)} ahora mismo. Si ya no te queda nada, pon 0.`,cripto:'Lo que recibirías si vendieras todo hoy, en pesos.',negocio:'Cuánto crees que vale tu parte del negocio hoy.',ahorro:'El saldo de hoy, con los rendimientos que ya te pagaron.',acciones:'El valor de tu portafolio hoy, como lo ves en la app de tu casa de bolsa.',inmueble:'Cuánto podrías venderlo hoy (aproximado).',otro:'Cuánto vale hoy.'};
+  $('iv-help').innerHTML=(help[v.type]||help.otro)+' No mueve dinero de tus cuentas: solo sirve para calcular tu resultado.';
+  if(editId){
+    const r=(v.records||[]).find(x=>x.id===editId);if(!r)return;
+    $('ival-ttl').textContent='Editar valor — '+v.name;
+    $('iv-amt').value=r.amount;$('iv-dt').value=r.dt;$('iv-notes').value=r.notes||'';
+  } else {
+    $('ival-ttl').textContent='Actualizar valor — '+v.name;
+    $('iv-amt').value='';$('iv-dt').value=td_();$('iv-notes').value='';
+    const s=invStats(v);$('iv-amt').placeholder=s.value?String(s.value):'0.00';
+  }
+  $('iv-dt').max=td_();
+  oM('mo-ival');
+  setTimeout(()=>{try{$('iv-amt').focus()}catch(e){}},60);
+}
+function saveIVal(){
+  const iid=$('iv-iid').value;const v=Store.getInvestmentById(iid);if(!v)return;
+  const raw=$('iv-amt').value;if(raw===''){toast('Escribe cuánto vale hoy',false);return}
+  const amount=M(raw);if(amount<0){toast('El valor no puede ser negativo',false);return}
+  const dt=$('iv-dt').value;if(!dt){toast('Fecha requerida',false);return}
+  if(dt>td_()){toast('La fecha no puede ser futura',false);return}
+  const notes=$('iv-notes').value.trim();const eid=$('iv-eid').value;
+  if(eid)Store.updateInvestmentRecord(iid,eid,{dt,amount,notes});
+  else Store.addInvestmentRecord(iid,{dt,tm:dt===td_()?tnow_():'23:59:59',type:'valor',amount,notes,txId:null});
+  invSyncValue(iid);
+  cM('mo-ival');renderInvestments();toast(eid?'Valor actualizado':'Valor guardado');
 }
 
 function openIRec(iid,editId=null){
   const v=Store.getInvestmentById(iid);if(!v)return;
+  if(editId){const r0=(v.records||[]).find(x=>x.id===editId);if(r0&&r0.type==='valor'){openIVal(iid,editId);return}}
   $('ir-iid').value=iid;$('ir-eid').value=editId||'';
   $('irec-ttl').textContent=editId?'Editar movimiento':'Nuevo movimiento — '+v.name;
   $('ir-type').innerHTML=INV_REC_TYPES.map(t=>`<option value="${t}">${INV_TYPE_LABELS[t]}</option>`).join('');
@@ -13319,7 +13675,14 @@ async function saveIRec(){
     Store.addInvestmentRecord(iid,{...obj,txId});
     toast('Movimiento guardado');
   }
-  cM('mo-irec');renderInvestmentDetail(iid);
+  cM('mo-irec');renderInvestments();
+  // r60: aviso inmediato si este depósito te acerca o pasa tu límite del mes
+  const lim=invLimit(iid);
+  if(lim&&type==='aporte'&&dt.slice(0,7)===td_().slice(0,7)){
+    const md=invMonthDeposits(v);
+    if(md>lim)setTimeout(()=>toast('Pasaste tu límite de '+v.name+' este mes: '+fmt(md)+' de '+fmt(lim),false),1300);
+    else if(md>=lim*.8)setTimeout(()=>toast('Llevas '+fmt(md)+' de tu límite de '+fmt(lim)+' en '+v.name),1300);
+  }
 }
 
 async function delIRec(iid,rid){
@@ -13327,7 +13690,9 @@ async function delIRec(iid,rid){
   const v=Store.getInvestmentById(iid);
   const r=v&&(v.records||[]).find(x=>x.id===rid);
   if(r?.txId)Store.deleteTransaction(r.txId);
-  Store.deleteInvestmentRecord(iid,rid);renderInvestmentDetail(iid);toast('Eliminado');
+  Store.deleteInvestmentRecord(iid,rid);
+  if(r&&r.type==='valor')invSyncValue(iid);
+  renderInvestments();toast('Eliminado');
 }
 
 // ==================== CUSTOM SECTIONS ====================
@@ -13801,6 +14166,15 @@ function checkNotifications(){
       const dl=Math.round((inv.payDate-t0)/864e5);
       if(dl<0)alerts.push({type:'warn',msg:'💳 '+a.name+': factura vencida, faltan '+fmt(inv.pending)+' (venció el '+fmtDate(ymdLocal(inv.payDate))+')',action:"go('billing')"});
       else if(dl<=5)alerts.push({type:'warn',msg:'💳 Paga '+fmt(inv.pending)+' de '+a.name+(dl===0?' hoy':' antes del '+fmtDate(ymdLocal(inv.payDate))),action:"go('billing')"});
+    });
+  }
+  // r60: límite mensual de depósitos en inversiones (apuestas)
+  if(S.notif.inv!==false){
+    (S.investments||[]).forEach(v=>{
+      const lim=invLimit(v.id);if(!lim)return;
+      const md=invMonthDeposits(v);
+      if(md>lim)alerts.push({type:'warn',msg:'🎲 Pasaste tu límite de '+v.name+' este mes: '+fmt(md)+' de '+fmt(lim),action:`go('investments');openInvestmentDetail('${v.id}')`});
+      else if(md>=lim*.8)alerts.push({type:'info',msg:'🎲 '+v.name+': llevas '+fmt(md)+' de '+fmt(lim)+' este mes',action:`go('investments');openInvestmentDetail('${v.id}')`});
     });
   }
   // Goals close to target
