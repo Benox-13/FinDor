@@ -1885,17 +1885,39 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .cat-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr)}
 .cat-del{color:var(--exp)}
 @media (max-width:599px){.cat-rtx>div{grid-template-columns:1fr}.cat-row{padding:12px}}
+
+/* r64: pantalla de "Abriendo…" mientras se revisa la sesión guardada */
+#auth-splash{display:none;text-align:center}
+#auth-screen[data-state=checking] #auth-splash{display:block}
+#auth-screen[data-state=checking] #auth-form-wrap{display:none}
+.auth-spin{width:22px;height:22px;margin:18px auto 10px;border-radius:50%;border:2.5px solid var(--bdr);border-top-color:var(--txt);animation:authspin .8s linear infinite}
+@keyframes authspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.auth-spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
 
+<script>
+// r64: si este dispositivo no tiene ninguna sesión guardada, se muestra el
+// formulario de inmediato; si la tiene, se deja la pantalla de "Abriendo…".
+(function(){try{var has=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){has=true;break}}
+window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
+</script>
 <!-- AUTH SCREEN — Fase 4, incremento 1. Cubre toda la app hasta que haya
      sesión iniciada. IMPORTANTE: tiene que ir ANTES del bloque de script
      principal en el HTML — si no, cuando ese bloque corre de forma
      síncrona (ej. si Supabase no cargó), $('auth-screen') todavía no
      existiría en el DOM. -->
-<div id="auth-screen" style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
-  <div style="width:100%;max-width:360px">
+<div id="auth-screen" data-state="checking" style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
+  <!-- r64: mientras se revisa si ya hay una sesión guardada se muestra esto,
+       no el formulario (antes el formulario aparecía ~2 s y luego entraba solo). -->
+  <div id="auth-splash" role="status" aria-live="polite">
+    <div style="font-size:40px;margin-bottom:8px">💰</div>
+    <div style="font-size:20px;font-weight:600">Fînance</div>
+    <div class="auth-spin" aria-hidden="true"></div>
+    <div style="font-size:13px;color:var(--t3)">Abriendo…</div>
+  </div>
+  <div id="auth-form-wrap" style="width:100%;max-width:360px">
     <div style="text-align:center;margin-bottom:28px">
       <div style="font-size:40px;margin-bottom:8px">💰</div>
       <div style="font-size:20px;font-weight:600">Fînance</div>
@@ -1914,6 +1936,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
     <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--t3)">Cada cuenta solo puede ver su propia información.</div>
   </div>
 </div>
+<script>try{if(!window.__AUTH_HAS_SAVED)document.getElementById('auth-screen').setAttribute('data-state','form')}catch(e){}</script>
 
 <!-- OFFLINE / SYNC BADGE — Fase 4, incremento 4 -->
 <div id="offline-badge" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99998;background:var(--bg3);border:1px solid var(--bdr);border-radius:20px;padding:7px 16px;font-size:12px;color:var(--t2);box-shadow:0 4px 16px rgba(0,0,0,.3)"></div>
@@ -3566,7 +3589,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-07 · r63'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-07 · r64'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4805,6 +4828,8 @@ async function flushPendingBeforeLogout(){
   for(const t of S.transactions.filter(t=>!isUUID(t.id)))await Store._pushTransaction(t,false);
 }
 
+function showAuthForm(){const a=$('auth-screen');a.setAttribute('data-state','form');a.style.display='flex'}
+function hideAuthScreen(){const a=$('auth-screen');a.style.display='none';a.setAttribute('data-state','form')}
 async function authInit(){
   if(!sb){
     // Sin conexión a internet o el script de Supabase no cargó — dejamos
@@ -4812,7 +4837,7 @@ async function authInit(){
     // (esta app es de un solo usuario personal, así que preferimos
     // "degradar" a modo local antes que dejarlo sin poder ni ver sus datos).
     console.warn('Supabase no disponible — entrando en modo local sin conexión.');
-    $('auth-screen').style.display='none';
+    hideAuthScreen();
     return;
   }
   // Si más adelante la sesión cambia en otra pestaña (ej. cierras sesión en
@@ -4822,19 +4847,24 @@ async function authInit(){
   // authLogin() al iniciar sesión desde el formulario.
   // Se suscribe ANTES de pedir la sesión para no perder el evento de recuperación.
   sb.auth.onAuthStateChange((event,session)=>{
-    if(event==='PASSWORD_RECOVERY'){_recoveryMode=true;$('auth-screen').style.display='flex';setAuthMode('reset')}
+    if(event==='PASSWORD_RECOVERY'){_recoveryMode=true;showAuthForm();setAuthMode('reset')}
     else if(event==='SIGNED_IN'&&session){
       // Otra pestaña inició sesión con OTRA cuenta: esta pestaña aún tiene los datos y el id del usuario anterior → se recarga para pasar por la revisión de dueño.
       if(currentUserId&&session.user&&session.user.id!==currentUserId){reloadApp();return}
       if(!_recoveryMode)$('auth-screen').style.display='none';
     }
-    else if(event==='SIGNED_OUT'){currentUserId=null;$('auth-screen').style.display='flex';}
+    else if(event==='SIGNED_OUT'){currentUserId=null;showAuthForm();}
   });
-  const {data:{session}}=await sb.auth.getSession();
+  // Si revisar la sesión tarda (red lenta), a los 8 s se muestra el
+  // formulario; si después sí llega la sesión, se entra igual.
+  const _slow=setTimeout(()=>{if(!currentUserId&&$('auth-screen').getAttribute('data-state')==='checking')showAuthForm()},8000);
+  let session=null;
+  try{const r=await sb.auth.getSession();session=r&&r.data?r.data.session:null}catch(e){console.warn('getSession:',e)}
+  clearTimeout(_slow);
   if(_recoveryMode){
     // Se abrió el enlace del correo: primero se elige la nueva contraseña.
     cleanAuthUrl();
-    $('auth-screen').style.display='flex';
+    showAuthForm();
     if(session)setAuthMode('reset');
     else{
       _recoveryMode=false;setAuthMode('forgot');
@@ -4845,10 +4875,11 @@ async function authInit(){
   if(session){
     if(!(await claimLocalData(session.user.id,false)))return; // sesión que ya existía: datos sin dueño se adoptan en silencio
     currentUserId=session.user.id;
-    $('auth-screen').style.display='none';
+    hideAuthScreen();
     fullSync();
     return;
   }
+  showAuthForm();
   if(AUTH_URL_HINT.error){
     // Enlace vencido o ya usado: se ofrece pedir uno nuevo.
     cleanAuthUrl();
@@ -5065,7 +5096,7 @@ async function authLogout(){
     currentUserId=null;
     try{if(sb)await sb.auth.signOut()}catch(e){console.warn('signOut:',e)}
   }finally{_loggingOut=false}
-  $('auth-screen').style.display='flex';
+  showAuthForm();
   $('auth-email').value='';$('auth-pass').value='';
 }
 
