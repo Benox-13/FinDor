@@ -2027,6 +2027,23 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .bp-me span{color:var(--t2)}
 .bz-cx-a{display:flex;gap:6px;flex-direction:row!important}
 .an-excl-s{font-size:11px;color:var(--t3)}
+
+/* ============ r70: operaciones agrupadas ============ */
+.bz-movbar{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}
+.bz-vseg{grid-template-columns:repeat(2,minmax(96px,1fr));margin:0}
+.bz-movbar small{font-size:12px;color:var(--t3)}
+.bz-op{border-bottom:1px solid var(--bdr)}
+.bz-op:last-child{border-bottom:0}
+.bz-op-h{display:grid;grid-template-columns:40px minmax(0,1fr) auto 18px;gap:12px;align-items:center;width:100%;padding:11px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bz-op-h:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
+.bz-op-chev{color:var(--t3);font-size:12px;text-align:center}
+.bz-tags em.ok{color:var(--inc)}
+.bz-op-bar{display:block;height:4px;border-radius:999px;background:var(--bg4);margin-top:6px;overflow:hidden;max-width:220px}
+.bz-op-bar i{display:block;height:100%;background:var(--inc);border-radius:999px}
+.bz-op-b{margin:0 0 10px 18px;padding-left:12px;border-left:2px solid var(--bdr)}
+.bz-op-b .iv-row.bz-kid{padding:8px 0}
+.bz-op-b .iv-row.bz-kid .iv-t{font-size:13px;font-weight:500}
+.bz-op-p{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
 </style>
 </head>
 <body>
@@ -3593,6 +3610,19 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 </div>
 
+<!-- BUSINESS GROUP MODAL (r70) -->
+<div class="mo" id="mo-bzgrp">
+  <div class="md" style="max-width:420px">
+    <div class="mh"><span class="mttl">Agrupar con un gasto</span><button class="btn bg_ ico sm" onclick="cM('mo-bzgrp')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="bg-vid"><input type="hidden" id="bg-rid">
+      <p class="bx-muted" id="bg-help" style="margin-top:0"></p>
+      <div class="fg"><label class="fl" for="bg-sel">Gasto</label><select class="fc" id="bg-sel"></select></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-bzgrp')">Cancelar</button><button class="btn bp sm" onclick="saveBzGroup()">Agrupar</button></div>
+  </div>
+</div>
+
 <!-- BUSINESS PAID-BY-ME MODAL (r68) -->
 <div class="mo" id="mo-bzpay">
   <div class="md" style="max-width:440px">
@@ -3903,7 +3933,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r69'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r70'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -15621,7 +15651,7 @@ function bzResHTML(v){
   h+=`<div class="card"><div class="bx-card-h"><h3>Ventas, gastos y utilidad</h3><small>últimos 12 meses</small></div><div class="cht" style="height:210px"><canvas id="ch-bz"></canvas></div></div>`;
   return h;
 }
-function bzRowHTML(v,r){
+function bzRowHTML(v,r,inOp){
   const d=dateLocal(r.dt);const m=r.meta||{};const pend=bzIsPend(r);const late=pend&&(m.due||r.dt)<td_();
   const lbl={venta:'Venta',gasto:'Gasto',aporte:'Aporte',retiro:m.kind==='devolucion'?'Devolución de aporte':'Retiro',valor:'Valor actualizado'}[r.type]||r.type;
   const tags=[];if(r.type==='aporte'||r.type==='retiro')tags.push(bzName(v,m.who));if(r.type==='gasto')tags.push(m.fixed?'fijo':'variable');
@@ -15630,20 +15660,29 @@ function bzRowHTML(v,r){
   const sign=(r.type==='venta'||r.type==='aporte')?'+':(r.type==='valor'?'':'−');const cls=r.type==='venta'?'iv-pos':r.type==='gasto'?'iv-neg':'';
   const menu=[`{label:'Editar',icon:'✎',onClick:()=>${r.type==='valor'?`openIVal('${v.id}','${r.id}')`:`openIRec('${v.id}','${r.id}')`}}`];
   if(pend)menu.push(`{label:'${r.type==='venta'?'Marcar cobrado':'Marcar pagado'}',icon:'✓',onClick:()=>bzMarkPaid('${v.id}','${r.id}')}`);
+  if(inOp&&r.type!=='gasto')menu.push(`{label:'Sacar del grupo',icon:'↗',onClick:()=>bzUngroup('${v.id}','${r.id}')}`);
+  else if(!inOp&&(r.type==='aporte'||r.type==='retiro'))menu.push(`{label:'Agrupar con un gasto…',icon:'🧾',onClick:()=>openBzGroup('${v.id}','${r.id}')}`);
   menu.push(`{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delIRec('${v.id}','${r.id}')}`);
-  return`<div class="iv-row"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-MX',{month:'short'})}</small></div>
+  return`<div class="iv-row ${inOp?'bz-kid':''}"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-MX',{month:'short'})}</small></div>
     <div class="iv-mid"><span class="iv-t">${lbl}</span>${tags.length?`<small class="bz-tags">${tags.join(' · ')}</small>`:''}</div>
     <div class="iv-amt ${cls} ${pend?'bz-pend':''}">${sign}${fmt(r.amount)}</div>
     <button class="btn bg_ ico sm" aria-label="Opciones del movimiento" onclick="showRowMenu(this,[${menu.join(',')}])">⋮</button></div>`;
 }
 function bzMovHTML(v){
-  const rs=(v.records||[]).filter(r=>r.dt);const cnt={all:rs.length};rs.forEach(r=>cnt[r.type]=(cnt[r.type]||0)+1);
+  const rs=(v.records||[]).filter(r=>r.dt);const grp=_bzView==='grp';
+  const O=grp?bzOps(v):{of:{},ops:{}};
+  // elementos: operaciones (una fila) + movimientos sueltos
+  const items=[];Object.values(O.ops).forEach(o=>items.push({op:o,type:'gasto',dt:o.anchor.dt,tm:o.anchor.tm||''}));
+  rs.filter(r=>!O.of[r.id]).forEach(r=>items.push({r,type:r.type,dt:r.dt,tm:r.tm||''}));
+  const cnt={all:items.length};items.forEach(x=>cnt[x.type]=(cnt[x.type]||0)+1);
   const F=[['all','Todos'],['venta','Ventas'],['gasto','Gastos'],['aporte','Aportes'],['retiro','Retiros'],['valor','Valor']].filter(([k])=>k==='all'||cnt[k]);
   if(_bzFil!=='all'&&!cnt[_bzFil])_bzFil='all';
-  const list=(_bzFil==='all'?rs:rs.filter(r=>r.type===_bzFil)).slice().sort((a,b)=>(b.dt+(b.tm||'')).localeCompare(a.dt+(a.tm||'')));
-  const groups=[];list.forEach(r=>{const k=r.dt.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,rows:[]};groups.push(g)}g.rows.push(r)});
-  return`<div class="bx-fil bz-fil">${F.map(([k,l])=>`<button class="p2b ${_bzFil===k?'on':''}" onclick="bzSetFil('${k}')">${l} <small>${cnt[k]}</small></button>`).join('')}</div>`+
-    (groups.length?groups.map(g=>{const M_=bzMonth(v,g.k);return`<div class="card iv-mgroup"><div class="iv-mh"><span>${invCap(invMonthLbl(g.k,true))}</span><small>Utilidad <b class="iv-${invCls(M_.util)}">${invSigned(M_.util)}</b></small></div>${g.rows.map(r=>bzRowHTML(v,r)).join('')}</div>`}).join('')
+  const list=(_bzFil==='all'?items:items.filter(x=>x.type===_bzFil)).sort((a,b)=>(b.dt+b.tm).localeCompare(a.dt+a.tm));
+  const groups=[];list.forEach(x=>{const k=x.dt.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,rows:[]};groups.push(g)}g.rows.push(x)});
+  const nOps=Object.keys(O.ops).length;
+  return`<div class="bz-movbar"><div class="an-seg bz-vseg" role="tablist" aria-label="Vista"><button class="p2b ${grp?'on':''}" onclick="bzSetView('grp')">Agrupado</button><button class="p2b ${grp?'':'on'}" onclick="bzSetView('det')">Detallado</button></div>${grp&&nOps?`<small>${nOps} ${nOps===1?'pago agrupado':'pagos agrupados'}</small>`:''}</div>
+    <div class="bx-fil bz-fil">${F.map(([k,l])=>`<button class="p2b ${_bzFil===k?'on':''}" onclick="bzSetFil('${k}')">${l} <small>${cnt[k]}</small></button>`).join('')}</div>`+
+    (groups.length?groups.map(g=>{const M_=bzMonth(v,g.k);return`<div class="card iv-mgroup"><div class="iv-mh"><span>${invCap(invMonthLbl(g.k,true))}</span><small>Utilidad <b class="iv-${invCls(M_.util)}">${invSigned(M_.util)}</b></small></div>${g.rows.map(x=>x.op?bzOpHTML(v,x.op):bzRowHTML(v,x.r)).join('')}</div>`}).join('')
       :`<div class="card"><p class="bx-muted" style="margin:0">Sin movimientos. Usa «+ Movimiento» para registrar ventas, gastos, aportes y retiros.</p></div>`);
 }
 function bzCxHTML(v){
@@ -15853,6 +15892,73 @@ function bzReimbHTML(v){
   return`<div class="card"><div class="bx-card-h"><h3>Te deben tus socios</h3><small>${fmt(tot)}</small></div>
     ${L.length?L.map(x=>`<div class="bz-cx"><span><b>${esc(x.name)} te debe</b><small>${esc(x.r.notes||'Gasto')} · pagaste el ${fmtDate(x.r.dt)}</small></span><em>${fmt(x.amount)}</em><span class="bz-cx-a"><button class="btn bp sm" onclick="openBzRm('${v.id}','${x.r.id}',${x.i})">Ya me pagó</button><button class="btn bg_ ico sm" aria-label="Más opciones" onclick="showRowMenu(this,[{label:'Ya no me lo pagará',icon:'✕',onClick:()=>bzRmForgive('${v.id}','${x.r.id}',${x.i})}])">⋮</button></span></div>`).join('')
       :`<p class="bx-muted" style="margin:0">Nadie te debe. Cuando pagues un gasto del negocio con tu dinero, usa «+ Movimiento» → «Pagué un gasto con mi dinero» y aquí verás cuánto te debe cada socio.</p>`}</div>`;
+}
+
+// ==================== r70: movimientos agrupados por operación ====================
+// Una operación = un pago que hiciste con tu dinero: tu aporte + el gasto +
+// el aporte y la devolución de cada socio que te reembolsó. Se ve como una
+// sola fila; al tocarla se despliega todo.
+let _bzView=(()=>{try{return localStorage.getItem('finance_v4_bzView')||'grp'}catch(e){return 'grp'}})(),_bzOpen=new Set();
+function bzSetView(v){_bzView=v;try{localStorage.setItem('finance_v4_bzView',v)}catch(e){}renderInvestmentDetail(currentInvestmentId)}
+function bzToggleOp(k){if(_bzOpen.has(k))_bzOpen.delete(k);else _bzOpen.add(k);renderInvestmentDetail(currentInvestmentId)}
+// Mapa registro → operación (incluye lo hecho con el atajo de la r68).
+function bzOps(v){
+  const rs=(v.records||[]).filter(r=>r.dt);const of={};const ops={};
+  const put=(id,k)=>{of[id]=k;(ops[k]=ops[k]||{k,recs:[],anchor:null}).recs.push(id)};
+  rs.forEach(r=>{if(r.meta&&r.meta.op)put(r.id,r.meta.op)});
+  rs.filter(r=>r.type==='gasto'&&r.meta&&(Array.isArray(r.meta.reimb)||r.meta.paidBy==='me')).forEach(g=>{
+    const k=g.meta.op||g.id;if(!of[g.id])put(g.id,k);
+    const ap=rs.find(r=>!of[r.id]&&r.type==='aporte'&&invMine(r)&&r.dt===g.dt&&(r.tm||'')===(g.tm||'')&&Math.abs(M(r.amount)-M(g.amount))<0.005);if(ap)put(ap.id,k);
+    (g.meta.reimb||[]).forEach(x=>(x.recs||[]).forEach(id=>{if(!of[id]&&rs.some(r=>r.id===id))put(id,k)}));
+  });
+  Object.values(ops).forEach(o=>{const recs=o.recs.map(id=>rs.find(r=>r.id===id)).filter(Boolean);o.recs=recs;o.anchor=recs.find(r=>r.type==='gasto')||null});
+  Object.keys(ops).forEach(k=>{if(!ops[k].anchor||ops[k].recs.length<2){ops[k].recs.forEach(r=>delete of[r.id]);delete ops[k]}});
+  return{of,ops};
+}
+function bzOpStatus(v,g){
+  const R=(g.meta&&g.meta.reimb)||[];if(!R.length)return{txt:'Sin reembolso de socios',pct:null,done:true,pend:[]};
+  const paid=R.filter(x=>x.paid&&!x.forgiven),forg=R.filter(x=>x.forgiven),pend=R.map((x,i)=>({...x,i})).filter(x=>!x.paid);
+  const tot=M(R.reduce((a,x)=>a+M(x.amount),0)),got=M(paid.reduce((a,x)=>a+M(x.paidAmount!=null?x.paidAmount:x.amount),0)),left=M(pend.reduce((a,x)=>a+M(x.amount),0));
+  const txt=!pend.length?(forg.length?`Reembolsado · ${forg.length===1?'1 socio no pagará':forg.length+' socios no pagarán'}`:'Reembolsado completo'):`Te pagaron ${paid.length} de ${R.length} · faltan ${fmt(left)}`;
+  return{txt,pct:tot>0?Math.min(100,got/tot*100):0,done:!pend.length,pend};
+}
+function bzOpHTML(v,o){
+  const g=o.anchor;const d=dateLocal(g.dt);const st=bzOpStatus(v,g);const open=_bzOpen.has(o.k);
+  const kids=o.recs.slice().sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')));
+  return`<div class="bz-op ${open?'open':''}"><button class="bz-op-h" onclick="bzToggleOp('${o.k}')" aria-expanded="${open}">
+      <span class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-MX',{month:'short'})}</small></span>
+      <span class="iv-mid"><span class="iv-t">🧾 ${esc(g.notes||'Gasto')}</span><small class="bz-tags">Pagaste tú${g.meta&&g.meta.fixed?' · fijo':''} · <em class="${st.done?'ok':''}">${st.txt}</em></small>
+        ${st.pct!==null?`<span class="bz-op-bar"><i style="width:${st.pct.toFixed(0)}%"></i></span>`:''}</span>
+      <span class="iv-amt iv-neg">−${fmt(g.amount)}</span><span class="bz-op-chev" aria-hidden="true">${open?'▴':'▾'}</span></button>
+    ${open?`<div class="bz-op-b">${kids.map(r=>bzRowHTML(v,r,true)).join('')}
+      ${st.pend.length?`<div class="bz-op-p">${st.pend.map(x=>`<button class="btn bg_ sm" onclick="openBzRm('${v.id}','${g.id}',${x.i})">Ya me pagó ${esc(bzName(v,x.who))} · ${fmt(x.amount)}</button>`).join('')}</div>`:''}</div>`:''}</div>`;
+}
+// Agrupar a mano (lo que capturaste antes) y sacar de un grupo
+function openBzGroup(vid,rid){
+  const v=Store.getInvestmentById(vid);if(!v)return;const r=(v.records||[]).find(x=>x.id===rid);if(!r)return;
+  const lim=rcAddDays(r.dt,-60),hi=rcAddDays(r.dt,60);
+  const gs=(v.records||[]).filter(x=>x.type==='gasto'&&x.dt>=lim&&x.dt<=hi&&x.id!==rid).sort((a,b)=>Math.abs(rcDiff(a.dt,r.dt))-Math.abs(rcDiff(b.dt,r.dt)));
+  if(!gs.length){toast('No hay gastos cerca de esa fecha para agruparlo',false);return}
+  $('bg-vid').value=vid;$('bg-rid').value=rid;
+  $('bg-help').innerHTML=`Agrupa «${esc((INV_TYPE_LABELS[r.type]||r.type))} ${fmt(r.amount)} del ${fmtDate(r.dt)}» con el gasto al que pertenece. No cambia ningún monto.`;
+  $('bg-sel').innerHTML=gs.map(x=>`<option value="${x.id}">${fmtDate(x.dt)} · ${esc(x.notes||'Gasto')} · ${fmt(x.amount)}</option>`).join('');
+  oM('mo-bzgrp');
+}
+function saveBzGroup(){
+  const vid=$('bg-vid').value,rid=$('bg-rid').value;const v=Store.getInvestmentById(vid);if(!v)return;
+  const g=(v.records||[]).find(x=>x.id===$('bg-sel').value);const r=(v.records||[]).find(x=>x.id===rid);if(!g||!r)return;
+  const k=(g.meta&&g.meta.op)||g.id;
+  if(!(g.meta&&g.meta.op))Store.updateInvestmentRecord(vid,g.id,{meta:{...(g.meta||{}),op:k}});
+  Store.updateInvestmentRecord(vid,rid,{meta:{...(r.meta||{}),op:k}});
+  cM('mo-bzgrp');_bzOpen.add(k);renderInvestments();toast('Agrupado');
+}
+function bzUngroup(vid,rid){
+  const v=Store.getInvestmentById(vid);const r=v&&(v.records||[]).find(x=>x.id===rid);if(!r)return;
+  const m={...(r.meta||{})};delete m.op;Store.updateInvestmentRecord(vid,rid,{meta:m});
+  // también se quita de la lista de reembolsos si era uno de ellos
+  (v.records||[]).filter(g=>g.type==='gasto'&&g.meta&&Array.isArray(g.meta.reimb)&&g.meta.reimb.some(x=>(x.recs||[]).includes(rid))).forEach(g=>{
+    Store.updateInvestmentRecord(vid,g.id,{meta:{...g.meta,reimb:g.meta.reimb.map(x=>({...x,recs:(x.recs||[]).filter(id=>id!==rid)}))}})});
+  renderInvestments();toast('Sacado del grupo');
 }
 
 // ==================== CUSTOM SECTIONS ====================
