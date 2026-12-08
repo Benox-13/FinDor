@@ -1602,6 +1602,48 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .ts-diff>b{display:block;color:var(--txt);font-size:13.5px;margin-bottom:4px}
 .ts-diff p{margin:0 0 8px}
 .ts-diff p b{font-family:var(--f-num);color:var(--txt)}
+/* r72: movimientos duplicados */
+.dup-box{max-width:460px;max-height:86vh;overflow-y:auto}
+.dup-box .cs_ p{margin:0 0 10px}
+.dup-list{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.dup-it{border:1px solid var(--bdr);border-radius:var(--r2);background:var(--bg3);padding:10px 12px;font-size:12.5px;color:var(--t2);line-height:1.45;min-width:0}
+.dup-r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dup-r1 b{color:var(--txt);font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dup-amt{font-family:var(--f-num);font-variant-numeric:tabular-nums;color:var(--txt);flex-shrink:0}
+.dup-r2{color:var(--t3);font-size:12px;margin-top:2px}
+.dup-r3{color:var(--t3);font-size:11.5px;margin-top:2px;font-style:italic}
+.dup-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dup-acts .dup-del{color:var(--exp)}
+.dup-g{border:1px solid var(--bdr);border-radius:var(--r);padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg2)}
+.dup-gh{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--t3)}
+.dup-gh b{font-family:var(--f-num);color:var(--txt);white-space:nowrap}
+.dup-ok{align-self:flex-start}
+.dup-empty{padding:28px 10px;text-align:center;color:var(--t2);font-size:14px}
+.dup-more{color:var(--t3);font-size:12px}
+.dup-top{margin-bottom:10px}
+/* r72: plan para liquidar la tarjeta */
+.po-h{font-size:12px;color:var(--t3);margin-top:6px;line-height:1.45}
+.an-seg.po-seg{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.po-hero{border:1px solid var(--bdr);border-radius:var(--r);background:var(--bg3);padding:14px 16px;margin-bottom:12px}
+.po-hero .po-big{font-size:20px;font-weight:650;color:var(--txt);margin-bottom:4px}
+.po-hero p{margin:4px 0 0;font-size:13px;color:var(--t2);line-height:1.5}
+.po-hero b{font-family:var(--f-num);color:var(--txt);font-weight:600}
+.po-cmp{border:1px dashed var(--bdr2);border-radius:var(--r2);padding:11px 13px;font-size:12.5px;color:var(--t2);line-height:1.5;margin-bottom:12px}
+.po-cmp b{font-family:var(--f-num);color:var(--txt)}
+.po-sv b{color:var(--inc)}
+.po-ch{width:100%;height:120px;display:block;margin:6px 0 4px}
+.po-ch .ax{stroke:var(--bdr2);stroke-width:1}
+.po-ch .pl{fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.po-ch .mn{fill:none;stroke:var(--exp);stroke-width:1.8;stroke-dasharray:5 4;opacity:.85}
+.po-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--t3);margin-bottom:12px}
+.po-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.po-tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.po-tbl th{text-align:right;color:var(--t3);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--bdr);white-space:nowrap}
+.po-tbl th:first-child,.po-tbl td:first-child{text-align:left}
+.po-tbl td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--bdr);color:var(--t2);white-space:nowrap}
+.po-mini{display:flex;flex-direction:column;gap:2px;padding:11px 16px;border-top:1px solid var(--bdr);font-size:13px;cursor:pointer;background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.po-mini b{font-family:var(--f-num)}
+.po-mini small{color:var(--t3);font-size:12px}
 
 .tx-strip-n{font-size:12px;color:var(--t3);margin:-4px 0 12px;line-height:1.45}
 
@@ -2178,7 +2220,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 <div id="page-transactions" class="page">
   <div class="ph">
     <div><div class="pt">Transacciones</div><div class="ps">Historial completo</div></div>
-    <button class="btn bp" onclick="openTxM()">+ Nueva</button>
+    <div style="display:flex;gap:8px"><button class="btn bg_" onclick="openDupReview()" title="Buscar movimientos registrados dos veces">Duplicados</button><button class="btn bp" onclick="openTxM()">+ Nueva</button></div>
   </div>
   <div class="card">
     <div id="tx-filters" class="tx-filter-row" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
@@ -2527,6 +2569,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="upload"></div><div><div class="si-l">Exportar datos</div><div class="si-s">Backup en JSON</div></div></div><button class="btn bg_ sm" onclick="exportData()">Exportar</button></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="download"></div><div><div class="si-l">Importar datos</div><div class="si-s">Restaurar desde backup</div></div></div><label class="btn bg_ sm" style="cursor:pointer">Importar<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="sheet"></div><div><div class="si-l">Importar transacciones desde Excel</div><div class="si-s">Sube un .xlsx/.xls/.csv con tu historial</div></div></div><button class="btn bg_ sm" onclick="openImportM()">Importar Excel</button></div>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-g" data-ic="copy"></div><div><div class="si-l">Movimientos duplicados</div><div class="si-s">Busca movimientos registrados dos veces</div></div></div><button class="btn bg_ sm" onclick="openDupReview()">Revisar</button></div>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-b" data-ic="pulse"></div><div><div class="si-l">Diagnóstico</div><div class="si-s">Último error y estado de sincronización</div></div></div><button class="btn bg_ sm" onclick="openDiag()">Ver</button></div>
       </div>
     </details>
@@ -2762,6 +2805,35 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 </div>
 
+<!-- r72: MOVIMIENTOS DUPLICADOS (va antes de mo-tx: así «Editar» abre el formulario encima) -->
+<div class="mo" id="mo-dupr">
+  <div class="md" style="max-width:560px">
+    <div class="mh"><span class="mttl">Movimientos duplicados</span><button class="btn bg_ ico sm" onclick="cM('mo-dupr')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="fl" for="dr-acc">Cuenta</label><select class="fc" id="dr-acc" onchange="dupSetAcc(this.value)"></select></div>
+      <div id="dr-body"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-dupr')">Cerrar</button></div>
+  </div>
+</div>
+<!-- r72: PLAN PARA LIQUIDAR LA TARJETA -->
+<div class="mo" id="mo-payoff">
+  <div class="md" style="max-width:560px">
+    <div class="mh"><span class="mttl" id="po-ttl">Plan para liquidar</span><button class="btn bg_ ico sm" onclick="cM('mo-payoff')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="po-acc">
+      <div id="po-now"></div>
+      <div class="fg"><label class="fl" for="po-rev">Saldo que genera intereses ($)</label><input class="fc" type="number" id="po-rev" step="0.01" min="0" inputmode="decimal" oninput="poRender()"><div class="po-h" id="po-rev-h"></div></div>
+      <div class="fg"><label class="fl" for="po-rate">Tasa de interés anual (%)</label><input class="fc" type="number" id="po-rate" step="0.01" min="0" max="300" inputmode="decimal" placeholder="Ej. 54" oninput="poRender()"><div class="po-h">Búscala en tu estado de cuenta como «tasa de interés ordinaria anual». No uses el CAT: ese incluye comisiones e IVA.</div></div>
+      <div class="an-seg po-seg" role="tablist" aria-label="Cómo quieres calcular"><button type="button" class="p2b on" id="po-m-pay" role="tab" aria-selected="true" onclick="poSetMode('pay')">Pago fijo al mes</button><button type="button" class="p2b" id="po-m-months" role="tab" aria-selected="false" onclick="poSetMode('months')">Terminar en…</button></div>
+      <div class="fg" id="po-pay-g"><label class="fl" for="po-pay">¿Cuánto le vas a pagar a la tarjeta cada mes? ($)</label><input class="fc" type="number" id="po-pay" step="0.01" min="0" inputmode="decimal" oninput="poRender()"><div class="po-h">Incluye las mensualidades de MSI que te toquen.</div></div>
+      <div class="fg" id="po-months-g" style="display:none"><label class="fl" for="po-months">¿En cuántos meses quieres terminar?</label><input class="fc" type="number" id="po-months" step="1" min="1" max="120" inputmode="numeric" oninput="poRender()"></div>
+      <details class="more"><summary>Más opciones (si sigues usando la tarjeta)</summary><div class="more-b"><div class="fg"><label class="fl" for="po-spend">¿Cuánto gastas en esta tarjeta al mes? ($)</label><input class="fc" type="number" id="po-spend" step="0.01" min="0" inputmode="decimal" placeholder="0" oninput="poRender()"><div class="po-h">Si la sigues usando mientras pagas, el plan lo suma cada mes.</div></div></div></details>
+      <div id="po-res"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" id="po-del" style="margin-right:auto;display:none" onclick="poDelete()">Quitar plan</button><button class="btn bg_ sm" onclick="cM('mo-payoff')">Cerrar</button><button class="btn bp sm" id="po-save" onclick="poSave()" disabled>Guardar plan</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-tx">
   <div class="md">
     <div class="mh"><span class="mttl" id="tx-modal-title">Nueva transacción</span><button class="btn bg_ ico sm" onclick="cM('mo-tx')">✕</button></div>
@@ -3926,6 +3998,18 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 </div>
 
+<!-- r72: AVISO DE POSIBLE DUPLICADO AL GUARDAR -->
+<div class="confirm-overlay" id="dup-overlay" role="dialog" aria-modal="true" aria-labelledby="dup-title">
+  <div class="confirm-box dup-box">
+    <div class="ct" id="dup-title">¿Ya lo registraste?</div>
+    <div class="cs_" id="dup-msg"></div>
+    <div class="cf">
+      <button class="btn bg_ sm" onclick="dupResolve(false)">Cancelar</button>
+      <button class="btn bp sm" onclick="dupResolve(true)">Guardar de todos modos</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"><span id="t-ic">✓</span><span id="t-msg"></span></div>
 
 <script>
@@ -3933,7 +4017,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r71'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r72'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4349,7 +4433,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -4641,6 +4725,9 @@ async function pullFromSupabase(){
     const newRec=Array.isArray(_pr.recurring)?_pr.recurring:(S.recurring||[]);
     const newRecDone=(_pr.recurDone&&typeof _pr.recurDone==='object')?_pr.recurDone:(S.recurDone||{});
     const newCardPlan=(_pr.cardPlan&&typeof _pr.cardPlan==='object')?_pr.cardPlan:(S.cardPlan||{});
+    // r72: planes para liquidar tarjeta y parejas marcadas «No es duplicado». Si la nube aún no los tiene, se conservan los locales.
+    const newPayoff=(_pr.payoffPlans&&typeof _pr.payoffPlans==='object'&&!Array.isArray(_pr.payoffPlans))?_pr.payoffPlans:(S.payoffPlans||{});
+    const newDupIg=(_pr.dupIgnore&&typeof _pr.dupIgnore==='object'&&!Array.isArray(_pr.dupIgnore))?_pr.dupIgnore:(S.dupIgnore||{});
     const newIPl=(_pr.invPlans&&typeof _pr.invPlans==='object')?_pr.invPlans:(S.invPlans||{});
     const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
     const newIBz=(_pr.invBiz&&typeof _pr.invBiz==='object')?_pr.invBiz:(S.invBiz||{});
@@ -4667,7 +4754,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
     S.nwHistory=newNwHistory;
     save();
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
@@ -5535,7 +5622,8 @@ const ICONS={
   star:'<path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
   pencil:'<path d="M4.5 19.5 5.3 15 16 4.3a1.8 1.8 0 0 1 2.5 0l1.2 1.2a1.8 1.8 0 0 1 0 2.5L9 18.7z"/><path d="m14 6.5 3.5 3.5"/>',
   list:'<rect x="5" y="4" width="14" height="16.5" rx="2.5"/><path d="M9 4v-.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V4"/><path d="M9 11h6"/><path d="M9 15h4"/>',
-  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'
 };
 function icon_(name,size){return icon(name,size)}
 function icon(name,size){
@@ -5626,7 +5714,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -5650,7 +5738,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -7174,6 +7262,9 @@ function billingCardHTML(a){
     </div>
     ${msiPending>0?`<div style="border-top:1px solid var(--bdr);padding:11px 16px;font-size:11px;line-height:1.55;color:var(--t3)">ⓘ <strong style="color:var(--t2)">Compras a MSI por facturar: ${fmt(msiPending)}.</strong> Ese monto ya se descontó de tu <em>Disponible</em> el día de cada compra, pero <em>Gastado</em> y <em>Factura pendiente</em> solo incluyen cada mensualidad cuando su periodo cierra con el corte. Por eso estos números no suman igual: es lo esperado, no un error.</div>`:''}
     ${a.cutDay?`<button type="button" class="bc-hist" onclick="openTdcStatements('${a.id}')"><span>🧾 Facturas por mes</span><small>Facturado y pagado de cada corte</small><i>›</i></button>`:''}
+    ${poMiniHTML(a)}
+    <button type="button" class="bc-hist" onclick="openPayoff('${a.id}')"><span>📉 Plan para liquidar</span><small>${(S.payoffPlans||{})[a.id]?'Ver o cambiar tu plan':'Cuánto pagar al mes y cuándo terminas'}</small><i>›</i></button>
+    <button type="button" class="bc-hist" onclick="openDupReview('${a.id}')"><span>🔍 Movimientos duplicados</span><small>Cargos o pagos registrados dos veces</small><i>›</i></button>
     <!-- Recent transactions for this card -->
     <div style="border-top:1px solid var(--bdr);padding:12px 16px">
       <div class="bc-l" style="margin-bottom:6px">Últimos movimientos</div>
@@ -7296,7 +7387,7 @@ function renderTdcStatements(){
         ?`La cuenta tiene ${fmt(-d)} más de crédito disponible del que explican tus movimientos: suele pasar si editaste el disponible a mano, si registraste un pago dos veces fuera de la tarjeta, o si un gasto se borró.`
         :`Debes ${fmt(d)} más de lo que explican tus movimientos: puede ser deuda que la tarjeta ya tenía antes de registrarla, o intereses y comisiones que no registraste.`}</p>
       <p>Las facturas de abajo salen solo de tus movimientos. Compara con tu banco: si tus movimientos están bien, ajusta el crédito disponible.</p>
-      <button type="button" class="btn bg_ sm" onclick="tsFixBalance('${a.id}',${newBal})">Ajustar disponible a ${fmt(newBal)}</button></div>`;
+      <button type="button" class="btn bg_ sm" onclick="tsFixBalance('${a.id}',${newBal})">Ajustar disponible a ${fmt(newBal)}</button> <button type="button" class="btn bg_ sm" onclick="cM('mo-tdcst');openDupReview('${a.id}')">Buscar duplicados</button></div>`;
   }
   h+=`<div class="ts-open"><span>Periodo actual · desde ${fd(R.open.start)}</span><span>Cargos <b>${fmt(R.open.charges)}</b> · Pagos <b>${fmt(R.open.payments)}</b></span><small>Se factura en el próximo corte${R.inv?' ('+fd(R.inv.nextCut)+')':''}. Las mensualidades MSI se suman al cortar.</small></div>`;
   if(!R.list.length){h+='<p class="bx-muted" style="margin-top:14px">Todavía no hay facturas cerradas: la primera aparece después del próximo corte.</p>';body.innerHTML=h;return}
@@ -7398,7 +7489,7 @@ function setBPayType(type){
   // custom: leave as-is
 }
 
-function execBillingPay(){
+async function execBillingPay(){
   const accId=$('bpay-accid').value;
   const amt=M($('bpay-amt').value)||0;
   const date=$('bpay-date').value;
@@ -7413,6 +7504,7 @@ function execBillingPay(){
   // pago, así que esto también baja "Factura pendiente" igual que un
   // pago normal.
   if(_bpayMethod==='points'){
+    if(!(await dupGuard([{type:'income',amount:amt,date,accountId:accId}])))return; // r72
     const rewardsCat=ensureCategory('Recompensas','income');
     Store.addTransaction({type:'income',amount:amt,date,time:tnow_(),description:`Pago con puntos: ${tdc.name}`,category:rewardsCat.name,accountId:accId,notes:'Pago de tarjeta con puntos/recompensas'});
     cM('mo-billing-pay');renderBilling();renderAccounts();renderDash();toast('Pago con puntos registrado');
@@ -7421,6 +7513,7 @@ function execBillingPay(){
   const srcId=$('bpay-src').value;
   const src=S.accounts.find(a=>a.id===srcId);
   if(!srcId||!src){toast('Selecciona la cuenta de origen',false);return}
+  if(!(await dupGuard([{type:'transfer',amount:amt,date,accountId:srcId,accountId2:accId}])))return; // r72
   // BUG REAL ENCONTRADO: esto registraba el pago como un INGRESO en la
   // tarjeta y un GASTO suelto en la cuenta de origen — dos transacciones
   // sin ninguna relación entre sí. Eso causaba DOS problemas a la vez:
@@ -8590,6 +8683,10 @@ async function saveTx(){
 
   if(txType==='transfer'&&isTpMode()){await saveThirdPartyLeg(amt,dt,time,accId);return}
 
+  // r72: si ya hay un movimiento igual ese mismo día, se pregunta antes de guardar.
+  {const cand=txType==='transfer'?{type:'transfer',amount:amt,date:dt,accountId:accId,accountId2:$('tx-acc2').value}:{type:txType,amount:amt,date:dt,accountId:accId};
+   saveBtn.disabled=true;const go=await dupGuard([cand]);saveBtn.disabled=false;if(!go)return;}
+
   saveBtn.disabled=true;
 
   if(txType==='transfer'){
@@ -8859,6 +8956,7 @@ async function saveChildTx(){
     const desc=($('ct-dsc').value||'').trim()||sub||cat;
     const tx={type:_ctType,amount:amt,date:dt,time:tnow_(),description:desc,category:cat,accountId:accId,notes:$('ct-notes').value||'',childAlloc:col.alloc};
     if(sub)tx.subcategory=sub;
+    if(!(await dupGuard([tx],{hint:'Si es el mismo movimiento, usa «Asignar existente» para repartirlo entre tus hijos.'})))return; // r72
     Store.addTransaction(tx);
     done=true;
     cM('mo-chtx');renderDash();renderTxP();renderChildren();toast(_ctType==='income'?'Ingreso registrado':'Gasto registrado');
@@ -10683,7 +10781,7 @@ function accountSummaryHTML(a){
         <div class="dh-bal" style="color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
         <div style="font-size:12px;color:var(--t3);margin-top:2px">Saldo actual${a.locked?' · 🔒 Cuenta bloqueada':''}</div>
         ${(()=>{const h=Store.thirdPartyHeldByAccount(a.id);return h!==0?`<div style="font-size:11px;color:var(--yel);margin-top:4px">🤝 ${h>0?`Incluye ${fmt(h)} de terceros pendientes de entregar`:`Te deben ${fmt(-h)} de terceros`}</div>`:''})()}
-        <button class="btn bg_ sm" style="margin-top:10px" onclick="openReconM('${a.id}')">✓ Conciliar saldo</button>
+        <button class="btn bg_ sm" style="margin-top:10px" onclick="openReconM('${a.id}')">✓ Conciliar saldo</button> <button class="btn bg_ sm" style="margin-top:10px" onclick="openDupReview('${a.id}')">Buscar duplicados</button>
       </div>
       <div class="dh-acts">
         <button class="btn bg_ ico sm" title="${a.locked?'Desbloquear cuenta':'Bloquear cuenta'}" onclick="toggleAccLocked('${a.id}')">${a.locked?'🔒':'🔓'}</button>
@@ -13819,6 +13917,8 @@ if(!S.invLimits||typeof S.invLimits!=='object'||Array.isArray(S.invLimits))S.inv
 if(!Array.isArray(S.recurring))S.recurring=[];
 if(!S.recurDone||typeof S.recurDone!=='object'||Array.isArray(S.recurDone))S.recurDone={};
 if(!S.cardPlan||typeof S.cardPlan!=='object'||Array.isArray(S.cardPlan))S.cardPlan={};
+if(!S.payoffPlans||typeof S.payoffPlans!=='object'||Array.isArray(S.payoffPlans))S.payoffPlans={};
+if(!S.dupIgnore||typeof S.dupIgnore!=='object'||Array.isArray(S.dupIgnore))S.dupIgnore={};
 if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
@@ -14445,6 +14545,7 @@ async function saveVRec(){
     // como txId en el registro desde el principio — antes eran dos
     // objetos totalmente sueltos, sin ninguna relación entre sí, así que
     // editar o borrar uno nunca afectaba al otro.
+    if(autotx&&cost>0&&!(await dupGuard([{type:'expense',amount:cost,date:dt,accountId:accId}])))return; // r72
     let txId=null;
     if(autotx&&cost>0){
       const tx=Store.addTransaction({type:'expense',amount:cost,date:dt,time:tm,description:desc,category:cat,accountId:accId,notes:'Registro de vehículo'});
@@ -14976,6 +15077,7 @@ async function saveIRec(){
     toast('Actualizado');
   }
   else{
+    if(autotx&&amt>0&&!(await dupGuard([txType==='transfer'?{type:'transfer',transferDirection:INV_REC_TRANSFER_DIR[type],amount:amt,date:dt,accountId:accId}:{type:txType,amount:amt,date:dt,accountId:accId}])))return; // r72
     let txId=null;
     if(autotx&&amt>0){
       const tx=Store.addTransaction(buildTxData());
@@ -15097,7 +15199,9 @@ function pdItems(){
     let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}
     if(!inv||!inv.payDate||!(inv.pending>0.5))return;const pd=ymdLocal(inv.payDate);const dd=rcDiff(pd,t0);
     if(dd>5||dd<-10)return;const key='card|'+a.id+'|'+pd;if((S.recurDone||{})[key])return;
-    items.push({key,date:pd,kind:'Tarjeta',name:'Pagar '+a.name,amount:M(inv.pending),sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:'Ver factura',skip:`rcSkip('${key}')`,skipL:'Ya pagué'});
+    const pp=poActivePay(a);const amtP=pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),M(inv.pending))):M(inv.pending); // r72: plan para liquidar
+    if(!(amtP>0.5))return;
+    items.push({key,date:pd,kind:'Tarjeta',name:'Pagar '+a.name+(pp!=null?' (plan)':''),amount:amtP,sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:'Ver factura',skip:`rcSkip('${key}')`,skipL:'Ya pagué'});
   });
   try{ipValueItems().forEach(i=>items.push(i))}catch(e){}
   return items.sort((a,b)=>a.date.localeCompare(b.date));
@@ -15129,10 +15233,11 @@ function openRcReg(rid,ymd){
   $('rg-info').textContent=(r.kind==='income'?'Ingreso':'Gasto')+(r.category?' · '+r.category+(r.subcategory?' › '+r.subcategory:''):'')+(r.variable?' · monto aproximado, ajústalo si cambió':'');
   oM('mo-rcreg');
 }
-function saveRcReg(){
+async function saveRcReg(){
   const r=rcList().find(x=>x.id===$('rg-rid').value);if(!r)return;
   const amount=M($('rg-amt').value);if(!(amount>0)){toast('Escribe el monto',false);return}
   const date=$('rg-dt').value||td_();const accountId=$('rg-acc').value;if(!accountId){toast('Elige la cuenta',false);return}
+  if(!(await dupGuard([{type:r.kind,amount,date,accountId}])))return; // r72
   const t=Store.addTransaction({type:r.kind,amount,date,time:tnow_(),description:r.name,category:r.category||'',subcategory:r.subcategory||undefined,accountId,notes:''});
   S.recurDone=S.recurDone||{};S.recurDone[r.id+'|'+$('rg-ymd').value]=t&&t.id?t.id:'done';rcSave();
   cM('mo-rcreg');rcRefresh();try{renderDash()}catch(e){}toast(r.name+' registrado');
@@ -15221,11 +15326,14 @@ function flowEvents(from,to){
   S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
     let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}if(!inv||!inv.payDate)return;
     const pd=ymdLocal(inv.payDate);const key=a.id+'|'+pd;const plan=(S.cardPlan||{})[key];
-    if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt=plan!=null?plan:inv.pending;if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name,kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
-    // siguiente pago: promedio de lo facturado en las últimas 3 facturas
+    // r72: con un plan para liquidar vigente se cuenta el pago del plan (menos lo
+    // ya pagado desde el corte, y nunca más que la factura), no la factura completa.
+    const pp=poActivePay(a);const ppAmt=pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),Math.max(0,M(inv.pending)))):null;
+    if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt=plan!=null?plan:(ppAmt!=null?ppAmt:inv.pending);if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name+(plan==null&&ppAmt!=null?' (plan)':''),kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
+    // siguiente pago: el del plan si hay; si no, promedio de lo facturado en las últimas 3 facturas
     const nd=ymdLocal(addMonthsLocal(dateLocal(pd),1,a.payDay));
-    if(nd<=to){let est=0;try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(-3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges+s.msi,0)/L.length)}catch(e){}
-      if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+' (estimado)',kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
+    if(nd<=to){let est=0;if(pp!=null)est=pp;else{try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(-3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges+s.msi,0)/L.length)}catch(e){}}
+      if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+(pp!=null?' (plan)':' (estimado)'),kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
   });
   try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
   const fp=normFin(S.finProfile);(fp.bonuses||[]).forEach(b=>{const y=dateLocal(t0).getFullYear();[y,y+1].forEach(yy=>{const ymd=ymdLocal(new Date(yy,b.month-1,rcDim(yy,b.month-1)));if(ymd>=t0&&ymd<=to)add(ymd,b.amount,(b.name||'Bono')+' (fecha aproximada)','Bono',firstCash,true)})});
@@ -15860,12 +15968,13 @@ function bzPayPreview(){
     :`<div class="bp-rows">${S_.rows.map(x=>`<div><span>${esc(x.name)} te debe <small>${x.pct}%</small></span><b>${fmt(x.amount)}</b></div>`).join('')}<div class="bp-me"><span>Tu parte <small>${M(bzMe(v.id).pct)}%</small></span><b>${fmt(S_.mine)}</b></div></div>
       <p class="bx-muted" style="margin:8px 0 0">Tu parte cuenta como costo de tu inversión en ${esc(v.name)}, no como gasto personal.</p>`;
 }
-function saveBzPay(){
+async function saveBzPay(){
   const vid=$('bp-vid').value;const v=Store.getInvestmentById(vid);if(!v)return;
   const amt=M($('bp-amt').value);if(!(amt>0)){toast('Escribe cuánto pagaste',false);return}
   const dt=$('bp-dt').value||td_();if(dt>td_()){toast('La fecha no puede ser futura',false);return}
   const acc=$('bp-acc').value;if(!acc){toast('Elige con qué cuenta pagaste',false);return}
   const note=$('bp-note').value.trim()||'Gasto';const fixed=$('bp-fixed').checked;const tm=tnow_();
+  if(!(await dupGuard([{type:'expense',amount:amt,date:dt,accountId:acc}])))return; // r72
   const S_=bzShares(v,amt);if(!$('bp-reimb').checked)S_.rows=[];
   const op=uid();
   const tx=bzInvTx(v,'aporte',amt,dt,acc,'Pago de '+note+' — '+v.name);
@@ -16209,6 +16318,7 @@ async function saveSecRecord(){
     Store.updateSectionRecord(currentSecId,eid,{dt,member:memberVal,cat:catVal,amt,desc:descVal,note:$('sr-note').value,accountId:accId,txId});
     toast('Actualizado');
   } else {
+    if(accId&&!(await dupGuard([{type:'expense',amount:amt,date:dt,accountId:accId}])))return; // r72
     if(accId){
       const tx=Store.addTransaction({type:'expense',amount:amt,date:dt,time:tnow_(),description:desc,category:catVal,accountId:accId,notes:'Gasto de sección: '+sec.name});
       txId=tx.id;
@@ -16299,13 +16409,14 @@ function applyDebtPay(k,id,v,accId,dt,tm){
   }
   return d;
 }
-function execDP(){
+async function execDP(){
   const k=$('dpay-k').value;const id=$('dpay-id').value;
   const v=M($('dpay-amt').value)||0;if(!isValidAmount(v)){toast('Monto requerido (mayor a 0)',false);return}
   const d0=Store.getDebtById(k,id);if(!d0)return;
   const remaining=M(Math.max(0,d0.amount-(d0.paid||0)));
   if(v>remaining){toast(`No puedes ${k==='iowe'?'pagar':'cobrar'} más del restante: ${fmt(remaining)}`,false);return}
   const accId=$('dpay-acc').value;const dt=$('dpay-dt').value||td_();const tm=$('dpay-tm').value||tnow_();
+  if(accId&&!(await dupGuard([{type:k==='iowe'?'expense':'income',amount:v,date:dt,accountId:accId}])))return; // r72
   const d=applyDebtPay(k,id,v,accId,dt,tm);if(!d)return;
   cM('mo-dpay');renderDebts(k);renderLoansMetrics();renderDash();updateNW();
   if(d.paid>=d.amount)toast('¡Deuda liquidada! 🎉');else toast('Pago registrado');
@@ -16332,13 +16443,14 @@ function onGabAccChange(){
   const g=Store.getGoalById($('gab-id').value);
   if(g&&g.accountId&&!$('gab-acc2').value&&g.accountId!==$('gab-acc').value&&[...$('gab-acc2').options].some(o=>o.value===g.accountId))$('gab-acc2').value=g.accountId;
 }
-function execGab(){
+async function execGab(){
   const id=$('gab-id').value;const v=M($('gab-amt').value)||0;
   if(!isValidAmount(v)){toast('Monto requerido (mayor a 0)',false);return}
   const g=Store.getGoalById(id);if(!g)return;
   const newSaved=Math.min(g.target,(g.saved||0)+v);
   const accId=$('gab-acc').value;const accId2=$('gab-acc2').value;const dt=$('gab-dt').value||td_();const tm=$('gab-tm').value||tnow_();
   if(accId&&accId2&&accId===accId2){toast('La cuenta de origen y la de destino no pueden ser la misma',false);return}
+  if(accId&&!(await dupGuard([accId2?{type:'transfer',amount:v,date:dt,accountId:accId,accountId2:accId2}:{type:'expense',amount:v,date:dt,accountId:accId}])))return; // r72
   Store.updateGoal(id,{saved:newSaved});
   // Antes esto SOLO registraba una transacción si elegías una cuenta de
   // origen — un abono sin cuenta simplemente no dejaba ningún rastro más
@@ -16354,6 +16466,403 @@ function execGab(){
   }
   cM('mo-gab');renderGoals();renderDash();updateNW();
   if(newSaved>=g.target)toast('¡Meta alcanzada! 🎉');else toast('Abono registrado');
+}
+
+// ==================== r72: MOVIMIENTOS DUPLICADOS ====================
+// Una sola regla para dos cosas:
+// 1) Al guardar un movimiento NUEVO, si ya hay otro en la misma cuenta, del
+//    mismo tipo, por el mismo monto exacto y con la MISMA fecha, la app pregunta
+//    antes de guardarlo. No cambia nada por su cuenta: solo pregunta.
+//    Se usa el mismo día (no ±1) para no avisar cada vez que repites un gasto
+//    diario, como el transporte de todos los días.
+// 2) «Movimientos duplicados» revisa el historial de una cuenta (o de todas) y
+//    agrupa los que se repiten el mismo día. Aparte, plegados, salen los que
+//    tienen un día de diferencia, por si buscas una diferencia con el banco.
+// No cuentan como duplicado: las dos mitades de una transferencia, las piezas
+// de un movimiento dividido, las piezas de una misma operación con terceros, y
+// las parejas que marcaste como «No es duplicado» (S.dupIgnore, viaja en las
+// preferencias, sin SQL).
+// «Tipo» se mide por cuenta: gasto, ingreso, salida o entrada de transferencia.
+// Una transferencia del formato viejo (una sola fila con origen y destino)
+// cuenta como salida en una cuenta y entrada en la otra.
+function dupLegs(t){
+  if(!t)return[];const c=Math.round(M(t.amount)*100);if(!(c>0))return[];
+  if(t.type==='expense'||t.type==='income')return t.accountId?[{acc:t.accountId,k:t.type,c}]:[];
+  if(t.type==='transfer'){
+    if(t.transferDirection==='out'||t.transferDirection==='in')return t.accountId?[{acc:t.accountId,k:t.transferDirection,c}]:[];
+    const out=[];if(t.accountId)out.push({acc:t.accountId,k:'out',c});if(t.accountId2)out.push({acc:t.accountId2,k:'in',c});return out;
+  }
+  return[];
+}
+// ¿Son partes del MISMO movimiento (y no una copia)?
+function dupRelated(x,y){
+  if(!x||!y)return false;
+  if(x.id&&x.id===y.id)return true;
+  if((x.linkedTxId&&x.linkedTxId===y.id)||(y.linkedTxId&&y.linkedTxId===x.id))return true;
+  if(x.splitId&&x.splitId===y.splitId)return true;
+  if(x.thirdPartyRef&&x.thirdPartyRef===y.thirdPartyRef)return true;
+  return false;
+}
+function dupPairKey(a,b){return a<b?a+'|'+b:b+'|'+a}
+function dupIgnored(a,b){return !!(S.dupIgnore||{})[dupPairKey(a,b)]}
+function dupKindLbl(k){return{expense:'Gasto',income:'Ingreso',out:'Salida (transferencia)',in:'Entrada (transferencia)'}[k]||k}
+function dupAccName(id){const a=id&&Store.getAccountById(id);return a?a.name:'Sin cuenta'}
+// Movimientos que ya existen y se ven iguales a «cand» (mismo día).
+function dupFind(cand,excl){
+  const legs=dupLegs(cand);if(!legs.length||!cand||!cand.date)return[];
+  const ex=new Set(excl||[]);const out=[];
+  for(const t of S.transactions){
+    if(!t||t.date!==cand.date||ex.has(t.id))continue;
+    if(dupRelated(cand,t))continue;
+    const tl=dupLegs(t);
+    if(legs.some(l=>tl.some(m=>m.acc===l.acc&&m.k===l.k&&m.c===l.c)))out.push(t);
+  }
+  return out.sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+}
+function dupItemHTML(t,acts){
+  const legs=dupLegs(t);const k=legs.length?legs[0].k:t.type;
+  const cat=t.category?(t.category+(t.subcategory?' › '+t.subcategory:'')):'';
+  const acc=t.type==='transfer'&&t.accountId2&&!t.transferDirection?dupAccName(t.accountId)+' → '+dupAccName(t.accountId2):dupAccName(t.accountId);
+  return`<div class="dup-it"><div class="dup-r1"><b>${esc(t.description||'Sin descripción')}</b><span class="dup-amt">${fmt(t.amount)}</span></div>
+    <div class="dup-r2">${fmtDate(t.date)}${t.time?' · '+esc(String(t.time).slice(0,5)):''} · ${esc(acc)} · ${dupKindLbl(k)}${cat?' · '+esc(cat):''}${t.msi?' · '+esc(t.msi.months)+' MSI':''}</div>
+    ${t.notes?`<div class="dup-r3">${esc(t.notes)}</div>`:''}${acts||''}</div>`;
+}
+// Aviso al guardar. cands: lista de movimientos que se van a crear (con su
+// cuenta, tipo, monto y fecha). Devuelve una promesa: true = guardar,
+// false = cancelar. Si no hay nada parecido, responde true al instante.
+let _dupCb=null;
+function dupGuard(cands,opts){
+  const seen=new Set(),found=[];
+  (cands||[]).forEach(c=>dupFind(c).forEach(t=>{if(!seen.has(t.id)){seen.add(t.id);found.push(t)}}));
+  if(!found.length)return Promise.resolve(true);
+  return new Promise(res=>{
+    // Igual que confirm_: si ya había una pregunta abierta, se cancela y se muestra la nueva.
+    if(_dupCb){const p=_dupCb;_dupCb=null;p(false)}
+    else{_openModalCount++;document.body.classList.add('modal-open')}
+    _dupCb=res;
+    const n=found.length;
+    $('dup-msg').innerHTML=`<p>${n===1?'Ya hay un movimiento igual':'Ya hay '+n+' movimientos iguales'} ese mismo día: misma cuenta, mismo tipo y mismo monto.</p>
+      <div class="dup-list">${found.slice(0,3).map(t=>dupItemHTML(t)).join('')}</div>${n>3?`<p class="dup-more">y ${n-3} más</p>`:''}
+      <p>Si es el mismo, cancela para no contarlo dos veces.${opts&&opts.hint?' '+esc(opts.hint):''}</p>`;
+    $('dup-overlay').classList.add('op');
+  });
+}
+function dupResolve(v){
+  $('dup-overlay').classList.remove('op');
+  _openModalCount=Math.max(0,_openModalCount-1);if(_openModalCount===0)document.body.classList.remove('modal-open');
+  if(_dupCb){const c=_dupCb;_dupCb=null;c(!!v)}
+}
+// ---- Revisión del historial ----
+let _drAcc='';
+function openDupReview(accId){
+  _drAcc=accId&&Store.getAccountById(accId)?accId:'';
+  const sel=$('dr-acc');
+  sel.innerHTML='<option value="">Todas las cuentas</option>'+S.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${a.archived?' (archivada)':''}</option>`).join('');
+  sel.value=_drAcc;
+  dupRender();oM('mo-dupr');
+}
+function dupSetAcc(v){_drAcc=v||'';dupRender()}
+// same: grupos con el mismo día. near: parejas con un día de diferencia.
+function dupGroups(accId){
+  const buckets=new Map();
+  for(const t of S.transactions){
+    if(!t||!t.date)continue;
+    for(const l of dupLegs(t)){
+      if(accId&&l.acc!==accId)continue;
+      const key=l.acc+'|'+l.k+'|'+l.c;let b=buckets.get(key);if(!b)buckets.set(key,b=[]);
+      if(b[b.length-1]!==t)b.push(t);
+    }
+  }
+  const ok=(x,y)=>!dupRelated(x,y)&&!dupIgnored(x.id,y.id);
+  const byTime=(x,y)=>String(x.time||'').localeCompare(String(y.time||''));
+  const same=[],near=[];
+  for(const[key,list]of buckets){
+    if(list.length<2)continue;
+    const p=key.split('|');const acc=p[0],k=p[1],c=+p[2];
+    const byDay=new Map();list.forEach(t=>{let d=byDay.get(t.date);if(!d)byDay.set(t.date,d=[]);d.push(t)});
+    for(const[date,ds]of byDay){
+      if(ds.length<2)continue;
+      const inv=new Set();
+      for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)if(ok(ds[i],ds[j])){inv.add(ds[i]);inv.add(ds[j])}
+      if(inv.size>=2)same.push({acc,k,c,date,txs:[...inv].sort(byTime)});
+    }
+    for(const[date,ds]of byDay){
+      const nx=byDay.get(rcAddDays(date,1));if(!nx)continue;
+      for(const x of ds)for(const y of nx)if(ok(x,y))near.push({acc,k,c,date,txs:[x,y]});
+    }
+  }
+  const ord=(a,b)=>b.date.localeCompare(a.date)||b.c-a.c;
+  return{same:same.sort(ord),near:near.sort(ord)};
+}
+function dupRender(){
+  const el=$('dr-body');if(!el)return;
+  const G=dupGroups(_drAcc);let same=G.same,near=G.near;
+  // Con «Todas las cuentas», una transferencia repetida saldría dos veces
+  // (salida en una cuenta y entrada en la otra): se deja solo la salida.
+  if(!_drAcc){const f=g=>!(g.k==='in'&&g.txs.every(t=>t.linkedTxId));same=same.filter(f);near=near.filter(f)}
+  const uniq=list=>{const s=new Set();return list.filter(g=>{const k=g.txs.map(t=>t.id).sort().join(',');if(s.has(k))return false;s.add(k);return true})};
+  same=uniq(same);near=uniq(near);
+  const acc=_drAcc?Store.getAccountById(_drAcc):null,isCr=!!(acc&&acc.type==='credit');
+  if(!same.length&&!near.length){el.innerHTML=`<div class="dup-empty">No encontré movimientos repetidos${acc?' en '+esc(acc.name):''}. 🎉</div>`;return}
+  const extra=g=>M((g.txs.length-1)*g.c/100);const isOut=k=>k==='expense'||k==='out';
+  const sOut=M(same.filter(g=>isOut(g.k)).reduce((x,g)=>x+extra(g),0)),sIn=M(same.filter(g=>!isOut(g.k)).reduce((x,g)=>x+extra(g),0));
+  let h=`<div class="ts-top dup-top"><div>Grupos el mismo día<b>${same.length}</b></div><div>${isCr?'Cargos repetidos':'Salidas repetidas'}<b class="${sOut>0?'neg':''}">${fmt(sOut)}</b></div><div>${isCr?'Pagos repetidos':'Entradas repetidas'}<b>${fmt(sIn)}</b></div></div>`;
+  if(isCr&&(sOut>0||sIn>0)){const net=M(sOut-sIn);h+=`<p class="bx-muted">Si todos fueran copias y las borraras, tu deuda en la app ${net>=0?'bajaría':'subiría'} <b>${fmt(Math.abs(net))}</b>. Compáralo con la diferencia contra tu estado de cuenta.</p>`}
+  h+=`<p class="bx-muted">Revisa cada grupo contra tu banco. Borra solo la copia; si los dos son reales, toca «No es duplicado» y ya no vuelven a salir.</p>`;
+  h+=same.length?same.slice(0,60).map(dupGroupHTML).join(''):'<p class="bx-muted">Nada repetido el mismo día.</p>';
+  if(same.length>60)h+=`<p class="bx-muted">Se muestran 60 de ${same.length}.</p>`;
+  if(near.length)h+=`<details class="more dup-near"><summary>Con un día de diferencia (${near.length})</summary><div class="more-b"><p class="bx-muted">Aquí suelen salir gastos que repites seguido, como el mismo transporte dos días. Revísalos si buscas una diferencia.</p>${near.slice(0,40).map(dupGroupHTML).join('')}${near.length>40?`<p class="bx-muted">Se muestran 40 de ${near.length}.</p>`:''}</div></details>`;
+  el.innerHTML=h;
+}
+function dupGroupHTML(g){
+  const ids=g.txs.map(t=>t.id);
+  const acts=t=>`<div class="dup-acts"><button type="button" class="btn bg_ sm" onclick="dupEdit('${esc(t.id)}')">Editar</button><button type="button" class="btn bg_ sm dup-del" onclick="dupDel('${esc(t.id)}')">Eliminar</button></div>`;
+  return`<div class="dup-g"><div class="dup-gh"><span>${fmtDate(g.date)} · ${esc(dupAccName(g.acc))} · ${dupKindLbl(g.k)}</span><b>${g.txs.length} × ${fmt(g.c/100)}</b></div>${g.txs.map(t=>dupItemHTML(t,acts(t))).join('')}<button type="button" class="btn bg_ sm dup-ok" onclick="dupIgnoreGroup('${esc(ids.join(','))}')">No es duplicado</button></div>`;
+}
+function dupIgnoreGroup(idsStr){
+  const ids=String(idsStr||'').split(',').filter(Boolean);if(ids.length<2)return;
+  S.dupIgnore=S.dupIgnore||{};
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)S.dupIgnore[dupPairKey(ids[i],ids[j])]=1;
+  save();pushSettings();dupRender();toast('Listo: ya no se marcan como duplicados');
+}
+// Eliminar usa el mismo camino que Transacciones (delTx): pide confirmación,
+// borra las dos mitades de una transferencia y revierte el saldo.
+async function dupDel(id){
+  await delTx(id);
+  dupRender();try{renderAccounts()}catch(e){}try{renderBilling()}catch(e){}
+}
+// Editar abre el formulario de siempre encima de la revisión; al cerrarlo, la
+// revisión se vuelve a calcular sola.
+function dupEdit(id){
+  openTxM(id);
+  const opened=[...document.querySelectorAll('.mo.op')].filter(m=>m.id!=='mo-dupr');
+  if(!opened.length||typeof MutationObserver==='undefined')return;
+  const ob=new MutationObserver(()=>{if(opened.some(m=>!m.classList.contains('op'))){ob.disconnect();dupRender();try{renderAccounts()}catch(e){}}});
+  opened.forEach(m=>ob.observe(m,{attributes:true,attributeFilter:['class']}));
+}
+
+// ==================== r72: PLAN PARA LIQUIDAR LA TARJETA ====================
+// Simula mes a mes cuánto tardas en dejar en cero la parte de la tarjeta que
+// genera intereses, con un pago fijo o con la meta de terminar en N meses, y lo
+// compara contra pagar solo el mínimo. Es una ESTIMACIÓN, no el cálculo exacto
+// del banco. Supuestos:
+// - Interés de cada mes = tasa anual ÷ 360 × 30.4 días (los bancos en México
+//   usan año de 360 días), más 16% de IVA sobre el interés.
+// - Saldo con intereses = lo que debes (límite − disponible) − lo que falta por
+//   facturar de MSI. Los MSI no generan intereses: cada mes se suma la
+//   mensualidad que toca según su calendario (msiSchedule).
+// - Cada pago cubre primero los MSI del mes y el resto baja la deuda. Si no
+//   alcanza para los MSI, lo que falte empieza a generar intereses.
+// - El primer pago no trae intereses nuevos (los del periodo ya cerrado ya
+//   vienen en tu saldo).
+// - Mínimo (regla de Banxico): el mayor entre 1.5% del saldo + intereses con
+//   IVA y 1.25% del límite; más los MSI del mes.
+// El plan guardado vive en S.payoffPlans[idTarjeta] (preferencias, sin SQL).
+const PO_DAYS=30.4,PO_IVA=0.16,PO_MAX=600;
+const PO_MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function poMonthLbl(d){return PO_MES[d.getMonth()]+' '+d.getFullYear()}
+function poDur(n){if(n<12)return n+(n===1?' mes':' meses');const y=Math.floor(n/12),m=n%12;return y+(y===1?' año':' años')+(m?' y '+m+(m===1?' mes':' meses'):'')}
+// Situación de hoy de una tarjeta: deuda, MSI por facturar, saldo con
+// intereses, fecha del primer pago y MSI que cae en cada pago siguiente.
+function poState(a){
+  if(!a||a.type!=='credit')return null;
+  const lim=M(a.limit||0);
+  if(!(lim>0)&&M(a.balance||0)>0)return{noInfo:true};
+  const debt=lim>0?M(lim-M(a.balance||0)):M(-M(a.balance||0));
+  const msiTx=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi);
+  const msiRem=M(msiTx.reduce((x,t)=>x+msiStatus(t).remainingBalance,0));
+  const rev=M(Math.max(0,debt-msiRem));
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let first=null,pkFirst=null,skipFirst=false;
+  if(a.cutDay){
+    const inv=tdcInvoice(a,now);
+    const pkLast=periodKeyForDate(ymdLocal(inv.lastCut),a.cutDay);
+    // Si todavía no vence la factura ya cortada, el primer pago es ese (sus MSI
+    // ya están en el saldo). Si ya venció, el primero es el de la factura que
+    // corta en el siguiente corte.
+    if(a.payDay&&inv.payDate&&inv.payDate>=t0){first=inv.payDate;pkFirst=pkLast-1;skipFirst=true}
+    else if(a.payDay){first=_tdcDueAfter(inv.nextCut,a.payDay);pkFirst=pkLast}
+    else{first=inv.nextCut;pkFirst=pkLast}
+  }
+  if(!first)first=addMonthsLocal(t0,1);
+  const msi=[];
+  for(let j=0;j<120;j++){
+    let v=0;
+    if(!(skipFirst&&j===0)){
+      if(pkFirst!=null){
+        const pk=pkFirst+j;
+        msiTx.forEach(t=>{const sc=msiSchedule(t);if(!sc)return;const i=pk-sc.p0;if(i>=0&&i<sc.bills.length)v+=sc.bills[i]});
+      }else{
+        // Sin día de corte: lo que falta de cada MSI, repartido en su mensualidad.
+        msiTx.forEach(t=>{const st=msiStatus(t);const left=M(st.remainingBalance-j*M(st.monthly));if(left>0.004)v+=Math.min(M(st.monthly),left)});
+      }
+    }
+    msi.push(M(v));
+  }
+  return{debt,msiRem,rev,lim,first,payDay:a.payDay||first.getDate(),skipFirst,msi};
+}
+function poPayDate(first,j,payDay){return addMonthsLocal(first,j,payDay)}
+// Simulación. o: {rev, msi[], rate, lim, spend, spendFrom, mode:'pay'|'min', pay, max}
+function poSim(o){
+  const r=Math.max(0,M(o.rate))/100/360*PO_DAYS;
+  let R=M(o.rev),I=0,prev=Infinity,flat=0,paid=0,intTot=0,done=0;
+  const rows=[],max=o.max||PO_MAX,msiArr=o.msi||[];
+  for(let i=1;i<=max;i++){
+    const msi=M(msiArr[i-1]||0);
+    if(i>=(o.spendFrom||1))R=M(R+M(o.spend||0));
+    const due=M(R+I+msi);
+    let p;
+    if(o.mode==='min'){const base=Math.max(M(0.015*R+I),o.lim>0?M(0.0125*o.lim):0);p=Math.min(due,M(base+msi))}
+    else p=Math.min(due,Math.max(0,M(o.pay)));
+    const after=M(due-p);
+    rows.push({i,pay:p,int:I,msi,bal:after});
+    paid=M(paid+p);intTot=M(intTot+I);
+    if(after<=0.005){done=i;break}
+    I=M(after*r*(1+PO_IVA));R=after;
+    // Si la deuda no baja en 3 meses seguidos (sin MSI de por medio), nunca se termina.
+    if(after>=prev-0.005&&msi<=0.005){if(++flat>=3)break}else flat=0;
+    prev=after;
+  }
+  const msiAfter=done?M(msiArr.slice(done).reduce((x,v)=>x+M(v||0),0)):0;
+  return{rows,done,paid,intTot,msiAfter};
+}
+// Pago fijo más chico (en pesos completos) para terminar en N meses o menos.
+function poPayFor(base,N){
+  const ok=p=>{const s=poSim({...base,mode:'pay',pay:p,max:N});return s.done>0&&s.done<=N};
+  let lo=0,hi=M(M(base.rev)+(base.msi||[]).slice(0,N).reduce((x,v)=>x+M(v||0),0)+M(base.spend||0)*N)+1;
+  let g=0;while(!ok(hi)&&g++<30)hi=hi*2;
+  if(!ok(hi))return null;
+  for(let k=0;k<50&&hi-lo>0.5;k++){const mid=(lo+hi)/2;if(ok(mid))hi=mid;else lo=mid}
+  let P=Math.ceil(hi);while(!ok(P)&&P<hi*2+10)P++;
+  while(P>1&&ok(P-1))P--; // el más chico en pesos completos
+  return P;
+}
+let _poMode='pay',_poLast=null;
+function openPayoff(accId){
+  const a=Store.getAccountById(accId);if(!a)return;
+  $('po-acc').value=accId;$('po-ttl').textContent=a.name+' · Plan para liquidar';
+  const p=(S.payoffPlans||{})[accId];const st=poState(a);
+  _poMode=p&&p.mode==='months'?'months':'pay';
+  $('po-rate').value=p&&p.rate!=null?p.rate:'';
+  $('po-rev').value=st&&!st.noInfo?st.rev:'';
+  $('po-pay').value=p&&p.mode!=='months'&&p.pay?p.pay:'';
+  $('po-months').value=p&&p.mode==='months'&&p.months?p.months:'';
+  $('po-spend').value=p&&p.spend?p.spend:'';
+  $('po-del').style.display=p?'':'none';
+  poSetMode(_poMode,true);oM('mo-payoff');poRender();
+}
+function poSetMode(m,silent){
+  _poMode=m==='months'?'months':'pay';
+  $('po-m-pay').classList.toggle('on',_poMode==='pay');$('po-m-months').classList.toggle('on',_poMode==='months');
+  $('po-m-pay').setAttribute('aria-selected',_poMode==='pay'?'true':'false');$('po-m-months').setAttribute('aria-selected',_poMode==='months'?'true':'false');
+  $('po-pay-g').style.display=_poMode==='pay'?'':'none';$('po-months-g').style.display=_poMode==='months'?'':'none';
+  if(!silent)poRender();
+}
+function poChart(rev,plan,mn){
+  const n=Math.max(plan.rows.length,Math.min(mn.rows.length,Math.max(plan.rows.length*3,24)));
+  const ser=rows=>[rev,...rows.slice(0,n).map(r=>r.bal)];
+  const a=ser(plan.rows),b=ser(mn.rows);
+  const top=Math.max(1,...a,...b);const W=300,H=110;
+  const pts=s=>s.map((v,i)=>(i/n*W).toFixed(1)+','+(H-4-(v/top)*(H-8)).toFixed(1)).join(' ');
+  return`<svg class="po-ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lo que debes mes a mes: tu plan contra pagar solo el mínimo"><line class="ax" vector-effect="non-scaling-stroke" x1="0" y1="${H-4}" x2="${W}" y2="${H-4}"/><polyline class="mn" vector-effect="non-scaling-stroke" points="${pts(b)}"/><polyline class="pl" vector-effect="non-scaling-stroke" points="${pts(a)}"/></svg>
+    <div class="po-leg"><span><i style="background:var(--ac)"></i>Tu plan</span><span><i style="background:var(--exp)"></i>Solo el mínimo${mn.rows.length>n?' (sigue después)':''}</span><span>${poDur(n)} en la gráfica</span></div>`;
+}
+function poRender(){
+  const a=Store.getAccountById($('po-acc').value);const box=$('po-res'),now=$('po-now');if(!a||!box||!now)return;
+  _poLast=null;$('po-save').disabled=true;
+  const st=poState(a);
+  if(!st||st.noInfo){
+    now.innerHTML='<div class="iv-warn" style="margin-top:0">Para calcular el plan, captura el <b>límite de crédito</b> de esta tarjeta en Cuentas › Editar. Sin él la app no sabe cuánto debes.</div>';
+    box.innerHTML='';return;
+  }
+  now.innerHTML=`<div class="ts-top"><div>Debes hoy<b>${fmt(st.debt)}</b></div><div>MSI por facturar<b>${fmt(st.msiRem)}</b></div><div>Con intereses<b class="${st.rev>0.5?'neg':''}">${fmt(st.rev)}</b></div></div>`;
+  $('po-rev-h').textContent=`La app calcula ${fmt(st.rev)}: lo que debes menos los MSI que faltan por facturar. Si tu banco dice otra cifra, escribe la del estado de cuenta: el «saldo de cargos regulares», sin los cargos a meses.`;
+  const rev=M($('po-rev').value),rawRate=$('po-rate').value,rate=parseFloat(rawRate),spend=Math.max(0,M($('po-spend').value)||0);
+  if(!(rev>0.5)){box.innerHTML=st.msiRem>0.5?'<p class="bx-muted">No tienes saldo que genere intereses: solo MSI, que se pagan en su calendario sin intereses. No necesitas plan. 🎉</p>':'<p class="bx-muted">No debes nada en esta tarjeta. 🎉</p>';return}
+  if(rawRate===''||!(rate>=0&&rate<=300)){box.innerHTML='<p class="bx-muted">Escribe la tasa de interés anual para calcular.</p>';return}
+  const base={rev,msi:st.msi,rate,lim:st.lim,spend,spendFrom:st.skipFirst?2:1};
+  const mn=poSim({...base,mode:'min'});
+  const min1=mn.rows.length?mn.rows[0].pay:0;
+  const mnTxt=`Si pagas solo el mínimo: ${mn.done?'terminas en <b>'+poDur(mn.done)+'</b>':'<b>más de 50 años</b>'} y pagas <b>${fmt(mn.intTot)}</b> de intereses e IVA${mn.done?'':' (y contando)'}.`;
+  let P;
+  if(_poMode==='months'){
+    const N=parseInt($('po-months').value,10);
+    if(!(N>=1&&N<=120)){box.innerHTML=`<p class="bx-muted">Escribe en cuántos meses quieres terminar (de 1 a 120).</p><div class="po-cmp">${mnTxt}</div>`;return}
+    P=poPayFor(base,N);
+    if(P==null){box.innerHTML=`<div class="iv-warn" style="margin-top:0">No encontré un pago fijo que termine en ${poDur(N)}. Prueba con más meses.</div>`;return}
+  }else{
+    P=M($('po-pay').value);
+    if(!(P>0)){box.innerHTML=`<p class="bx-muted">Escribe cuánto vas a pagar al mes. El mínimo del primer pago sería de unos <b>${fmt(min1)}</b>.</p><div class="po-cmp">${mnTxt}</div>`;return}
+  }
+  const plan=poSim({...base,mode:'pay',pay:P});
+  if(!plan.done){
+    const i2=plan.rows[1]?plan.rows[1].int:M(rev*Math.max(0,rate)/100/360*PO_DAYS*(1+PO_IVA));
+    box.innerHTML=`<div class="iv-warn" style="margin-top:0"><b>Con ${fmt(P)} al mes la deuda no baja.</b> Los intereses (unos ${fmt(i2)} al mes)${spend>0?', lo que sigues gastando':''} y los MSI se comen el pago. Necesitas pagar más.</div><div class="po-cmp">${mnTxt}</div>`;
+    return;
+  }
+  const lastD=poPayDate(st.first,plan.done-1,st.payDay);
+  const save$=M(mn.intTot-plan.intTot);
+  let h=`<div class="po-hero"><div class="po-big">Terminas en ${poDur(plan.done)}</div>
+    <p>${_poMode==='months'?`Paga <b>${fmt(P)}</b> al mes. `:''}El último pago sería en <b>${poMonthLbl(lastD)}</b>.</p>
+    <p>En total pagas <b>${fmt(plan.paid)}</b>; de eso, <b>${fmt(plan.intTot)}</b> son intereses e IVA.</p>
+    ${plan.msiAfter>0.5?`<p>Después te quedan ${fmt(plan.msiAfter)} de MSI que se siguen pagando en su calendario, sin intereses.</p>`:''}</div>`;
+  if(P<min1-0.5&&_poMode==='pay')h+=`<div class="iv-warn" style="margin-top:0;margin-bottom:12px">Ese pago es menor que el mínimo del primer mes (unos <b>${fmt(min1)}</b>): el banco te cobraría comisión y te reportaría como atrasado.</div>`;
+  h+=`<div class="po-cmp">${mnTxt}${save$>0.5?` <span class="po-sv">Con tu plan te ahorras <b>${fmt(save$)}</b> de intereses${mn.done&&mn.done>plan.done?' y terminas '+poDur(mn.done-plan.done)+' antes':''}.</span>`:''}</div>`;
+  h+=poChart(rev,plan,mn);
+  const rows=plan.rows.slice(0,120);
+  h+=`<details class="more"><summary>Mes a mes (${plan.done} pagos)</summary><div class="more-b"><div style="overflow-x:auto"><table class="po-tbl"><thead><tr><th>Pago</th><th>Pagas</th><th>Intereses</th><th>MSI</th><th>Debes después</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${poMonthLbl(poPayDate(st.first,r.i-1,st.payDay))}</td><td>${fmt(r.pay)}</td><td>${fmt(r.int)}</td><td>${r.msi>0.004?fmt(r.msi):'—'}</td><td>${fmt(r.bal)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="bx-muted" style="margin-top:10px">Es una estimación: el banco calcula los intereses por día y puede cobrar comisiones. «Intereses» ya incluye el IVA.</p></div></details>`;
+  box.innerHTML=h;
+  _poLast={P,plan,base,st,months:_poMode==='months'?parseInt($('po-months').value,10):null};
+  $('po-save').disabled=false;
+}
+function poSave(){
+  const L=_poLast;const accId=$('po-acc').value;
+  if(!L||!L.plan||!L.plan.done||!Store.getAccountById(accId))return;
+  S.payoffPlans=S.payoffPlans||{};
+  S.payoffPlans[accId]={mode:_poMode,rate:L.base.rate,pay:L.P,months:L.months,spend:L.base.spend||0,rev:L.base.rev,
+    start:td_(),first:ymdLocal(L.st.first),payDay:L.st.payDay,n:L.plan.done,
+    end:ymdLocal(poPayDate(L.st.first,L.plan.done-1,L.st.payDay)),intTot:L.plan.intTot,
+    sched:L.plan.rows.slice(0,120).map(r=>Math.round(r.bal))};
+  save();pushSettings();cM('mo-payoff');poRefreshViews();toast('Plan guardado: '+fmt(L.P)+' al mes');
+}
+async function poDelete(){
+  const accId=$('po-acc').value;if(!(S.payoffPlans||{})[accId])return;
+  const ok=await confirm_('¿Quitar el plan?','Se borra el plan de esta tarjeta. Tus movimientos no cambian.','Quitar');
+  if(!ok)return;
+  delete S.payoffPlans[accId];save();pushSettings();cM('mo-payoff');poRefreshViews();toast('Plan quitado');
+}
+function poRefreshViews(){try{renderAccounts()}catch(e){}try{renderBilling()}catch(e){}try{rcRefresh()}catch(e){}}
+// Avance contra el plan: compara lo que debes hoy (con intereses) contra lo
+// que el plan esperaba después de los pagos cuya fecha ya pasó.
+function poProgress(a){
+  const p=a&&(S.payoffPlans||{})[a.id];if(!p)return null;
+  const st=poState(a);if(!st||st.noInfo)return{p,st:null};
+  const sched=Array.isArray(p.sched)?p.sched:[];const first=dateLocal(p.first||td_()),t0=td_();
+  let k=0;while(k<sched.length&&ymdLocal(poPayDate(first,k,p.payDay||first.getDate()))<=t0)k++;
+  const exp=k===0?M(p.rev):M(sched[k-1]||0);
+  return{p,st,k,exp,diff:M(st.rev-exp),doneNow:st.rev<=0.5};
+}
+function poStatusTxt(pr){
+  if(!pr)return'';if(!pr.st)return'Plan guardado';
+  if(pr.doneNow)return'¡Ya liquidaste la deuda con intereses! 🎉';
+  const tol=Math.max(500,M(M(pr.p.rev)*0.02));
+  if(Math.abs(pr.diff)<=tol)return'Vas según el plan';
+  return pr.diff<0?'Vas adelantado '+fmt(-pr.diff):'Vas atrasado '+fmt(pr.diff);
+}
+function poMiniHTML(a){
+  let pr=null;try{pr=poProgress(a)}catch(e){console.warn('Plan para liquidar:',e)}
+  if(!pr)return'';
+  const endD=pr.p.end?dateLocal(pr.p.end):null;
+  return`<div class="po-mini" role="button" tabindex="0" onclick="openPayoff('${esc(a.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPayoff('${esc(a.id)}')}"><span>📉 Plan: <b>${fmt(pr.p.pay)}</b> al mes${endD?' · terminas en '+poMonthLbl(endD):''}</span><small>${poStatusTxt(pr)}</small></div>`;
+}
+// Pago mensual del plan si sigue vigente (todavía hay deuda con intereses).
+// Lo usan ¿Me alcanza? y Pendientes en vez de la factura completa.
+function poActivePay(a){
+  const p=a&&(S.payoffPlans||{})[a.id];if(!p||!(M(p.pay)>0))return null;
+  let st=null;try{st=poState(a)}catch(e){}
+  if(!st||st.noInfo||!(st.rev>0.5))return null;
+  return Math.min(M(p.pay),st.debt);
 }
 
 // ==================== EMOJI PICKER ====================
