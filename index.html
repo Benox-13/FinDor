@@ -3933,7 +3933,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r70'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r71'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -15565,13 +15565,28 @@ function bzCashAt(v,ymd){
     c+=(r.type==='aporte'||r.type==='venta')?M(r.amount):-M(r.amount);});
   return M(c);
 }
+// r71: reembolsos entre socios. Cuando un socio te paga directo su parte de un
+// gasto que tú pagaste, se registran su aporte y tu devolución, pero ese dinero
+// nunca pasó por la caja: va de su cuenta a la tuya. No cuenta como entró/salió.
+// Se emparejan: aporte de un socio + retiro tuyo del mismo monto, en la misma
+// operación agrupada o el mismo día.
+function bzCross(v){
+  const rs=(v.records||[]).filter(r=>r.dt);const O=bzOps(v).of;const used=new Set();
+  const ap=rs.filter(r=>r.type==='aporte'&&!invMine(r)),re=rs.filter(r=>r.type==='retiro'&&invMine(r));
+  const same=(a,b)=>Math.abs(M(a.amount)-M(b.amount))<0.005;
+  const pass=(test)=>ap.forEach(a=>{if(used.has(a.id))return;const r=re.find(x=>!used.has(x.id)&&same(a,x)&&test(a,x));if(r){used.add(a.id);used.add(r.id)}});
+  pass((a,r)=>!!O[a.id]&&O[a.id]===O[r.id]);
+  pass((a,r)=>a.dt===r.dt);
+  return used;
+}
 function bzMonth(v,k){
-  const rs=(v.records||[]).filter(r=>r.dt);const inK=d=>d&&d.startsWith(k);const sum=a=>M(a.reduce((x,r)=>x+M(r.amount||0),0));
+  const rs=(v.records||[]).filter(r=>r.dt);const X=bzCross(v);const inK=d=>d&&d.startsWith(k);const sum=a=>M(a.reduce((x,r)=>x+M(r.amount||0),0));
   const ven=rs.filter(r=>r.type==='venta'&&inK(r.dt)),gas=rs.filter(r=>r.type==='gasto'&&inK(r.dt));
   const sales=sum(ven),cost=sum(gas),fixed=sum(gas.filter(r=>r.meta&&r.meta.fixed));
   const cobrado=sum(rs.filter(r=>r.type==='venta'&&!bzIsPend(r)&&inK(bzPayDate(r)))),pagado=sum(rs.filter(r=>r.type==='gasto'&&!bzIsPend(r)&&inK(bzPayDate(r))));
   const ap=sum(rs.filter(r=>r.type==='aporte'&&inK(r.dt))),re=sum(rs.filter(r=>r.type==='retiro'&&inK(r.dt)));
-  return{k,sales,cost,fixed,variable:M(cost-fixed),util:M(sales-cost),cobrado,pagado,ap,re,inflow:M(cobrado+ap),outflow:M(pagado+re),cashEnd:bzCashAt(v,invMonthEnd(k))};
+  const cross=sum(rs.filter(r=>r.type==='aporte'&&X.has(r.id)&&inK(r.dt)));
+  return{k,sales,cost,fixed,variable:M(cost-fixed),util:M(sales-cost),cobrado,pagado,ap,re,cross,inflow:M(cobrado+ap-cross),outflow:M(pagado+re-cross),cashEnd:bzCashAt(v,invMonthEnd(k))};
 }
 function bzPend(v){
   const t=td_();const p=(v.records||[]).filter(r=>(r.type==='venta'||r.type==='gasto')&&bzIsPend(r)).map(r=>({r,due:(r.meta&&r.meta.due)||r.dt,late:((r.meta&&r.meta.due)||r.dt)<t}));
@@ -15723,7 +15738,7 @@ function bzFlowHTML(v){
     <div class="card"><div class="bx-card-h"><h3>Caja día por día</h3></div><div class="cht" style="height:200px"><canvas id="ch-bzf"></canvas></div></div>
     <div class="card"><div class="bx-card-h"><h3>Lo que viene</h3></div>${ev.length?`<div class="fl-list">${ev.map(e=>`<div><span class="fl-ld">${dateLocal(e.date).getDate()} ${dateLocal(e.date).toLocaleDateString('es-MX',{month:'short'}).replace('.','')}</span><span><b>${esc(e.label)}</b>${e.est?'<small>aproximado</small>':''}</span><em class="${e.amount>0?'iv-pos':'iv-neg'}">${e.amount>0?'+':'−'}${fmt(Math.abs(e.amount))}</em></div>`).join('')}</div>`:'<p class="bx-muted" style="margin:0">Nada programado. Aparecen aquí las ventas por cobrar, los gastos por pagar, los gastos fijos y lo que falta del plan del mes.</p>'}</div>
     <div class="card"><div class="bx-card-h"><h3>Flujo de efectivo por mes</h3></div><div class="bz-tbl"><div class="bz-th"><span>Mes</span><span>Entró</span><span>Salió</span><span>Caja al cierre</span></div>${hist.map(x=>`<div><span>${invCap(invMonthLbl(x.k).replace(/\s\d{4}$/,''))}</span><span class="iv-pos">${fmt(x.inflow)}</span><span class="iv-neg">${fmt(x.outflow)}</span><b>${fmt(x.cashEnd)}</b></div>`).join('')}</div>
-    <p class="bx-muted" style="margin:10px 0 0">Entró: ventas cobradas y aportes. Salió: gastos pagados y retiros.</p></div>`;
+    <p class="bx-muted" style="margin:10px 0 0">Entró: ventas cobradas y aportes. Salió: gastos pagados y retiros.${hist.some(x=>x.cross)?` No cuenta lo que tus socios te pagaron directo por gastos que tú pagaste (${hist.filter(x=>x.cross).map(x=>invCap(invMonthLbl(x.k).replace(/\s\d{4}$/,''))+' '+fmt(x.cross)).join(', ')}): ese dinero fue de su cuenta a la tuya, no pasó por la caja.`:''}</p></div>`;
 }
 function bzSocHTML(v){
   const T=bzTotals(v);const B=bzGet(v.id);
