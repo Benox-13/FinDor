@@ -1947,6 +1947,31 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .fl-sug{border-color:color-mix(in srgb,var(--ac) 40%,var(--bdr))}
 #page-flow .card{margin-bottom:14px}
 @media (max-width:599px){.pd-row{grid-template-columns:34px minmax(0,1fr) auto;row-gap:6px}.pd-row.pd-r4{grid-template-columns:34px minmax(0,1fr) auto auto}.pd-acts{grid-column:2/-1}.fl-c{min-height:52px;padding:4px 3px}.fl-c i{font-size:9.5px}}
+
+/* ============ r66: plan del mes de inversiones ============ */
+.ip-card{margin-bottom:14px}
+.ip-row{padding:8px 0}
+.ip-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--t2)}
+.ip-t small{color:var(--t3);font-size:11.5px}
+.ip-t b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;color:var(--txt);white-space:nowrap}
+.ip-t b small{font-family:inherit;font-weight:500}
+.ip-m{margin:7px 0 4px}
+.ip-m.ok i{background:var(--inc)}
+.ip-s{font-size:12px;color:var(--t3)}
+.ip-s b{color:var(--txt);font-family:var(--f-num);font-weight:600}
+.ip-goal{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:var(--r2,12px);background:var(--bg3);border:1px solid var(--bdr);font-size:13px}
+.ip-goal span{flex:1;min-width:0;color:var(--t2)}
+.ip-goal b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600}
+.ip-goal em{font-style:normal;font-size:12px;font-weight:600}
+.ip-goal.ok em{color:var(--inc)}.ip-goal.bad em{color:var(--exp)}
+.ip-addgoal{margin:0 0 14px}
+.ip-org-h{font-size:12.5px;font-weight:650;margin:6px 0 2px}
+.ip-org{display:flex;flex-direction:column;margin-bottom:8px}
+.ip-org>div{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.ip-org>div:last-child{border-bottom:0}
+.ip-org b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;text-align:right}
+.ip-org small{font-size:11.5px;color:var(--t3);text-align:right}
+.ip-cc{font-style:normal;font-size:10.5px;font-weight:600;color:var(--exp);border:1px solid color-mix(in srgb,var(--exp) 40%,transparent);border-radius:999px;padding:1px 7px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -2562,6 +2587,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     </div>
     <div id="id-hero"></div>
     <div class="bx-nav iv-nav" id="id-per"></div>
+    <div id="id-plan"></div>
     <button class="an-col" id="id-an-h" onclick="anColTog('iv')" aria-expanded="false" aria-controls="id-an-b"></button>
     <div id="id-an-b" class="an-col-b">
       <div id="id-period"></div>
@@ -3488,8 +3514,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="fg" id="inv-value-g"><label class="fl">¿Cuánto tienes invertido hoy? ($)</label><input class="fc" type="number" id="inv-value" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
         <div style="font-size:11px;color:var(--t3);margin-top:4px">Opcional. Se registra como depósito inicial (sin mover tus cuentas) para que el resultado empiece en $0. Después actualizas el valor desde el detalle.</div>
       </div>
-      <div class="fg" id="inv-limit-g" style="display:none"><label class="fl">Límite de depósitos por mes ($)</label><input class="fc" type="number" id="inv-limit" placeholder="Sin límite" step="0.01" min="0" inputmode="decimal">
-        <div style="font-size:11px;color:var(--t3);margin-top:4px">Opcional. Te avisa al llegar al 80% y si lo pasas. Déjalo vacío para no usarlo.</div>
+      <div class="fg" id="inv-limit-g" style="display:none"><label class="fl">Depósitos esperados al mes ($)</label><input class="fc" type="number" id="inv-limit" placeholder="Sin límite" step="0.01" min="0" inputmode="decimal">
+        <div style="font-size:11px;color:var(--t3);margin-top:4px">Opcional. Es tu «gasto esperado» del plan del mes: te avisa al llegar al 80% y si lo pasas. El plan completo está en el detalle.</div>
       </div>
       <div class="fg"><label class="fl">Color</label>
         <div style="display:flex;gap:7px;margin-top:4px" id="inv-colors">
@@ -3506,6 +3532,55 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       </div></details>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-investment')">Cancelar</button><button class="btn bp sm" onclick="saveInvestment()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- INVESTMENT PLAN MODAL (r66) -->
+<div class="mo" id="mo-iplan">
+  <div class="md" style="max-width:480px">
+    <div class="mh"><span class="mttl" id="ip-ttl">Plan del mes</span><button class="btn bg_ ico sm" onclick="cM('mo-iplan')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="ip-id"><input type="hidden" id="ip-k">
+      <p class="bx-muted" id="ip-help" style="margin-top:0"></p>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="ip-dep">Gasto esperado: depósitos ($)</label><input class="fc" type="number" id="ip-dep" step="0.01" min="0" inputmode="decimal" placeholder="0"></div>
+        <div class="fg"><label class="fl" for="ip-depday">Día aproximado</label><select class="fc" id="ip-depday"><option value="">Sin día</option><option value="1">Día 1</option><option value="2">Día 2</option><option value="3">Día 3</option><option value="4">Día 4</option><option value="5">Día 5</option><option value="6">Día 6</option><option value="7">Día 7</option><option value="8">Día 8</option><option value="9">Día 9</option><option value="10">Día 10</option><option value="11">Día 11</option><option value="12">Día 12</option><option value="13">Día 13</option><option value="14">Día 14</option><option value="15">Día 15</option><option value="16">Día 16</option><option value="17">Día 17</option><option value="18">Día 18</option><option value="19">Día 19</option><option value="20">Día 20</option><option value="21">Día 21</option><option value="22">Día 22</option><option value="23">Día 23</option><option value="24">Día 24</option><option value="25">Día 25</option><option value="26">Día 26</option><option value="27">Día 27</option><option value="28">Día 28</option><option value="29">Día 29</option><option value="30">Día 30</option><option value="31">Día 31</option></select></div>
+      </div>
+      <label class="fl-daily" style="margin:-4px 0 12px"><input type="checkbox" id="ip-depalert" checked> Avisarme al 80% y si me paso</label>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="ip-inc">Ingreso esperado: retiros ($)</label><input class="fc" type="number" id="ip-inc" step="0.01" min="0" inputmode="decimal" placeholder="0"></div>
+        <div class="fg"><label class="fl" for="ip-incday">Día aproximado</label><select class="fc" id="ip-incday"><option value="">Sin día</option><option value="1">Día 1</option><option value="2">Día 2</option><option value="3">Día 3</option><option value="4">Día 4</option><option value="5">Día 5</option><option value="6">Día 6</option><option value="7">Día 7</option><option value="8">Día 8</option><option value="9">Día 9</option><option value="10">Día 10</option><option value="11">Día 11</option><option value="12">Día 12</option><option value="13">Día 13</option><option value="14">Día 14</option><option value="15">Día 15</option><option value="16">Día 16</option><option value="17">Día 17</option><option value="18">Día 18</option><option value="19">Día 19</option><option value="20">Día 20</option><option value="21">Día 21</option><option value="22">Día 22</option><option value="23">Día 23</option><option value="24">Día 24</option><option value="25">Día 25</option><option value="26">Día 26</option><option value="27">Día 27</option><option value="28">Día 28</option><option value="29">Día 29</option><option value="30">Día 30</option><option value="31">Día 31</option></select></div>
+      </div>
+      <div id="ip-biz" class="g2">
+        <div class="fg"><label class="fl" for="ip-sales">Ventas esperadas del negocio ($)</label><input class="fc" type="number" id="ip-sales" step="0.01" min="0" inputmode="decimal" placeholder="0"></div>
+        <div class="fg"><label class="fl" for="ip-bcost">Gastos esperados del negocio ($)</label><input class="fc" type="number" id="ip-bcost" step="0.01" min="0" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="ip-goalmode">Meta del mes</label><select class="fc" id="ip-goalmode"><option value="win">Ganar al menos</option><option value="nolose">No perder más de</option></select></div>
+        <div class="fg"><label class="fl" for="ip-goal">Monto ($)</label><input class="fc" type="number" id="ip-goal" step="0.01" min="0" inputmode="decimal" placeholder="Sin meta"></div>
+      </div>
+      <div class="fg"><label class="fl" for="ip-scope">Aplicar</label><select class="fc" id="ip-scope"><option value="fwd">Desde este mes en adelante</option><option value="one" id="ip-scope-l">Solo este mes</option></select></div>
+      <div style="font-size:11px;color:var(--t3)">Con «Día aproximado», lo que falte del mes aparece en Flujo («¿Me alcanza?»).</div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" id="ip-del" onclick="delIPlan()" style="color:var(--exp)">Quitar plan</button><button class="btn bg_ sm" onclick="cM('mo-iplan')">Cancelar</button><button class="btn bp sm" onclick="saveIPlan()">Guardar</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-igoal">
+  <div class="md" style="max-width:440px">
+    <div class="mh"><span class="mttl" id="ig-ttl">Meta a largo plazo</span><button class="btn bg_ ico sm" onclick="cM('mo-igoal')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="ig-id">
+      <div class="g2">
+        <div class="fg"><label class="fl" for="ig-kind">Quiero que</label><select class="fc" id="ig-kind"><option value="value">Valga</option><option value="result">Me deje de ganancia</option></select></div>
+        <div class="fg"><label class="fl" for="ig-target">Monto ($)</label><input class="fc" type="number" id="ig-target" step="0.01" min="0" inputmode="decimal"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="ig-date">Para (opcional)</label><input class="fc" type="date" id="ig-date"></div>
+        <div class="fg"><label class="fl" for="ig-goal">Ligar a un objetivo</label><select class="fc" id="ig-goal"></select></div>
+      </div>
+      <div style="font-size:11px;color:var(--t3)">Si la ligas a un objetivo, en Objetivos verás cuánto llevas contando el valor de esta inversión.</div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" id="ig-del" onclick="delIGoal()" style="color:var(--exp)">Quitar meta</button><button class="btn bg_ sm" onclick="cM('mo-igoal')">Cancelar</button><button class="btn bp sm" onclick="saveIGoal()">Guardar</button></div>
   </div>
 </div>
 
@@ -3541,7 +3616,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <details class="more"><summary>Más opciones (notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="ir-notes" placeholder="Detalle adicional"></div>
       </div></details>
-      <div class="sr" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
+      <div class="sr" id="ir-autotx-row" style="margin-top:4px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
         <div><div class="si-l" style="font-size:13px">¿Generar transacción?</div><div class="si-s">Refleja este movimiento en una cuenta real</div></div>
         <label class="sw"><input type="checkbox" id="ir-autotx" onchange="togIrAutotx()"><span class="sl"></span></label>
       </div>
@@ -3711,7 +3786,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-07 · r65'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-07 · r66'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4127,7 +4202,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -4418,6 +4493,8 @@ async function pullFromSupabase(){
     const newRec=Array.isArray(_pr.recurring)?_pr.recurring:(S.recurring||[]);
     const newRecDone=(_pr.recurDone&&typeof _pr.recurDone==='object')?_pr.recurDone:(S.recurDone||{});
     const newCardPlan=(_pr.cardPlan&&typeof _pr.cardPlan==='object')?_pr.cardPlan:(S.cardPlan||{});
+    const newIPl=(_pr.invPlans&&typeof _pr.invPlans==='object')?_pr.invPlans:(S.invPlans||{});
+    const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
     const newInvLim=(setRow?.preferences?.invLimits&&typeof setRow.preferences.invLimits==='object')?setRow.preferences.invLimits:(S.invLimits||{});
 
     // --- net worth history ---
@@ -4441,7 +4518,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.invPlans=newIPl;S.invGoals=newIGo;
     S.nwHistory=newNwHistory;
     save();
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
@@ -5399,7 +5476,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},invPlans:{},invGoals:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -5423,7 +5500,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},invPlans:{},invGoals:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -12759,6 +12836,7 @@ function renderGoals(){
     // Cuánto ahorrar al mes para llegar a la fecha límite (solo si falta dinero y la fecha aún no pasa)
     let pace='';
     if(!reached&&!g.finalized&&g.due&&dl!==null&&dl>0){const mths=Math.max(1,Math.ceil(dl/30.4));pace=`<div class="goal-pace">Para llegar a tiempo: <b>${fmt(rem/mths)}</b> al mes</div>`}
+    try{pace+=goalInvLine(g)}catch(e){}
     return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> de ${fmt(g.target)} · ${p}%</span></div><div class="goal-m">${reached?'Lista para finalizar':'Faltan '+fmt(rem)}${g.due?' · límite '+fmtDate(g.due):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
   };
   const _gs=active.reduce((a,g)=>a+(g.saved||0),0),_gt=active.reduce((a,g)=>a+g.target,0);
@@ -13587,6 +13665,8 @@ if(!S.invLimits||typeof S.invLimits!=='object'||Array.isArray(S.invLimits))S.inv
 if(!Array.isArray(S.recurring))S.recurring=[];
 if(!S.recurDone||typeof S.recurDone!=='object'||Array.isArray(S.recurDone))S.recurDone={};
 if(!S.cardPlan||typeof S.cardPlan!=='object'||Array.isArray(S.cardPlan))S.cardPlan={};
+if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};
+if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 S.finProfile=normFin(S.finProfile);
 try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
@@ -13628,7 +13708,7 @@ const V_FUEL_TYPES={electric:{label:'Eléctrico',icon:'⚡',energyUnit:'kWh',ene
 // reflejan en "Gastos mes"/"Ingresos mes" del Dashboard a propósito.
 const INV_TYPES={apuesta:{label:'Apuesta',icon:'🎲'},cripto:{label:'Cripto',icon:'₿'},negocio:{label:'Negocio',icon:'🏢'},ahorro:{label:'Ahorro con rendimiento',icon:'🏦'},acciones:{label:'Acciones / fondos',icon:'📊'},inmueble:{label:'Inmueble',icon:'🏠'},otro:{label:'Otro',icon:'💼'}};
 const INV_REC_TYPES=['aporte','retiro'];
-const INV_TYPE_LABELS={aporte:'Depósito',retiro:'Retiro',valor:'Valor'};
+const INV_TYPE_LABELS={aporte:'Depósito',retiro:'Retiro',valor:'Valor',venta:'Venta del negocio',gasto:'Gasto del negocio'};
 const INV_REC_TX_TYPE={aporte:'expense',retiro:'income'};
 const INV_REC_TRANSFER_DIR={aporte:'out',retiro:'in'};
 // Para colorear +/- en la tabla de movimientos.
@@ -14309,11 +14389,13 @@ function invAgeTxt(s){
   if(s.age===1)return 'Valor actualizado ayer';
   return 'Valor actualizado hace '+s.age+' días';
 }
-function invLimit(id){const l=(S.invLimits||{})[id];return l>0?M(l):0}
+function invLimit(id){const p=ipGet(id);if(p&&p.depAlert!==false&&p.dep>0)return M(p.dep);const l=(S.invLimits||{})[id];return l>0?M(l):0}
 function invSetLimit(id,lim){
+  // r66: el límite ahora es el "gasto esperado" del plan del mes
   if(!S.invLimits||typeof S.invLimits!=='object')S.invLimits={};
   const cur=invLimit(id);lim=M(lim)||0;if(cur===lim)return;
-  if(lim>0)S.invLimits[id]=lim;else delete S.invLimits[id];
+  delete S.invLimits[id];
+  if(lim>0||ipAll()[id])ipSetBase(id,{dep:lim,depAlert:lim>0});
   save();pushSettings();
 }
 function invMonthDeposits(v,k){k=k||td_().slice(0,7);return M((v.records||[]).filter(r=>r.type==='aporte'&&r.dt&&r.dt.startsWith(k)).reduce((a,r)=>a+M(r.amount||0),0))}
@@ -14338,6 +14420,7 @@ function invChart(canvasId,series,cumStart,old){
 }
 
 function renderInvestments(){
+  if(ipMigrate()){save();pushSettings()}
   const g=$('investments-list');const d=$('investment-detail');
   const stillExists=Store.getInvestmentById(currentInvestmentId);
   if(currentInvestmentId&&stillExists){
@@ -14376,6 +14459,7 @@ function renderInvestments(){
     html+=`<div class="card iv-chcard"><div class="bx-card-h"><h3>Resultado por mes</h3><small>${fromK>firstK?'Últimos 24 meses':'Desde '+invMonthLbl(firstK,true)}</small></div>
       <div class="cht" style="height:210px"><canvas id="ch-inv-list"></canvas></div></div>`;
   }
+  html+=ipListHTML(investments)+ipIncomeVsRealHTML(investments);
   html+=`<div class="bx-sec"><h3>Tus inversiones</h3></div><div class="g3 iv-grid">`+rows.map(({v,s})=>{
     const it=invType(v);
     const fk=s.first?s.first.slice(0,7):nowK;const fk2=fk<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):fk;
@@ -14394,6 +14478,7 @@ function renderInvestments(){
   }).join('')+'</div>';
   g.innerHTML=html;
   if(series.some(x=>x.act))_chInvL=invChart('ch-inv-list',series,before,null);
+  try{ipDrawList(investments)}catch(e){console.warn('ingresos inv',e)}
 }
 
 function openInvestmentDetail(id){_saveScroll('list:investments');currentInvestmentId=id;evCurITab='all';_invPer='all';_invOff=0;renderInvestments();_scTop()}
@@ -14454,17 +14539,20 @@ function renderInvestmentDetail(id){
     ${!ser.some(x=>x.act)?`<div class="bx-note">Sin movimientos en este periodo.</div>`:''}
   </div>`;
   if(showChart&&anColOpen('iv'))_chInvD=invChart('ch-inv-detail',ser,0,null);
+  // --- r66: plan del mes, números del negocio y meta (siempre visibles)
+  {const pk=_invPer==='month'?R.fromK:nowK;$('id-plan').innerHTML=ipCardHTML(v,pk)+ipBizHTML(v,pk)+igCardHTML(v);}
   // --- análisis según el tipo
-  $('id-insights').innerHTML=invInsightsHTML(v,s);
+  $('id-insights').innerHTML=invInsightsHTML(v,s)+ipAnalysisHTML(v)+invOriginHTML(v,R);
+  if(anColOpen('iv'))try{ipDrawDetail(v)}catch(e){console.warn('plan chart',e)}
   {const ch=[];if(_invPer!=='all')ch.push({t:'Resultado '+(_invPer==='month'?'del mes':'del año')+' '+invSigned(P.res),cls:'iv-'+invCls(P.res)});
    const lim=invLimit(v.id);if(lim){const md=invMonthDeposits(v);ch.push({t:'Límite: '+fmt(md)+' de '+fmt(lim),cls:md>lim?'iv-neg':md>=lim*.8?'vh-due':''})}
    const op=anColHead('iv','id-an-h','id-an-b',ch);
    if(!op&&_chInvD){try{_chInvD.destroy()}catch(e){}_chInvD=null}}
   // --- movimientos agrupados por mes
-  const counts={all:0,aporte:0,retiro:0,valor:0};
+  const counts={all:0,aporte:0,retiro:0,valor:0,venta:0,gasto:0};
   const inR=(v.records||[]).filter(r=>r.dt&&r.dt.slice(0,7)>=R.fromK&&r.dt.slice(0,7)<=R.toK);
   inR.forEach(r=>{counts.all++;if(counts[r.type]!==undefined)counts[r.type]++});
-  const tabs=[['all','Todos'],['aporte','Depósitos'],['retiro','Retiros'],['valor','Valor']];
+  const tabs=[['all','Todos'],['aporte','Depósitos'],['retiro','Retiros'],['valor','Valor'],['venta','Ventas'],['gasto','Gastos del negocio']];
   if(evCurITab!=='all'&&!counts[evCurITab])evCurITab='all';
   $('id-tabs').innerHTML=tabs.filter(([k])=>k==='all'||counts[k]).map(([k,l])=>`<button class="p2b ${evCurITab===k?'on':''}" onclick="setITab('${k}',this)">${l} <small>${counts[k]}</small></button>`).join('');
   let shown=evCurITab==='all'?inR:inR.filter(r=>r.type===evCurITab);
@@ -14475,12 +14563,12 @@ function renderInvestmentDetail(id){
     const res=resByK[gq.k];
     return`<div class="card iv-mgroup"><div class="iv-mh"><span>${invCap(invMonthLbl(gq.k,true))}</span>${res!==undefined?`<small>Resultado del mes <b class="iv-${invCls(res)}">${invSigned(res)}</b></small>`:''}</div>`+
     gq.rows.map(r=>{
-      const d=dateLocal(r.dt);const isV=r.type==='valor';const sign=r.type==='retiro'?'pos':r.type==='aporte'?'neg':'';
+      const d=dateLocal(r.dt);const isV=r.type==='valor';const isB=r.type==='venta'||r.type==='gasto';const sign=r.type==='retiro'?'pos':r.type==='aporte'?'neg':'';
       const edit=isV?`openIVal('${id}','${r.id}')`:`openIRec('${id}','${r.id}')`;
       const sub=[r.notes?esc(r.notes):'',r.txId?'en tus cuentas':''].filter(Boolean).join(' · ');
       return`<div class="iv-row"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-MX',{month:'short'})}</small></div>
         <div class="iv-mid"><span class="iv-t iv-t-${r.type}">${isV?'Valor actualizado':(INV_TYPE_LABELS[r.type]||r.type)}</span>${sub?`<small>${sub}</small>`:''}</div>
-        <div class="iv-amt ${sign?'iv-'+sign:''}">${isV?fmt(r.amount):(r.type==='retiro'?'+':'−')+fmt(r.amount)}</div>
+        <div class="iv-amt ${sign?'iv-'+sign:''}">${isV?fmt(r.amount):((r.type==='retiro'||r.type==='venta')?'+':'−')+fmt(r.amount)}</div>
         <button class="btn bg_ ico sm" title="Más opciones" aria-label="Opciones del movimiento" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>${edit}},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delIRec('${id}','${r.id}')}])">⋮</button></div>`;
     }).join('')+'</div>';
   }).join(''):`<div class="card iv-mgroup"><div class="bx-note" style="margin:0;padding:8px 2px">Sin movimientos en este periodo.</div></div>`;
@@ -14496,7 +14584,7 @@ function invInsightsHTML(v,s){
     const depMonths=ser.filter(x=>x.dep>0);const avgDep=depMonths.length?M(depMonths.reduce((a,x)=>a+x.dep,0)/depMonths.length):0;
     const lim=invLimit(v.id),mdep=invMonthDeposits(v);
     const lst=lim?(mdep>lim?'over':mdep>=lim*.8?'risk':''):'';
-    return`<div class="bx-grid iv-ins">
+    return`<div class="iv-ins">
       <div class="card"><div class="bx-card-h"><h3>Cómo te ha ido</h3><small>${ser.length} ${ser.length===1?'mes':'meses'} con movimiento</small></div>
         <div class="iv-wl"><div class="pos"><b>${won.length}</b><span>${won.length===1?'mes ganado':'meses ganados'}</span></div><div class="neg"><b>${lost.length}</b><span>${lost.length===1?'mes perdido':'meses perdidos'}</span></div></div>
         ${ser.length?`<div class="bx-stack iv-wlbar"><i style="flex:${won.length||0.0001};background:var(--inc)"></i><i style="flex:${lost.length||0.0001};background:var(--exp)"></i>${ser.length-won.length-lost.length?`<i style="flex:${ser.length-won.length-lost.length};background:var(--bg5)"></i>`:''}</div>`:''}
@@ -14505,14 +14593,6 @@ function invInsightsHTML(v,s){
           ${worst&&worst.res<0?`<span style="--c:var(--exp)">Peor mes · ${invMonthLbl(worst.k,true)}</span><b class="iv-neg">${invSigned(worst.res)}</b>`:''}
           <span style="--c:var(--t3)">Depósito promedio por mes</span><b>${fmt(avgDep)}</b>
         </div>
-      </div>
-      <div class="card"><div class="bx-card-h"><h3>Límite mensual</h3>${lim?`<small><b>${fmt(mdep)}</b> de ${fmt(lim)}</small>`:''}</div>
-        ${lim?`<div class="bx-meter iv-meter ${lst}"><i style="width:${Math.min(100,mdep/lim*100).toFixed(1)}%"></i></div>
-          <div class="bx-mlbl"><span>${mdep>lim?'Pasaste el límite por <b>'+fmt(M(mdep-lim))+'</b>':'Te quedan <b>'+fmt(M(lim-mdep))+'</b> este mes'}</span></div>
-          <p class="bx-muted" style="margin:12px 0 10px">Te avisamos en Alertas al llegar al 80% y si lo pasas.</p>
-          <button class="btn bg_ sm" onclick="openInvestmentM('${v.id}')">Cambiar límite</button>`
-        :`<p class="bx-muted">Pon un tope a lo que depositas cada mes. Este mes llevas <b>${fmt(mdep)}</b> depositados; tu promedio es ${fmt(avgDep)}.</p>
-          <button class="btn bg_ sm" onclick="openInvestmentM('${v.id}')">Definir límite</button>`}
       </div>
     </div>`;
   }
@@ -14597,7 +14677,7 @@ async function saveInvestment(){
 
 async function delInvestment(id){
   const ok=await confirm_('¿Eliminar inversión?','Se eliminarán todos sus movimientos.');if(!ok)return;
-  Store.deleteInvestment(id);invSetLimit(id,0);if(currentInvestmentId===id)currentInvestmentId=null;renderInvestments();toast('Inversión eliminada');
+  Store.deleteInvestment(id);delete ipAll()[id];delete igAll()[id];delete (S.invLimits||{})[id];save();pushSettings();if(currentInvestmentId===id)currentInvestmentId=null;renderInvestments();toast('Inversión eliminada');
 }
 
 // ---- Actualizar valor (foto con fecha)
@@ -14637,7 +14717,7 @@ function openIRec(iid,editId=null){
   if(editId){const r0=(v.records||[]).find(x=>x.id===editId);if(r0&&r0.type==='valor'){openIVal(iid,editId);return}}
   $('ir-iid').value=iid;$('ir-eid').value=editId||'';
   $('irec-ttl').textContent=editId?'Editar movimiento':'Nuevo movimiento — '+v.name;
-  $('ir-type').innerHTML=INV_REC_TYPES.map(t=>`<option value="${t}">${INV_TYPE_LABELS[t]}</option>`).join('');
+  $('ir-type').innerHTML=invRecTypes(v).map(t=>`<option value="${t}">${INV_TYPE_LABELS[t]}</option>`).join('');
   $('ir-acc').innerHTML='<option value="">Selecciona una cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
   if(editId){
     const r=v.records?.find(x=>x.id===editId);if(!r)return;
@@ -14666,6 +14746,9 @@ function togIrAutotx(){
 
 function onIrTypeChange(){
   const t=$('ir-type').value;
+  // r66: ventas y gastos del negocio no mueven tus cuentas personales
+  const biz=t==='venta'||t==='gasto';const sw=$('ir-autotx-row');if(sw)sw.style.display=biz?'none':'';
+  if(biz){$('ir-autotx').checked=false;$('ir-tx-fields-g').style.display='none'}
   const txType=INV_REC_TX_TYPE[t]||'expense';
   if(txType==='transfer'){
     // Aporte/Retiro van como transferencia — no tiene sentido pedir una
@@ -14682,9 +14765,9 @@ async function saveIRec(){
   const iid=$('ir-iid').value;const v=Store.getInvestmentById(iid);if(!v)return;
   const dt=$('ir-dt').value;const tm=$('ir-tm').value||'00:00:00';const amt=M($('ir-amt').value)||0;
   if(!dt){toast('Fecha requerida',false);return}
-  const autotx=$('ir-autotx').checked;
-  const accId=$('ir-acc').value;const cat=$('ir-cat').value;
   const type=$('ir-type').value;
+  const autotx=$('ir-autotx').checked&&type!=='venta'&&type!=='gasto';
+  const accId=$('ir-acc').value;const cat=$('ir-cat').value;
   const txType=INV_REC_TX_TYPE[type]||'expense';
   if(autotx&&!accId){toast('Selecciona una cuenta para generar la transacción',false);return}
   if(autotx&&txType!=='transfer'&&!cat){toast('Selecciona una categoría para generar la transacción',false);return}
@@ -14846,6 +14929,7 @@ function pdItems(){
     if(dd>5||dd<-10)return;const key='card|'+a.id+'|'+pd;if((S.recurDone||{})[key])return;
     items.push({key,date:pd,kind:'Tarjeta',name:'Pagar '+a.name,amount:M(inv.pending),sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:'Ver factura',skip:`rcSkip('${key}')`,skipL:'Ya pagué'});
   });
+  try{ipValueItems().forEach(i=>items.push(i))}catch(e){}
   return items.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function pdWhen(ymd){const d=rcDiff(ymd,td_());return d<0?(d===-1?'ayer':'hace '+(-d)+' días'):d===0?'hoy':d===1?'mañana':'en '+d+' días'}
@@ -14853,7 +14937,7 @@ function pdHTML(items,max){
   return items.slice(0,max||99).map(i=>{const late=rcDiff(i.date,td_())<0;return`<div class="pd-row">
     <span class="pd-ic ${i.sign>0?'in':'out'}" aria-hidden="true">${i.icon}</span>
     <span class="pd-main"><b>${esc(i.name)}</b><small class="${late?'late':''}">${i.kind} · ${fmtDate(i.date)} · ${pdWhen(i.date)}</small></span>
-    <span class="pd-amt ${i.sign>0?'iv-pos':''}">${i.sign>0?'+':'−'}${fmt(i.amount)}</span>
+    <span class="pd-amt ${i.sign>0?'iv-pos':''}">${i.amount==null?'':(i.sign>0?'+':'−')+fmt(i.amount)}</span>
     <span class="pd-acts"><button class="btn bp sm" onclick="${i.act}">${i.actL}</button>${i.skip?`<button class="btn bg_ sm" onclick="${i.skip}">${i.skipL||'Saltar'}</button>`:''}</span></div>`}).join('');
 }
 function renderDashPend(){
@@ -14973,6 +15057,7 @@ function flowEvents(from,to){
     if(nd<=to){let est=0;try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(-3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges+s.msi,0)/L.length)}catch(e){}
       if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+' (estimado)',kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
   });
+  try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
   const fp=normFin(S.finProfile);(fp.bonuses||[]).forEach(b=>{const y=dateLocal(t0).getFullYear();[y,y+1].forEach(yy=>{const ymd=ymdLocal(new Date(yy,b.month-1,rcDim(yy,b.month-1)));if(ymd>=t0&&ymd<=to)add(ymd,b.amount,(b.name||'Bono')+' (fecha aproximada)','Bono',firstCash,true)})});
   return ev.sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -15048,6 +15133,241 @@ function renderFlow(){
     const nw=anC('nw'),exp=anC('exp');const o=anOpts({});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:14}}catch(e){}
     _chFlow=new Chart(cv,{type:'line',data:{labels:P.pts.map((p,i)=>{const d=dateLocal(p.d);return d.getDate()+' '+d.toLocaleDateString('es-MX',{month:'short'}).replace('.','')}),datasets:[{label:'Disponible',data:P.pts.map(p=>p.bal),borderColor:nw,backgroundColor:hexA(nw,.08),fill:true,borderWidth:2,pointRadius:0,tension:.15,segment:{borderColor:c=>c.p1.parsed.y<0?exp:nw}}]},options:o});
   }
+}
+
+// ==================== r66: PLAN DEL MES DE INVERSIONES ====================
+// En inversiones: GASTO = lo que depositas (sale de ti), INGRESO = lo que
+// retiras o te pagan (regresa a ti). En un negocio además se llevan sus
+// VENTAS y GASTOS DEL NEGOCIO, que no tocan tus cuentas personales.
+// Plan y metas se guardan en tus ajustes de la nube (preferencias).
+function ipAll(){if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};return S.invPlans}
+function igAll(){if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};return S.invGoals}
+function ipGet(id,k){const P=ipAll()[id];if(!P)return null;k=k||td_().slice(0,7);const o=(P.months||{})[k];if((P.from&&k<P.from)||!P.base)return o?{...o}:null;return{...P.base,...(o||{})}}
+function ipHas(p){return !!p&&(p.dep>0||p.inc>0||p.goal!=null||p.sales>0||p.bcost>0)}
+function invRecTypes(v){return v&&v.type==='negocio'?['aporte','retiro','venta','gasto']:INV_REC_TYPES}
+function ipReal(v,k){
+  const x=invSeries(v,k,k)[0];const rs=(v.records||[]).filter(r=>r.dt&&r.dt.startsWith(k));
+  const sum=t=>M(rs.filter(r=>r.type===t).reduce((a,r)=>a+M(r.amount||0),0));
+  return{...x,sales:sum('venta'),bcost:sum('gasto')};
+}
+// Pasa los límites viejos (r60) al plan.
+function ipMigrate(){
+  const L=S.invLimits||{};let ch=false;
+  Object.keys(L).forEach(id=>{if(!(L[id]>0))return;const P=ipAll();if(!P[id])P[id]={from:td_().slice(0,7),base:{dep:M(L[id]),depAlert:true},months:{}};delete L[id];ch=true});
+  return ch;
+}
+function ipSetBase(id,patch,k){
+  const all=ipAll();k=k||td_().slice(0,7);
+  if(!all[id])all[id]={from:k,base:{},months:{}};
+  const P=all[id];P.months=P.months||{};
+  // los meses anteriores se quedan con el plan que tenían
+  if(P.from&&P.from<k){for(let m=P.from,g=0;m<k&&g<60;m=invAddMonth(m,1),g++){if(!P.months[m])P.months[m]={...P.base}}}
+  if(!P.from||k<P.from)P.from=k;
+  P.base={...P.base,...patch};
+  Object.keys(P.months).forEach(m=>{if(m>=k)delete P.months[m]});
+}
+function ipStatus(p,R){
+  const out=[];
+  if(p.dep>0)out.push({k:'dep',lbl:'Depósitos',sub:'gasto',real:R.dep,exp:p.dep,bad:R.dep>p.dep,txt:R.dep>p.dep?'Te pasaste por '+fmt(M(R.dep-p.dep)):'Te quedan '+fmt(M(p.dep-R.dep))});
+  if(p.inc>0)out.push({k:'inc',lbl:'Retiros',sub:'ingreso',real:R.wd,exp:p.inc,good:R.wd>=p.inc,txt:R.wd>=p.inc?'Ya llegaste':'Faltan '+fmt(M(p.inc-R.wd))});
+  if(p.sales>0)out.push({k:'sales',lbl:'Ventas del negocio',real:R.sales,exp:p.sales,good:R.sales>=p.sales,txt:R.sales>=p.sales?'Ya llegaste':'Faltan '+fmt(M(p.sales-R.sales))});
+  if(p.bcost>0)out.push({k:'bcost',lbl:'Gastos del negocio',real:R.bcost,exp:p.bcost,bad:R.bcost>p.bcost,txt:R.bcost>p.bcost?'Te pasaste por '+fmt(M(R.bcost-p.bcost)):'Te quedan '+fmt(M(p.bcost-R.bcost))});
+  return out;
+}
+function ipBarsHTML(rows){
+  return rows.map(r=>{const pct=r.exp>0?Math.min(100,r.real/r.exp*100):0;const cls=r.bad?'over':(!r.good&&r.k==='dep'&&r.real>=r.exp*.8)?'risk':'';
+    return`<div class="ip-row"><div class="ip-t"><span>${r.lbl}${r.sub?` <small>(${r.sub})</small>`:''}</span><b>${fmt(r.real)} <small>de ${fmt(r.exp)}</small></b></div>
+    <div class="bx-meter iv-meter ip-m ${cls} ${r.good?'ok':''}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="ip-s ${r.bad?'iv-neg':r.good?'iv-pos':''}">${r.txt}</div></div>`}).join('');
+}
+function ipGoalTxt(p,res,curMonth){
+  if(p.goal==null)return '';
+  const ok=res>=p.goal;const tgt=p.goal>=0?'Meta: ganar al menos '+fmt(p.goal):'Tope: no perder más de '+fmt(-p.goal);
+  return`<div class="ip-goal ${ok?'ok':'bad'}"><span>${tgt}</span><b class="iv-${invCls(res)}">${invSigned(res)}</b><em>${ok?(curMonth?'vas bien':'cumplida'):(curMonth?(p.goal<0?'pasaste tu tope':'aún no llegas'):'no se cumplió')}</em></div>`;
+}
+// ---- tarjeta del plan en el detalle
+function ipCardHTML(v,k){
+  const p=ipGet(v.id,k);const R=ipReal(v,k);const cur=k===td_().slice(0,7);const mon=invMonthLbl(k,true).split(' de ')[0];
+  const biz=v.type==='negocio';
+  if(!ipHas(p))return`<div class="card ip-card"><div class="bx-card-h"><h3>Plan de ${mon}</h3><button class="btn bp sm" onclick="openIPlan('${v.id}','${k}')">Hacer plan</button></div>
+    <p class="bx-muted" style="margin:0">Pon cuánto piensas depositar (gasto), cuánto esperas retirar (ingreso)${biz?', las ventas y gastos del negocio':''} y tu meta del mes. Te avisamos si te pasas.</p></div>`;
+  return`<div class="card ip-card"><div class="bx-card-h"><h3>Plan de ${mon}</h3><button class="btn bg_ sm" onclick="openIPlan('${v.id}','${k}')">Editar plan</button></div>
+    ${ipBarsHTML(ipStatus(p,R))}${ipGoalTxt(p,R.res,cur)}</div>`;
+}
+function ipBizHTML(v,k){
+  if(v.type!=='negocio')return '';
+  const R=ipReal(v,k);const util=M(R.sales-R.bcost);const mon=invMonthLbl(k,true).split(' de ')[0];
+  if(!R.sales&&!R.bcost&&!(v.records||[]).some(r=>r.type==='venta'||r.type==='gasto'))return`<div class="card ip-card"><div class="bx-card-h"><h3>Números del negocio</h3></div><p class="bx-muted" style="margin:0">Registra las <b>ventas</b> y los <b>gastos del negocio</b> con «+ Movimiento» para ver su utilidad cada mes. No mueven tus cuentas personales.</p></div>`;
+  return`<div class="card ip-card"><div class="bx-card-h"><h3>Números del negocio · ${mon}</h3></div>
+    <div class="iv-pstats"><div><span>Ventas</span><b>${fmt(R.sales)}</b></div><div><span>Gastos</span><b>${fmt(R.bcost)}</b></div><div><span>Utilidad</span><b class="iv-${invCls(util)}">${invSigned(util)}</b></div><div><span>Retiraste</span><b>${fmt(R.wd)}</b></div></div>
+    ${util>0?`<p class="bx-muted" style="margin:10px 0 0">Retiraste el ${Math.round(R.wd/util*100)}% de la utilidad del mes.</p>`:''}</div>`;
+}
+// ---- meta a largo plazo
+function igGet(id){const g=igAll()[id];return g&&g.target>0?g:null}
+function igProgress(v,g){
+  const s=invStats(v);const cur=g.kind==='result'?s.res:s.value;const pct=g.target>0?Math.max(0,Math.min(100,cur/g.target*100)):0;
+  let need=null,months=null;if(g.date){months=Math.max(0,(dateLocal(g.date).getFullYear()-new Date().getFullYear())*12+dateLocal(g.date).getMonth()-new Date().getMonth());if(months>0&&cur<g.target)need=M((g.target-cur)/months)}
+  return{cur,pct,need,months};
+}
+function igCardHTML(v){
+  const g=igGet(v.id);
+  if(!g)return`<button class="btn bg_ sm ip-addgoal" onclick="openIGoal('${v.id}')">+ Meta a largo plazo</button>`;
+  const P=igProgress(v,g);const goal=g.goalId?(S.goals||[]).find(x=>x.id===g.goalId):null;
+  return`<div class="card ip-card"><div class="bx-card-h"><h3>Meta: ${g.kind==='result'?'ganar':'que valga'} ${fmt(g.target)}</h3><button class="btn bg_ sm" onclick="openIGoal('${v.id}')">Editar</button></div>
+    <div class="bx-meter iv-meter ip-m ok"><i style="width:${P.pct.toFixed(1)}%"></i></div>
+    <div class="ip-s">${g.kind==='result'?'Resultado':'Valor'} hoy <b>${fmt(P.cur)}</b> · ${Math.round(P.pct)}%${g.date?' · para el '+fmtDate(g.date):''}</div>
+    ${P.need!==null?`<p class="bx-muted" style="margin:8px 0 0">Para llegar a tiempo necesitas que ${g.kind==='result'?'tu resultado suba':'el valor suba'} unos <b>${fmt(P.need)}</b> al mes (${P.months} ${P.months===1?'mes':'meses'}).</p>`:''}
+    ${goal?`<p class="bx-muted" style="margin:8px 0 0">Ligada a tu objetivo <b>${esc(goal.icon||'')} ${esc(goal.name)}</b>: su valor aparece en Objetivos.</p>`:''}</div>`;
+}
+// Objetivos: valor de las inversiones ligadas a un objetivo.
+function goalInvLinked(gid){return (S.investments||[]).filter(v=>{const g=igGet(v.id);return g&&g.goalId===gid})}
+function goalInvLine(g){
+  const L=goalInvLinked(g.id);if(!L.length)return '';
+  const val=M(L.reduce((a,v)=>a+Math.max(0,igProgress(v,igGet(v.id)).cur),0));const tot=M((g.saved||0)+val);
+  return`<div class="goal-pace">+ ${fmt(val)} de inversiones (${L.map(v=>esc(v.name)).join(', ')}). Con ellas llevas <b>${g.target>0?Math.min(100,Math.round(tot/g.target*100)):0}%</b></div>`;
+}
+// ---- modales
+function openIPlan(id,k){
+  const v=Store.getInvestmentById(id);if(!v)return;k=k||td_().slice(0,7);
+  const p=ipGet(id,k)||{};const biz=v.type==='negocio';
+  $('ip-id').value=id;$('ip-k').value=k;$('ip-ttl').textContent='Plan de '+invMonthLbl(k,true).split(' de ')[0]+' — '+v.name;
+  $('ip-dep').value=p.dep||'';$('ip-depalert').checked=p.dep>0?p.depAlert!==false:true;
+  $('ip-inc').value=p.inc||'';$('ip-incday').value=String(p.incDay||'');$('ip-depday').value=String(p.depDay||'');
+  $('ip-goalmode').value=p.goal!=null&&p.goal<0?'nolose':'win';$('ip-goal').value=p.goal!=null?Math.abs(p.goal):'';
+  $('ip-biz').style.display=biz?'':'none';$('ip-sales').value=p.sales||'';$('ip-bcost').value=p.bcost||'';
+  $('ip-scope-l').textContent='Solo '+invMonthLbl(k,true).split(' de ')[0];$('ip-scope').value='fwd';
+  const avg=(()=>{const ks=[1,2,3].map(i=>invAddMonth(td_().slice(0,7),-i));const rs=ks.map(kk=>ipReal(v,kk));return{dep:M(rs.reduce((a,x)=>a+x.dep,0)/3),wd:M(rs.reduce((a,x)=>a+x.wd,0)/3)}})();
+  $('ip-help').innerHTML=`Tus últimos 3 meses: depositaste <b>${fmt(avg.dep)}</b> y retiraste <b>${fmt(avg.wd)}</b> al mes en promedio.`;
+  $('ip-del').style.display=ipAll()[id]?'':'none';
+  oM('mo-iplan');
+}
+function saveIPlan(){
+  const id=$('ip-id').value,k=$('ip-k').value;const n=x=>{const v=M($(x).value);return v>0?v:0};
+  const gRaw=$('ip-goal').value;const goal=gRaw===''?null:(($('ip-goalmode').value==='nolose')?-Math.abs(M(gRaw)):Math.abs(M(gRaw)));
+  const plan={dep:n('ip-dep'),depAlert:$('ip-depalert').checked,depDay:parseInt($('ip-depday').value)||0,inc:n('ip-inc'),incDay:parseInt($('ip-incday').value)||0,goal,sales:n('ip-sales'),bcost:n('ip-bcost')};
+  if($('ip-scope').value==='one'){const all=ipAll();if(!all[id])all[id]={from:k,base:{},months:{}};all[id].months=all[id].months||{};all[id].months[k]=plan}
+  else ipSetBase(id,plan,k);
+  delete (S.invLimits||{})[id];
+  save();pushSettings();cM('mo-iplan');renderInvestments();try{rcRefresh()}catch(e){}toast('Plan guardado');
+}
+async function delIPlan(){
+  const id=$('ip-id').value;const ok=await confirm_('¿Quitar el plan?','Se borra el plan de esta inversión en todos los meses. Tus movimientos no cambian.','Quitar');if(!ok)return;
+  delete ipAll()[id];delete (S.invLimits||{})[id];save();pushSettings();cM('mo-iplan');renderInvestments();
+}
+function openIGoal(id){
+  const v=Store.getInvestmentById(id);if(!v)return;const g=igAll()[id]||{};
+  $('ig-id').value=id;$('ig-ttl').textContent='Meta a largo plazo — '+v.name;
+  $('ig-kind').value=g.kind||'value';$('ig-target').value=g.target||'';$('ig-date').value=g.date||'';
+  $('ig-goal').innerHTML='<option value="">Sin ligar</option>'+(S.goals||[]).filter(x=>!x.finalized).map(x=>`<option value="${x.id}">${esc(x.icon||'')} ${esc(x.name)} (${fmt(x.target)})</option>`).join('');
+  $('ig-goal').value=g.goalId||'';$('ig-del').style.display=igAll()[id]?'':'none';oM('mo-igoal');
+}
+function saveIGoal(){
+  const id=$('ig-id').value;const t=M($('ig-target').value);if(!(t>0)){toast('Escribe la meta',false);return}
+  igAll()[id]={kind:$('ig-kind').value,target:t,date:$('ig-date').value||'',goalId:$('ig-goal').value||''};
+  save();pushSettings();cM('mo-igoal');renderInvestments();toast('Meta guardada');
+}
+function delIGoal(){delete igAll()[$('ig-id').value];save();pushSettings();cM('mo-igoal');renderInvestments()}
+// ---- de dónde sale el dinero
+function invOrigin(v,fromK,toK){
+  const by={dep:{},wd:{}};
+  (v.records||[]).filter(r=>(r.type==='aporte'||r.type==='retiro')&&r.dt&&r.dt.slice(0,7)>=fromK&&r.dt.slice(0,7)<=toK).forEach(r=>{
+    const t=r.txId?Store.getTransactionById(r.txId):null;const a=t?S.accounts.find(x=>x.id===t.accountId):null;
+    const key=a?a.id:'_';const o=(r.type==='aporte'?by.dep:by.wd);o[key]=o[key]||{name:a?a.name:'Sin cuenta ligada',credit:a?a.type==='credit':false,amt:0};o[key].amt=M(o[key].amt+M(r.amount||0));
+  });
+  const tot=o=>M(Object.values(o).reduce((a,x)=>a+x.amt,0));
+  return{dep:Object.values(by.dep).sort((a,b)=>b.amt-a.amt),wd:Object.values(by.wd).sort((a,b)=>b.amt-a.amt),depTot:tot(by.dep),wdTot:tot(by.wd),credit:M(Object.values(by.dep).filter(x=>x.credit).reduce((a,x)=>a+x.amt,0))};
+}
+function invOriginHTML(v,R){
+  const O=invOrigin(v,R.fromK,R.toK);if(!O.depTot&&!O.wdTot)return '';
+  const rows=(L,tot,cls)=>L.map(x=>`<div><span>${esc(x.name)}${x.credit?' <em class="ip-cc">tarjeta de crédito</em>':''}</span><b>${fmt(x.amt)}</b><small>${tot>0?Math.round(x.amt/tot*100):0}%</small></div>`).join('');
+  const cp=O.depTot>0?Math.round(O.credit/O.depTot*100):0;
+  return`<div class="card iv-ins1"><div class="bx-card-h"><h3>De dónde sale tu dinero</h3><small>${esc(R.label)}</small></div>
+    ${cp>=50?`<div class="iv-warn" style="margin:0 0 12px">El <b>${cp}%</b> de lo que depositaste salió de tu <b>tarjeta de crédito</b> (${fmt(O.credit)}). Si no la pagas completa, esos depósitos pueden generar intereses.</div>`:''}
+    ${O.dep.length?`<div class="ip-org-h">Depósitos · ${fmt(O.depTot)}</div><div class="ip-org">${rows(O.dep,O.depTot)}</div>`:''}
+    ${O.wd.length?`<div class="ip-org-h">Retiros · ${fmt(O.wdTot)} (a dónde llegaron)</div><div class="ip-org">${rows(O.wd,O.wdTot)}</div>`:''}
+    ${O.dep.some(x=>x.name==='Sin cuenta ligada')||O.wd.some(x=>x.name==='Sin cuenta ligada')?'<p class="bx-muted" style="margin:10px 0 0">«Sin cuenta ligada»: movimientos registrados sin «Generar transacción», así que no movieron el saldo de ninguna cuenta.</p>':''}</div>`;
+}
+// ---- análisis de ingresos (plan contra real)
+let _chIP=null,_chIPL=null,_chBiz=null;
+function ipSeries(list,fromK,toK){
+  const out=[];for(let k=fromK,g=0;k<=toK&&g<60;k=invAddMonth(k,1),g++){let dep=0,wd=0,eDep=null,eInc=null,sales=0,bcost=0;
+    list.forEach(v=>{const R=ipReal(v,k);dep+=R.dep;wd+=R.wd;sales+=R.sales;bcost+=R.bcost;const p=ipGet(v.id,k);if(ipHas(p)){if(p.dep>0)eDep=(eDep||0)+p.dep;if(p.inc>0)eInc=(eInc||0)+p.inc}});
+    out.push({k,dep:M(dep),wd:M(wd),eDep,eInc,sales:M(sales),bcost:M(bcost)})}
+  return out;
+}
+function ipChart(cid,ser,old,showDep){
+  if(old)try{old.destroy()}catch(e){}const cv=$(cid);if(!cv||typeof Chart==='undefined')return null;
+  const inc=anC('inc'),exp=anC('exp');const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}
+  const ds=[{type:'bar',label:'Retiros (ingreso)',data:ser.map(x=>x.wd),backgroundColor:hexA(inc,.75),borderRadius:4,maxBarThickness:18,order:3}];
+  if(showDep)ds.push({type:'bar',label:'Depósitos (gasto)',data:ser.map(x=>x.dep),backgroundColor:hexA(exp,.7),borderRadius:4,maxBarThickness:18,order:4});
+  if(ser.some(x=>x.eInc!=null))ds.push({type:'line',label:'Ingreso esperado',data:ser.map(x=>x.eInc),borderColor:inc,borderDash:[5,4],borderWidth:2,pointRadius:2.5,pointBackgroundColor:inc,spanGaps:false,order:1});
+  if(showDep&&ser.some(x=>x.eDep!=null))ds.push({type:'line',label:'Gasto esperado',data:ser.map(x=>x.eDep),borderColor:exp,borderDash:[5,4],borderWidth:2,pointRadius:2.5,pointBackgroundColor:exp,spanGaps:false,order:2});
+  return new Chart(cv,{data:{labels:ser.map((x,i)=>invAxisLbl(x.k,i)),datasets:ds},options:o});
+}
+function ipComply(v,fromK,toK){
+  let n=0,ok=0;for(let k=fromK,g=0;k<=toK&&g<60;k=invAddMonth(k,1),g++){if(k===td_().slice(0,7))continue;const p=ipGet(v.id,k);if(!ipHas(p))continue;n++;const R=ipReal(v,k);
+    const good=(!(p.dep>0)||R.dep<=p.dep)&&(!(p.inc>0)||R.wd>=p.inc)&&(p.goal==null||R.res>=p.goal);if(good)ok++}
+  return{n,ok};
+}
+function ipAnalysisHTML(v){
+  const nowK=td_().slice(0,7);const f=invFirstKey(v);const from=f<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):f;
+  const C=ipComply(v,from,nowK);
+  let h=`<div class="card iv-ins1"><div class="bx-card-h"><h3>Ingresos y gastos contra el plan</h3><small>${C.n?`cumpliste ${C.ok} de ${C.n} ${C.n===1?'mes':'meses'}`:'últimos 12 meses'}</small></div><div class="cht" style="height:200px"><canvas id="ch-ip"></canvas></div>
+    <div class="bx-note">Barras: lo real. Línea punteada: lo esperado en tu plan (desde que lo hiciste).</div></div>`;
+  if(v.type==='negocio'&&(v.records||[]).some(r=>r.type==='venta'||r.type==='gasto'))h+=`<div class="card iv-ins1"><div class="bx-card-h"><h3>Utilidad del negocio por mes</h3></div><div class="cht" style="height:190px"><canvas id="ch-biz"></canvas></div></div>`;
+  return h;
+}
+function ipDrawDetail(v){
+  const nowK=td_().slice(0,7);const f=invFirstKey(v);const from=f<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):f;
+  const ser=ipSeries([v],from,nowK);_chIP=ipChart('ch-ip',ser,_chIP,true);
+  if(_chBiz){try{_chBiz.destroy()}catch(e){}_chBiz=null}
+  const cv=$('ch-biz');if(cv&&typeof Chart!=='undefined'){const inc=anC('inc'),exp=anC('exp'),nw=anC('nw');const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}
+    _chBiz=new Chart(cv,{data:{labels:ser.map((x,i)=>invAxisLbl(x.k,i)),datasets:[{type:'line',label:'Utilidad',data:ser.map(x=>M(x.sales-x.bcost)),borderColor:nw,borderWidth:2,pointRadius:2,order:1},{type:'bar',label:'Ventas',data:ser.map(x=>x.sales),backgroundColor:hexA(inc,.7),borderRadius:4,maxBarThickness:16,order:2},{type:'bar',label:'Gastos',data:ser.map(x=>x.bcost),backgroundColor:hexA(exp,.65),borderRadius:4,maxBarThickness:16,order:3}]},options:o})}
+}
+// ---- resumen del plan en la lista
+function ipListHTML(investments){
+  const k=td_().slice(0,7);const mon=invMonthLbl(k,true).split(' de ')[0];
+  const withP=investments.filter(v=>ipHas(ipGet(v.id,k)));
+  if(!withP.length)return`<div class="card ip-card"><div class="bx-card-h"><h3>Plan de ${mon}</h3></div><p class="bx-muted" style="margin:0">Entra a una inversión y toca «Hacer plan» para poner cuánto piensas depositar, cuánto esperas retirar y tu meta del mes. Aquí verás todo junto, esperado contra real.</p></div>`;
+  let dep=0,eDep=0,wd=0,eInc=0;const goals=[];
+  withP.forEach(v=>{const p=ipGet(v.id,k),R=ipReal(v,k);if(p.dep>0){dep+=R.dep;eDep+=p.dep}if(p.inc>0){wd+=R.wd;eInc+=p.inc}if(p.goal!=null)goals.push({v,p,R})});
+  const rows=[];if(eDep>0)rows.push({k:'dep',lbl:'Depósitos',sub:'gasto',real:M(dep),exp:M(eDep),bad:dep>eDep,txt:dep>eDep?'Te pasaste por '+fmt(M(dep-eDep)):'Te quedan '+fmt(M(eDep-dep))});
+  if(eInc>0)rows.push({k:'inc',lbl:'Retiros',sub:'ingreso',real:M(wd),exp:M(eInc),good:wd>=eInc,txt:wd>=eInc?'Ya llegaste':'Faltan '+fmt(M(eInc-wd))});
+  return`<div class="card ip-card"><div class="bx-card-h"><h3>Plan de ${mon}</h3><small>${withP.length} ${withP.length===1?'inversión':'inversiones'} con plan</small></div>${ipBarsHTML(rows)}
+    ${goals.map(g=>`<div class="ip-goal ${g.R.res>=g.p.goal?'ok':'bad'}"><span>${esc(g.v.name)} · ${g.p.goal>=0?'meta +'+fmt(g.p.goal):'tope −'+fmt(-g.p.goal)}</span><b class="iv-${invCls(g.R.res)}">${invSigned(g.R.res)}</b><em>${g.R.res>=g.p.goal?'vas bien':g.p.goal<0?'pasaste tu tope':'aún no llegas'}</em></div>`).join('')}</div>`;
+}
+function ipIncomeVsRealHTML(investments){
+  const nowK=td_().slice(0,7);const from=invAddMonth(nowK,-11);
+  const ser=ipSeries(investments,from,nowK);if(!ser.some(x=>x.wd>0||x.eInc))return '';
+  return`<div class="card iv-chcard"><div class="bx-card-h"><h3>Ingresos de tus inversiones</h3><small>retiros contra tu ingreso real</small></div><div class="cht" style="height:210px"><canvas id="ch-ipl"></canvas></div><div class="bx-note">Tu ingreso real es sueldo y demás, sin inversiones ni préstamos.</div></div>`;
+}
+function ipDrawList(investments){
+  if(_chIPL){try{_chIPL.destroy()}catch(e){}_chIPL=null}
+  const cv=$('ch-ipl');if(!cv||typeof Chart==='undefined')return;
+  const nowK=td_().slice(0,7);const from=invAddMonth(nowK,-11);const ser=ipSeries(investments,from,nowK);
+  const real=ser.map(x=>M(S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(x.k)&&fhIsReal(t)).reduce((a,t)=>a+M(t.amount),0)));
+  const inc=anC('inc'),nw=anC('nw');const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}
+  const ds=[{type:'bar',label:'Retiros de inversiones',data:ser.map(x=>x.wd),backgroundColor:hexA(inc,.75),borderRadius:4,maxBarThickness:18,order:2},{type:'bar',label:'Tu ingreso real',data:real,backgroundColor:hexA(nw,.55),borderRadius:4,maxBarThickness:18,order:3}];
+  if(ser.some(x=>x.eInc!=null))ds.push({type:'line',label:'Retiros esperados',data:ser.map(x=>x.eInc),borderColor:inc,borderDash:[5,4],borderWidth:2,pointRadius:2.5,order:1});
+  _chIPL=new Chart(cv,{data:{labels:ser.map((x,i)=>invAxisLbl(x.k,i)),datasets:ds},options:o});
+}
+// ---- Flujo: ingreso y gasto esperados con día
+function ipFlowEvents(t0,to,add,firstCash){
+  (S.investments||[]).forEach(v=>{
+    const lastAcc=type=>{const r=(v.records||[]).filter(r=>r.type===type&&r.txId).map(r=>Store.getTransactionById(r.txId)).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)).pop();return r?r.accountId:firstCash};
+    for(let k=t0.slice(0,7),g=0;k<=to.slice(0,7)&&g<4;k=invAddMonth(k,1),g++){
+      const p=ipGet(v.id,k);if(!ipHas(p))continue;const R=k===t0.slice(0,7)?ipReal(v,k):{dep:0,wd:0};const{y,m}=invYM(k);const dim=rcDim(y,m-1);
+      if(p.inc>0&&p.incDay){const left=M(p.inc-R.wd);if(left>0)add(k+'-'+String(Math.min(p.incDay,dim)).padStart(2,'0'),left,'Retiro esperado de '+v.name,'Inversión',lastAcc('retiro'),true)}
+      if(p.dep>0&&p.depDay){const left=M(p.dep-R.dep);if(left>0)add(k+'-'+String(Math.min(p.depDay,dim)).padStart(2,'0'),-left,'Depósito esperado a '+v.name,'Inversión',lastAcc('aporte'),true)}
+    }
+  });
+}
+// ---- Pendientes: actualizar valores cada mes
+function ipValueItems(){
+  const k=td_().slice(0,7);const out=[];
+  (S.investments||[]).forEach(v=>{if(v.type==='negocio'||!(v.records||[]).length)return;const s=invStats(v);if(s.lastVal&&s.lastVal.slice(0,7)>=k)return;
+    const key='ival|'+v.id+'|'+k;if((S.recurDone||{})[key])return;
+    out.push({key,date:k+'-01',kind:'Inversión',name:'Actualizar valor de '+v.name,amount:null,sign:0,icon:'📈',act:`go('investments');openIVal('${v.id}')`,actL:'Actualizar',skip:`rcSkip('${key}')`})});
+  return out;
 }
 
 // ==================== CUSTOM SECTIONS ====================
@@ -15530,6 +15850,12 @@ function checkNotifications(){
       const md=invMonthDeposits(v);
       if(md>lim)alerts.push({type:'warn',msg:'🎲 Pasaste tu límite de '+v.name+' este mes: '+fmt(md)+' de '+fmt(lim),action:`go('investments');openInvestmentDetail('${v.id}')`});
       else if(md>=lim*.8)alerts.push({type:'info',msg:'🎲 '+v.name+': llevas '+fmt(md)+' de '+fmt(lim)+' este mes',action:`go('investments');openInvestmentDetail('${v.id}')`});
+    });
+    // r66: tope de pérdida del mes y depósitos pagados con tarjeta de crédito
+    (S.investments||[]).forEach(v=>{
+      const k=td_().slice(0,7);const p=ipGet(v.id,k);const R=ipReal(v,k);
+      if(p&&p.goal!=null&&p.goal<0&&R.res<p.goal)alerts.push({type:'warn',msg:'📉 '+v.name+': llevas '+invSigned(R.res)+' este mes; tu tope de pérdida era '+fmt(-p.goal),action:`go('investments');openInvestmentDetail('${v.id}')`});
+      const O=invOrigin(v,k,k);if(O.depTot>=1000&&O.credit/O.depTot>=0.5)alerts.push({type:'info',msg:'💳 '+Math.round(O.credit/O.depTot*100)+'% de tus depósitos a '+v.name+' este mes salieron de tu tarjeta de crédito ('+fmt(O.credit)+')',action:`go('investments');openInvestmentDetail('${v.id}')`});
     });
   }
   // r65: pendientes de recurrentes y mensualidades de vehículos
