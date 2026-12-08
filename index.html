@@ -2017,6 +2017,17 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .bz-pr-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .bz-pr-f span{font-size:12.5px;font-weight:600}
 @media (max-width:599px){.bz-tbl.bz-soc>div{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1fr))}.bz-tbl.bz-soc>div>span:nth-child(2),.bz-tbl.bz-soc>div>span:nth-child(3){display:none}.bz-cx{grid-template-columns:minmax(0,1fr) auto}.bz-cx .btn{grid-column:1/-1}}
+
+/* ============ r68: pagué un gasto del negocio ============ */
+.bz-paybtn{width:100%;margin:0 0 12px}
+.bp-rows{display:flex;flex-direction:column;border:1px solid var(--bdr);border-radius:var(--r2,12px);padding:4px 12px;background:var(--bg3)}
+.bp-rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13.5px}
+.bp-rows>div:last-child{border-bottom:0}
+.bp-rows small{color:var(--t3);font-size:11.5px;margin-left:4px}
+.bp-rows b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600}
+.bp-me span{color:var(--t2)}
+.bz-cx-a{display:flex;gap:6px;flex-direction:row!important}
+.an-excl-s{font-size:11px;color:var(--t3)}
 </style>
 </head>
 <body>
@@ -3583,6 +3594,40 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 </div>
 
+<!-- BUSINESS PAID-BY-ME MODAL (r68) -->
+<div class="mo" id="mo-bzpay">
+  <div class="md" style="max-width:440px">
+    <div class="mh"><span class="mttl">Pagué un gasto del negocio</span><button class="btn bg_ ico sm" onclick="cM('mo-bzpay')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="bp-vid">
+      <div class="g2">
+        <div class="fg"><label class="fl" for="bp-amt">¿Cuánto pagaste? ($)</label><input class="fc" type="number" id="bp-amt" step="0.01" min="0" inputmode="decimal" oninput="bzPayPreview()"></div>
+        <div class="fg"><label class="fl" for="bp-dt">Fecha</label><input class="fc" type="date" id="bp-dt"></div>
+      </div>
+      <div class="fg"><label class="fl" for="bp-acc">¿Con qué cuenta?</label><select class="fc" id="bp-acc"></select></div>
+      <div class="fg"><label class="fl" for="bp-note">¿Qué fue?</label><input class="fc" type="text" id="bp-note" placeholder="Ej: Hosting, papelería, comida con cliente"></div>
+      <label class="fl-daily" style="margin:0 0 14px"><input type="checkbox" id="bp-fixed"> Gasto fijo (se repite cada mes)</label>
+      <div id="bp-prev"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-bzpay')">Cancelar</button><button class="btn bp sm" onclick="saveBzPay()">Registrar</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-bzrm">
+  <div class="md" style="max-width:400px">
+    <div class="mh"><span class="mttl" id="br-ttl">Te pagó</span><button class="btn bg_ ico sm" onclick="cM('mo-bzrm')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="br-vid"><input type="hidden" id="br-rid"><input type="hidden" id="br-i">
+      <p class="bx-muted" id="br-help" style="margin-top:0"></p>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="br-amt">Monto ($)</label><input class="fc" type="number" id="br-amt" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="fg"><label class="fl" for="br-dt">Fecha</label><input class="fc" type="date" id="br-dt"></div>
+      </div>
+      <div class="fg"><label class="fl" for="br-acc">¿A qué cuenta te llegó?</label><select class="fc" id="br-acc"></select></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-bzrm')">Cancelar</button><button class="btn bp sm" onclick="saveBzRm()">Registrar pago</button></div>
+  </div>
+</div>
+
 <!-- BUSINESS CASH MODAL (r67) -->
 <div class="mo" id="mo-bzcash">
   <div class="md" style="max-width:400px">
@@ -3858,7 +3903,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r67'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r68'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -11064,8 +11109,12 @@ function anExclGroup(t){
 function anExclHTML(raw){
   const ex=raw.filter(t=>(t.type==='income'||t.type==='expense')&&!fhIsReal(t));
   if(!ex.length)return '';
-  const g={};ex.forEach(t=>{const k=anExclGroup(t);const o=g[k]||(g[k]={i:0,o:0});if(t.type==='income')o.i+=M(t.amount);else o.o+=M(t.amount)});
-  const rows=Object.entries(g).sort((a,b)=>(b[1].i+b[1].o)-(a[1].i+a[1].o)).map(([k,o])=>`<span><b>${k}</b>${o.i?` entró <em class="iv-pos">${fmt(M(o.i))}</em>`:''}${o.i&&o.o?' ·':''}${o.o?` salió <em class="iv-neg">${fmt(M(o.o))}</em>`:''}</span>`).join('');
+  // r68: los movimientos de cada inversión se muestran como neto ("te costó" / "te dejó")
+  const invOf={};(S.investments||[]).forEach(v=>(v.records||[]).forEach(r=>{if(r.txId)invOf[r.txId]=v.name}));
+  const g={};ex.forEach(t=>{const k=invOf[t.id]?'inv:'+invOf[t.id]:anExclGroup(t);const o=g[k]||(g[k]={i:0,o:0});if(t.type==='income')o.i+=M(t.amount);else o.o+=M(t.amount)});
+  const rows=Object.entries(g).sort((a,b)=>(b[1].i+b[1].o)-(a[1].i+a[1].o)).map(([k,o])=>{
+    if(k.startsWith('inv:')){const net=M(o.i-o.o);return`<span><b>${esc(k.slice(4))}</b> ${net<0?`te costó <em class="iv-neg">${fmt(-net)}</em> neto`:net>0?`te dejó <em class="iv-pos">${fmt(net)}</em> neto`:'quedó en $0 neto'} <small class="an-excl-s">(salió ${fmt(M(o.o))} · entró ${fmt(M(o.i))})</small></span>`}
+    return`<span><b>${k}</b>${o.i?` entró <em class="iv-pos">${fmt(M(o.i))}</em>`:''}${o.i&&o.o?' ·':''}${o.o?` salió <em class="iv-neg">${fmt(M(o.o))}</em>`:''}</span>`}).join('');
   return`<div class="an-excl-h"><span>${_anAll?'Estás viendo todo, incluyendo movimientos que no son gasto ni ingreso real:':'No se cuentan como gasto ni ingreso:'}</span><button class="btn bg_ sm" onclick="anToggleAll()">${_anAll?'Ver solo lo real':'Incluir todo'}</button></div><div class="an-excl-r">${rows}</div>`;
 }
 // Promedio de los últimos 3 meses completos con movimientos reales.
@@ -14547,7 +14596,7 @@ function renderInvestments(){
       <div class="asset-top"><span class="asset-ic">${it.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${esc(it.label)}${s.first?' · desde '+invMonthLbl(s.first.slice(0,7)):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" aria-label="Más opciones de ${esc(v.name)}" onclick="showRowMenu(this,[{label:'Actualizar valor',icon:'＄',onClick:()=>openIVal('${v.id}')},{label:'Editar',icon:'✎',onClick:()=>openInvestmentM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delInvestment('${v.id}')}])">⋮</button></div></div>
       ${s.n?`<div class="iv-cres"><span>Resultado</span><b class="iv-${invCls(s.res)}">${invSigned(s.res)}</b>${s.pct!==null?`<em class="iv-${invCls(s.res)}">${invPct(s.pct)}</em>`:''}</div>
       ${cum.length>1&&cum.some(x=>x!==cum[0])?`<div class="iv-spark">${sparklineSVG(cum,v.color||anC('nw'),200,40)}</div>`:''}
-      ${v.type==='negocio'?`<div class="iv-cmeta"><span>Caja <b>${fmt(bzCashAt(v,td_()))}</b></span><span>Por cobrar <b>${fmt(bzPend(v).cobTot)}</b></span></div>`:`<div class="iv-cmeta"><span>Valor hoy <b>${fmt(s.value)}</b></span><span>Depositado <b>${fmt(s.dep)}</b></span></div>`}
+      ${v.type==='negocio'?`<div class="iv-cmeta"><span>Caja <b>${fmt(bzCashAt(v,td_()))}</b></span><span>${bzReimbPend(v).length?`Te deben <b>${fmt(M(bzReimbPend(v).reduce((a,x)=>a+x.amount,0)))}</b>`:`Por cobrar <b>${fmt(bzPend(v).cobTot)}</b>`}</span></div>`:`<div class="iv-cmeta"><span>Valor hoy <b>${fmt(s.value)}</b></span><span>Depositado <b>${fmt(s.dep)}</b></span></div>`}
       ${lim?`<div class="iv-lim ${mdep>lim?'over':mdep>=lim*.8?'risk':''}"><div class="iv-lim-t"><span>Depósitos este mes</span><b>${fmt(mdep)} de ${fmt(lim)}</b></div><div class="bx-meter iv-meter ${mdep>lim?'over':mdep>=lim*.8?'risk':''}"><i style="width:${Math.min(100,lim>0?mdep/lim*100:0).toFixed(1)}%"></i></div></div>`:''}
       <div class="iv-age ${s.stale?'stale':''}">${invAgeTxt(s)}</div>`
       :`<div class="iv-empty">Sin movimientos todavía. Toca para agregar el primero.</div>`}
@@ -15565,6 +15614,7 @@ function bzResHTML(v){
   h+=`<div class="card"><div class="bx-card-h"><h3>Tu parte · ${myPct}%</h3></div><div class="bz-kpis">
     ${bzKpi('Te toca de la utilidad del mes',invSigned(M(mon.util*myPct/100)),'','iv-'+invCls(mon.util))}${bzKpi('Te toca de la utilidad total',invSigned(meRow.share),'','iv-'+invCls(meRow.share))}
     ${bzKpi('Has aportado',fmt(meRow.ap),'de tu cuenta al negocio')}${bzKpi('Has retirado',fmt(meRow.re),'del negocio a tu cuenta')}
+    ${bzKpi('Tu parte de los gastos del mes',fmt(M(mon.cost*myPct/100)),'cuenta como costo de tu inversión')}${bzKpi('Te deben tus socios',fmt(M(bzReimbPend(v).reduce((a,x)=>a+x.amount,0))),'de gastos que pagaste tú',bzReimbPend(v).length?'vh-due':'')}
     ${bzKpi('Tu saldo en el negocio',fmt(meRow.bal),'aportado − retirado + tu parte de la utilidad')}${bzKpi('Tu rentabilidad',meRow.ap>0?invPct(meRow.share/meRow.ap*100):'—','tu utilidad ÷ lo que aportaste')}
   </div>${bzGet(v.id).partners.length<2?`<p class="bx-muted" style="margin:10px 0 0">¿Tienes socios? Agrégalos con su % en «Editar negocio».</p>`:''}</div>`;
   h+=ipCardHTML(v,nowK)+igCardHTML(v);
@@ -15599,7 +15649,7 @@ function bzMovHTML(v){
 function bzCxHTML(v){
   const P=bzPend(v);
   const lst=(L,kind)=>L.length?L.map(x=>`<div class="bz-cx ${x.late?'late':''}"><span><b>${esc(x.r.notes||(kind==='c'?'Venta':'Gasto'))}</b><small>${x.late?'Venció':'Vence'} ${fmtDate(x.due)} · registrado ${fmtDate(x.r.dt)}</small></span><em>${fmt(x.r.amount)}</em><button class="btn bp sm" onclick="bzMarkPaid('${v.id}','${x.r.id}')">${kind==='c'?'Cobrado':'Pagado'}</button></div>`).join(''):`<p class="bx-muted" style="margin:0">${kind==='c'?'Nadie le debe al negocio.':'El negocio no debe nada.'}</p>`;
-  return`<div class="card"><div class="bx-card-h"><h3>Por cobrar</h3><small>${fmt(P.cobTot)}${P.cobLate?' · <b class="iv-neg">'+fmt(P.cobLate)+' vencido</b>':''}</small></div>${lst(P.cob,'c')}</div>
+  return bzReimbHTML(v)+`<div class="card"><div class="bx-card-h"><h3>Por cobrar</h3><small>${fmt(P.cobTot)}${P.cobLate?' · <b class="iv-neg">'+fmt(P.cobLate)+' vencido</b>':''}</small></div>${lst(P.cob,'c')}</div>
     <div class="card"><div class="bx-card-h"><h3>Por pagar</h3><small>${fmt(P.pagTot)}${P.pagLate?' · <b class="iv-neg">'+fmt(P.pagLate)+' vencido</b>':''}</small></div>${lst(P.pag,'p')}</div>
     <p class="bx-muted" style="margin:0 2px 14px">Para que algo aparezca aquí, al registrar una venta o un gasto elige «Pendiente» y su fecha límite.</p>`;
 }
@@ -15647,9 +15697,9 @@ function renderBizDetail(v){
   ['id-hero','id-per','id-plan','id-an-h','id-an-b','id-mov-sec','id-moves'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});
   const el=$('id-biz');el.style.display='';
   const tabs=[['res','Resumen'],['mov','Movimientos'],['cx','Pendientes'],['flow','Flujo'],['soc','Socios']];
-  const P=bzPend(v);const nP=P.cob.length+P.pag.length;
+  const P=bzPend(v);const nP=P.cob.length+P.pag.length+bzReimbPend(v).length;
   let body=_bzTab==='mov'?bzMovHTML(v):_bzTab==='cx'?bzCxHTML(v):_bzTab==='flow'?bzFlowHTML(v):_bzTab==='soc'?bzSocHTML(v):bzResHTML(v);
-  el.innerHTML=`<div class="an-tabs bz-tabs" role="tablist">${tabs.map(([k,l])=>`<button class="an-tab ${_bzTab===k?'on':''}" role="tab" aria-selected="${_bzTab===k}" onclick="bzSetTab('${k}')">${l}${k==='cx'&&nP?` <span class="pd-n">${nP}</span>`:''}</button>`).join('')}</div>${body}`;
+  el.innerHTML=`<button class="btn bp bz-paybtn" onclick="openBzPay('${v.id}')">Pagué un gasto del negocio</button><div class="an-tabs bz-tabs" role="tablist">${tabs.map(([k,l])=>`<button class="an-tab ${_bzTab===k?'on':''}" role="tab" aria-selected="${_bzTab===k}" onclick="bzSetTab('${k}')">${l}${k==='cx'&&nP?` <span class="pd-n">${nP}</span>`:''}</button>`).join('')}</div>${body}`;
   if(_chBz){try{_chBz.destroy()}catch(e){}_chBz=null}if(_chBzF){try{_chBzF.destroy()}catch(e){}_chBzF=null}
   if(typeof Chart==='undefined')return;
   const o=()=>{const x=anOpts({legend:true});try{x.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}return x};
@@ -15714,6 +15764,85 @@ function bzFormMeta(v,type){
   if(type==='aporte'||type==='retiro'){m.who=$('ir-who').value||'me';if(type==='retiro')m.kind=$('ir-rkind').value}
   if(type==='venta'||type==='gasto'){m.status=$('ir-status').value;if(m.status==='pending')m.due=$('ir-due').value||$('ir-dt').value;if(type==='gasto')m.fixed=$('ir-fixed').checked}
   return m;
+}
+
+// ==================== r68: "Pagué un gasto del negocio" ====================
+// Pagas con tu dinero un gasto del negocio: se registra tu aporte (sale de tu
+// cuenta, fuera de tu análisis personal) y el gasto del negocio. La parte de
+// cada socio queda como "te debe"; cuando te paga, «Ya me pagó» registra su
+// aporte y tu devolución (entra a tu cuenta). Tu parte se queda como costo de
+// tu inversión en el negocio (opción A: no es gasto personal).
+function bzInvTx(v,type,amt,date,accId,desc){
+  const k=type==='aporte'?'expense':'income';const cat=ensureCategory('Inversiones',k);
+  return Store.addTransaction({type:k,amount:amt,date,time:tnow_(),description:desc||(INV_TYPE_LABELS[type]+' — '+v.name),category:cat.name,accountId:accId,notes:'Movimiento de inversión'});
+}
+function bzShares(v,amt){
+  const others=bzGet(v.id).partners.filter(p=>!p.me);
+  const rows=others.map(p=>({who:p.id,name:p.name,pct:M(p.pct||0),amount:M(amt*M(p.pct||0)/100)})).filter(x=>x.amount>0);
+  const mine=M(amt-rows.reduce((a,x)=>a+x.amount,0));
+  return{rows,mine};
+}
+function bzReimbPend(v){
+  const out=[];(v.records||[]).filter(r=>r.type==='gasto'&&r.meta&&Array.isArray(r.meta.reimb)).forEach(r=>r.meta.reimb.forEach((x,i)=>{if(!x.paid)out.push({r,i,who:x.who,name:bzName(v,x.who),amount:M(x.amount)})}));
+  return out;
+}
+function openBzPay(vid){
+  const v=Store.getInvestmentById(vid);if(!v)return;
+  $('bp-vid').value=vid;$('bp-amt').value='';$('bp-dt').value=td_();$('bp-dt').max=td_();$('bp-note').value='';$('bp-fixed').checked=false;
+  $('bp-acc').innerHTML=selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
+  bzPayPreview();oM('mo-bzpay');setTimeout(()=>{try{$('bp-amt').focus()}catch(e){}},60);
+}
+function bzPayPreview(){
+  const v=Store.getInvestmentById($('bp-vid').value);if(!v)return;const amt=M($('bp-amt').value)||0;const S_=bzShares(v,amt);
+  $('bp-prev').innerHTML=!S_.rows.length?`<p class="bx-muted" style="margin:0">Este negocio no tiene socios registrados: todo el gasto queda como tu aporte. Agrégalos en «Editar socios».</p>`
+    :`<div class="bp-rows">${S_.rows.map(x=>`<div><span>${esc(x.name)} te debe <small>${x.pct}%</small></span><b>${fmt(x.amount)}</b></div>`).join('')}<div class="bp-me"><span>Tu parte <small>${M(bzMe(v.id).pct)}%</small></span><b>${fmt(S_.mine)}</b></div></div>
+      <p class="bx-muted" style="margin:8px 0 0">Tu parte cuenta como costo de tu inversión en ${esc(v.name)}, no como gasto personal.</p>`;
+}
+function saveBzPay(){
+  const vid=$('bp-vid').value;const v=Store.getInvestmentById(vid);if(!v)return;
+  const amt=M($('bp-amt').value);if(!(amt>0)){toast('Escribe cuánto pagaste',false);return}
+  const dt=$('bp-dt').value||td_();if(dt>td_()){toast('La fecha no puede ser futura',false);return}
+  const acc=$('bp-acc').value;if(!acc){toast('Elige con qué cuenta pagaste',false);return}
+  const note=$('bp-note').value.trim()||'Gasto';const fixed=$('bp-fixed').checked;const tm=tnow_();
+  const S_=bzShares(v,amt);
+  const tx=bzInvTx(v,'aporte',amt,dt,acc,'Pago de '+note+' — '+v.name);
+  Store.addInvestmentRecord(vid,{dt,tm,type:'aporte',amount:amt,notes:'Pagué: '+note,txId:tx.id,meta:{who:'me'}});
+  Store.addInvestmentRecord(vid,{dt,tm,type:'gasto',amount:amt,notes:note,txId:null,meta:{status:'paid',fixed,paidBy:'me',reimbAcc:acc,reimb:S_.rows.map(x=>({who:x.who,amount:x.amount,paid:false}))}});
+  cM('mo-bzpay');_bzTab=S_.rows.length?'cx':'res';renderInvestments();
+  toast(S_.rows.length?'Registrado. Tus socios te deben '+fmt(M(amt-S_.mine)):'Gasto registrado');
+}
+function openBzRm(vid,rid,i){
+  const v=Store.getInvestmentById(vid);const r=v&&(v.records||[]).find(x=>x.id===rid);if(!r)return;const x=r.meta.reimb[i];if(!x)return;
+  $('br-vid').value=vid;$('br-rid').value=rid;$('br-i').value=i;
+  $('br-ttl').textContent=bzName(v,x.who)+' te pagó';
+  $('br-help').innerHTML=`Por «${esc(r.notes||'gasto')}» del ${fmtDate(r.dt)}. Se registra su aporte al negocio y la devolución a tu cuenta.`;
+  $('br-amt').value=x.amount;$('br-dt').value=td_();$('br-dt').max=td_();
+  $('br-acc').innerHTML=selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  if(r.meta.reimbAcc&&S.accounts.some(a=>a.id===r.meta.reimbAcc))$('br-acc').value=r.meta.reimbAcc;
+  oM('mo-bzrm');
+}
+function saveBzRm(){
+  const vid=$('br-vid').value,rid=$('br-rid').value,i=+$('br-i').value;const v=Store.getInvestmentById(vid);const r=v&&(v.records||[]).find(x=>x.id===rid);if(!r)return;
+  const x=r.meta.reimb[i];const amt=M($('br-amt').value);if(!(amt>0)){toast('Escribe cuánto te pagó',false);return}
+  const dt=$('br-dt').value||td_();const acc=$('br-acc').value;if(!acc){toast('Elige la cuenta donde te llegó',false);return}
+  const tm=tnow_();const who=bzName(v,x.who);
+  const a=Store.addInvestmentRecord(vid,{dt,tm,type:'aporte',amount:amt,notes:'Su parte de: '+(r.notes||'gasto'),txId:null,meta:{who:x.who}});
+  const tx=bzInvTx(v,'retiro',amt,dt,acc,'Devolución de '+who+' — '+v.name);
+  const d=Store.addInvestmentRecord(vid,{dt,tm,type:'retiro',amount:amt,notes:'Me pagó '+who+': '+(r.notes||'gasto'),txId:tx.id,meta:{who:'me',kind:'devolucion'}});
+  const reimb=r.meta.reimb.map((y,j)=>j===i?{...y,paid:true,paidDt:dt,paidAmount:amt,recs:[a&&a.id,d&&d.id].filter(Boolean)}:y);
+  Store.updateInvestmentRecord(vid,rid,{meta:{...r.meta,reimb}});
+  cM('mo-bzrm');renderInvestments();toast(who+': '+fmt(amt)+' registrado');
+}
+async function bzRmForgive(vid,rid,i){
+  const ok=await confirm_('¿Ya no te lo va a pagar?','Se quita de pendientes. Esa parte queda como tu aporte al negocio.','Quitar');if(!ok)return;
+  const v=Store.getInvestmentById(vid);const r=v&&(v.records||[]).find(x=>x.id===rid);if(!r)return;
+  Store.updateInvestmentRecord(vid,rid,{meta:{...r.meta,reimb:r.meta.reimb.map((y,j)=>j===i?{...y,paid:true,forgiven:true}:y)}});renderInvestments();
+}
+function bzReimbHTML(v){
+  const L=bzReimbPend(v);const tot=M(L.reduce((a,x)=>a+x.amount,0));
+  return`<div class="card"><div class="bx-card-h"><h3>Te deben tus socios</h3><small>${fmt(tot)}</small></div>
+    ${L.length?L.map(x=>`<div class="bz-cx"><span><b>${esc(x.name)} te debe</b><small>${esc(x.r.notes||'Gasto')} · pagaste el ${fmtDate(x.r.dt)}</small></span><em>${fmt(x.amount)}</em><span class="bz-cx-a"><button class="btn bp sm" onclick="openBzRm('${v.id}','${x.r.id}',${x.i})">Ya me pagó</button><button class="btn bg_ ico sm" aria-label="Más opciones" onclick="showRowMenu(this,[{label:'Ya no me lo pagará',icon:'✕',onClick:()=>bzRmForgive('${v.id}','${x.r.id}',${x.i})}])">⋮</button></span></div>`).join('')
+      :`<p class="bx-muted" style="margin:0">Nadie te debe. Cuando pagues un gasto del negocio con tu dinero, usa «Pagué un gasto» y aquí verás cuánto te debe cada socio.</p>`}</div>`;
 }
 
 // ==================== CUSTOM SECTIONS ====================
