@@ -4059,7 +4059,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r74'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r75'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -10911,6 +10911,28 @@ function renderAccounts(){
   g.innerHTML=html;
   renderMSI();updateNW();
 }
+// r75 — Avisos de «Operación con terceros» en el detalle de una cuenta.
+// Antes se sumaban solo las piezas de ESTA cuenta: si el dinero entraba por una
+// cuenta y salía por otra (ej. Ridj te dio efectivo y tú le pagaste desde
+// débito), Débito decía «Te deben $3,730» y Efectivo «Incluye $3,600», aunque
+// en realidad solo faltaban $130. Ahora cada cuenta que participa en una
+// operación pendiente muestra el saldo de la operación COMPLETA (todas sus
+// cuentas). Solo cambia el texto: saldos, patrimonio y datos quedan igual.
+function tpAccountNotes(accId){
+  let ops=[];
+  try{ops=Store.thirdPartyOps().filter(o=>o.status==='pending'&&o.legs.some(l=>l.accountId===accId))}catch(e){return''}
+  if(!ops.length)return'';
+  const line=o=>{
+    const who=esc(o.name||'un tercero'),d=M(o.diff||0);
+    const txt=d<0?`falta que te regresen <b>${fmt(-d)}</b>`
+      :d>0?`tienes <b>${fmt(d)}</b> de ${who} por entregar`
+      :'ya cuadra; solo falta marcarla como completada';
+    return`<div style="font-size:11px;color:var(--yel);margin-top:4px">🤝 Operación pendiente con ${who}: ${txt}</div>`;
+  };
+  const shown=ops.slice(0,3).map(line).join('');
+  return shown+(ops.length>3?`<div style="font-size:11px;color:var(--t3);margin-top:2px">y ${ops.length-3} operación${ops.length-3===1?'':'es'} pendiente${ops.length-3===1?'':'s'} más (en Transacciones › Operaciones con terceros)</div>`:'');
+}
+
 function openAccountDetail(id){_saveScroll('list:accounts');currentAccountDetailId=id;renderAccounts();_scTop()}
 function closeAccountDetail(){currentAccountDetailId=null;renderAccounts();_restoreScroll('list:accounts')}
 // Contenido del detalle de una cuenta: para tarjetas de crédito se
@@ -10940,7 +10962,7 @@ function accountSummaryHTML(a){
         <span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>
         <div class="dh-bal" style="color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
         <div style="font-size:12px;color:var(--t3);margin-top:2px">Saldo actual${a.locked?' · 🔒 Cuenta bloqueada':''}</div>
-        ${(()=>{const h=Store.thirdPartyHeldByAccount(a.id);return h!==0?`<div style="font-size:11px;color:var(--yel);margin-top:4px">🤝 ${h>0?`Incluye ${fmt(h)} de terceros pendientes de entregar`:`Te deben ${fmt(-h)} de terceros`}</div>`:''})()}
+        ${tpAccountNotes(a.id)}
         <button class="btn bg_ sm" style="margin-top:10px" onclick="openReconM('${a.id}')">✓ Conciliar saldo</button> <button class="btn bg_ sm" style="margin-top:10px" onclick="openDupReview('${a.id}')">Buscar duplicados</button>
       </div>
       <div class="dh-acts">
