@@ -4059,7 +4059,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r73'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r74'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4199,7 +4199,7 @@ async function execRetryableWrite(desc){
   switch(desc.fn){
     case 'account':{
       const a=Store.getAccountById(desc.id);if(!a)return true;
-      return await cloudWrite(sb.from('accounts').upsert(accountToCloud(a),{onConflict:'id'}),`sincronizar cuenta ${a.name}`);
+      return await pushAccountSafe(desc.id); // r74: suma los cambios de este dispositivo al saldo de la nube
     }
     case 'debt':{
       const d=Store.getDebtById(desc.k,desc.id);if(!d)return true;
@@ -4276,7 +4276,9 @@ function queueRetryableWrite(key,desc){
   retryableWrites[key]=desc;
   saveRetryableWrites();
   execRetryableWrite(desc).then(ok=>{
-    if(ok){delete retryableWrites[key];saveRetryableWrites();}
+    // r74: solo se quita si sigue siendo ESTA misma subida (si mientras tanto se
+    // anotó otra de la misma cuenta, esa sigue pendiente hasta que termine).
+    if(ok&&retryableWrites[key]===desc){delete retryableWrites[key];saveRetryableWrites();}
   });
 }
 
@@ -4521,6 +4523,7 @@ async function fetchAllRows(table,{softDelete=true,paged=true}={}){
 
 async function pullFromSupabase(){
   if(!sb)return;
+  const rev0=save.rev||0; // r74: cambios locales al empezar a leer la nube
   try{
     const tables=['accounts','categories','subcategories','transactions','debts','goals',
       'subscriptions','budgets','budget_goals','subcategory_budgets','vehicles','vehicle_records','investments','investment_records','custom_sections',
@@ -4570,6 +4573,7 @@ async function pullFromSupabase(){
     // --- accounts ---
     const newAccounts=results.accounts.map(a=>({
       id:a.id,name:a.name,type:accountTypeFromCloud(a.type),balance:centsToAmt(a.balance_cents),
+      cloudBal:centsToAmt(a.balance_cents), // r74: base para subir solo lo que cambie en este dispositivo
       limit:a.limit_cents?centsToAmt(a.limit_cents):0,color:a.color||null,
       cutDay:a.cut_day||null,payDay:a.pay_day||null,
       locked:!!a.locked,balanceHidden:!!a.balance_hidden,archived:!!a.archived,
@@ -4793,6 +4797,20 @@ async function pullFromSupabase(){
     localOnlyNW.forEach(h=>nwByKey.set(h.k,h));
     const newNwHistory=[...nwByKey.values()].sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).slice(-24);
 
+    // r74 — BUG REAL ENCONTRADO: leer la nube tarda varios segundos (son ~22
+    // tablas). Si en ese rato capturabas o cambiabas algo en este dispositivo,
+    // al terminar se reemplazaba todo con la copia que ya venía en camino (sin
+    // tu cambio): el movimiento desaparecía hasta la siguiente sincronización
+    // y el saldo regresaba al de antes; con el siguiente movimiento en esa
+    // cuenta, ese saldo viejo se subía a la nube y el efecto se perdía para
+    // siempre. Ahora: si hubo cualquier cambio local mientras se leía, esta
+    // copia NO se aplica y se vuelve a sincronizar en un momento (subiendo
+    // primero lo tuyo, como siempre).
+    if((save.rev||0)!==rev0||syncQueue.length||Object.keys(retryableWrites).length){
+      console.info('Sincronización pospuesta: hubo cambios en este dispositivo mientras se leía la nube.');
+      schedulePullRetry();
+      return;
+    }
     // Todo convertido con éxito — ahora sí reemplazamos S y refrescamos la
     // pantalla. Si algo de arriba hubiera lanzado un error, el catch de
     // abajo evita que lleguemos a pisar los datos locales a medias.
@@ -5050,6 +5068,7 @@ async function pushAllToSupabase(opts){
       if(error){console.warn('Supabase: falló insertar cuenta',a.name,error.message);continue}
       if(data.id!==a.id)accIdMap[a.id]=data.id;
       a.id=data.id;
+      a.cloudBal=M(a.balance);delete a.balAbs; // r74: la nube quedó con este mismo saldo
     }
     // Reconcilia cualquier referencia a una cuenta que cambió de id
     const fixAcc=id=>accIdMap[id]||id;
@@ -5187,6 +5206,64 @@ async function pushAllToSupabase(opts){
 //     quedado atascada de antes de que existiera la cola.
 // Se usa en TODO lugar donde se llama a pullFromSupabase() — nunca se debe
 // traer de la nube sin haber empujado primero.
+// r74: reintento de una sincronización que se pospuso (hubo cambios locales mientras se leía la nube).
+let _pullRetryT=null;
+function schedulePullRetry(ms){
+  clearTimeout(_pullRetryT);
+  _pullRetryT=setTimeout(()=>{_pullRetryT=null;safeSyncPull().catch(e=>console.warn('Reintento de sincronización:',e))},ms||2000);
+}
+
+// r74 — BUG REAL ENCONTRADO (saldos que cambian solos entre la Mac y el iPhone):
+// el saldo de cada cuenta se subía como el número que tenía ESTE dispositivo.
+// Si el otro dispositivo ya había registrado algo (y subido su saldo) y este
+// todavía no se actualizaba, al registrar aquí se subía «mi saldo viejo − mi
+// gasto» y el efecto del otro movimiento se borraba del saldo para siempre
+// (el movimiento seguía existiendo; solo el saldo quedaba mal, y con él el
+// patrimonio neto y el crédito disponible de las tarjetas).
+// Ahora se sube «saldo actual en la nube + lo que cambió AQUÍ desde la última
+// vez que este dispositivo se puso al día» (cloudBal). Así los cambios de los
+// dos dispositivos se suman en vez de pisarse. Si ajustas el saldo a mano
+// (balAbs), ese número sí se sube tal cual: es lo que quieres que quede.
+// Las subidas de una misma cuenta van una detrás de otra para no contar dos veces.
+const _accPushChain={};
+function pushAccountSafe(id){
+  const run=()=>_pushAccountSafe(id);
+  const p=(_accPushChain[id]||Promise.resolve()).then(run,run);
+  _accPushChain[id]=p.catch(()=>{});
+  return p;
+}
+async function _pushAccountSafe(id){
+  const a=Store.getAccountById(id);if(!a)return true;
+  const label=`sincronizar cuenta ${a.name}`;
+  if(!sb||!currentUserId||!localOwnerOK()){lastSyncErrors[label]='sin sesión o los datos locales son de otro usuario';return false}
+  const sent=M(a.balance);
+  const base=a.cloudBal==null?NaN:Number(a.cloudBal);
+  let target=sent;
+  if(Number.isFinite(base)&&!a.balAbs){
+    let fresh=null;
+    try{
+      const {data,error}=await sb.from('accounts').select('balance_cents').eq('id',id).maybeSingle();
+      if(error){console.warn(`Supabase: no se pudo leer el saldo de "${a.name}":`,error.message);lastSyncErrors[label]=error.message;return false}
+      if(data&&data.balance_cents!=null)fresh=centsToAmt(data.balance_cents);
+    }catch(err){console.warn(`Supabase: error de red leyendo el saldo de "${a.name}":`,err);lastSyncErrors[label]=String(err?.message||err);return false}
+    if(fresh!=null)target=M(fresh+M(sent-base));
+  }
+  const ok=await cloudWrite(sb.from('accounts').upsert({...accountToCloud(a),balance_cents:amtToCents(target)},{onConflict:'id'}),label);
+  if(!ok)return false;
+  const cur=Store.getAccountById(id);
+  if(cur){
+    const during=M(M(cur.balance)-sent); // lo que cambió aquí mientras se subía: tiene su propia subida en cola
+    cur.cloudBal=target;delete cur.balAbs;
+    if(target!==sent){
+      cur.balance=M(target+during);
+      // El otro dispositivo había movido esta cuenta: se traen sus movimientos en un momento.
+      schedulePullRetry(1500);
+    }
+    save();
+  }
+  return true;
+}
+
 async function safeSyncPull(){
   if(!sb||!currentUserId||!localOwnerOK())return;
   if(importFlag()||_importRunning)return; // un reemplazo por importación está en curso o sin terminar: no se baja nada de la nube
@@ -5854,6 +5931,7 @@ sortCategoriesAlpha();
 setTimeout(()=>{if(window.__stateRecovery&&window.__stateRecovery.kind==='corrupt'&&typeof toast==='function')toast('Los datos locales estaban dañados: se guardó una copia y se empezó limpio. Inicia sesión para recuperar lo sincronizado.',false)},1500);
 
 function save(){
+  save.rev=(save.rev||0)+1; // r74: contador de cambios locales (la sincronización lo usa para no pisarlos)
   try{
     localStorage.setItem('finance_v4',JSON.stringify(S));
     return true;
@@ -5921,6 +5999,9 @@ const Store = {
   updateAccount(id,patch){
     const acc=this.getAccountById(id);
     if(!acc)return null;
+    // r74: si aquí cambia el saldo (ajuste a mano), ese número se sube tal cual.
+    // Si el formulario solo reenvía el mismo saldo (cambiaste el nombre, el color…), no cuenta como ajuste.
+    if(patch&&'balance' in patch&&M(patch.balance)!==M(acc.balance))acc.balAbs=true;
     Object.assign(acc,patch);
     save();
     // upsert, no update: si esta cuenta nunca llegó a crearse en la nube
@@ -13903,6 +13984,7 @@ async function runImportReplace(){
     }
     // 3) El respaldo pasa a ser el estado de este dispositivo; las colas pendientes del estado anterior ya no aplican
     retryableWrites={};syncQueue=[];saveRetryableWrites();saveSyncQueue();
+    (incoming.accounts||[]).forEach(a=>{if(a){delete a.cloudBal;delete a.balAbs}}); // r74: la base de sincronización del respaldo ya no aplica
     S=incoming;sortCategoriesAlpha();save();
     setImportFlag({t:Date.now(),attempts:0}); // desde aquí no se baja nada de la nube hasta terminar de subir
     refreshAllUI();
