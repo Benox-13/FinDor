@@ -1602,6 +1602,22 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .ts-diff>b{display:block;color:var(--txt);font-size:13.5px;margin-bottom:4px}
 .ts-diff p{margin:0 0 8px}
 .ts-diff p b{font-family:var(--f-num);color:var(--txt)}
+/* r73: pago mínimo e intereses de tarjeta */
+.bc-min{font-size:11px;color:var(--t3);margin-top:10px;line-height:1.55}
+.bc-min-ok{color:var(--inc);font-weight:600;white-space:nowrap}
+.bpay-min{font-size:12px;color:var(--t2);margin-top:8px;line-height:1.5}
+.bpay-min b{font-family:'DM Mono',monospace;color:var(--txt)}
+.bpay-min b.ok{font-family:inherit;color:var(--inc)}
+.tdi-bn{border-top:1px solid var(--bdr);padding:12px 16px;font-size:12px;line-height:1.55;color:var(--t2);display:flex;flex-direction:column;gap:4px;background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.tdi-bn.warn{background:color-mix(in srgb,var(--yel) 9%,transparent)}
+.tdi-bn>b{color:var(--txt);font-size:12.5px}
+.tdi-bn span b{font-family:'DM Mono',monospace;color:var(--txt);font-weight:600}
+.tdi-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tdi-why{font-size:12.5px;color:var(--t2);line-height:1.55;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r2);padding:11px 13px;margin-bottom:14px}
+.tdi-why b{font-family:'DM Mono',monospace;color:var(--txt);font-weight:600}
+.tdi-est{font-size:12px;color:var(--t3);line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tdi-est b{font-family:'DM Mono',monospace;color:var(--t2)}
+.ts-int{color:var(--yel)}
 /* r72: movimientos duplicados */
 .dup-box{max-width:460px;max-height:86vh;overflow-y:auto}
 .dup-box .cs_ p{margin:0 0 10px}
@@ -2946,7 +2962,13 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
           <div class="fg"><label class="fl">Pago mínimo: % de la factura</label><input class="fc" type="number" id="ac-minpct" placeholder="Ej: 5" min="0" max="100" step="0.01" inputmode="decimal"></div>
           <div class="fg"><label class="fl">Pago mínimo: monto fijo</label><input class="fc" type="number" id="ac-minfix" placeholder="Ej: 300" min="0" step="0.01" inputmode="decimal"></div>
         </div>
-        <div style="font-size:11px;color:var(--t3);margin:-4px 0 12px">Opcional. El pago mínimo estimado es el mayor de los dos, sin pasar de la factura. No incluye intereses, IVA ni comisiones. Déjalos vacíos si no quieres verlo.</div>
+        <div style="font-size:11px;color:var(--t3);margin:-4px 0 12px">Opcional. El pago mínimo es el mayor de los dos sobre la factura al corte, sin pasar de ella. Si los dejas vacíos, la app lo estima con la regla de Banxico.</div>
+        <div class="fg"><label class="fl" for="ac-rate">Tasa de interés anual (%)</label><input class="fc" type="number" id="ac-rate" placeholder="Ej: 54" min="0" max="300" step="0.01" inputmode="decimal"></div>
+        <div class="sr" style="margin:-4px 0 6px;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
+          <div><div class="si-l" style="font-size:13px">Registrar intereses solos</div><div class="si-s">Si no pagas la factura completa, en el corte se registran intereses + IVA como gasto</div></div>
+          <label class="sw"><input type="checkbox" id="ac-intauto" checked><span class="sl"></span></label>
+        </div>
+        <div style="font-size:11px;color:var(--t3);margin:0 0 12px">La tasa viene en tu estado de cuenta como «tasa de interés ordinaria anual» (no uses el CAT). Los intereses se estiman y luego los puedes corregir con los de tu estado de cuenta.</div>
       </div>
       <div class="fs-h">Apariencia</div>
       <div class="fg"><label class="fl">Color</label>
@@ -3214,6 +3236,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <div style="font-size:11px;color:var(--t3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px">Factura del periodo</div>
         <div style="font-family:'DM Mono',monospace;font-size:24px;color:var(--exp)" id="bpay-invoice-amt">$0</div>
         <div style="font-size:11px;color:var(--t3);margin-top:3px" id="bpay-period-lbl"></div>
+        <div class="bpay-min" id="bpay-min-info"></div>
       </div>
       <div class="fg">
         <label class="fl">Tipo de pago</label>
@@ -3262,6 +3285,25 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-tdcst')">Cerrar</button><button class="btn bp sm" onclick="const i=_tsAcc;cM('mo-tdcst');openBillingPay(i)">💳 Pagar</button></div>
   </div>
 </div>
+<!-- r73: INTERESES DE TARJETA (va después de mo-tdcst: se abre encima de «Facturas por mes») -->
+<div class="mo" id="mo-tdcint">
+  <div class="md" style="max-width:460px">
+    <div class="mh"><span class="mttl" id="tdi-ttl">Intereses</span><button class="btn bg_ ico sm" onclick="cM('mo-tdcint')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="tdi-acc"><input type="hidden" id="tdi-key">
+      <div id="tdi-why" class="tdi-why"></div>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="tdi-int">Intereses ($)</label><input class="fc" type="number" id="tdi-int" step="0.01" min="0" inputmode="decimal" oninput="tdiIntInput()"></div>
+        <div class="fg"><label class="fl" for="tdi-iva">IVA de intereses ($)</label><input class="fc" type="number" id="tdi-iva" step="0.01" min="0" inputmode="decimal" oninput="_tdiIvaTouched=true"></div>
+      </div>
+      <div class="po-h" style="margin:-6px 0 14px">Copia los renglones «Intereses» e «IVA de intereses» de tu estado de cuenta. El IVA se calcula solo (16%) mientras no lo cambies.</div>
+      <div class="fg"><label class="fl" for="tdi-rate">Tasa de interés anual (%)</label><input class="fc" type="number" id="tdi-rate" step="0.01" min="0" max="300" inputmode="decimal" placeholder="Ej. 54" oninput="tdiRender()"></div>
+      <div id="tdi-est" class="tdi-est"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" id="tdi-skip" style="margin-right:auto" onclick="tdiSkip()">No registrar</button><button class="btn bg_ sm" onclick="cM('mo-tdcint')">Cerrar</button><button class="btn bp sm" onclick="tdiSave()">Guardar</button></div>
+  </div>
+</div>
+
 <div class="mo" id="mo-goal">
   <div class="md">
     <div class="mh"><span class="mttl" id="goal-ttl">Objetivo</span><button class="btn bg_ ico sm" onclick="cM('mo-goal')">✕</button></div>
@@ -4017,7 +4059,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r72'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-08 · r73'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4433,7 +4475,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -4728,6 +4770,9 @@ async function pullFromSupabase(){
     // r72: planes para liquidar tarjeta y parejas marcadas «No es duplicado». Si la nube aún no los tiene, se conservan los locales.
     const newPayoff=(_pr.payoffPlans&&typeof _pr.payoffPlans==='object'&&!Array.isArray(_pr.payoffPlans))?_pr.payoffPlans:(S.payoffPlans||{});
     const newDupIg=(_pr.dupIgnore&&typeof _pr.dupIgnore==='object'&&!Array.isArray(_pr.dupIgnore))?_pr.dupIgnore:(S.dupIgnore||{});
+    // r73: tasa de interés por tarjeta, intereses ya registrados/descartados por corte y desde cuándo se registran solos.
+    const _po=k=>(_pr[k]&&typeof _pr[k]==='object'&&!Array.isArray(_pr[k]))?_pr[k]:(S[k]||{});
+    const newTdcRates=_po('tdcRates'),newTdcInt=_po('tdcInt'),newTdcIntFrom=typeof _pr.tdcIntFrom==='string'&&_pr.tdcIntFrom?_pr.tdcIntFrom:(S.tdcIntFrom||'');
     const newIPl=(_pr.invPlans&&typeof _pr.invPlans==='object')?_pr.invPlans:(S.invPlans||{});
     const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
     const newIBz=(_pr.invBiz&&typeof _pr.invBiz==='object')?_pr.invBiz:(S.invBiz||{});
@@ -4754,9 +4799,10 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
     S.nwHistory=newNwHistory;
     save();
+    tdcIntSweep(); // r73: intereses de tarjeta, ya con lo que hizo otro dispositivo
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
     try{const cs=S.settings.skin;if(cs){const want=cs==='clasico'?'':cs;if(want!==currentSkin())applySkin(want,true)}if(setRow&&!setRow.preferences?.skin)pushSettings()}catch(e){}
     refreshAllUI();
@@ -5279,6 +5325,7 @@ async function authInit(){
     // "degradar" a modo local antes que dejarlo sin poder ni ver sus datos).
     console.warn('Supabase no disponible — entrando en modo local sin conexión.');
     hideAuthScreen();
+    setTimeout(()=>{try{tdcIntSweep()}catch(e){}},1200); // r73: intereses de tarjeta (modo local)
     return;
   }
   // Si más adelante la sesión cambia en otra pestaña (ej. cierras sesión en
@@ -5714,7 +5761,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -5738,7 +5785,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -7220,7 +7267,11 @@ function billingCardHTML(a){
   const msiPending=M(S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((sum,t)=>sum+msiStatus(t).remainingBalance,0));
   const used=a.limit?a.limit-M(a.balance):null;
   const usedP=a.limit?Math.max(0,Math.min(100,used/a.limit*100)).toFixed(0):0;
-  const urgencyColor=daysToPayment!==null?(daysToPayment<=3?'var(--exp)':daysToPayment<=7?'var(--yel)':'var(--inc)'):'var(--t3)';
+  // r73: factura (una sola vez) y pago mínimo sobre la factura al corte.
+  const _R=a.cutDay?(()=>{try{return tdcStatements(a)}catch(e){return null}})():null;
+  const _mi=a.cutDay?(()=>{try{return tdcMinInfo(a,_R)}catch(e){return null}})():null;
+  const _minPaidLate=daysToPayment!==null&&daysToPayment<0&&!!(_mi&&_mi.covered);
+  const urgencyColor=daysToPayment!==null?(_minPaidLate?'var(--yel)':daysToPayment<=3?'var(--exp)':daysToPayment<=7?'var(--yel)':'var(--inc)'):'var(--t3)';
   return`<div class="bc" style="--hc:${a.color||'var(--ac)'}">
     <!-- Card header -->
     <div class="bc-head">
@@ -7230,7 +7281,7 @@ function billingCardHTML(a){
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             ${a.cutDay?`<span style="font-size:11px;color:var(--t3)">✂ Corte: día ${a.cutDay}</span>`:''}
             ${a.payDay?`<span style="font-size:11px;color:var(--t3)">💳 Pago: día ${a.payDay}</span>`:''}
-            ${daysToPayment!==null?`<span style="font-size:11px;font-weight:600;color:${urgencyColor};background:${urgencyColor==='var(--exp)'?'rgba(255,95,109,.1)':urgencyColor==='var(--yel)'?'rgba(255,179,64,.1)':'rgba(48,214,147,.1)'};padding:2px 8px;border-radius:10px">${daysToPayment===0?'¡Paga hoy!':daysToPayment<0?'¡VENCIDO!':daysToPayment+'d para pago'}</span>`:''}
+            ${daysToPayment!==null?`<span style="font-size:11px;font-weight:600;color:${urgencyColor};background:${urgencyColor==='var(--exp)'?'rgba(255,95,109,.1)':urgencyColor==='var(--yel)'?'rgba(255,179,64,.1)':'rgba(48,214,147,.1)'};padding:2px 8px;border-radius:10px">${daysToPayment===0?'¡Paga hoy!':daysToPayment<0?(_minPaidLate?'Mínimo pagado · genera intereses':'¡VENCIDO!'):daysToPayment+'d para pago'}</span>`:''}
           </div>
         </div>
         <button class="btn bp sm" style="flex-shrink:0" onclick="openBillingPay('${a.id}')">💳 Pagar</button>
@@ -7255,11 +7306,15 @@ function billingCardHTML(a){
         <div style="font-family:'DM Mono',monospace;font-size:22px;color:${invoiceAmt>0?'var(--yel)':'var(--t3)'};font-weight:500">${fmt(invoiceAmt)}</div>
         <div style="font-size:11px;color:var(--t3);margin-top:3px">${invoiceAmt>0?`pagar antes del día ${a.payDay||'—'}`:'sin factura pendiente'}</div>
         ${invoiceAmt>0?`<button class="btn bg_ sm" style="margin-top:8px;font-size:11px;width:100%" onclick="openBillingPay('${a.id}',${invoiceAmt})">Pagar ${fmt(invoiceAmt)}</button>`:''}
-        ${(()=>{const mp=tdcMinPayment(a,invoiceAmt);if(mp===null)return'';
-          return `<div style="font-size:11px;color:var(--t3);margin-top:10px">Pago mínimo estimado: <strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(mp)}</strong></div>`
-            +(mp<M(invoiceAmt)?`<button class="btn bg_ sm" style="margin-top:6px;font-size:11px;width:100%" onclick="openBillingPay('${a.id}',${mp})">Pagar mínimo ${fmt(mp)}</button>`:'');})()}
+        ${(()=>{const mi=_mi;if(!mi||!(invoiceAmt>0))return'';
+          // r73: el mínimo es sobre la factura al corte y se descuenta lo ya pagado; cubierto = ya no se ofrece «Pagar mínimo».
+          const head=`Pago mínimo${mi.src==='banxico'?' estimado':''}: <strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(mi.min)}</strong>`;
+          if(mi.covered)return `<div class="bc-min">${head} <span class="bc-min-ok">✓ cubierto</span><br>${_minPaidLate?'Lo que falta de la factura genera intereses en el próximo corte.':'Si no pagas el total antes del día '+(a.payDay||'—')+', lo que falte genera intereses.'}</div>`;
+          return `<div class="bc-min">${head}${mi.paid>0.004?`<br>Ya pagaste ${fmt(mi.paid)}; faltan <strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(mi.left)}</strong> para cubrirlo.`:''}</div>`
+            +(mi.left<M(invoiceAmt)-0.004?`<button class="btn bg_ sm" style="margin-top:6px;font-size:11px;width:100%" onclick="openBillingPay('${a.id}',${mi.left})">Pagar mínimo ${fmt(mi.left)}</button>`:'');})()}
       </div>
     </div>
+    ${tdcIntBannerHTML(a,_R)}
     ${msiPending>0?`<div style="border-top:1px solid var(--bdr);padding:11px 16px;font-size:11px;line-height:1.55;color:var(--t3)">ⓘ <strong style="color:var(--t2)">Compras a MSI por facturar: ${fmt(msiPending)}.</strong> Ese monto ya se descontó de tu <em>Disponible</em> el día de cada compra, pero <em>Gastado</em> y <em>Factura pendiente</em> solo incluyen cada mensualidad cuando su periodo cierra con el corte. Por eso estos números no suman igual: es lo esperado, no un error.</div>`:''}
     ${a.cutDay?`<button type="button" class="bc-hist" onclick="openTdcStatements('${a.id}')"><span>🧾 Facturas por mes</span><small>Facturado y pagado de cada corte</small><i>›</i></button>`:''}
     ${poMiniHTML(a)}
@@ -7391,7 +7446,17 @@ function renderTdcStatements(){
   }
   h+=`<div class="ts-open"><span>Periodo actual · desde ${fd(R.open.start)}</span><span>Cargos <b>${fmt(R.open.charges)}</b> · Pagos <b>${fmt(R.open.payments)}</b></span><small>Se factura en el próximo corte${R.inv?' ('+fd(R.inv.nextCut)+')':''}. Las mensualidades MSI se suman al cortar.</small></div>`;
   if(!R.list.length){h+='<p class="bx-muted" style="margin-top:14px">Todavía no hay facturas cerradas: la primera aparece después del próximo corte.</p>';body.innerHTML=h;return}
+  const _ix={};try{tdcIntInfoAll(a,R).forEach(x=>{_ix[x.k]=x})}catch(e){} // r73
   h+=R.list.slice(0,24).map(s=>{
+    let intNote='',intAct='';const ix=_ix[s.k];
+    if(ix){
+      const nc=fmtDate(ix.nextCutStr);
+      if(!ix.billed)intNote=`<div class="ts-note ts-int">No se pagó completa a tiempo: el banco cobrará intereses en el corte del ${nc}.</div>`;
+      else{const cur=tdcIntTxs(a.id,ix.nextCutStr),mk=(S.tdcInt||{})[ix.key];
+        if(cur.i||cur.v){intNote=`<div class="ts-note ts-int">Intereses del corte ${nc}: <b>${fmt(cur.i?cur.i.amount:0)}</b> + IVA <b>${fmt(cur.v?cur.v.amount:0)}</b>${mk&&mk.st==='auto'?' (estimados)':''}.</div>`;intAct=`<button type="button" class="btn bg_ sm" style="margin-top:8px" onclick="openTdcInt('${a.id}','${ix.key}')">Corregir intereses</button>`}
+        else{intNote=`<div class="ts-note ts-int">No se pagó completa a tiempo: el banco cobró intereses en el corte del ${nc}${mk&&mk.st==='skip'?' (marcaste no registrarlos)':' y no están registrados'}.</div>`;intAct=`<button type="button" class="btn ${mk&&mk.st==='skip'?'bg_':'bp'} sm" style="margin-top:8px" onclick="openTdcInt('${a.id}','${ix.key}')">Registrar intereses</button>`}
+      }
+    }
     let st,cls;
     if(s.amount<=0.004){st=s.amount<-0.5?'Saldo a favor':'Sin saldo';cls='none'}
     else if(s.pending<=0.004){st='Pagada';cls='ok'}
@@ -7409,7 +7474,7 @@ function renderTdcStatements(){
     return`<details class="ts-it ts-${cls}"${s.latest?' open':''}><summary>
       <div class="ts-h"><span><b>Corte ${fd(s.cut)}</b><small>${s.due?'Vence '+fd(s.due):'Periodo '+fd(s.start)+' → '+fd(new Date(s.cut.getTime()-864e5))}</small></span><em>${st}</em></div>
       <div class="ts-n"><div>Facturado<b>${fmt(s.amount)}</b></div><div>Pagado<b>${fmt(paidF)}</b></div></div>
-      <div class="ts-bar"><i style="width:${pf.toFixed(1)}%"></i></div><div class="ts-note">${note}</div>${carryTxt}${extra>0.5?`<div class="ts-note">Además abonaste <b>${fmt(extra)}</b> a compras del periodo siguiente.</div>`:''}</summary>
+      <div class="ts-bar"><i style="width:${pf.toFixed(1)}%"></i></div><div class="ts-note">${note}</div>${carryTxt}${intNote}${extra>0.5?`<div class="ts-note">Además abonaste <b>${fmt(extra)}</b> a compras del periodo siguiente.</div>`:''}</summary>
       <div class="ts-d">
         ${s.opening?`<div><span>Saldo inicial (antes de tus registros)</span><b>${fmt(s.opening)}</b></div>`:''}
         <div><span>Saldo anterior</span><b>${fmt(s.prev)}</b></div>
@@ -7419,7 +7484,7 @@ function renderTdcStatements(){
         <div class="t"><span>Saldo al corte</span><b>${fmt(s.amount)}</b></div>
         ${s.newMsi>0?`<div><span>Compras nuevas a MSI (se cobran por mensualidad, no completas)</span><b>${fmt(s.newMsi)}</b></div>`:''}
         ${s.adv>0?`<div><span>Adelantos a MSI (bajan el MSI, no esta factura)</span><b>${fmt(s.adv)}</b></div>`:''}
-        <small>Periodo ${fd(s.start)} → ${fd(new Date(s.cut.getTime()-864e5))}</small>
+        <small>Periodo ${fd(s.start)} → ${fd(new Date(s.cut.getTime()-864e5))}</small>${intAct}
       </div></details>`;
   }).join('');
   if(R.list.length>24)h+=`<p class="bx-muted" style="margin-top:8px">Se muestran las últimas 24 facturas.</p>`;
@@ -7445,6 +7510,12 @@ function openBillingPay(accId,prefillAmt=null){
   }
   $('bpay-invoice-amt').textContent=fmt(invoiceAmt);
   $('bpay-period-lbl').textContent=a.cutDay?`Pendiente del ciclo cerrado en el corte (día ${a.cutDay})`:'Configure día de corte para cálculo automático';
+  // r73: «Pago mínimo» = lo que FALTA del mínimo de la factura; si ya está cubierto, no se ofrece.
+  {let mi=null;try{mi=a.cutDay?tdcMinInfo(a):null}catch(e){}
+   const mb=$('bpay-btn-min');mb.dataset.min=mi?mi.left:0;mb.disabled=!mi||mi.covered;
+   mb.title=mi&&mi.covered?'Ya cubriste el pago mínimo de esta factura':'';
+   const lbl='Pago mínimo'+(mi&&mi.src==='banxico'?' estimado':'');
+   $('bpay-min-info').innerHTML=!mi?'':mi.covered?`${lbl} ${fmt(mi.min)} · <b class="ok">✓ cubierto</b>`:`${lbl} <b>${fmt(mi.min)}</b>${mi.paid>0.004?` · ya pagaste ${fmt(mi.paid)}, faltan <b>${fmt(mi.left)}</b>`:''}`;}
   // Fill source accounts (non-credit)
   const srcSel=$('bpay-src');
   srcSel.innerHTML=selectableAccounts(accId).map(x=>`<option value="${x.id}">${esc(x.name)} (${accBalanceLabel(x)})</option>`).join('');
@@ -7482,9 +7553,8 @@ function setBPayType(type){
   const inv=M($('bpay-btn-total').dataset.inv||0);
   if(type==='total')$('bpay-amt').value=inv.toFixed(2);
   else if(type==='min'){
-    // r49: si la tarjeta tiene pago mínimo configurado, el mismo que muestra Facturación.
-    const _a=S.accounts.find(x=>x.id===$('bpay-accid').value);const mp=tdcMinPayment(_a,inv);
-    $('bpay-amt').value=(mp!=null?mp:Math.max(inv*0.1,Math.min(inv,500))).toFixed(2);
+    // r73: lo que FALTA para cubrir el mínimo de la factura (ya descuenta lo pagado desde el corte).
+    $('bpay-amt').value=M($('bpay-btn-min').dataset.min||0).toFixed(2);
   }
   // custom: leave as-is
 }
@@ -10584,12 +10654,14 @@ function openAccM(editId=null){
     $('ac-name').value=a.name;$('ac-type').value=a.type;$('ac-bal').value=a.balance;$('ac-lim').value=a.limit||'';
     $('ac-cutday').value=a.cutDay||'';$('ac-payday').value=a.payDay||'';
     $('ac-minpct').value=a.minPayPct||'';$('ac-minfix').value=a.minPayFixed||'';
+    {const rc=(S.tdcRates||{})[a.id];$('ac-rate').value=rc&&rc.rate?rc.rate:'';$('ac-intauto').checked=!rc||rc.auto!==false;} // r73
     accColor=a.color||'#6ee7b7';
   } else {
     $('acc-modal-title').textContent='Nueva cuenta';
     $('ac-name').value='';$('ac-bal').value='';$('ac-lim').value='';$('ac-type').value='cash';
     $('ac-cutday').value='';$('ac-payday').value='';
     $('ac-minpct').value='';$('ac-minfix').value='';
+    $('ac-rate').value='';$('ac-intauto').checked=true; // r73
     accColor='#6ee7b7';
   }
   const isCr=$('ac-type').value==='credit';
@@ -10687,6 +10759,11 @@ async function saveAcc(){
     }
   }
   const minPay=isCredit?{minPayPct,minPayFixed}:{};
+  // r73: tasa de interés anual (preferencias, sin SQL). Vacío = sin tasa.
+  let tdcRate=null;
+  if(isCredit){const rr=$('ac-rate').value.trim();if(rr!==''){tdcRate=parseFloat(rr);if(!Number.isFinite(tdcRate)||tdcRate<=0||tdcRate>300){toast('La tasa de interés anual debe estar entre 0 y 300',false);return}tdcRate=Math.round(tdcRate*100)/100}}
+  const keepRate=id=>{const cur=(S.tdcRates||{})[id];const nx=isCredit&&tdcRate?{rate:tdcRate,auto:$('ac-intauto').checked}:null;
+    if(JSON.stringify(cur||null)===JSON.stringify(nx))return;S.tdcRates=S.tdcRates||{};if(nx)S.tdcRates[id]=nx;else delete S.tdcRates[id];save();pushSettings()};
   if(eid){
     const ok=await confirm_('¿Guardar cambios?','Se actualizará esta cuenta.','Guardar');
     if(!ok)return;
@@ -10695,10 +10772,12 @@ async function saveAcc(){
     const prev=Store.getAccountById(eid);
     if(isCredit)minPay.minPayTouched=minPayPct!==null||minPayFixed!==null||!!(prev&&prev.minPayTouched);
     Store.updateAccount(eid,{name,type:$('ac-type').value,balance:M($('ac-bal').value)||0,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
+    keepRate(eid);
     toast('Cuenta actualizada');
   } else {
     if(isCredit)minPay.minPayTouched=minPayPct!==null||minPayFixed!==null;
-    Store.addAccount({name,balance:M($('ac-bal').value)||0,type:$('ac-type').value,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
+    const _na=Store.addAccount({name,balance:M($('ac-bal').value)||0,type:$('ac-type').value,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
+    if(_na)keepRate(_na.id);
     toast('Cuenta agregada');
   }
   cM('mo-acc');renderAccounts();renderDash();populateTxAccFilter();
@@ -13919,6 +13998,9 @@ if(!S.recurDone||typeof S.recurDone!=='object'||Array.isArray(S.recurDone))S.rec
 if(!S.cardPlan||typeof S.cardPlan!=='object'||Array.isArray(S.cardPlan))S.cardPlan={};
 if(!S.payoffPlans||typeof S.payoffPlans!=='object'||Array.isArray(S.payoffPlans))S.payoffPlans={};
 if(!S.dupIgnore||typeof S.dupIgnore!=='object'||Array.isArray(S.dupIgnore))S.dupIgnore={};
+if(!S.tdcRates||typeof S.tdcRates!=='object'||Array.isArray(S.tdcRates))S.tdcRates={};
+if(!S.tdcInt||typeof S.tdcInt!=='object'||Array.isArray(S.tdcInt))S.tdcInt={};
+if(typeof S.tdcIntFrom!=='string')S.tdcIntFrom='';
 if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
@@ -15199,6 +15281,7 @@ function pdItems(){
     let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}
     if(!inv||!inv.payDate||!(inv.pending>0.5))return;const pd=ymdLocal(inv.payDate);const dd=rcDiff(pd,t0);
     if(dd>5||dd<-10)return;const key='card|'+a.id+'|'+pd;if((S.recurDone||{})[key])return;
+    if(dd<0){let mi=null;try{mi=tdcMinInfo(a)}catch(e){}if(mi&&mi.covered)return} // r73: mínimo cubierto, no está vencida
     const pp=poActivePay(a);const amtP=pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),M(inv.pending))):M(inv.pending); // r72: plan para liquidar
     if(!(amtP>0.5))return;
     items.push({key,date:pd,kind:'Tarjeta',name:'Pagar '+a.name+(pp!=null?' (plan)':''),amount:amtP,sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:'Ver factura',skip:`rcSkip('${key}')`,skipL:'Ya pagué'});
@@ -16743,7 +16826,7 @@ function openPayoff(accId){
   $('po-acc').value=accId;$('po-ttl').textContent=a.name+' · Plan para liquidar';
   const p=(S.payoffPlans||{})[accId];const st=poState(a);
   _poMode=p&&p.mode==='months'?'months':'pay';
-  $('po-rate').value=p&&p.rate!=null?p.rate:'';
+  $('po-rate').value=p&&p.rate!=null?p.rate:(tdcRateCfg(accId)?tdcRateCfg(accId).rate:''); // r73: tasa de la tarjeta
   $('po-rev').value=st&&!st.noInfo?st.rev:'';
   $('po-pay').value=p&&p.mode!=='months'&&p.pay?p.pay:'';
   $('po-months').value=p&&p.mode==='months'&&p.months?p.months:'';
@@ -16824,6 +16907,7 @@ function poSave(){
     start:td_(),first:ymdLocal(L.st.first),payDay:L.st.payDay,n:L.plan.done,
     end:ymdLocal(poPayDate(L.st.first,L.plan.done-1,L.st.payDay)),intTot:L.plan.intTot,
     sched:L.plan.rows.slice(0,120).map(r=>Math.round(r.bal))};
+  if(!tdcRateCfg(accId)&&L.base.rate>0){S.tdcRates=S.tdcRates||{};S.tdcRates[accId]={rate:L.base.rate,auto:true}} // r73: la tasa queda en la tarjeta
   save();pushSettings();cM('mo-payoff');poRefreshViews();toast('Plan guardado: '+fmt(L.P)+' al mes');
 }
 async function poDelete(){
@@ -16863,6 +16947,244 @@ function poActivePay(a){
   let st=null;try{st=poState(a)}catch(e){}
   if(!st||st.noInfo||!(st.rev>0.5))return null;
   return Math.min(M(p.pay),st.debt);
+}
+
+// ==================== r73: PAGO MÍNIMO E INTERESES DE TARJETA ====================
+// PAGO MÍNIMO. El banco fija el mínimo UNA vez, al corte, sobre la factura
+// completa. Antes la app lo recalculaba sobre lo que FALTABA por pagar: cada
+// pago bajaba la base y el «mínimo» se volvía a calcular sobre el resto, así
+// que nunca quedaba cubierto y seguía ofreciendo «Pagar mínimo». Ahora:
+//   factura al corte = lo que falta hoy + lo que pagaste desde el corte
+//   mínimo           = el configurado en la tarjeta (% de la factura o monto
+//                      fijo, el mayor) o, si no hay, la regla de Banxico: el
+//                      mayor entre 1.5% del saldo (sin MSI ni intereses del
+//                      periodo) + intereses con IVA, y 1.25% del límite; más
+//                      las mensualidades MSI de esa factura
+//   falta del mínimo = mínimo − lo pagado desde el corte (nunca negativo)
+//
+// INTERESES. Si la factura de un corte no se paga COMPLETA a más tardar en su
+// fecha límite, el banco cobra intereses en el corte siguiente. La app:
+// - Los estima con el saldo promedio diario del periodo (como en México: tasa
+//   anual ÷ 360 × la suma del saldo de cada día), sin contar los MSI por
+//   facturar ni los intereses e IVA anteriores. El IVA es 16% del interés.
+// - Si la tarjeta tiene tasa capturada y «registrar automáticamente», los
+//   registra solos como DOS gastos en la tarjeta («Intereses» e «IVA de
+//   intereses», categoría «Intereses y comisiones») con fecha del último día
+//   del periodo, para que entren en la factura de ese corte como en el banco.
+//   Después pide confirmarlos contra el estado de cuenta o corregirlos.
+// - Cada cargo tiene un ID FIJO calculado de la tarjeta + el corte: si el iPhone
+//   y la Mac lo registran a la vez, en la nube queda uno solo (mismo ID). La
+//   marca S.tdcInt[tarjeta|corte] evita volver a crearlos si los borras o
+//   marcas «No registrar».
+// - Solo registra solo las facturas que vencen a partir del día en que se
+//   instaló esta versión (S.tdcIntFrom): así no crea intereses viejos que tu
+//   saldo ya podría incluir. Las anteriores se registran a mano («Registrar
+//   intereses» en la tarjeta o en Facturas por mes).
+// Todo vive en las preferencias (S.tdcRates, S.tdcInt, S.tdcIntFrom): sin SQL.
+const TDC_INT_CAT='Intereses y comisiones',TDC_INT_SUB='Intereses',TDC_IVA_SUB='IVA de intereses',TDC_IVA=0.16;
+function tdcRateCfg(accId){const c=(S.tdcRates||{})[accId];return c&&Number(c.rate)>0?c:null}
+function isTdcIntTx(t){return!!t&&t.type==='expense'&&t.category===TDC_INT_CAT&&(t.subcategory===TDC_INT_SUB||t.subcategory===TDC_IVA_SUB)}
+// ID fijo (formato UUID) para el cargo de intereses/IVA de una tarjeta en un corte.
+function tdcIntId(accId,cutYmd,kind){
+  const s='tdcint|'+accId+'|'+cutYmd+'|'+kind;let hex='';
+  for(let k=0;k<4;k++){let h=(0x811c9dc5^Math.imul(k+1,0x9e3779b1))>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}hex+=h.toString(16).padStart(8,'0')}
+  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-5'+hex.slice(13,16)+'-'+((parseInt(hex[16],16)&3)|8).toString(16)+hex.slice(17,20)+'-'+hex.slice(20,32);
+}
+// Pago mínimo de la factura ya cortada. R (opcional) = tdcStatements(a) ya calculado.
+function tdcMinInfo(a,R){
+  if(!a||a.type!=='credit'||!a.cutDay)return null;
+  const inv=tdcInvoice(a,new Date());if(!inv)return null;
+  if(R===undefined){try{R=tdcStatements(a)}catch(e){R=null}}
+  // Pagado hacia esta factura: lo pagado desde el corte, sin adelantos a MSI.
+  const paid=M(R&&R.open?R.open.payments:inv.paid);
+  const stmt=M(Math.max(0,inv.noDebtInfo?inv.spend:(inv.rawPending+paid)));
+  if(!(stmt>0.004))return null;
+  const cd=a.cutDay,from=ymdLocal(inv.prevCut),to=ymdLocal(inv.lastCut);
+  const msiB=M(S.transactions.filter(t=>t.type==='expense'&&t.msi&&t.accountId===a.id).reduce((x,t)=>x+msiPeriodAmount(t,from,cd),0));
+  const intB=M(S.transactions.filter(t=>t.accountId===a.id&&isTdcIntTx(t)&&t.date>=from&&t.date<to).reduce((x,t)=>x+M(t.amount),0));
+  const pct=a.minPayPct>0?a.minPayPct:0,fix=a.minPayFixed>0?a.minPayFixed:0;
+  let min,src;
+  if(pct||fix){min=Math.max(fix,M(stmt*pct/100));src='config'}
+  else{const base=Math.max(0,M(stmt-msiB-intB)),lim=M(a.limit||0);min=M(Math.max(M(0.015*base+intB),lim>0?M(0.0125*lim):0)+msiB);src='banxico'}
+  min=M(Math.min(stmt,min));
+  const left=M(Math.max(0,min-paid));
+  return{stmt,min,paid,left,covered:left<=0.004||inv.pending<=0.004,src,pending:inv.pending,payDate:inv.payDate,cut:inv.lastCut};
+}
+// Facturas que NO se pagaron completas a tiempo (las más nuevas primero).
+// billed = el corte siguiente ya pasó (el banco ya cobró los intereses).
+function tdcIntInfoAll(a,R){
+  if(!a||a.type!=='credit'||!a.cutDay||!a.payDay)return[];
+  if(R===undefined){try{R=tdcStatements(a)}catch(e){R=null}}
+  if(!R||!R.list||!R.list.length)return[];
+  const X=R.diff||0,today=td_(),cd=a.cutDay,out=[];
+  R.list.forEach(s=>{
+    if(!s.due)return;const dueStr=ymdLocal(s.due);if(dueStr>=today)return; // todavía se puede pagar sin intereses
+    const real=M(s.amount+X);if(!(real>0.5))return; // misma base que «Factura pendiente»
+    const cutStr=ymdLocal(s.cut);
+    const paid=M(S.transactions.filter(t=>t.date>=cutStr&&t.date<=dueStr&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0));
+    const unpaid=M(real-paid);if(!(unpaid>0.5))return;
+    const nextCutStr=ymdLocal(_tdcKeyStart(s.k+2,cd));
+    out.push({k:s.k,s,cutStr,dueStr,real,paid,unpaid,nextCutStr,billed:nextCutStr<=today,key:a.id+'|'+nextCutStr,date:rcAddDays(nextCutStr,-1)});
+  });
+  return out;
+}
+// Estimación con saldo promedio diario del periodo [corte, corte siguiente).
+function tdcIntEstimate(a,x,rate){
+  const r=Number(rate)||0;if(!(r>0)||!x)return null;
+  const id=a.id,from=x.cutStr,to=x.nextCutStr,prevStart=ymdLocal(x.s.start);
+  const intIn=S.transactions.filter(t=>t.accountId===id&&isTdcIntTx(t)&&t.date>=prevStart&&t.date<from).reduce((s,t)=>s+M(t.amount),0);
+  let B=M(x.real-intIn);
+  const ev={};const add=(d,v)=>{ev[d]=M((ev[d]||0)+v)};
+  S.transactions.forEach(t=>{
+    if(!t||!t.date||t.date<from||t.date>=to)return;
+    if(isTdcCharge(t,id)&&!t.msi&&!isTdcIntTx(t))add(t.date,M(t.amount));
+    else if(_tdcIsPay(t,id))add(t.date,-M(t.amount));
+  });
+  let sum=0,days=0;
+  for(let d=from;d<to&&days<62;d=rcAddDays(d,1)){B=M(B+(ev[d]||0));sum+=Math.max(0,B);days++}
+  const interest=M(sum*r/100/360);
+  return{interest,iva:M(interest*TDC_IVA),days,avg:days?M(sum/days):0,rate:r};
+}
+function tdcIntCategory(){
+  let c=S.categories.find(c=>c.name===TDC_INT_CAT);
+  if(!c)c=Store.addCategory({name:TDC_INT_CAT,icon:'🏦',type:'expense'});
+  // Subcategorías solo en local: en la nube las crea la propia transacción al
+  // subirse (findOrCreateByName), así no se duplican.
+  let ch=false;[TDC_INT_SUB,TDC_IVA_SUB].forEach(s=>{if(!(c.subs||(c.subs=[])).includes(s)){c.subs.push(s);ch=true}});
+  if(ch){c.subs.sort(alfaES);save()}
+  return c;
+}
+function tdcIntTxs(accId,cutYmd){return{i:Store.getTransactionById(tdcIntId(accId,cutYmd,'int')),v:Store.getTransactionById(tdcIntId(accId,cutYmd,'iva'))}}
+// Crea, actualiza o borra los dos cargos (monto 0 = no debe existir).
+function tdcIntPost(a,x,intAmt,ivaAmt,st,est){
+  const cat=tdcIntCategory();const cur=tdcIntTxs(a.id,x.nextCutStr);
+  const put=(kind,tx,amt,sub,desc)=>{
+    amt=M(amt);
+    if(tx){if(amt>0.004){if(M(tx.amount)!==amt)Store.updateTransaction(tx.id,{amount:amt})}else Store.deleteTransaction(tx.id);return}
+    if(amt>0.004)Store.addTransaction({id:tdcIntId(a.id,x.nextCutStr,kind),type:'expense',amount:amt,date:x.date,time:'23:59:00',description:desc,category:cat.name,subcategory:sub,accountId:a.id,
+      notes:'Factura del corte '+fmtDate(x.cutStr)+' no pagada completa (cargo del corte '+fmtDate(x.nextCutStr)+')'});
+  };
+  put('int',cur.i,intAmt,TDC_INT_SUB,'Intereses '+a.name);
+  put('iva',cur.v,ivaAmt,TDC_IVA_SUB,'IVA de intereses '+a.name);
+  S.tdcInt=S.tdcInt||{};
+  S.tdcInt[x.key]={st,int:M(intAmt),iva:M(ivaAmt),at:td_(),...(est?{est:{int:est.interest,iva:est.iva,rate:est.rate}}:{})};
+}
+// Registro automático. Corre después de traer los datos de la nube (o al abrir
+// en modo local), nunca antes: así ve lo que otro dispositivo ya hizo.
+function tdcIntSweep(){
+  try{
+    if(!S.tdcIntFrom){S.tdcIntFrom=td_();save();pushSettings()}
+    const done=[];
+    S.accounts.filter(a=>a.type==='credit'&&!a.archived&&!a.locked&&a.cutDay&&a.payDay).forEach(a=>{
+      const cfg=tdcRateCfg(a.id);if(!cfg||cfg.auto===false)return;
+      tdcIntInfoAll(a).slice(0,3).forEach(x=>{
+        if(!x.billed||x.dueStr<S.tdcIntFrom)return;
+        if((S.tdcInt||{})[x.key])return;
+        const cur=tdcIntTxs(a.id,x.nextCutStr);if(cur.i||cur.v)return; // ya existe (otro dispositivo)
+        const e=tdcIntEstimate(a,x,cfg.rate);if(!e||!(e.interest>0.004))return;
+        tdcIntPost(a,x,e.interest,e.iva,'auto',e);
+        done.push(a.name+': '+fmt(e.interest)+' + IVA '+fmt(e.iva));
+      });
+    });
+    if(done.length){
+      save();pushSettings();
+      try{renderBilling()}catch(e){}try{renderAccounts()}catch(e){}try{renderDash()}catch(e){}try{renderTxP()}catch(e){}
+      toast('Intereses estimados registrados — '+done.join(' · ')+'. Compáralos con tu estado de cuenta.');
+    }
+  }catch(e){console.warn('Intereses de tarjeta:',e)}
+}
+// Avisos de intereses en la tarjeta (Facturación y detalle de la cuenta).
+function tdcIntBannerHTML(a,R){
+  let list=[];try{list=tdcIntInfoAll(a,R)}catch(e){return''}
+  if(!list.length)return'';
+  const cfg=tdcRateCfg(a.id),out=[];
+  for(const x of list.slice(0,3)){
+    if(out.length>=2)break;
+    const mk=(S.tdcInt||{})[x.key],cur=tdcIntTxs(a.id,x.nextCutStr);
+    if(!x.billed){
+      let e=null;if(cfg){try{e=tdcIntEstimate(a,x,cfg.rate)}catch(err){}}
+      out.push(`<div class="tdi-bn warn"><b>No pagaste completa la factura del corte ${fmtDate(x.cutStr)}</b>
+        <span>Quedaron ${fmt(x.unpaid)} sin pagar. En el corte del ${fmtDate(x.nextCutStr)} el banco cobrará intereses${e&&e.interest>0.004?`: unos <b>${fmt(e.interest)}</b> + IVA <b>${fmt(e.iva)}</b> si no pagas nada más`:''}.
+        ${cfg?(cfg.auto!==false?'La app los registrará como gasto ese día.':''):'Captura la tasa de interés de la tarjeta para estimarlos y registrarlos solos.'}</span>
+        ${cfg?'':`<div class="tdi-acts"><button type="button" class="btn bg_ sm" onclick="openAccM('${esc(a.id)}')">Capturar tasa</button></div>`}</div>`);
+      continue;
+    }
+    if(mk&&(mk.st==='ok'||mk.st==='skip'))continue;
+    if(mk&&mk.st==='auto'&&(cur.i||cur.v)){
+      out.push(`<div class="tdi-bn"><b>Se registraron intereses estimados del corte ${fmtDate(x.nextCutStr)}</b>
+        <span>${fmt(cur.i?cur.i.amount:0)} de intereses + ${fmt(cur.v?cur.v.amount:0)} de IVA, porque la factura del ${fmtDate(x.cutStr)} quedó con ${fmt(x.unpaid)} sin pagar. ¿Coinciden con tu estado de cuenta?</span>
+        <div class="tdi-acts"><button type="button" class="btn bg_ sm" onclick="tdiConfirm('${esc(x.key)}')">Sí, coinciden</button><button type="button" class="btn bp sm" onclick="openTdcInt('${esc(a.id)}','${esc(x.key)}')">Corregir</button></div></div>`);
+      continue;
+    }
+    if(cur.i||cur.v)continue; // ya registrados (a mano o por otro dispositivo)
+    out.push(`<div class="tdi-bn"><b>El banco te cobró intereses en el corte del ${fmtDate(x.nextCutStr)}</b>
+      <span>La factura del ${fmtDate(x.cutStr)} quedó con ${fmt(x.unpaid)} sin pagar. Regístralos para que tu deuda cuadre con el banco.</span>
+      <div class="tdi-acts"><button type="button" class="btn bp sm" onclick="openTdcInt('${esc(a.id)}','${esc(x.key)}')">Registrar intereses</button></div></div>`);
+  }
+  return out.join('');
+}
+function tdcIntRefresh(){try{renderBilling()}catch(e){}try{renderAccounts()}catch(e){}try{renderDash()}catch(e){}try{renderTxP()}catch(e){}try{if($('mo-tdcst').classList.contains('op'))renderTdcStatements()}catch(e){}}
+function tdiConfirm(key){
+  if(!(S.tdcInt||{})[key])return;
+  S.tdcInt[key]={...S.tdcInt[key],st:'ok',at:td_()};save();pushSettings();tdcIntRefresh();toast('Listo: intereses confirmados');
+}
+// ---- Ventana para registrar o corregir los intereses de un corte ----
+let _tdiX=null,_tdiIvaTouched=false;
+function openTdcInt(accId,key){
+  const a=Store.getAccountById(accId);if(!a)return;
+  const x=tdcIntInfoAll(a).find(v=>v.key===key);
+  if(!x){toast('Esa factura ya no tiene saldo sin pagar',false);return}
+  if(!x.billed){toast('Los intereses se cobran hasta el corte del '+fmtDate(x.nextCutStr),false);return}
+  _tdiX=x;_tdiIvaTouched=false;
+  $('tdi-acc').value=accId;$('tdi-key').value=key;
+  $('tdi-ttl').textContent='Intereses · '+a.name;
+  $('tdi-why').innerHTML=`La factura del corte <b>${fmtDate(x.cutStr)}</b> fue de <b>${fmt(x.real)}</b>. Para su fecha límite (${fmtDate(x.dueStr)}) pagaste <b>${fmt(x.paid)}</b>, así que quedaron <b>${fmt(x.unpaid)}</b> sin pagar y el banco cobra intereses en el corte del <b>${fmtDate(x.nextCutStr)}</b>.`;
+  const cfg=tdcRateCfg(accId);$('tdi-rate').value=cfg?cfg.rate:'';
+  const cur=tdcIntTxs(accId,x.nextCutStr);
+  if(cur.i||cur.v){$('tdi-int').value=cur.i?M(cur.i.amount):'';$('tdi-iva').value=cur.v?M(cur.v.amount):'';_tdiIvaTouched=true}
+  else{const e=cfg?tdcIntEstimate(a,x,cfg.rate):null;$('tdi-int').value=e?e.interest:'';$('tdi-iva').value=e?e.iva:''}
+  $('tdi-skip').textContent=(cur.i||cur.v)?'Quitar intereses':'No registrar';
+  tdiRender();oM('mo-tdcint');
+}
+function tdiIntInput(){if(!_tdiIvaTouched){const v=M($('tdi-int').value)||0;$('tdi-iva').value=v>0?M(v*TDC_IVA):''}}
+function tdiRender(){
+  const a=Store.getAccountById($('tdi-acc').value),x=_tdiX,el=$('tdi-est');if(!a||!x||!el)return;
+  const rate=parseFloat($('tdi-rate').value);
+  if(!(rate>0&&rate<=300)){el.innerHTML='<span>Con la tasa anual la app calcula un estimado para comparar.</span>';return}
+  const e=tdcIntEstimate(a,x,rate);
+  el.innerHTML=`<span>Estimado por la app: <b>${fmt(e.interest)}</b> + IVA <b>${fmt(e.iva)}</b> (saldo promedio de ${fmt(e.avg)} durante ${e.days} días a ${rate}% anual).</span> <button type="button" class="btn bg_ sm" onclick="tdiUseEst()">Usar estimado</button>`;
+}
+function tdiUseEst(){
+  const a=Store.getAccountById($('tdi-acc').value),rate=parseFloat($('tdi-rate').value);if(!a||!_tdiX||!(rate>0))return;
+  const e=tdcIntEstimate(a,_tdiX,rate);$('tdi-int').value=e.interest;$('tdi-iva').value=e.iva;_tdiIvaTouched=false;
+}
+function tdiKeepRate(accId){
+  const raw=$('tdi-rate').value.trim();if(raw==='')return;
+  const r=parseFloat(raw);if(!(r>0&&r<=300))return;
+  const cur=(S.tdcRates||{})[accId];if(cur&&Number(cur.rate)===r)return;
+  S.tdcRates=S.tdcRates||{};S.tdcRates[accId]={rate:Math.round(r*100)/100,auto:cur?cur.auto!==false:true};
+}
+function tdiSave(){
+  const a=Store.getAccountById($('tdi-acc').value),x=_tdiX;if(!a||!x)return;
+  const ri=$('tdi-int').value.trim(),rv=$('tdi-iva').value.trim();
+  const vi=ri===''?0:parseFloat(ri),vv=rv===''?0:parseFloat(rv);
+  if(!Number.isFinite(vi)||!Number.isFinite(vv)||vi<0||vv<0||vi>=1e9||vv>=1e9){toast('Escribe montos válidos',false);return}
+  if(!(vi>0.004)&&!(vv>0.004)){toast('Escribe los intereses o toca «No registrar»',false);return}
+  if(a.locked){toast('Esta cuenta está bloqueada — no se pueden registrar movimientos en ella.',false);return}
+  tdiKeepRate(a.id);
+  const rate=parseFloat($('tdi-rate').value);const e=rate>0?tdcIntEstimate(a,x,rate):null;
+  tdcIntPost(a,x,vi,vv,'ok',e);save();pushSettings();cM('mo-tdcint');tdcIntRefresh();
+  toast('Intereses registrados: '+fmt(M(vi)+M(vv)));
+}
+async function tdiSkip(){
+  const a=Store.getAccountById($('tdi-acc').value),x=_tdiX;if(!a||!x)return;
+  const cur=tdcIntTxs(a.id,x.nextCutStr);
+  if(cur.i||cur.v){
+    const ok=await confirm_('¿Quitar los intereses?','Se borran los cargos de intereses e IVA de este corte y tu deuda baja lo mismo. No se vuelven a registrar solos.','Quitar');
+    if(!ok)return;
+  }
+  tdcIntPost(a,x,0,0,'skip',null);save();pushSettings();cM('mo-tdcint');tdcIntRefresh();
+  toast(cur.i||cur.v?'Intereses quitados':'Listo: no se registran intereses de este corte');
 }
 
 // ==================== EMOJI PICKER ====================
