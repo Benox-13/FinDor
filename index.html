@@ -2516,7 +2516,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <button class="tab on" onclick="cfgTab('perfil',this)"><span class="t-ic" data-ic="user" data-size="18"></span><span class="t-tx"><b>Perfil</b><small>Cuenta y situación</small></span></button>
     <button class="tab" onclick="cfgTab('aspecto',this)"><span class="t-ic" data-ic="palette" data-size="18"></span><span class="t-tx"><b>Aspecto</b><small>Estilo visual</small></span></button>
     <button class="tab" onclick="cfgTab('dashboard',this)"><span class="t-ic" data-ic="layout" data-size="18"></span><span class="t-tx"><b>Dashboard</b><small>Widgets y orden</small></span></button>
-    <button class="tab" onclick="cfgTab('categorias',this)"><span class="t-ic" data-ic="tag" data-size="18"></span><span class="t-tx"><b>Categorías</b><small>Ingresos y gastos</small></span></button>
+    <button class="tab" onclick="cfgTab('categorias',this)"><span class="t-ic" data-ic="tag" data-size="18"></span><span class="t-tx"><b>Categorías y secciones</b><small>Qué ves en la app</small></span></button>
     <button class="tab" onclick="cfgTab('notif',this)"><span class="t-ic" data-ic="bell" data-size="18"></span><span class="t-tx"><b>Notificaciones</b><small>Alertas</small></span></button>
     <button class="tab" onclick="cfgTab('historial',this)"><span class="t-ic" data-ic="trend" data-size="18"></span><span class="t-tx"><b>Historial NW</b><small>Patrimonio mensual</small></span></button>
   </nav>
@@ -2637,6 +2637,11 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     </div>
   </div>
   <div id="cfg-categorias" style="display:none">
+    <div class="ss" id="sec-card" style="margin-bottom:18px"><h3><span class="h-ic" data-ic="layout" data-size="15"></span>Secciones</h3>
+      <div class="si-s" style="margin:-4px 0 6px">Apaga lo que no uses. Se quita del menú, del Dashboard y de Pendientes; tus datos no se borran y vuelven al prenderla.</div>
+      <div id="sec-toggles"></div>
+    </div>
+    <h3 style="font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px"><span class="h-ic" data-ic="tag" data-size="15"></span>Categorías</h3>
     <div id="cat-review"></div>
     <div class="cat-bar">
       <div class="an-seg cat-seg" id="cat-seg" role="tablist" aria-label="Tipo de categoría"></div>
@@ -4059,7 +4064,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-08 · r75'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-09 · r76'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4477,7 +4482,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -4776,6 +4781,7 @@ async function pullFromSupabase(){
     const newDupIg=(_pr.dupIgnore&&typeof _pr.dupIgnore==='object'&&!Array.isArray(_pr.dupIgnore))?_pr.dupIgnore:(S.dupIgnore||{});
     // r73: tasa de interés por tarjeta, intereses ya registrados/descartados por corte y desde cuándo se registran solos.
     const _po=k=>(_pr[k]&&typeof _pr[k]==='object'&&!Array.isArray(_pr[k]))?_pr[k]:(S[k]||{});
+    const newHiddenSecs=_po('hiddenSecs'); // r76: secciones apagadas (si la nube no las tiene, se conservan las locales)
     const newTdcRates=_po('tdcRates'),newTdcInt=_po('tdcInt'),newTdcIntFrom=typeof _pr.tdcIntFrom==='string'&&_pr.tdcIntFrom?_pr.tdcIntFrom:(S.tdcIntFrom||'');
     const newIPl=(_pr.invPlans&&typeof _pr.invPlans==='object')?_pr.invPlans:(S.invPlans||{});
     const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
@@ -4817,7 +4823,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
     S.nwHistory=newNwHistory;
     save();
     tdcIntSweep(); // r73: intereses de tarjeta, ya con lo que hizo otro dispositivo
@@ -5308,12 +5314,45 @@ async function fullSync(){
   if(_importRunning)return;
   if(importFlag()){await resumeImport();return} // termina de subir el respaldo importado antes que cualquier otra cosa
   await safeSyncPull();
+  // r76: persona nueva (su nube no tiene nada y en este dispositivo no hay
+  // datos suyos): se suben las categorías por defecto y empieza con
+  // Vehículos, Inversiones e Hijos apagados. Antes las categorías por defecto
+  // nunca se subían y se perdían en la primera sincronización.
+  // Sin categorías locales (por ejemplo después de «Borrar todo») no se siembra nada.
+  try{if(!hasLocalUserData()&&(S.categories||[]).length&&await cloudIsBrandNew())await seedNewUser()}catch(e){console.warn('Persona nueva:',e)}
 
   const {data,error}=await sb.from('accounts').select('id').limit(1);
   if(!error&&(!data||data.length===0)&&(S.accounts.length||S.transactions.length)){
     const ok=await confirm_('Tu nube está vacía','¿Subir tus datos locales actuales a Supabase por primera vez? Es un proceso de un solo uso — después de esto, cada cambio se sincroniza solo.','Subir datos');
     if(ok)await pushAllToSupabase();
   }
+}
+
+// r76: ¿la nube de esta cuenta está completamente vacía? Ante cualquier error, se
+// responde «no» para no sembrar dos veces.
+async function cloudIsBrandNew(){
+  for(const t of ['accounts','categories','transactions']){
+    const {data,error}=await sb.from(t).select('id').limit(1);
+    if(error||!data||data.length)return false;
+  }
+  return true;
+}
+// r76: sube las categorías locales (las por defecto) en una sola operación;
+// si falla, no marca nada y se reintenta en la siguiente sincronización.
+async function seedNewUser(){
+  const cats=(S.categories||[]).filter(c=>c&&c.name);
+  if(!cats.length)return false;
+  cats.forEach(c=>{if(!isUUID(c.id))c.id=uid()});
+  const {error}=await sb.from('categories').insert(cats.map(categoryToCloud));
+  if(error){console.warn('No se pudieron subir las categorías iniciales:',error.message);lastSyncErrors['categorías iniciales']=error.message;return false}
+  delete lastSyncErrors['categorías iniciales'];
+  const subs=[];cats.forEach(c=>(c.subs||[]).forEach(n=>subs.push({user_id:currentUserId,category_id:c.id,name:n})));
+  if(subs.length){const r=await sb.from('subcategories').insert(subs);if(r&&r.error)console.warn('No se pudieron subir las subcategorías iniciales:',r.error.message)}
+  if(!S.hiddenSecs||typeof S.hiddenSecs!=='object'||!Object.keys(S.hiddenSecs).length)S.hiddenSecs={...NEW_USER_HIDDEN};
+  save();pushSettings();
+  try{refreshAllUI()}catch(e){}
+  toast('Bienvenido. Vehículos, Inversiones e Hijos están apagados: préndelos en Configuración › Categorías y secciones');
+  return true;
 }
 
 // ---- Sincronización automática en segundo plano (reemplaza el botón
@@ -5838,31 +5877,106 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
+// ==================== r76: SECCIONES QUE SE PUEDEN APAGAR ====================
+// S.hiddenSecs = {clave:true} → apagada. Viaja en settings.preferences (sin SQL).
+// Si no hay nada guardado (cuentas que ya existían), todo se ve. Apagar una
+// sección solo la quita del menú, del Dashboard, de Pendientes, del Flujo, de
+// las alertas y del buscador: NO borra datos ni cambia saldos o patrimonio.
+const SECS=[
+  {k:'analysis',page:'analysis',label:'Análisis',ic:'chart',desc:'Gráficas y comparativos'},
+  {k:'budget',page:'budget',label:'Presupuesto',ic:'budget',desc:'Límites por categoría'},
+  {k:'subscriptions',page:'subscriptions',label:'Suscripciones',ic:'repeat',desc:'Cobros que se repiten'},
+  {k:'flow',page:'flow',label:'Flujo',ic:'calendar',desc:'¿Me alcanza? y recurrentes'},
+  {k:'loans',page:'loans',label:'Préstamos',ic:'loans',desc:'Lo que te deben y lo que debes'},
+  {k:'goals',page:'goals',label:'Objetivos',ic:'target',desc:'Metas de ahorro'},
+  {k:'children',page:'children',label:'Hijos',ic:'child',desc:'Gastos y ahorro por hijo'},
+  {k:'vehicles',page:'vehicles',label:'Vehículos',ic:'car',desc:'Costo de cada vehículo'},
+  {k:'investments',page:'investments',label:'Inversiones',ic:'trend',desc:'Incluye Negocios con socios'},
+];
+const SEC_PAGES=new Set(SECS.map(x=>x.page));
+// Persona nueva (nube vacía al entrar): empieza con estas apagadas.
+const NEW_USER_HIDDEN={vehicles:true,investments:true,children:true};
+function secOn(k){const h=(typeof S!=='undefined'&&S)?S.hiddenSecs:null;return !(h&&typeof h==='object'&&h[k]===true)}
+// Widgets del Dashboard que pertenecen a una sección.
+const _DW_SEC={subs:'subscriptions',debts:'loans',goals:'goals',budget:'budget'};
+function dwSecOk(k){return !_DW_SEC[k]||secOn(_DW_SEC[k])}
+// Quita del menú lateral y de la barra de abajo las secciones apagadas, y
+// oculta los títulos de grupo que se quedan sin elementos. Se puede llamar
+// las veces que sea.
+function applySecVisibility(){
+  try{
+    const off=new Set(SECS.filter(x=>!secOn(x.k)).map(x=>x.page));
+    document.querySelectorAll('#sb .ni').forEach(n=>{
+      const m=/go\('([a-z-]+)'\)/.exec(n.getAttribute('onclick')||'');
+      if(m&&SEC_PAGES.has(m[1]))n.style.display=off.has(m[1])?'none':'';
+    });
+    document.querySelectorAll('.bn-item[data-page]').forEach(n=>{
+      if(SEC_PAGES.has(n.dataset.page))n.style.display=off.has(n.dataset.page)?'none':'';
+    });
+    document.querySelectorAll('#sb .ns').forEach(ns=>{
+      if(ns.classList.contains('ns-dyn'))return;
+      let el=ns.nextElementSibling,vis=false;
+      while(el&&!el.classList.contains('ns')){if(el.classList.contains('ni')&&el.style.display!=='none')vis=true;el=el.nextElementSibling}
+      ns.style.display=vis?'':'none';
+    });
+  }catch(e){console.warn('No se pudo aplicar qué secciones se ven:',e)}
+}
+// Configuración › Categorías y secciones: un interruptor por sección.
+function renderSecToggles(){
+  const el=$('sec-toggles');if(!el)return;
+  el.innerHTML=SECS.map(x=>`<div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="${x.ic}"></div><div><div class="si-l">${x.label}</div><div class="si-s">${x.desc}</div></div></div><label class="sw"><input type="checkbox" data-sec="${x.k}" ${secOn(x.k)?'checked':''} onchange="toggleSec('${x.k}',this.checked)" aria-label="Mostrar ${x.label}"><span class="sl"></span></label></div>`).join('');
+  hidratarIconos();
+}
+function toggleSec(k,on){
+  if(!S.hiddenSecs||typeof S.hiddenSecs!=='object'||Array.isArray(S.hiddenSecs))S.hiddenSecs={};
+  S.hiddenSecs[k]=!on; // al prender queda en false (no se borra): así ya cuenta como «configurado»
+  save();pushSettings();
+  renderSbSections();
+  try{renderDash()}catch(e){}
+  const x=SECS.find(y=>y.k===k);
+  toast(on?`${x?x.label:k} visible`:`${x?x.label:k} oculta — tus datos siguen guardados`);
+}
+function openSecSettings(){
+  go('settings');
+  const b=[...document.querySelectorAll('#cfg-tabs .tab')].find(n=>(n.getAttribute('onclick')||'').includes('categorias'));
+  if(b)cfgTab('categorias',b);
+}
+// Categorías con las que empieza una persona nueva (México). Se pueden
+// renombrar, cambiar o borrar. Cada llamada da ids nuevos (formato de la nube).
+function defaultCategoriesMX(){
+  const L=[
+    ['Sueldo','💼','income',['Salario','Aguinaldo','Bono','Comisiones']],
+    ['Trabajo independiente','🧾','income',['Honorarios','Ventas','Proyectos']],
+    ['Rendimientos','📈','income',['Intereses','Dividendos']],
+    ['Otros ingresos','💰','income',['Regalo','Reembolso','Venta de algo','Premio']],
+    ['Alimentación','🛒','expense',['Súper','Restaurantes','Comida rápida','Café','Tiendita']],
+    ['Hogar','🏠','expense',['Renta o hipoteca','Mantenimiento','Muebles','Limpieza']],
+    ['Servicios','💡','expense',['Luz','Agua','Gas','Internet','Celular']],
+    ['Transporte','🚗','expense',['Gasolina','Uber o DiDi','Transporte público','Casetas','Estacionamiento']],
+    ['Salud','💊','expense',['Farmacia','Consultas','Dentista','Seguro médico']],
+    ['Ropa y cuidado personal','👕','expense',['Ropa','Calzado','Peluquería','Cuidado personal']],
+    ['Entretenimiento','🎬','expense',['Streaming','Salidas','Viajes','Eventos']],
+    ['Educación','📚','expense',['Colegiaturas','Cursos','Libros','Útiles']],
+    ['Mascotas','🐾','expense',['Comida','Veterinario','Accesorios']],
+    ['Regalos y festejos','🎁','expense',['Regalos','Fiestas','Donativos']],
+    ['Intereses y comisiones','🏦','expense',['Intereses','IVA de intereses','Comisiones','Anualidad']],
+    ['Otros gastos','📦','expense',[]],
+  ];
+  return L.map(([name,icon,type,subs])=>({id:uid(),name,icon,type,subs:subs.slice()}));
+}
+
 function defaultAppState(){ return {
   accounts:[],transactions:[],
-  categories:[
-    {id:'ci1',name:'Sueldo',icon:'💼',type:'income',subs:['Salario','Freelance','Bono','Comisión']},
-    {id:'ci2',name:'Inversiones',icon:'📈',type:'income',subs:['Dividendos','Intereses','Venta de activo']},
-    {id:'ci3',name:'Otros ingresos',icon:'💰',type:'income',subs:['Regalo','Reembolso','Premio']},
-    {id:'ce1',name:'Alimentación',icon:'🛒',type:'expense',subs:['Súper','Restaurantes','Antojo','Cafetería']},
-    {id:'ce2',name:'Transporte',icon:'🚗',type:'expense',subs:['Gasolina','Uber/Didi','Transporte público','Casetas']},
-    {id:'ce3',name:'Salud',icon:'💊',type:'expense',subs:['Farmacia','Médico','Gym','Óptica']},
-    {id:'ce4',name:'Entretenimiento',icon:'🎬',type:'expense',subs:['Streaming','Salidas','Conciertos']},
-    {id:'ce5',name:'Servicios',icon:'💡',type:'expense',subs:['Luz','Agua','Internet','Gas','Teléfono']},
-    {id:'ce6',name:'Educación',icon:'📚',type:'expense',subs:['Cursos','Libros','Universidad']},
-    {id:'ce7',name:'Ropa',icon:'👕',type:'expense',subs:['Ropa','Calzado','Accesorios']},
-    {id:'ce8',name:'Hogar',icon:'🏠',type:'expense',subs:['Renta','Muebles','Limpieza','Reparaciones']},
-    {id:'ce9',name:'Vehículo EV',icon:'⚡',type:'expense',subs:['Carga EV','Mantenimiento EV','Parking','Lavado','Seguro EV']},
-  ],
+  categories:defaultCategoriesMX(), // r76: lista para México, con ids de la nube
   debts_owed:[],debts_iowe:[],goals:[],ev_records:[],budgets:[],subscriptions:[],
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -8137,12 +8251,12 @@ function renderDash(){
   const buildUpcoming=()=>{
     const today=new Date();today.setHours(0,0,0,0);
     const up=[];
-    S.subscriptions.forEach(s=>{
+    if(secOn('subscriptions'))S.subscriptions.forEach(s=>{
       if(!s.nextDate||(s.status&&s.status!=='active'))return;
       const days=Math.round((new Date(s.nextDate+'T00:00:00')-today)/86400000);
       if(days>=0&&days<=30)up.push({date:s.nextDate,days,label:s.name,amount:s.cost,icon:'↻',kind:'Suscripción'});
     });
-    S.debts_iowe.forEach(d=>{
+    if(secOn('loans'))S.debts_iowe.forEach(d=>{
       if(!d.due)return;
       const rem=Math.max(0,d.amount-(d.paid||0));if(rem<=0)return;
       const days=Math.round((new Date(d.due+'T00:00:00')-today)/86400000);
@@ -8158,7 +8272,7 @@ function renderDash(){
   // configuración guardada, como "tdc" hoy) se trata como visible por
   // defecto — si no, un widget nuevo aparecería oculto para quien ya tenía
   // Ajustes guardados, aunque nunca lo haya apagado a propósito.
-  getDashOrder().forEach(k=>{if(dw[k]!==false&&widgetBuilders[k])allParts.push(...widgetBuilders[k]())});
+  getDashOrder().forEach(k=>{if(dw[k]!==false&&widgetBuilders[k]&&dwSecOk(k))allParts.push(...widgetBuilders[k]())}); // r76: sin widgets de secciones apagadas
   $('d-grid').innerHTML=allParts.join('');
   // El <canvas> de la dona de categorías recién se insertó arriba — Chart.js
   // necesita que ya exista en el DOM antes de poder dibujar en él.
@@ -10881,7 +10995,8 @@ function renderAccounts(){
   listWrap.style.display='';detail.style.display='none';
   // Loan summary cards
   const ls=$('acc-loan-summary');
-  if(ls){
+  if(ls&&!secOn('loans'))ls.innerHTML=''; // r76: Préstamos apagado
+  else if(ls){
     const owedTotal=S.debts_owed.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
     const ioweTotal=S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
     ls.innerHTML=(!S.debts_owed.length&&!S.debts_iowe.length)?`<div class="acc-loan-line" role="button" tabindex="0" onclick="go('loans')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('loans')}"><span>Préstamos: nadie te debe y no debes nada</span><b>Abrir</b></div>`:`<div class="m_ m_-inc" style="cursor:pointer" onclick="go('loans')"><div class="ml">Me deben (pendiente)</div><div class="mv">${fmt(owedTotal)}</div><div class="ms">${S.debts_owed.length} préstamo(s) activo(s)</div></div><div class="m_ m_-exp" style="cursor:pointer" onclick="go('loans')"><div class="ml">Debo (pendiente)</div><div class="mv">${fmt(ioweTotal)}</div><div class="ms">${S.debts_iowe.length} préstamo(s) activo(s)</div></div>`;
@@ -13555,7 +13670,7 @@ function cfgTab(t,el){
   document.querySelectorAll('#cfg-tabs .tab').forEach(b=>b.classList.remove('on'));el.classList.add('on');
   try{el.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
   if(t==='aspecto')loadSkinFonts();
-  if(t==='categorias')renderCats();
+  if(t==='categorias'){renderSecToggles();renderCats()}
   if(t==='dashboard')renderDashOrderList();
   if(t==='historial')renderNWHistory();
 }
@@ -15375,11 +15490,11 @@ function vhAccount(v){const t=vRecs(v).filter(r=>r.type==='installment'&&r.txId)
 // ==================== PENDIENTES ====================
 function pdItems(){
   const t0=td_();const from=rcAddDays(t0,-45),to=rcAddDays(t0,2);const items=[];
-  rcStates(from,to).filter(x=>x.st==='pend').forEach(x=>items.push({key:x.key,date:x.ymd,kind:x.r.kind==='income'?'Ingreso':'Gasto',name:x.r.name,amount:M(x.r.amount),sign:x.r.kind==='income'?1:-1,icon:x.r.kind==='income'?'↓':'↑',
+  if(secOn('flow'))rcStates(from,to).filter(x=>x.st==='pend').forEach(x=>items.push({key:x.key,date:x.ymd,kind:x.r.kind==='income'?'Ingreso':'Gasto',name:x.r.name,amount:M(x.r.amount),sign:x.r.kind==='income'?1:-1,icon:x.r.kind==='income'?'↓':'↑',
     act:`openRcReg('${x.r.id}','${x.ymd}')`,actL:'Registrar',skip:`rcSkip('${x.key}')`,edit:`openRcM('${x.r.id}')`}));
-  (S.subscriptions||[]).forEach(s=>{if((s.status||'active')!=='active'||!s.nextDate||s.nextDate>to)return;
+  (S.subscriptions||[]).forEach(s=>{if(!secOn('subscriptions'))return;if((s.status||'active')!=='active'||!s.nextDate||s.nextDate>to)return;
     items.push({key:'sub|'+s.id,date:s.nextDate,kind:'Suscripción',name:s.name,amount:M(s.cost),sign:-1,icon:'↻',act:`renewSub('${s.id}')`,actL:'Registrar',edit:`go('subscriptions')`})});
-  (S.vehicles||[]).forEach(v=>{vhOcc(v,from,to).forEach(ymd=>{const D=vhDue(v);if((S.recurDone||{})['veh|'+v.id+'|'+ymd])return;
+  (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;vhOcc(v,from,to).forEach(ymd=>{const D=vhDue(v);if((S.recurDone||{})['veh|'+v.id+'|'+ymd])return;
     items.push({key:'veh|'+v.id+'|'+ymd,date:ymd,kind:'Mensualidad',name:'Mensualidad '+v.name,amount:D.F.last,sign:-1,icon:'🚗',act:`pdVehReg('${v.id}','${ymd}')`,actL:'Registrar',skip:`rcSkip('veh|${v.id}|${ymd}')`})})});
   S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
     let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}
@@ -15390,7 +15505,7 @@ function pdItems(){
     if(!(amtP>0.5))return;
     items.push({key,date:pd,kind:'Tarjeta',name:'Pagar '+a.name+(pp!=null?' (plan)':''),amount:amtP,sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:'Ver factura',skip:`rcSkip('${key}')`,skipL:'Ya pagué'});
   });
-  try{ipValueItems().forEach(i=>items.push(i))}catch(e){}
+  if(secOn('investments'))try{ipValueItems().forEach(i=>items.push(i))}catch(e){}
   return items.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function pdWhen(ymd){const d=rcDiff(ymd,td_());return d<0?(d===-1?'ayer':'hace '+(-d)+' días'):d===0?'hoy':d===1?'mañana':'en '+d+' días'}
@@ -15499,11 +15614,11 @@ function flowEvents(from,to){
   const firstCash=(flowCashAccs().find(a=>a.type==='debit')||flowCashAccs()[0]||{}).id;
   const add=(date,amount,label,kind,acc,est)=>{if(date<t0)date=t0;if(date>to)return;ev.push({date,amount:M(amount),label,kind,acc,cash:acc?cash.has(acc):true,est:!!est})};
   rcStates(rcAddDays(t0,-45),to).filter(x=>x.st==='pend').forEach(x=>add(x.ymd,(x.r.kind==='income'?1:-1)*x.r.amount,x.r.name,'Recurrente',x.r.accountId||firstCash,x.r.variable));
-  (S.subscriptions||[]).forEach(s=>{if((s.status||'active')!=='active'||!s.nextDate)return;let d=s.nextDate;const anchor=s.billingDay||null;
+  (S.subscriptions||[]).forEach(s=>{if(!secOn('subscriptions'))return;if((s.status||'active')!=='active'||!s.nextDate)return;let d=s.nextDate;const anchor=s.billingDay||null;
     for(let g=0;g<30&&d<=to;g++){add(d,-s.cost,s.name,'Suscripción',s.accountId||firstCash);
       const D=dateLocal(d);d=s.freq==='monthly'?ymdLocal(addMonthsLocal(D,1,anchor)):s.freq==='annual'?ymdLocal(addMonthsLocal(D,12,anchor)):rcAddDays(d,7)}});
-  (S.vehicles||[]).forEach(v=>{const D=vhDue(v);if(!D)return;vhOcc(v,rcAddDays(t0,-45),to).forEach(ymd=>{if((S.recurDone||{})['veh|'+v.id+'|'+ymd])return;add(ymd,-D.F.last,'Mensualidad '+v.name,'Vehículo',vhAccount(v)||firstCash)})});
-  Store.getDebts('iowe').forEach(d=>{
+  (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;const D=vhDue(v);if(!D)return;vhOcc(v,rcAddDays(t0,-45),to).forEach(ymd=>{if((S.recurDone||{})['veh|'+v.id+'|'+ymd])return;add(ymd,-D.F.last,'Mensualidad '+v.name,'Vehículo',vhAccount(v)||firstCash)})});
+  (secOn('loans')?Store.getDebts('iowe'):[]).forEach(d=>{
     const rem=Math.max(0,M(d.amount)-M(d.paid||0));if(rem<=0)return;
     if(d.installments&&d.installments.months){const left=d.installments.months-(d.installments.paid||0);if(left<=0)return;const q=M(d.amount/d.installments.months);
       const day=d.due?+d.due.slice(8,10):1;let n=0;const F=dateLocal(t0);
@@ -16285,13 +16400,16 @@ function renderSbSections(){
   if(!sistemaNs)return;
   // Insert section header + items + new section button before Sistema
   let html=`<div class="ns ns-dyn">Mis Secciones</div>`;
-  html+=`<div class="ni ni-dyn" onclick="go('vehicles')"><span class="ic-wrap">🚗</span>Vehículos</div>`;
-  html+=`<div class="ni ni-dyn" onclick="go('investments')"><span class="ic-wrap">📈</span>Inversiones</div>`;
+  if(secOn('vehicles'))html+=`<div class="ni ni-dyn" onclick="go('vehicles')"><span class="ic-wrap">🚗</span>Vehículos</div>`;
+  if(secOn('investments'))html+=`<div class="ni ni-dyn" onclick="go('investments')"><span class="ic-wrap">📈</span>Inversiones</div>`;
   Store.getCustomSections().forEach(s=>{
     html+=`<div class="ni ni-dyn" id="ni-sec-${s.id}" onclick="goSection('${s.id}')"><span class="ic-wrap">${esc(s.icon)||'📁'}</span>${esc(s.name)}</div>`;
   });
   html+=`<div class="ni ni-dyn" onclick="openSecM()" style="color:var(--t3);font-size:12px"><span class="ic-wrap" style="font-size:11px">＋</span>Nueva sección</div>`;
+  // r76: si hay secciones apagadas, un acceso directo para prenderlas
+  if(SECS.some(x=>!secOn(x.k)))html+=`<div class="ni ni-dyn" onclick="openSecSettings()" style="color:var(--t3);font-size:12px"><span class="ic-wrap" style="font-size:11px">⋯</span>Más secciones</div>`;
   sistemaNs.insertAdjacentHTML('beforebegin',html);
+  applySecVisibility();
 }
 
 function goSection(id){
@@ -17320,11 +17438,11 @@ function globalSearch(q){
   q=q.toLowerCase();
   const hits=[];
   S.transactions.forEach(t=>{if((t.description||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)){hits.push({label:'💸 '+t.description+' ('+fmt(t.amount)+')',action:`go('transactions')`})}});
-  S.goals.forEach(g=>{if(g.name.toLowerCase().includes(q)){hits.push({label:'🎯 '+g.name,action:`go('goals')`})}});
-  S.subscriptions.forEach(s=>{if(s.name.toLowerCase().includes(q)){hits.push({label:'↻ '+s.name+' '+fmt(s.cost),action:`go('subscriptions')`})}});
+  if(secOn('goals'))S.goals.forEach(g=>{if(g.name.toLowerCase().includes(q)){hits.push({label:'🎯 '+g.name,action:`go('goals')`})}});
+  if(secOn('subscriptions'))S.subscriptions.forEach(s=>{if(s.name.toLowerCase().includes(q)){hits.push({label:'↻ '+s.name+' '+fmt(s.cost),action:`go('subscriptions')`})}});
   S.accounts.forEach(a=>{if(a.name.toLowerCase().includes(q)){hits.push({label:'▣ '+a.name,action:`go('accounts')`})}});
-  S.debts_owed.forEach(d=>{if((d.person||'').toLowerCase().includes(q)){hits.push({label:'↙ Me debe '+d.person,action:`go('loans')`})}});
-  S.debts_iowe.forEach(d=>{if((d.person||'').toLowerCase().includes(q)){hits.push({label:'↗ Debo a '+d.person,action:`go('loans')`})}});
+  if(secOn('loans'))S.debts_owed.forEach(d=>{if((d.person||'').toLowerCase().includes(q)){hits.push({label:'↙ Me debe '+d.person,action:`go('loans')`})}});
+  if(secOn('loans'))S.debts_iowe.forEach(d=>{if((d.person||'').toLowerCase().includes(q)){hits.push({label:'↗ Debo a '+d.person,action:`go('loans')`})}});
   if(!hits.length){r.innerHTML='<div style="padding:10px 12px;color:var(--t3)">Sin resultados</div>';r.style.display='block';return}
   r.innerHTML=hits.slice(0,12).map(h=>`<div onclick="${h.action};$('global-search').value='';hideGlobalResults()" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--bdr)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='none'">${h.label}</div>`).join('');
   r.style.display='block';
@@ -17337,7 +17455,7 @@ function checkNotifications(){
   if(!S.notif)return;
   const alerts=[];const now=new Date();const mo=now.getMonth(),yr=now.getFullYear();
   // Budget exceeded
-  if(S.notif.bgt!==false){
+  if(S.notif.bgt!==false&&secOn('budget')){
     const mtxs=S.transactions.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr&&t.type==='expense'});
     // Presupuesto RESUELTO de este mes por categoría (propio o heredado)
     // — S.budgets ahora tiene una fila por cada mes histórico, así que
@@ -17353,7 +17471,7 @@ function checkNotifications(){
     });
   }
   // Subs due in 3 days
-  if(S.notif.sub!==false){
+  if(S.notif.sub!==false&&secOn('subscriptions')){
     S.subscriptions.forEach(s=>{
       if(s.status&&s.status!=='active')return;
       const dl=daysUntil(s.nextDate);
@@ -17363,7 +17481,7 @@ function checkNotifications(){
     });
   }
   // Debts due in 7 days
-  if(S.notif.dbt!==false){
+  if(S.notif.dbt!==false&&secOn('loans')){
     [...S.debts_iowe,...S.debts_owed].forEach(d=>{
       if(!d.due)return;const rem=d.amount-(d.paid||0);if(rem<=0)return;
       const dl=daysUntil(d.due);
@@ -17416,7 +17534,7 @@ function checkNotifications(){
     });
   }
   // Goals close to target
-  if(S.notif.gol!==false){
+  if(S.notif.gol!==false&&secOn('goals')){
     S.goals.forEach(g=>{
       const p=(g.saved||0)/g.target;
       // r59: «meta alcanzada» se avisa hasta que la tocas (antes se quedaba para siempre)
