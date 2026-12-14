@@ -2159,6 +2159,15 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   .sw::after{left:-8px;right:-8px;top:-11px;bottom:-11px}
 }
 </style>
+<style id="r78-ventanas">
+/* r78: ventanas cerradas fuera de la pantalla de verdad.
+   Antes ~62 capas invisibles de pantalla completa con desenfoque quedaban encima de todo;
+   en Chrome, tocar Correo o Contraseña dejaba la página en blanco.
+   Cerrada: oculta (después de la animación de cierre) y sin desenfoque.
+   Abierta: visible al instante y con su desenfoque. */
+.mo,.confirm-overlay{visibility:hidden;-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .18s ease,visibility 0s linear .18s}
+.mo.op,.confirm-overlay.op{visibility:visible;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:opacity .18s ease,visibility 0s}
+</style>
 </head>
 <body>
 
@@ -4118,7 +4127,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-09 · r77'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-14 · r78'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
