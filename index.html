@@ -4127,7 +4127,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-14 · r78'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-16 · r79'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7567,8 +7567,10 @@ function billingCardHTML(a){
         ${(()=>{const mi=_mi;if(!mi||!(invoiceAmt>0))return'';
           // r73: el mínimo es sobre la factura al corte y se descuenta lo ya pagado; cubierto = ya no se ofrece «Pagar mínimo».
           const head=`Pago mínimo${mi.src==='banxico'?' estimado':''}: <strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(mi.min)}</strong>`;
-          if(mi.covered)return `<div class="bc-min">${head} <span class="bc-min-ok">✓ cubierto</span><br>${_minPaidLate?'Lo que falta de la factura genera intereses en el próximo corte.':'Si no pagas el total antes del día '+(a.payDay||'—')+', lo que falte genera intereses.'}</div>`;
-          return `<div class="bc-min">${head}${mi.paid>0.004?`<br>Ya pagaste ${fmt(mi.paid)}; faltan <strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(mi.left)}</strong> para cubrirlo.`:''}</div>`
+          // r79: debajo del mínimo, cuánto costaría no pagar lo que falta (intereses + IVA).
+          const ifu=_minPaidLate?'':tdcIfUnpaidHTML(a,_R,invoiceAmt,!mi.covered);
+          if(mi.covered)return `<div class="bc-min">${head} <span class="bc-min-ok">✓ cubierto</span><br>${_minPaidLate?'Lo que falta de la factura genera intereses en el próximo corte.':ifu}</div>`;
+          return `<div class="bc-min">${head}${mi.paid>0.004?`<br>Ya pagaste ${fmt(mi.paid)}; faltan <strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(mi.left)}</strong> para cubrirlo.`:''}${ifu?'<br>'+ifu:''}</div>`
             +(mi.left<M(invoiceAmt)-0.004?`<button class="btn bg_ sm" style="margin-top:6px;font-size:11px;width:100%" onclick="openBillingPay('${a.id}',${mi.left})">Pagar mínimo ${fmt(mi.left)}</button>`:'');})()}
       </div>
     </div>
@@ -7814,7 +7816,8 @@ function setBPayType(type){
     // r73: lo que FALTA para cubrir el mínimo de la factura (ya descuenta lo pagado desde el corte).
     $('bpay-amt').value=M($('bpay-btn-min').dataset.min||0).toFixed(2);
   }
-  // custom: leave as-is
+  // r79: «Otro monto» deja el campo vacío y con el cursor, listo para escribir.
+  else if(type==='custom'){const f=$('bpay-amt');f.value='';try{f.focus()}catch(e){}}
 }
 
 async function execBillingPay(){
@@ -17379,6 +17382,37 @@ function tdcIntSweep(){
   }catch(e){console.warn('Intereses de tarjeta:',e)}
 }
 // Avisos de intereses en la tarjeta (Facturación y detalle de la cuenta).
+// r79: cuánto pagarías de intereses e IVA si NO pagas lo que falta de la factura ya
+// cortada antes de su fecha límite. Misma cuenta que los cargos automáticos de r73
+// (tdcIntEstimate): saldo promedio diario del corte al corte siguiente × tasa anual
+// ÷ 360, suponiendo que ya no pagas ni compras más; IVA 16 %. Ya vencida la fecha
+// límite devuelve null: entonces lo explica el aviso de intereses (tdcIntBannerHTML).
+function tdcIntIfUnpaid(a,R){
+  if(!a||a.type!=='credit'||!a.cutDay||!a.payDay)return null;
+  if(R===undefined){try{R=tdcStatements(a)}catch(e){R=null}}
+  const s=R&&R.list&&R.list[0];if(!s||!s.latest||!s.due)return null;
+  const today=td_(),cutStr=ymdLocal(s.cut),dueStr=ymdLocal(s.due);
+  if(dueStr<today)return null;
+  const real=M(s.amount+(R.diff||0));if(!(real>0.5))return null; // misma base que «Factura pendiente»
+  const paid=M(S.transactions.filter(t=>t.date>=cutStr&&t.date<=today&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0));
+  const unpaid=M(real-paid);if(!(unpaid>0.5))return null;
+  const x={k:s.k,s,cutStr,dueStr,real,paid,unpaid,nextCutStr:ymdLocal(_tdcKeyStart(s.k+2,a.cutDay))};
+  const cfg=tdcRateCfg(a.id);let e=null;
+  if(cfg){try{e=tdcIntEstimate(a,x,cfg.rate)}catch(err){e=null}}
+  return{unpaid,dueStr,nextCutStr:x.nextCutStr,rate:cfg?Number(cfg.rate):null,interest:e?e.interest:null,iva:e?e.iva:null};
+}
+// Texto para «Factura pendiente». minLeft = el mínimo todavía no está cubierto.
+function tdcIfUnpaidHTML(a,R,invoiceAmt,minLeft){
+  let u=null;try{u=tdcIntIfUnpaid(a,R)}catch(e){u=null}
+  const dia='antes del día '+(a.payDay||'—');
+  if(!u)return minLeft?'':'Si no pagas el total '+dia+', lo que falte genera intereses.';
+  const n=v=>`<strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(v)}</strong>`;
+  const lead=`Si no pagas los ${n(invoiceAmt>0?invoiceAmt:u.unpaid)} que faltan ${dia}`;
+  const fee=minLeft?' Sin cubrir el mínimo, el banco además cobra comisión por pago tardío.':'';
+  if(u.interest==null)return`${lead}, el banco cobra intereses en el siguiente corte.${fee} Captura la tasa de interés de la tarjeta para ver cuánto.`
+    +`<button type="button" class="btn bg_ sm" style="margin-top:6px;font-size:11px;width:100%" onclick="openAccM('${esc(a.id)}')">Capturar tasa de interés</button>`;
+  return`${lead}: unos ${n(u.interest)} de intereses + ${n(u.iva)} de IVA = ${n(M(u.interest+u.iva))} en el corte del ${fmtDate(u.nextCutStr)}.${fee}`;
+}
 function tdcIntBannerHTML(a,R){
   let list=[];try{list=tdcIntInfoAll(a,R)}catch(e){return''}
   if(!list.length)return'';
