@@ -2188,6 +2188,32 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .as-hrow small{font-size:11px;margin-left:4px}
 #asset-det-foot .as-del{color:var(--exp);margin-right:auto}
 </style>
+<style id="r81-bienes">
+/* r81: Cobalto — las tarjetas de resumen llevan el fondo azul (antes: letra blanca sobre blanco). */
+[data-skin=cobalto] .bx-hero{background:#2440FF;border:0;color:#fff;border-radius:28px;box-shadow:0 22px 44px -22px rgba(36,64,255,.7);--bdr:rgba(255,255,255,.28);--bdr2:rgba(255,255,255,.4)}
+/* Dashboard: «Bienes» del desglose lleva a la sección (área de toque más grande que el texto). */
+.nwh-note>span,.nwh-link{white-space:nowrap}
+.nwh-link{background:none;border:0;padding:8px 2px;margin:-8px -2px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* Tarjeta de un bien: el subtítulo baja de renglón en vez de cortarse; cada parte va completa. */
+#assets-list .asset-m{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+#assets-list .asset-m span{white-space:nowrap}
+/* Gráfica del valor */
+.as-chart{margin:8px 0 6px}
+.as-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.as-ch-line{fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.as-ch-area{fill:var(--ac);opacity:.1}
+.as-chart circle{fill:var(--bg2);stroke:var(--ac);stroke-width:2}
+.as-ch-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:2px}
+/* Valor sugerido */
+.as-sug{margin-top:8px}
+.as-sug:empty{display:none}
+.as-sug-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg3);border-radius:10px;padding:6px 6px 6px 12px;font-size:13px;color:var(--t2)}
+.as-sug-row b{color:var(--txt);font-family:'DM Mono',monospace}
+/* Aviso con botón («Deshacer») */
+.toast:not(.on){pointer-events:none}
+.t-act{background:none;border:0;color:var(--ac);font:inherit;font-weight:700;padding:12px 8px;margin:-12px -8px -12px 4px;cursor:pointer;white-space:nowrap}
+@media (max-width:680px){body:not(.modal-open) .toast{bottom:calc(80px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
 
@@ -3849,11 +3875,11 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       </div>
       <div class="fg"><label class="fl" for="as-name">Nombre</label><input class="fc" type="text" id="as-name" placeholder="Ej: Casa de Zapopan, MacBook Pro…"></div>
       <div class="g2">
-        <div class="fg"><label class="fl" for="as-bdate">Fecha de compra</label><input class="fc" type="date" id="as-bdate"></div>
-        <div class="fg"><label class="fl" for="as-buy">Precio de compra ($)</label><input class="fc" type="number" id="as-buy" placeholder="0.00" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="fg"><label class="fl" for="as-bdate">Fecha de compra</label><input class="fc" type="date" id="as-bdate" oninput="assetSugForm()" onchange="assetSugForm()"></div>
+        <div class="fg"><label class="fl" for="as-buy">Precio de compra ($)</label><input class="fc" type="number" id="as-buy" oninput="assetSugForm()" placeholder="0.00" step="0.01" min="0" inputmode="decimal"></div>
       </div>
       <div class="fg"><label class="fl" for="as-value">Valor actual ($)</label><input class="fc" type="number" id="as-value" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
-        <div class="as-help">Lo que te darían si lo vendieras hoy.</div></div>
+        <div class="as-help">Lo que te darían si lo vendieras hoy.</div><div id="as-sug" class="as-sug"></div></div>
       <div class="fg" id="as-debt-g"><label class="fl" for="as-debt">Lo que debes ($)</label><input class="fc" type="number" id="as-debt" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
         <div class="as-help">Si tiene un crédito: lo que te piden hoy para liquidarlo. Déjalo vacío si no debes nada.</div></div>
       <div class="fg" id="as-debt-info" style="display:none"></div>
@@ -3872,8 +3898,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mbody">
       <input type="hidden" id="asv-id">
       <div class="fg"><label class="fl" for="asv-value">¿Cuánto vale hoy? ($)</label><input class="fc" type="number" id="asv-value" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
-        <div class="as-help">Lo que te darían si lo vendieras. Te puede ayudar ver anuncios de cosas parecidas.</div></div>
-      <div class="fg"><label class="fl" for="asv-date">Fecha</label><input class="fc" type="date" id="asv-date"></div>
+        <div class="as-help">Lo que te darían si lo vendieras.</div><div id="asv-sug" class="as-sug"></div></div>
+      <div class="fg"><label class="fl" for="asv-date">Fecha</label><input class="fc" type="date" id="asv-date" oninput="assetSugVal()" onchange="assetSugVal()"></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-asset-val')">Cancelar</button><button class="btn bp sm" onclick="saveAssetVal()">Guardar</button></div>
   </div>
@@ -4207,14 +4233,14 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 </div>
 
-<div class="toast" id="toast"><span id="t-ic">✓</span><span id="t-msg"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="t-ic">✓</span><span id="t-msg"></span><button type="button" id="t-act" class="t-act" style="display:none" onclick="toastAct()"></button></div>
 
 <script>
 // ==================== REGISTRO GLOBAL DE ERRORES ====================
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-17 · r80'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-17 · r81'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4441,10 +4467,11 @@ async function execRetryableWrite(desc){
 function queueRetryableWrite(key,desc){
   retryableWrites[key]=desc;
   saveRetryableWrites();
-  execRetryableWrite(desc).then(ok=>{
+  return execRetryableWrite(desc).then(ok=>{
     // r74: solo se quita si sigue siendo ESTA misma subida (si mientras tanto se
     // anotó otra de la misma cuenta, esa sigue pendiente hasta que termine).
     if(ok&&retryableWrites[key]===desc){delete retryableWrites[key];saveRetryableWrites();}
+    return ok; // r81: quien lo necesite (Deshacer) puede esperar a que termine
   });
 }
 
@@ -7300,7 +7327,21 @@ const Store = {
   },
   deleteAsset(id){
     S.assets=(S.assets||[]).filter(x=>x.id!==id);save();
-    if(sb&&currentUserId)queueRetryableWrite('assetdel:'+id,{fn:'asset_delete',id});
+    if(sb&&currentUserId)(this._assetDelP||(this._assetDelP={}))[id]=queueRetryableWrite('assetdel:'+id,{fn:'asset_delete',id});
+  },
+  // r81: «Deshacer». Vuelve igual (mismo id, valores e historial) y en el mismo lugar. Si el
+  // borrado en la nube ya salió, se vuelve a subir cuando ese borrado termine (así no se cruzan).
+  restoreAsset(snap,idx){
+    if(!snap||!snap.id||this.getAssetById(snap.id))return null;
+    const a=JSON.parse(JSON.stringify(snap));const L=this.getAssets();
+    L.splice(Math.max(0,Math.min(L.length,idx==null||idx<0?L.length:idx)),0,a);
+    const dk='assetdel:'+a.id;if(retryableWrites[dk]){delete retryableWrites[dk];saveRetryableWrites()}
+    if(sb&&currentUserId){
+      a.cloudOk=false;
+      const pend=(this._assetDelP||{})[a.id];if(this._assetDelP)delete this._assetDelP[a.id];
+      Promise.resolve(pend).catch(()=>{}).then(()=>{if(this.getAssetById(a.id))queueRetryableWrite('asset:'+a.id,{fn:'asset',id:a.id})});
+    }
+    save();return a;
   },
 
   // ---------------- INVERSIONES (mismo patrón que Vehículos) ----------------
@@ -7569,7 +7610,17 @@ function showRowMenu(triggerEl,items){
 }
 
 // ==================== TOAST ====================
-function toast(msg,ok=true){const t=$('toast');$('t-ic').textContent=ok?'✓':'✕';$('t-msg').textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+// r81: un aviso puede llevar un botón (ej. «Deshacer»): se queda 6 s en vez de 2.6 s. Un aviso
+// nuevo reemplaza al anterior (y su botón) y reinicia el tiempo.
+let _toastT=null,_toastAct=null;
+function toast(msg,ok=true,act){
+  const t=$('toast');$('t-ic').textContent=ok?'✓':'✕';$('t-msg').textContent=msg;
+  const b=$('t-act');_toastAct=act&&typeof act.fn==='function'?act.fn:null;
+  if(b){if(_toastAct){b.textContent=act.label||'Deshacer';b.style.display=''}else{b.textContent='';b.style.display='none'}}
+  t.classList.add('on');clearTimeout(_toastT);
+  _toastT=setTimeout(()=>{t.classList.remove('on');_toastAct=null;setTimeout(()=>{if(b&&!t.classList.contains('on'))b.style.display='none'},300)},_toastAct?6000:2600);
+}
+function toastAct(){const f=_toastAct;_toastAct=null;clearTimeout(_toastT);$('toast').classList.remove('on');const b=$('t-act');if(b)b.style.display='none';if(f)f()}
 
 // ==================== NAVIGATION ====================
 // ---- Posición de scroll por sección ----
@@ -8312,7 +8363,7 @@ function renderDash(){
       <div class="nw-hero-label">Patrimonio neto</div>
       <div class="nw-hero-val" data-v="${nw}">${fmt(nw)}</div>
       ${deltaHTML}
-      ${(nwp.bienes>0||nwp.bienesDebt>0)?`<div class="nwh-note">Dinero ${fmt(M(nwp.assets-nwp.held+nwp.owedToMe))} · Bienes ${fmt(nwp.bienes)} · Deudas −${fmt(M(nwp.iOwe+nwp.cards+nwp.bienesDebt))}</div>`:nwp.cards>0?`<div class="nwh-note">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
+      ${(nwp.bienes>0||nwp.bienesDebt>0)?`<div class="nwh-note"><span>Dinero ${fmt(M(nwp.assets-nwp.held+nwp.owedToMe))}</span> · ${secOn('assets')?`<button type="button" class="nwh-link" onclick="go('assets')">Bienes ${fmt(nwp.bienes)}</button>`:`<span>Bienes ${fmt(nwp.bienes)}</span>`} · <span>Deudas −${fmt(M(nwp.iOwe+nwp.cards+nwp.bienesDebt))}</span></div>`:nwp.cards>0?`<div class="nwh-note">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
     </div>
     <div class="nwh-chart">
       ${flowChartHTML(flowVals,_early?30:daysInMonth)}
@@ -14783,6 +14834,21 @@ function renderVehicleDetail(id){
       ${F.paid>1&&F.last!==F.first?`<p class="bx-muted" style="margin:12px 0 0">Tu mensualidad ${F.last<F.first?'bajó':'subió'} de ${fmt(F.first)} a ${fmt(F.last)}. El estimado usa la más reciente.</p>`:''}
       <button class="btn bg_ sm" style="margin-top:12px" onclick="openVQ('${id}','loan')">${F.bal?'Actualizar saldo del banco':'Anotar saldo del banco'}</button></div>`);
   }
+  // r81: lo que vale, desde Bienes (o invitación a agregarlo)
+  if(secOn('assets')){
+    const as=(S.assets||[]).find(x=>x.vehicleId===v.id);
+    if(as){
+      const ash=(M(as.share)||100)/100;const AD=assetDebtInfo(as);const aval=M(as.value*ash),adebt=M(AD.amount*ash);const age=assetAgeTxt(as);
+      cards.push(`<div class="card"><div class="bx-card-h"><h3>Lo que vale</h3>${age.txt?`<small class="${age.old?'vh-due':''}">${age.txt}</small>`:''}</div>
+        <div class="iv-pstats vh-3"><div><span>Vale hoy</span><b>${fmt(aval)}</b></div><div><span>Debes</span><b class="${adebt>0?'iv-neg':''}">${adebt>0?'−'+fmt(adebt):fmt(0)}</b></div><div><span>Neto</span><b>${fmt(M(aval-adebt))}</b></div></div>
+        <p class="bx-muted" style="margin:10px 0 0">Así cuenta en tu patrimonio${ash<1?` (tu parte, ${M(as.share)}%)`:''}.</p>
+        <div class="vh-btns"><button class="btn bg_ sm" onclick="go('assets');openAssetDetail('${esc(as.id)}')">Ver en Bienes</button><button class="btn bg_ sm" onclick="go('assets');openAssetVal('${esc(as.id)}')">Actualizar valor</button></div></div>`);
+    }else{
+      cards.push(`<div class="card"><div class="bx-card-h"><h3>¿Cuánto vale?</h3></div>
+        <p class="bx-muted" style="margin:0 0 12px">Agrégalo a Bienes con lo que te darían si lo vendieras hoy: suma a tu patrimonio${v.financed?' y ya resta lo que debes del crédito':''}.</p>
+        <button class="btn bg_ sm" onclick="go('assets');openAssetM(null,{vehicleId:'${esc(v.id)}'})">Agregar a Bienes</button></div>`);
+    }
+  }
   // Monedero
   const W=vWallet(v);
   if(W){
@@ -14807,6 +14873,7 @@ function renderVehicleDetail(id){
    if(W){ch.push({t:'Saldo '+esc(v.wallet.station)+' '+fmt(W.bal),cls:W.bal<W.avgCharge?'vh-due':''});const nc=vWalletCandidates(v).length;if(nc)ch.push({t:nc+(nc===1?' recarga por confirmar':' recargas por confirmar'),cls:'vh-due'})}
    const nr=vNextRem(v);if(nr&&vRemDays(nr)<=30)ch.push({t:esc(nr.name)+' '+vRemTxt(nr),cls:vRemDays(nr)<=15?'vh-due':''});
    if(F&&F.total&&F.left)ch.push({t:'Mensualidad '+F.paid+' de '+F.total});
+   {const as2=secOn('assets')&&(S.assets||[]).find(x=>x.vehicleId===v.id);if(as2)ch.push({t:'Vale '+fmt(M(as2.value*((M(as2.share)||100)/100)))})} // r81
    anColHead('vh','vd-an-h','vd-an-b',ch);}
   // ---- movimientos agrupados por mes
   const inR=vRecs(v).filter(r=>r.dt.slice(0,7)>=R.fromK&&r.dt.slice(0,7)<=R.toK);
@@ -16292,7 +16359,7 @@ function renderAssets(){
   let html=`<div class="card bx-hero iv-hero">
     <div class="bx-h-lbl">Lo que valen hoy tus bienes</div>
     <div class="bx-h-val">${fmt(P.value)}</div>
-    <div class="bx-h-sub">Es lo que te darían si los vendieras. ${P.debt>0?'Al neto ya le restamos lo que debes de ellos; ':''}así cuentan en tu patrimonio.</div>
+    <div class="bx-h-sub">Si los vendieras hoy. ${P.debt>0?'El neto resta lo que debes y es lo que suma a tu patrimonio.':'Suman a tu patrimonio.'}</div>
     <div class="bx-real iv-real3">
       <div>Pagaste<b>${P.buy>0?fmt(P.buy):'—'}</b></div>
       <div>Debes<b class="${P.debt>0?'iv-neg':''}">${P.debt>0?'−'+fmt(P.debt):fmt(0)}</b></div>
@@ -16301,10 +16368,10 @@ function renderAssets(){
   </div>`;
   html+=`<div class="bx-sec"><h3>Tus bienes</h3></div><div class="g3">`+rows.map(({a,val,debt,buy})=>{
     const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;
-    const sub=[K.l,a.buyDate?'compra '+invMonthLbl(a.buyDate.slice(0,7),false):'',a.share<100?'tu parte '+M(a.share)+'%':''].filter(Boolean).join(' · ');
+    const sub=[K.l,a.buyDate?'compra '+invMonthLbl(a.buyDate.slice(0,7),false):'',a.share<100?'tu parte '+M(a.share)+'%':''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' · ');
     const chg=buy>0?M(val-buy):null;const age=assetAgeTxt(a);
     return`<div class="asset-card card-click" role="button" tabindex="0" onclick="openAssetDetail('${esc(a.id)}')" onkeydown="if(event.key==='Enter')openAssetDetail('${esc(a.id)}')">
-      <div class="asset-top"><span class="asset-ic">${K.ic}</span><div class="asset-main"><div class="asset-n">${esc(a.name)}</div><div class="asset-m">${esc(sub)}</div></div></div>
+      <div class="asset-top"><span class="asset-ic">${K.ic}</span><div class="asset-main"><div class="asset-n">${esc(a.name)}</div><div class="asset-m">${sub}</div></div></div>
       <div class="iv-cres"><span>Vale hoy</span><b>${fmt(val)}</b></div>
       <div class="as-line">${buy>0?`<span>Compra <b>${fmt(buy)}</b></span>`:''}${debt>0?`<span>Debes <b class="iv-neg">−${fmt(debt)}</b></span>`:''}<span>Neto <b>${fmt(M(val-debt))}</b></span></div>
       <div class="iv-cmeta"><span class="${age.old?'vh-due':''}">${age.txt}</span>${chg?`<span class="${chg>=0?'iv-pos':'iv-neg'}">${chg>=0?'+':'−'}${fmt(Math.abs(chg))} vs. compra</span>`:''}</div>
@@ -16313,12 +16380,12 @@ function renderAssets(){
   el.innerHTML=html;
 }
 let _asAutoName='',_assetDetId=null;
-function openAssetM(id){
+function openAssetM(id,pre){
   const a=id?Store.getAssetById(id):null;
   $('as-eid').value=a?a.id:'';
   $('asset-modal-title').textContent=a?'Editar bien':'Agregar bien';
   const free=(S.vehicles||[]).some(v=>!(S.assets||[]).some(x=>x.vehicleId===v.id));
-  $('as-kind').value=a?a.kind:(free?'vehiculo':'inmueble');
+  $('as-kind').value=a?a.kind:((pre&&pre.vehicleId)||free?'vehiculo':'inmueble');
   $('as-name').value=a?a.name:'';_asAutoName='';
   $('as-bdate').value=a?a.buyDate:'';$('as-buy').value=a&&a.buyPrice?a.buyPrice:'';
   $('as-value').value=a?a.value:'';$('as-debt').value=a&&a.debt?a.debt:'';
@@ -16327,6 +16394,7 @@ function openAssetM(id){
   sel.innerHTML=vs.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.year?' ('+esc(v.year)+')':''}</option>`).join('')+'<option value="">Otro (no está en Vehículos)</option>';
   let pick='';
   if(a&&a.vehicleId)pick=a.vehicleId;
+  else if(!a&&pre&&pre.vehicleId)pick=pre.vehicleId;
   else if(!a){const fv=vs.find(v=>!(S.assets||[]).some(x=>x.vehicleId===v.id));pick=fv?fv.id:''}
   sel.value=pick;if(sel.value!==pick)sel.value='';
   const det=document.querySelector('#mo-asset details.more');if(det)det.open=!!(a&&(a.share<100||a.notes));
@@ -16338,6 +16406,7 @@ function onAssetKindChange(init){
   $('as-veh-g').style.display=isV&&(S.vehicles||[]).length?'':'none';
   if(!isV&&_asAutoName&&$('as-name').value===_asAutoName){$('as-name').value='';_asAutoName=''}
   onAssetVehChange(init);
+  assetSugForm(); // r81
 }
 function onAssetVehChange(init){
   const isV=$('as-kind').value==='vehiculo';
@@ -16387,7 +16456,7 @@ function renderAssetDetail(){
     </div>
     ${sh<1?`<div class="as-help" style="margin:-4px 0 10px">Montos de tu parte (${M(a.share)}%). El valor completo es ${fmt(a.value)}.</div>`:''}
     ${D.note?`<div class="as-info" style="margin-bottom:12px">${esc(D.note)}</div>`:''}
-    <div class="as-htitle">Historial del valor</div>${rows||'<div class="as-help">Sin valores todavía.</div>'}
+    <div class="as-htitle">Historial del valor</div>${assetChartSVG(a)}${rows||'<div class="as-help">Sin valores todavía.</div>'}
     ${a.notes?`<div class="as-help" style="margin-top:10px">${esc(a.notes)}</div>`:''}`;
   $('asset-det-foot').innerHTML=`<button class="btn bg_ sm as-del" onclick="delAsset('${esc(a.id)}')">Eliminar</button><button class="btn bg_ sm" onclick="openAssetM('${esc(a.id)}')">Editar</button><button class="btn bp sm" onclick="openAssetVal('${esc(a.id)}')">Actualizar valor</button>`;
 }
@@ -16395,6 +16464,7 @@ function openAssetVal(id){
   const a=Store.getAssetById(id);if(!a)return;
   $('asv-id').value=id;$('asv-title').textContent='Actualizar valor — '+a.name;
   $('asv-value').value=a.value||'';$('asv-date').value=td_();
+  assetSugVal(); // r81
   oM('mo-asset-val');
 }
 function saveAssetVal(){
@@ -16409,9 +16479,59 @@ async function delAsset(id){
   const a=Store.getAssetById(id);if(!a)return;
   const ok=await confirm_('¿Eliminar este bien?','Se quita de tu lista y deja de contar en tu patrimonio. No toca tus cuentas ni tus movimientos.','Eliminar');
   if(!ok)return;
+  const snap=JSON.parse(JSON.stringify(a));const idx=(S.assets||[]).indexOf(a);
   Store.deleteAsset(id);
   if($('mo-asset-det').classList.contains('op'))cM('mo-asset-det');
-  renderAssets();updateNW();toast('Bien eliminado');
+  renderAssets();updateNW();
+  toast('Bien eliminado',true,{label:'Deshacer',fn:()=>{if(Store.restoreAsset(snap,idx)){renderAssets();updateNW();toast('Bien restaurado')}}});
+}
+
+// r81: valor sugerido. Aproximado por tipo y antigüedad (depreciación usual en México):
+// coche −20% el primer año y −12% cada año después; electrónica −30% al año; muebles −10% al año.
+// Casa u «otro»: sin sugerencia (una casa puede subir de valor).
+const ASSET_DEPR={
+  vehiculo:{y1:.20,r:.12,txt:'Aproximado: un coche pierde cerca de 20% el primer año y 12% cada año después. Compáralo con el Libro Azul o con anuncios de coches iguales.'},
+  electronica:{y1:.30,r:.30,txt:'Aproximado: la electrónica pierde cerca de 30% de su valor cada año. Compáralo con anuncios de equipos iguales.'},
+  muebles:{y1:.10,r:.10,txt:'Aproximado: los muebles pierden cerca de 10% de su valor cada año. Compáralo con anuncios de cosas parecidas.'}
+};
+function assetSuggest(kind,price,buyDate,at){
+  const R=ASSET_DEPR[kind];const p=M(price||0);at=at||td_();
+  if(!R||!(p>0)||!buyDate||buyDate>at)return null;
+  const days=(Date.parse(at+'T00:00:00Z')-Date.parse(buyDate+'T00:00:00Z'))/864e5;if(!isFinite(days))return null;
+  const y=days/365.25;const f=Math.pow(1-R.y1,Math.min(y,1))*Math.pow(1-R.r,Math.max(y-1,0));
+  const v=p*f;const step=v>=100000?1000:v>=10000?100:10;
+  return{value:Math.round(v/step)*step,years:y};
+}
+function assetSugHTML(kind,price,buyDate,at,target,quiet){
+  const R=ASSET_DEPR[kind];if(!R)return'';
+  const g=assetSuggest(kind,price,buyDate,at);
+  if(!g)return(quiet||(buyDate&&buyDate>(at||td_())))?'':'<div class="as-help">Con la fecha y el precio de compra te sugerimos un valor aproximado.</div>';
+  return`<div class="as-sug-row"><span>Sugerido: <b>${fmt(g.value)}</b></span><button type="button" class="btn bg_ sm" onclick="useAssetSug('${target}',${g.value})">Usar</button></div><div class="as-help">${R.txt}</div>`;
+}
+function assetSugForm(){const el=$('as-sug');if(el)el.innerHTML=assetSugHTML($('as-kind').value,$('as-buy').value,$('as-bdate').value,td_(),'as-value')}
+function assetSugVal(){const el=$('asv-sug');if(!el)return;const a=Store.getAssetById($('asv-id').value);el.innerHTML=a?assetSugHTML(a.kind,a.buyPrice,a.buyDate,$('asv-date').value||td_(),'asv-value',true):''}
+function useAssetSug(target,v){const i=$(target);if(!i)return;i.value=v;i.focus()}
+
+// r81: gráfica del valor (4 o más valores). Fechas a escala real; montos del bien completo,
+// igual que la lista de abajo. Con descripción en texto para lectores de pantalla.
+function assetChartSVG(a){
+  const v=(a.vals||[]).filter(x=>x&&x.dt);if(v.length<4)return'';
+  const W=320,H=112,px=7,pt=10,pb=10;
+  const t=v.map(x=>Date.parse(x.dt+'T12:00:00Z'));const t0=t[0],t1=t[t.length-1];
+  const vs=v.map(x=>M(x.v));let lo=Math.min(...vs),hi=Math.max(...vs);
+  if(hi===lo){hi+=1;lo-=1}
+  const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const X=i=>px+(t1>t0?(t[i]-t0)/(t1-t0):i/(v.length-1))*(W-2*px);
+  const Y=y=>pt+(1-(y-lo)/(hi-lo))*(H-pt-pb);
+  const P=vs.map((y,i)=>[X(i).toFixed(1),Y(y).toFixed(1)]);
+  const d=P.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+  const first=v[0],last=v[v.length-1];const ch=M(last.v-first.v);
+  const lbl=`Valor de ${a.name}: de ${fmt(first.v)} (${fmtDate(first.dt)}) a ${fmt(last.v)} (${fmtDate(last.dt)}); ${ch>0?'sube '+fmt(ch):ch<0?'baja '+fmt(-ch):'sin cambio'}.`;
+  return`<div class="as-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lbl)}" focusable="false">
+    <path class="as-ch-area" d="${d} L${P[P.length-1][0]} ${H-pb} L${P[0][0]} ${H-pb} Z"/>
+    <path class="as-ch-line" d="${d}"/>
+    ${P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.4"><title>${esc(fmtDate(v[i].dt)+': '+fmt(v[i].v))}</title></circle>`).join('')}
+  </svg><div class="as-ch-ax" aria-hidden="true"><span>${esc(fmtDate(first.dt))}</span><span>${esc(fmtDate(last.dt))}</span></div></div>`;
 }
 
 // ==================== r67: NEGOCIOS (socios, caja, salud, por cobrar/pagar, flujo) ====================
@@ -17933,6 +18053,7 @@ function globalSearch(q){
   const r=$('global-results');if(!q||q.length<2){r.style.display='none';return}
   q=q.toLowerCase();
   const hits=[];
+  if(secOn('assets'))(S.assets||[]).forEach(a=>{const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;if((a.name||'').toLowerCase().includes(q)||K.l.toLowerCase().includes(q))hits.push({label:K.ic+' '+esc(a.name)+' · Bienes · '+fmt(a.value),action:`go('assets');openAssetDetail('${esc(a.id)}')`})}); // r81
   S.transactions.forEach(t=>{if((t.description||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)){hits.push({label:'💸 '+t.description+' ('+fmt(t.amount)+')',action:`go('transactions')`})}});
   if(secOn('goals'))S.goals.forEach(g=>{if(g.name.toLowerCase().includes(q)){hits.push({label:'🎯 '+g.name,action:`go('goals')`})}});
   if(secOn('subscriptions'))S.subscriptions.forEach(s=>{if(s.name.toLowerCase().includes(q)){hits.push({label:'↻ '+s.name+' '+fmt(s.cost),action:`go('subscriptions')`})}});
