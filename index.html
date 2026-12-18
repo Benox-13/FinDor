@@ -2214,6 +2214,60 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .t-act{background:none;border:0;color:var(--ac);font:inherit;font-weight:700;padding:12px 8px;margin:-12px -8px -12px 4px;cursor:pointer;white-space:nowrap}
 @media (max-width:680px){body:not(.modal-open) .toast{bottom:calc(80px + env(safe-area-inset-bottom))}}
 </style>
+<style id="r82-bienes">
+/* r82: Bienes rediseñado — resumen con composición, «Si necesitaras dinero», grupos, tarjetas y detalle por secciones. */
+.as-hv{font-size:13px;color:var(--t2);margin-top:2px}
+.as-hv b{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;color:var(--txt);white-space:nowrap}
+.as-hv b.iv-neg{color:var(--exp)}
+.as-comp{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden;margin:18px 0 7px}
+.as-comp span{background:var(--as-bar,var(--ac));min-width:4px}
+[data-skin=cobalto] .as-hero{--as-bar:#fff}
+.as-legend{font-size:12px;color:var(--t2);line-height:1.6}
+.as-legend span{white-space:nowrap}
+.as-hfoot{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;margin-top:14px;padding-top:10px;border-top:1px solid var(--bdr);color:var(--t2)}
+.as-hfoot span:last-child{font-weight:600}
+.as-liq{margin-top:14px;padding:18px 18px 14px}
+.as-liq-h h3{margin:0;font-size:15px;font-weight:650;font-family:var(--f-ui,inherit);color:var(--txt)}
+.as-liq-h span{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.as-lrow{padding:10px 0;border-top:1px solid var(--bdr)}
+.as-liq-h+.as-lrow{border-top:0;margin-top:6px}
+.as-lrow-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.as-lrow-t b{font-family:var(--f-num,'DM Mono',monospace);font-size:16px;font-weight:600;white-space:nowrap}
+.as-lbar{height:4px;border-radius:2px;background:var(--bg4);margin:7px 0 5px;overflow:hidden}
+.as-lbar span{display:block;height:100%;background:var(--ac);border-radius:2px}
+.as-lsub{font-size:12px;color:var(--t3)}
+.as-liq>.as-help{margin-top:8px}
+.as-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px}
+.as-filter button{font:inherit;font-size:13px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--bdr2);background:var(--bg2);color:var(--t2);cursor:pointer}
+.as-filter button.on{background:var(--txt);border-color:var(--txt);color:var(--bg2)}
+.as-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 2px 10px;font-size:13px;font-weight:600;color:var(--t2)}
+.as-gh span:last-child{font-family:var(--f-num,'DM Mono',monospace);color:var(--txt);white-space:nowrap}
+.as-cval{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.as-cval b{font-family:var(--f-num,'DM Mono',monospace);font-size:24px;font-weight:600;letter-spacing:-.4px;white-space:nowrap}
+.as-chg{font-size:12px;font-weight:600;white-space:nowrap}
+.as-eq{height:6px;border-radius:3px;background:var(--bg4);overflow:hidden}
+.as-eq span{display:block;height:100%;background:var(--inc);border-radius:3px}
+.as-eql{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-top:5px}
+.as-chips{display:flex;flex-wrap:wrap;gap:6px}
+.as-chips:empty{display:none}
+.as-chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--bg3);color:var(--t2);white-space:nowrap}
+.as-chip.warn{background:color-mix(in srgb,var(--yel) 15%,transparent);color:var(--yel)}
+.as-chip.bad{background:color-mix(in srgb,var(--exp) 13%,transparent);color:var(--exp)}
+.as-dsub{font-size:13px;color:var(--t2);margin:-4px 0 12px}
+.as-sec{border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-bottom:12px}
+.as-sec h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--t3);font-family:var(--f-ui,inherit)}
+.as-dval{font-family:var(--f-num,'DM Mono',monospace);font-size:30px;font-weight:600;letter-spacing:-.5px;line-height:1.15;overflow-wrap:anywhere}
+.as-dchg{font-size:13px;font-weight:600;margin-top:6px}
+.as-kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;font-size:13.5px;border-top:1px solid var(--bdr)}
+.as-sec h4+.as-kv{border-top:0;padding-top:0}
+.as-kv>span:first-child{color:var(--t2);flex-shrink:0}
+.as-kv>span:last-child{text-align:right;overflow-wrap:anywhere}
+.as-kv small{color:var(--t3);font-size:11.5px}
+.as-warn{font-size:12.5px;color:var(--yel);background:color-mix(in srgb,var(--yel) 12%,transparent);border-radius:8px;padding:8px 10px;margin-top:8px}
+.as-dbtn{margin-top:10px}
+.as-eq-l{height:10px;border-radius:5px;margin-top:2px}
+.as-eq-l span{border-radius:5px}
+</style>
 </head>
 <body>
 
@@ -3883,7 +3937,27 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="fg" id="as-debt-g"><label class="fl" for="as-debt">Lo que debes ($)</label><input class="fc" type="number" id="as-debt" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
         <div class="as-help">Si tiene un crédito: lo que te piden hoy para liquidarlo. Déjalo vacío si no debes nada.</div></div>
       <div class="fg" id="as-debt-info" style="display:none"></div>
-      <details class="more"><summary>Más opciones (tu parte y notas)</summary><div class="more-b">
+      <details class="more" id="as-papers"><summary>Papeles (seguro, garantía, placas…)</summary><div class="more-b">
+        <div class="g2">
+          <div class="fg"><label class="fl" for="as-ins-co">Aseguradora</label><input class="fc" type="text" id="as-ins-co" placeholder="Ej: GNP, Qualitas…" maxlength="80"></div>
+          <div class="fg"><label class="fl" for="as-ins-until">El seguro vence</label><input class="fc" type="date" id="as-ins-until"></div>
+        </div>
+        <div class="fg"><label class="fl" for="as-ins-amt">Lo cubre por ($)</label><input class="fc" type="number" id="as-ins-amt" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+          <div class="as-help">La suma asegurada de tu póliza. Te avisamos un mes antes de que venza.</div></div>
+        <div class="fg" id="as-war-g"><label class="fl" for="as-warranty">Garantía hasta</label><input class="fc" type="date" id="as-warranty"></div>
+        <div class="g2">
+          <div class="fg"><label class="fl" for="as-id1" id="as-id1-l">Placas</label><input class="fc" type="text" id="as-id1" placeholder="Opcional" maxlength="80"></div>
+          <div class="fg" id="as-id2-g"><label class="fl" for="as-id2" id="as-id2-l">Nº de serie</label><input class="fc" type="text" id="as-id2" placeholder="Opcional" maxlength="80"></div>
+        </div>
+      </div></details>
+      <details class="more" id="as-sell"><summary>Para venderlo</summary><div class="more-b">
+        <div class="fg"><label class="fl" for="as-sell-t">¿Cuánto tarda en venderse?</label>
+          <select class="fc" id="as-sell-t"><option value="">Lo normal</option><option value="rapido">Rápido: unas 2 semanas</option><option value="semanas">1 a 2 meses</option><option value="meses">3 a 12 meses</option></select>
+          <div class="as-help">Se usa en «Si necesitaras dinero».</div></div>
+        <div class="fg"><label class="fl" for="as-min">Lo menos que aceptarías ($)</label><input class="fc" type="number" id="as-min" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+          <div class="as-help">Para no malbaratarlo si te urge venderlo.</div></div>
+      </div></details>
+      <details class="more" id="as-more"><summary>Más opciones (tu parte y notas)</summary><div class="more-b">
         <div class="fg"><label class="fl" for="as-share">Tu parte (%)</label><input class="fc" type="number" id="as-share" placeholder="100" step="1" min="1" max="100" inputmode="numeric">
           <div class="as-help">Si el bien es compartido, solo tu parte cuenta en tu patrimonio (y en lo que debes).</div></div>
         <div class="fg"><label class="fl" for="as-notes">Notas</label><input class="fc" type="text" id="as-notes" placeholder="Opcional"></div>
@@ -4240,7 +4314,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-17 · r81'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-17 · r82'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4416,7 +4490,7 @@ async function execRetryableWrite(desc){
     case 'asset':{ // r80: bienes (tabla opcional: si no existe, se queda local y se sube cuando exista)
       const a=Store.getAssetById(desc.id);if(!a)return true;
       const label='sincronizar bien '+a.name;
-      if(await cloudWrite(sb.from('assets').upsert(assetToCloud(a),{onConflict:'id'}),label)){if(!a.cloudOk){a.cloudOk=true;save()}return true}
+      if(await cloudWrite(assetUpsert(a),label)){if(!a.cloudOk){a.cloudOk=true;save()}return true}
       return isMissingTableError(lastSyncErrors[label]);
     }
     case 'asset_delete':{
@@ -4905,7 +4979,12 @@ async function pullFromSupabase(){
     const newAssets=optionalMissing.has('assets')
       ?(S.assets||[])
       :(()=>{
-        const fromCloud=(results.assets||[]).filter(r=>!r.deleted_at).map(assetFromCloud);
+        const fromCloud=(results.assets||[]).filter(r=>!r.deleted_at).map(r=>{
+          const a=assetFromCloud(r);
+          // r82: tabla sin la columna info → se conservan los papeles del dispositivo
+          if(r.info===undefined){_assetNoInfoCol=true;const L=(S.assets||[]).find(x=>x.id===a.id);if(L&&L.info)a.info=assetInfoNorm(L.info)}
+          return a;
+        });
         const ids=new Set(fromCloud.map(a=>a.id));
         assetsLocalOnly=(S.assets||[]).filter(a=>a&&a.id&&!ids.has(a.id)&&!a.cloudOk);
         return [...fromCloud,...assetsLocalOnly];
@@ -14322,7 +14401,7 @@ async function pushImportExtras(){
   try{
     for(const a of (S.assets||[])){
       a.cloudOk=false;
-      const {error}=await sb.from('assets').upsert(assetToCloud(a),{onConflict:'id'});
+      const {error}=await assetUpsert(a);
       if(error){if(!isMissingTableError(error.message))problems.push(`bien ${a.name}: ${error.message}`);continue}
       a.cloudOk=true;
     }
@@ -16270,7 +16349,22 @@ function ipValueItems(){
 // ==================== r80: BIENES ====================
 // Lo que tienes y podrías vender (coche, casa, electrónica…). No es dinero, pero suma a tu
 // patrimonio: valor actual × tu parte − lo que todavía debes de él × tu parte.
-const ASSET_KINDS={vehiculo:{l:'Vehículo',ic:'🚗'},inmueble:{l:'Casa o terreno',ic:'🏠'},electronica:{l:'Electrónica',ic:'💻'},muebles:{l:'Muebles',ic:'🛋️'},otro:{l:'Otro',ic:'📦'}};
+const ASSET_KINDS={vehiculo:{l:'Vehículo',pl:'Vehículos',ic:'🚗',nrm:'un vehículo'},inmueble:{l:'Casa o terreno',pl:'Casas y terrenos',ic:'🏠',nrm:'una casa o terreno'},
+  electronica:{l:'Electrónica',pl:'Electrónica',ic:'💻',nrm:'electrónica'},muebles:{l:'Muebles',pl:'Muebles',ic:'🛋️',nrm:'muebles'},otro:{l:'Otro',pl:'Otros',ic:'📦',nrm:''}};
+// r82: cuánto tarda en venderse (para «Si necesitaras dinero»), lo normal por tipo, y los datos
+// para identificarlo según el tipo.
+const ASSET_SELL={rapido:{l:'En 2 semanas',t:'unas 2 semanas'},semanas:{l:'En 2 meses',t:'1 a 2 meses'},meses:{l:'En 3 a 12 meses',t:'3 a 12 meses'}};
+const ASSET_SELL_DEF={electronica:'rapido',muebles:'rapido',vehiculo:'semanas',otro:'semanas',inmueble:'meses'};
+const ASSET_IDS={vehiculo:['Placas','Nº de serie (VIN)'],inmueble:['Cuenta predial','Nº de escritura'],electronica:['Nº de serie','Modelo'],muebles:['Referencia',''],otro:['Referencia','']};
+let _assetNoInfoCol=false; // la tabla assets existe pero sin la columna info (se corrió el SQL de r80)
+function assetInfoNorm(i){
+  i=i&&typeof i==='object'?i:{};
+  const t=x=>String(x==null?'':x).trim().slice(0,80),d=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'',n=x=>{const v=M(x||0);return v>0?v:0};
+  return{insCo:t(i.insCo),insUntil:d(i.insUntil),insAmt:n(i.insAmt),warranty:d(i.warranty),id1:t(i.id1),id2:t(i.id2),
+    sellTime:ASSET_SELL[i.sellTime]?i.sellTime:'',minPrice:n(i.minPrice)};
+}
+function assetSellTime(a){const t=a&&a.info&&a.info.sellTime;return ASSET_SELL[t]?t:(ASSET_SELL_DEF[a&&a.kind]||'semanas')}
+function assetNames(arr){return arr.length<=3?arr.join(', '):arr.slice(0,3).join(', ')+' y '+(arr.length-3)+' más'}
 function assetNormalize(a){
   const sh=parseFloat(a.share);
   const kind=ASSET_KINDS[a.kind]?a.kind:'otro';
@@ -16278,18 +16372,32 @@ function assetNormalize(a){
     buyDate:a.buyDate||'',buyPrice:Math.max(0,M(a.buyPrice||0)),value:Math.max(0,M(a.value||0)),valDate:a.valDate||'',
     share:(isFinite(sh)&&sh>0)?Math.min(100,M(sh)):100,debt:Math.max(0,M(a.debt||0)),debtDate:a.debtDate||'',notes:String(a.notes||''),
     vals:Array.isArray(a.vals)?a.vals.filter(x=>x&&x.dt).map(x=>({dt:x.dt,v:M(x.v||0)})).sort((x,y)=>x.dt.localeCompare(y.dt)):[],
-    cloudOk:!!a.cloudOk};
+    info:assetInfoNorm(a.info),cloudOk:!!a.cloudOk};
 }
 function assetToCloud(a){
   return{id:a.id,user_id:currentUserId,name:a.name,kind:a.kind,vehicle_id:isUUID(a.vehicleId)?a.vehicleId:null,
     buy_date:a.buyDate||null,buy_cents:amtToCents(a.buyPrice||0),value_cents:amtToCents(a.value||0),share_pct:M(a.share||100),
     debt_cents:amtToCents(a.debt||0),debt_date:a.debtDate||null,notes:a.notes||null,
-    vals:(a.vals||[]).map(x=>({dt:x.dt,cents:amtToCents(x.v||0)})),updated_at:new Date().toISOString()};
+    vals:(a.vals||[]).map(x=>({dt:x.dt,cents:amtToCents(x.v||0)})),
+    info:(i=>({insCo:i.insCo,insUntil:i.insUntil,insCents:amtToCents(i.insAmt||0),warranty:i.warranty,id1:i.id1,id2:i.id2,sellTime:i.sellTime,minCents:amtToCents(i.minPrice||0)}))(assetInfoNorm(a.info)),
+    updated_at:new Date().toISOString()};
+}
+// r82: si la tabla no tiene la columna info, se sube sin ella (y lo demás no se atora).
+function assetRow(a){const r=assetToCloud(a);if(_assetNoInfoCol)delete r.info;return r}
+function isNoInfoColErr(m){return /'info' column|column "?info"? .*does not exist/i.test(String(m||''))}
+async function assetUpsert(a){
+  let res=await sb.from('assets').upsert(assetRow(a),{onConflict:'id'});
+  if(res&&res.error&&!_assetNoInfoCol&&isNoInfoColErr(res.error.message)){
+    console.warn('Supabase: la tabla assets no tiene la columna info; corre assets.sql de r82. Se sube sin papeles.');
+    _assetNoInfoCol=true;res=await sb.from('assets').upsert(assetRow(a),{onConflict:'id'});
+  }
+  return res;
 }
 function assetFromCloud(r){
   const vals=(Array.isArray(r.vals)?r.vals:[]).filter(x=>x&&x.dt).map(x=>({dt:x.dt,v:centsToAmt(x.cents||0)}));
   const a=assetNormalize({id:r.id,name:r.name,kind:r.kind,vehicleId:r.vehicle_id||null,buyDate:r.buy_date||'',buyPrice:centsToAmt(r.buy_cents||0),
-    value:centsToAmt(r.value_cents||0),share:Number(r.share_pct)||100,debt:centsToAmt(r.debt_cents||0),debtDate:r.debt_date||'',notes:r.notes||'',vals,cloudOk:true});
+    value:centsToAmt(r.value_cents||0),share:Number(r.share_pct)||100,debt:centsToAmt(r.debt_cents||0),debtDate:r.debt_date||'',notes:r.notes||'',vals,cloudOk:true,
+    info:r.info&&typeof r.info==='object'?{...r.info,insAmt:centsToAmt(r.info.insCents||0),minPrice:centsToAmt(r.info.minCents||0)}:{}});
   a.valDate=vals.length?vals[vals.length-1].dt:'';
   return a;
 }
@@ -16297,7 +16405,7 @@ function assetFromCloud(r){
 async function pushAssetBestEffort(a){
   if(!sb||!currentUserId||!a)return false;
   try{
-    const {error}=await sb.from('assets').upsert(assetToCloud(a),{onConflict:'id'});
+    const {error}=await assetUpsert(a);
     if(error){console.warn('Supabase: no se pudo subir el bien',a.name,error.message);return false}
     a.cloudOk=true;save();return true;
   }catch(err){console.warn('Supabase: error de red subiendo el bien',a.name,err);return false}
@@ -16344,7 +16452,69 @@ function assetValueItems(){
     const key='aval|'+a.id+'|'+due;if((S.recurDone||{})[key])return;
     out.push({key,date:t,kind:'Bien',name:'Actualizar valor de '+a.name,amount:null,sign:0,icon:'🏠',act:`go('assets');openAssetVal('${esc(a.id)}')`,actL:'Actualizar',skip:`rcSkip('${key}')`});
   });
+  // r82: seguro por renovar y garantía por vencer, desde 30 días antes
+  (S.assets||[]).forEach(a=>{
+    const i=a.info||{};const act=`go('assets');openAssetDetail('${esc(a.id)}')`;
+    if(i.insUntil){const d=rcDiff(i.insUntil,t);const key='ains|'+a.id+'|'+i.insUntil;
+      if(d<=30&&d>=-60&&!(S.recurDone||{})[key])out.push({key,date:i.insUntil,kind:'Bien',name:'Renovar seguro de '+a.name+(i.insCo?' ('+i.insCo+')':''),amount:null,sign:0,icon:'🛡️',act,actL:'Ver',skip:`rcSkip('${key}')`})}
+    if(i.warranty&&a.kind!=='inmueble'){const d=rcDiff(i.warranty,t);const key='awar|'+a.id+'|'+i.warranty;
+      if(d<=30&&d>=0&&!(S.recurDone||{})[key])out.push({key,date:i.warranty,kind:'Bien',name:'Vence la garantía de '+a.name,amount:null,sign:0,icon:'🧾',act,actL:'Ver',skip:`rcSkip('${key}')`})}
+  });
   return out;
+}
+// r82: «Si necesitaras dinero». Por bien cuenta el neto (valor − deuda, tu parte); se agrupa por
+// lo que tarda en venderse y se acumula. Si debes más de lo que vale, no suma (y se dice).
+function assetLiquidity(){
+  const order=['rapido','semanas','meses'],B={},under=[];
+  (S.assets||[]).forEach(a=>{
+    const sh=(M(a.share)||100)/100;const val=M(a.value*sh),debt=M(assetDebtInfo(a).amount*sh);
+    if(debt>val){under.push(a.name);return}
+    const k=assetSellTime(a);(B[k]||(B[k]={add:0,names:[]})).add+=M(val-debt);B[k].names.push(a.name);
+  });
+  let cum=0;const rows=[];
+  order.forEach(k=>{if(!B[k])return;cum=M(cum+B[k].add);rows.push({k,label:ASSET_SELL[k].l,add:M(B[k].add),cum,names:B[k].names})});
+  return{rows,under,total:cum};
+}
+// Avisos de una tarjeta: seguro vencido o por vencer (30 días) y garantía por vencer.
+function assetAlerts(a){
+  const out=[];const t=td_();const i=a.info||{};
+  const when=d=>d===0?'hoy':d===1?'mañana':`en ${d} días`;
+  if(i.insUntil){const d=rcDiff(i.insUntil,t);if(d<0)out.push({t:'Seguro vencido',c:'bad'});else if(d<=30)out.push({t:'Seguro vence '+when(d),c:'warn'})}
+  if(i.warranty&&a.kind!=='inmueble'){const d=rcDiff(i.warranty,t);if(d>=0&&d<=30)out.push({t:'Garantía vence '+when(d),c:'warn'})}
+  return out;
+}
+// Datos para identificarlo; un vehículo ligado toma las placas de Vehículos si no se capturaron aquí.
+function assetIds(a){
+  const L=ASSET_IDS[a.kind]||ASSET_IDS.otro;const i=a.info||{};const out=[];
+  let v1=i.id1,src='';
+  if(!v1&&a.kind==='vehiculo'&&a.vehicleId){const v=Store.getVehicleById(a.vehicleId);if(v&&v.plate){v1=v.plate;src='de Vehículos'}}
+  if(v1)out.push({l:L[0],v:v1,src});
+  if(L[1]&&i.id2)out.push({l:L[1],v:i.id2,src:''});
+  return out;
+}
+// Cuánto valdría en un año (coche, electrónica, muebles), con las tasas del valor sugerido.
+function assetProject(a){
+  const R=ASSET_DEPR[a.kind];if(!R||!(a.value>0))return null;
+  const F=y=>Math.pow(1-R.y1,Math.min(y,1))*Math.pow(1-R.r,Math.max(y-1,0));
+  let y=1;if(a.buyDate&&a.buyDate<=td_())y=(Date.parse(td_()+'T00:00:00Z')-Date.parse(a.buyDate+'T00:00:00Z'))/864e5/365.25;
+  const v=a.value*F(y+1)/F(y);const step=v>=100000?1000:v>=10000?100:10;
+  return Math.round(v/step)*step;
+}
+let _asFilter='';
+function assetSetFilter(k){_asFilter=k;renderAssets();const b=document.querySelector('#assets-list .as-filter [aria-selected=true]');if(b)b.focus()}
+function assetCardHTML({a,val,debt}){
+  const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;
+  const sub=[K.l,a.buyDate?'compra '+invMonthLbl(a.buyDate.slice(0,7),false):'',a.share<100?'tu parte '+M(a.share)+'%':''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' · ');
+  const pct=a.buyPrice>0?(a.value-a.buyPrice)/a.buyPrice*100:null;
+  const eq=val>0?Math.max(0,Math.min(100,Math.round((val-debt)/val*100))):0;
+  const age=assetAgeTxt(a);const al=assetAlerts(a);
+  return`<div class="asset-card card-click" role="button" tabindex="0" onclick="openAssetDetail('${esc(a.id)}')" onkeydown="if(event.key==='Enter')openAssetDetail('${esc(a.id)}')">
+    <div class="asset-top"><span class="asset-ic">${K.ic}</span><div class="asset-main"><div class="asset-n">${esc(a.name)}</div><div class="asset-m">${sub}</div></div></div>
+    <div class="as-cval"><b>${fmt(val)}</b>${pct!==null?`<span class="as-chg ${pct>=0?'iv-pos':'iv-neg'}">${pct>=0?'▲':'▼'} ${Math.round(Math.abs(pct))}% vs. compra</span>`:''}</div>
+    ${debt>0?`<div class="as-eqw"><div class="as-eq" role="img" aria-label="Ya es tuyo ${eq}%"><span style="width:${eq}%"></span></div>
+      <div class="as-eql"><span>${debt>val?'Debes más de lo que vale':`Ya es tuyo ${eq}%`}</span><span>debes ${fmt(debt)}</span></div></div>`:''}
+    <div class="as-chips">${age.txt?`<span class="as-chip ${age.old?'warn':''}">${age.txt}</span>`:''}${al.map(x=>`<span class="as-chip ${x.c}">${esc(x.t)}</span>`).join('')}</div>
+  </div>`;
 }
 function renderAssets(){
   const el=$('assets-list');if(!el)return;
@@ -16356,27 +16526,36 @@ function renderAssets(){
   const P=assetParts();
   const rows=list.map(a=>{const D=assetDebtInfo(a);const sh=(M(a.share)||100)/100;return{a,val:M(a.value*sh),debt:M(D.amount*sh),buy:M((a.buyPrice||0)*sh)}})
     .sort((x,y)=>y.val-x.val||alfaES(x.a.name,y.a.name));
-  let html=`<div class="card bx-hero iv-hero">
-    <div class="bx-h-lbl">Lo que valen hoy tus bienes</div>
-    <div class="bx-h-val">${fmt(P.value)}</div>
-    <div class="bx-h-sub">Si los vendieras hoy. ${P.debt>0?'El neto resta lo que debes y es lo que suma a tu patrimonio.':'Suman a tu patrimonio.'}</div>
-    <div class="bx-real iv-real3">
-      <div>Pagaste<b>${P.buy>0?fmt(P.buy):'—'}</b></div>
-      <div>Debes<b class="${P.debt>0?'iv-neg':''}">${P.debt>0?'−'+fmt(P.debt):fmt(0)}</b></div>
-      <div>Valor neto<b>${fmt(P.net)}</b></div>
-    </div>
+  const G={};rows.forEach(r=>{const g=G[r.a.kind]||(G[r.a.kind]={k:r.a.kind,sum:0,rows:[]});g.rows.push(r);g.sum=M(g.sum+r.val)});
+  const groups=Object.values(G).sort((x,y)=>y.sum-x.sum);
+  const multi=groups.length>1;if(!multi||!G[_asFilter])_asFilter='';
+  const pctTxt=p=>p>0&&p<1?'menos de 1%':Math.round(p)+'%';
+  const comp=multi&&P.value>0?groups.map((g,i)=>({k:g.k,p:g.sum/P.value*100,o:[1,.62,.4,.26,.16][i]||.12})):[];
+  let nwPct=0;try{const nw=netWorthParts().nw;if(nw>0&&P.net>0)nwPct=Math.round(P.net/nw*100)}catch(e){}
+  const showPct=nwPct>=1&&nwPct<=100;
+  const withBuy=rows.filter(r=>r.buy>0);const chg=withBuy.length?M(withBuy.reduce((s,r)=>s+r.val-r.buy,0)):null;
+  let html=`<div class="card bx-hero iv-hero as-hero">
+    <div class="bx-h-lbl">Valor neto de tus bienes</div>
+    <div class="bx-h-val">${fmt(P.net)}</div>
+    <div class="bx-h-sub">Si los vendieras hoy${P.debt>0?' y pagaras lo que debes de ellos':''}.</div>
+    ${P.debt>0?`<div class="as-hv">Valen <b>${fmt(P.value)}</b> · debes <b class="iv-neg">−${fmt(P.debt)}</b></div>`:''}
+    ${comp.length?`<div class="as-comp" role="img" aria-label="${esc('En qué está: '+comp.map(c=>ASSET_KINDS[c.k].pl+' '+pctTxt(c.p)).join(', '))}">${comp.map(c=>`<span style="flex:${Math.max(c.p,.8).toFixed(2)} 1 0;opacity:${c.o}"></span>`).join('')}</div>
+    <div class="as-legend">${comp.map(c=>`<span>${esc(ASSET_KINDS[c.k].pl)} ${pctTxt(c.p)}</span>`).join(' · ')}</div>`:''}
+    ${showPct||chg!==null?`<div class="as-hfoot"><span>${showPct?nwPct+'% de tu patrimonio':''}</span>${chg!==null?`<span class="${chg>=0?'iv-pos':'iv-neg'}">${chg>=0?'+':'−'}${fmt(Math.abs(chg))} desde la compra</span>`:''}</div>`:''}
   </div>`;
-  html+=`<div class="bx-sec"><h3>Tus bienes</h3></div><div class="g3">`+rows.map(({a,val,debt,buy})=>{
-    const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;
-    const sub=[K.l,a.buyDate?'compra '+invMonthLbl(a.buyDate.slice(0,7),false):'',a.share<100?'tu parte '+M(a.share)+'%':''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' · ');
-    const chg=buy>0?M(val-buy):null;const age=assetAgeTxt(a);
-    return`<div class="asset-card card-click" role="button" tabindex="0" onclick="openAssetDetail('${esc(a.id)}')" onkeydown="if(event.key==='Enter')openAssetDetail('${esc(a.id)}')">
-      <div class="asset-top"><span class="asset-ic">${K.ic}</span><div class="asset-main"><div class="asset-n">${esc(a.name)}</div><div class="asset-m">${sub}</div></div></div>
-      <div class="iv-cres"><span>Vale hoy</span><b>${fmt(val)}</b></div>
-      <div class="as-line">${buy>0?`<span>Compra <b>${fmt(buy)}</b></span>`:''}${debt>0?`<span>Debes <b class="iv-neg">−${fmt(debt)}</b></span>`:''}<span>Neto <b>${fmt(M(val-debt))}</b></span></div>
-      <div class="iv-cmeta"><span class="${age.old?'vh-due':''}">${age.txt}</span>${chg?`<span class="${chg>=0?'iv-pos':'iv-neg'}">${chg>=0?'+':'−'}${fmt(Math.abs(chg))} vs. compra</span>`:''}</div>
+  const L=assetLiquidity();
+  if(L.rows.length||L.under.length){
+    const tot=L.total||1;
+    html+=`<div class="card as-liq"><div class="as-liq-h"><h3>Si necesitaras dinero</h3><span>Lo que juntarías vendiendo, ya pagando lo que debes</span></div>
+      ${L.rows.map((r,i)=>`<div class="as-lrow"><div class="as-lrow-t"><span>${r.label}</span><b>${fmt(r.cum)}</b></div>
+        <div class="as-lbar" aria-hidden="true"><span style="width:${Math.max(2,Math.round(r.cum/tot*100))}%"></span></div>
+        <div class="as-lsub">${i?'+ ':''}${esc(assetNames(r.names))}</div></div>`).join('')}
+      <div class="as-help">Con prisa, cuenta con 10 a 20% menos.${L.under.length?' '+esc(assetNames(L.under))+(L.under.length>1?': debes más de lo que valen, así que no suman.':': debes más de lo que vale, así que no suma.'):''}</div>
     </div>`;
-  }).join('')+'</div>';
+  }
+  html+=`<div class="bx-sec"><h3>Tus bienes</h3></div>`;
+  if(multi)html+=`<div class="as-filter" role="tablist" aria-label="Filtrar por tipo">${[['','Todos'],...groups.map(g=>[g.k,ASSET_KINDS[g.k].pl])].map(([k,l])=>`<button type="button" class="${_asFilter===k?'on':''}" role="tab" aria-selected="${_asFilter===k}" onclick="assetSetFilter('${k}')">${esc(l)}</button>`).join('')}</div>`;
+  html+=groups.filter(g=>!_asFilter||g.k===_asFilter).map(g=>`${multi?`<div class="as-gh"><span>${esc(ASSET_KINDS[g.k].pl)}</span><span>${fmt(g.sum)}</span></div>`:''}<div class="g3">${g.rows.map(assetCardHTML).join('')}</div>`).join('');
   el.innerHTML=html;
 }
 let _asAutoName='',_assetDetId=null;
@@ -16397,9 +16576,28 @@ function openAssetM(id,pre){
   else if(!a&&pre&&pre.vehicleId)pick=pre.vehicleId;
   else if(!a){const fv=vs.find(v=>!(S.assets||[]).some(x=>x.vehicleId===v.id));pick=fv?fv.id:''}
   sel.value=pick;if(sel.value!==pick)sel.value='';
-  const det=document.querySelector('#mo-asset details.more');if(det)det.open=!!(a&&(a.share<100||a.notes));
+  const det=$('as-more');if(det)det.open=!!(a&&(a.share<100||a.notes));
+  // r82: papeles y venta (abiertos si tienen datos o si se pidió abrir esa sección)
+  const i=a&&a.info||{};const op=pre&&pre.open;
+  $('as-ins-co').value=i.insCo||'';$('as-ins-until').value=i.insUntil||'';$('as-ins-amt').value=i.insAmt||'';$('as-warranty').value=i.warranty||'';
+  $('as-id1').value=i.id1||'';$('as-id2').value=i.id2||'';$('as-sell-t').value=i.sellTime||'';$('as-min').value=i.minPrice||'';
+  $('as-papers').open=!!(i.insCo||i.insUntil||i.insAmt||i.warranty||i.id1||i.id2)||op==='papers';
+  $('as-sell').open=!!(i.sellTime||i.minPrice)||op==='sell';
   onAssetKindChange(true);
   oM('mo-asset');
+  // oM abre las secciones según sus campos; aquí se respeta además el plazo elegido y la sección pedida
+  if(i.sellTime||op==='sell')$('as-sell').open=true;
+  if(op==='papers')$('as-papers').open=true;
+  if(op==='papers'||op==='sell')setTimeout(()=>{const d=$(op==='papers'?'as-papers':'as-sell');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})},260);
+}
+// r82: nombres de los datos de identificación, garantía y plazo normal según el tipo
+function assetFormLabels(){
+  const k=$('as-kind').value;const L=ASSET_IDS[k]||ASSET_IDS.otro;const K=ASSET_KINDS[k]||ASSET_KINDS.otro;
+  $('as-id1-l').textContent=L[0];$('as-id2-l').textContent=L[1]||'';$('as-id2-g').style.display=L[1]?'':'none';
+  $('as-war-g').style.display=k==='inmueble'?'none':'';
+  const o=document.querySelector('#as-sell-t option[value=""]');if(o)o.textContent=(K.nrm?'Lo normal para '+K.nrm:'Lo normal')+': '+ASSET_SELL[ASSET_SELL_DEF[k]||'semanas'].t;
+  const vid=k==='vehiculo'&&(S.vehicles||[]).length?$('as-veh').value:'';const v=vid?Store.getVehicleById(vid):null;
+  $('as-id1').placeholder=v&&v.plate?v.plate+' (de Vehículos)':'Opcional';
 }
 function onAssetKindChange(init){
   const isV=$('as-kind').value==='vehiculo';
@@ -16407,6 +16605,7 @@ function onAssetKindChange(init){
   if(!isV&&_asAutoName&&$('as-name').value===_asAutoName){$('as-name').value='';_asAutoName=''}
   onAssetVehChange(init);
   assetSugForm(); // r81
+  assetFormLabels(); // r82
 }
 function onAssetVehChange(init){
   const isV=$('as-kind').value==='vehiculo';
@@ -16429,7 +16628,9 @@ function saveAsset(){
   const raw=$('as-value').value;
   if(raw===''||!(parseFloat(raw)>=0)){toast('Escribe cuánto vale hoy',false);return}
   const data={name,kind,vehicleId:vid,buyDate:$('as-bdate').value||'',buyPrice:M($('as-buy').value||0),
-    share:$('as-share').value,debt:vid?0:M($('as-debt').value||0),notes:$('as-notes').value.trim(),value:M(raw)};
+    share:$('as-share').value,debt:vid?0:M($('as-debt').value||0),notes:$('as-notes').value.trim(),value:M(raw),
+    info:{insCo:$('as-ins-co').value,insUntil:$('as-ins-until').value,insAmt:$('as-ins-amt').value,warranty:kind==='inmueble'?'':$('as-warranty').value,
+      id1:$('as-id1').value,id2:(ASSET_IDS[kind]||ASSET_IDS.otro)[1]?$('as-id2').value:'',sellTime:$('as-sell-t').value,minPrice:$('as-min').value}};
   const eid=$('as-eid').value;
   if(eid){Store.updateAsset(eid,data);toast('Bien actualizado')}
   else{Store.addAsset(data);toast('Bien agregado')}
@@ -16445,19 +16646,56 @@ function renderAssetDetail(){
   const a=Store.getAssetById(_assetDetId);
   if(!a){if($('mo-asset-det').classList.contains('op'))cM('mo-asset-det');return}
   const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;const D=assetDebtInfo(a);const sh=(M(a.share)||100)/100;
-  const val=M(a.value*sh),debt=M(D.amount*sh),buy=M((a.buyPrice||0)*sh);
+  const val=M(a.value*sh),debt=M(D.amount*sh);const i=a.info||{};const t=td_();
   $('asset-det-title').textContent=K.ic+' '+a.name;
   const hist=[...(a.vals||[])].sort((x,y)=>y.dt.localeCompare(x.dt));
-  const rows=hist.map((h,i)=>{const prev=hist[i+1];const d=prev?M(h.v-prev.v):0;
+  const rows=hist.map((h,j)=>{const prev=hist[j+1];const d=prev?M(h.v-prev.v):0;
     return`<div class="as-hrow"><span>${fmtDate(h.dt)}</span><span><b>${fmt(h.v)}</b>${d?` <small class="${d>=0?'iv-pos':'iv-neg'}">${d>=0?'+':'−'}${fmt(Math.abs(d))}</small>`:''}</span></div>`}).join('');
-  $('asset-det-body').innerHTML=`<div class="as-stats">
-      <div>Vale hoy<b>${fmt(val)}</b></div><div>Compra<b>${buy>0?fmt(buy):'—'}</b></div>
-      <div>Debes<b class="${debt>0?'iv-neg':''}">${debt>0?'−'+fmt(debt):fmt(0)}</b></div><div>Neto<b>${fmt(M(val-debt))}</b></div>
-    </div>
-    ${sh<1?`<div class="as-help" style="margin:-4px 0 10px">Montos de tu parte (${M(a.share)}%). El valor completo es ${fmt(a.value)}.</div>`:''}
-    ${D.note?`<div class="as-info" style="margin-bottom:12px">${esc(D.note)}</div>`:''}
-    <div class="as-htitle">Historial del valor</div>${assetChartSVG(a)}${rows||'<div class="as-help">Sin valores todavía.</div>'}
-    ${a.notes?`<div class="as-help" style="margin-top:10px">${esc(a.notes)}</div>`:''}`;
+  const kv=(l,v,cls)=>`<div class="as-kv"><span>${l}</span><span${cls?` class="${cls}"`:''}>${v}</span></div>`;
+  const sub=[K.l,a.buyDate?'compra '+invMonthLbl(a.buyDate.slice(0,7),false):'',a.vehicleId&&Store.getVehicleById(a.vehicleId)?'ligado a Vehículos':''].filter(Boolean).join(' · ');
+  const chg=a.buyPrice>0?M(a.value-a.buyPrice):null;const pct=chg!==null?Math.round(Math.abs(chg)/a.buyPrice*100):0;
+  const pj=assetProject(a);
+  let h=`<div class="as-dsub">${esc(sub)}</div>
+  <section class="as-sec"><h4>Vale hoy</h4><div class="as-dval">${fmt(a.value)}</div>
+    ${sh<1?`<div class="as-help">Tu parte (${M(a.share)}%): ${fmt(val)}</div>`:''}
+    ${chg!==null?`<div class="as-dchg ${chg>=0?'iv-pos':'iv-neg'}">${chg>=0?'▲':'▼'} ${fmt(Math.abs(chg))} (${chg>=0?'+':'−'}${pct}%) desde la compra</div>
+    <div class="as-help">Pagaste ${fmt(a.buyPrice)}${a.buyDate?' en '+invMonthLbl(a.buyDate.slice(0,7),false):''}.</div>`:''}
+    ${assetChartSVG(a)}
+    ${pj!==null?`<div class="as-help">En un año valdría ~${fmt(pj)} (aproximado, según su tipo y antigüedad).</div>`:''}
+  </section>`;
+  if(debt>0){
+    const eq=val>0?Math.max(0,Math.min(100,Math.round((val-debt)/val*100))):0;
+    h+=`<section class="as-sec"><h4>Cuánto es tuyo</h4>
+      <div class="as-eq as-eq-l" role="img" aria-label="Ya es tuyo ${eq}%"><span style="width:${eq}%"></span></div>
+      <div class="as-eql"><span>Tuyo ${fmt(Math.max(0,M(val-debt)))}</span><span>Debes ${fmt(debt)}</span></div>
+      ${debt>val?'<div class="as-warn">Debes más de lo que vale: venderlo no te deja dinero.</div>':''}
+      ${D.note?`<div class="as-help">${esc(D.note)}</div>`:''}</section>`;
+  }else if(D.note)h+=`<div class="as-info" style="margin-bottom:12px">${esc(D.note)}</div>`;
+  const ids=assetIds(a);const hasIns=!!(i.insCo||i.insUntil||i.insAmt);const hasWar=!!(i.warranty&&a.kind!=='inmueble');
+  const hasP=hasIns||hasWar||ids.length>0;
+  h+=`<section class="as-sec"><h4>Papeles</h4>`;
+  if(hasP){
+    if(hasIns){
+      const d=i.insUntil?rcDiff(i.insUntil,t):null;
+      h+=kv('Seguro',esc([i.insCo,i.insUntil?(d<0?'venció el ':'vence el ')+fmtDate(i.insUntil):''].filter(Boolean).join(' · ')),d!==null&&d<0?'iv-neg':d!==null&&d<=30?'vh-due':'');
+      if(i.insAmt>0)h+=kv('Lo cubre por',fmt(i.insAmt));
+      if(i.insAmt>0&&i.insAmt<a.value)h+=`<div class="as-warn">El seguro cubre menos de lo que vale (${fmt(a.value)}).</div>`;
+    }
+    if(hasWar){const d=rcDiff(i.warranty,t);h+=kv('Garantía',(d<0?'venció el ':'hasta el ')+fmtDate(i.warranty),d<0?'':d<=30?'vh-due':'')}
+    ids.forEach(x=>{h+=kv(esc(x.l),esc(x.v)+(x.src?` <small>(${esc(x.src)})</small>`:''))});
+  }else h+=`<div class="as-help">Guarda el seguro, la garantía y datos para identificarlo (${esc((ASSET_IDS[a.kind]||ASSET_IDS.otro)[0].toLowerCase())}…). Te avisamos antes de que venzan.</div>`;
+  if(_assetNoInfoCol)h+=`<div class="as-warn">Estos datos se guardan solo en este dispositivo: falta correr assets.sql de r82 en Supabase.</div>`;
+  h+=`<button class="btn bg_ sm as-dbtn" onclick="openAssetM('${esc(a.id)}',{open:'papers'})">${hasP?'Editar papeles':'Agregar papeles'}</button></section>`;
+  const st=assetSellTime(a);const sg=assetSuggest(a.kind,a.buyPrice,a.buyDate,t);
+  h+=`<section class="as-sec"><h4>Para venderlo</h4>
+    ${kv('Tarda en venderse',ASSET_SELL[st].t+(i.sellTime?'':` <small>(${K.nrm?'lo normal para '+K.nrm:'lo normal'})</small>`))}
+    ${kv('Lo menos que aceptarías',i.minPrice>0?fmt(i.minPrice):'—')}
+    ${sg?kv('Sugerido hoy',fmt(sg.value)):''}
+    ${i.minPrice>0&&i.minPrice>a.value?'<div class="as-help">Es más de lo que vale hoy: si te urge, quizá tengas que bajarlo.</div>':''}
+    <button class="btn bg_ sm as-dbtn" onclick="openAssetM('${esc(a.id)}',{open:'sell'})">Cambiar</button></section>
+  <section class="as-sec"><h4>Historial del valor</h4>${rows||'<div class="as-help">Sin valores todavía.</div>'}</section>
+  ${a.notes?`<div class="as-help" style="margin-top:4px">${esc(a.notes)}</div>`:''}`;
+  $('asset-det-body').innerHTML=h;
   $('asset-det-foot').innerHTML=`<button class="btn bg_ sm as-del" onclick="delAsset('${esc(a.id)}')">Eliminar</button><button class="btn bg_ sm" onclick="openAssetM('${esc(a.id)}')">Editar</button><button class="btn bp sm" onclick="openAssetVal('${esc(a.id)}')">Actualizar valor</button>`;
 }
 function openAssetVal(id){
@@ -18053,7 +18291,7 @@ function globalSearch(q){
   const r=$('global-results');if(!q||q.length<2){r.style.display='none';return}
   q=q.toLowerCase();
   const hits=[];
-  if(secOn('assets'))(S.assets||[]).forEach(a=>{const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;if((a.name||'').toLowerCase().includes(q)||K.l.toLowerCase().includes(q))hits.push({label:K.ic+' '+esc(a.name)+' · Bienes · '+fmt(a.value),action:`go('assets');openAssetDetail('${esc(a.id)}')`})}); // r81
+  if(secOn('assets'))(S.assets||[]).forEach(a=>{const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;if((a.name||'').toLowerCase().includes(q)||K.l.toLowerCase().includes(q)||assetIds(a).some(x=>String(x.v).toLowerCase().includes(q)))hits.push({label:K.ic+' '+esc(a.name)+' · Bienes · '+fmt(a.value),action:`go('assets');openAssetDetail('${esc(a.id)}')`})}); // r81
   S.transactions.forEach(t=>{if((t.description||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)){hits.push({label:'💸 '+t.description+' ('+fmt(t.amount)+')',action:`go('transactions')`})}});
   if(secOn('goals'))S.goals.forEach(g=>{if(g.name.toLowerCase().includes(q)){hits.push({label:'🎯 '+g.name,action:`go('goals')`})}});
   if(secOn('subscriptions'))S.subscriptions.forEach(s=>{if(s.name.toLowerCase().includes(q)){hits.push({label:'↻ '+s.name+' '+fmt(s.cost),action:`go('subscriptions')`})}});
