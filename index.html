@@ -4330,7 +4330,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-22 · r83'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-22 · r84'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4465,7 +4465,19 @@ function saveRetryableWrites(){ try{localStorage.setItem('finance_v4_retryable',
 // memoria (nunca una copia vieja) — mismo criterio que ya usaban los
 // doWrite() individuales antes de este cambio. Si la entidad ya no existe
 // (se borró mientras tanto), se considera éxito (nada que sincronizar).
-async function execRetryableWrite(desc){
+// r84: las escrituras de un mismo registro van una detrás de otra (un alta que llegaba después de su borrado lo revivía).
+const _exChain={};
+function execRetryableWrite(desc){
+  if(!desc)return Promise.resolve(true);
+  const k=desc.id||desc.recordId||(desc.k?JSON.stringify(desc.k):'')||(desc.match?desc.table+JSON.stringify(desc.match):'')||desc.fn;
+  const run=()=>_execRetryableWrite(desc);const p=(_exChain[k]||Promise.resolve()).then(run,run);
+  _exChain[k]=p;p.catch(()=>{}).then(()=>{if(_exChain[k]===p)delete _exChain[k]});
+  return p;
+}
+// Borrados y cambios de un solo intento (sin internet se perdían y lo borrado volvía a aparecer): ahora van a la cola.
+function queueSoftDelete(table,id,label){return queueRetryableWrite('del:'+table+':'+id,{fn:'raw',op:'update',table,id,row:{deleted_at:new Date().toISOString()},match:{id},label})}
+function queueRaw(table,op,row,match,label,extra){return queueRetryableWrite('raw:'+table+':'+JSON.stringify(match),{fn:'raw',op,table,row,match,label,...(extra||{})})}
+async function _execRetryableWrite(desc){
   if(!desc||!sb||!currentUserId)return true;
   switch(desc.fn){
     case 'account':{
@@ -4523,6 +4535,24 @@ async function execRetryableWrite(desc){
       const r=(s.records||[]).find(x=>x.id===desc.recordId);if(!r)return true;
       return await Store._pushSectionRecord(desc.sectionId,r,true);
     }
+    case 'category':{
+      const c=Store.getCategoryById(desc.id);if(!c)return true;
+      return await cloudWrite(sb.from('categories').upsert(categoryToCloud(c),{onConflict:'id'}),`sincronizar categoría ${c.name}`);
+    }
+    case 'raw':{
+      const label=desc.label||desc.table;let q;const row=desc.row?{...desc.row}:null;
+      if(desc.sub){ // presupuesto de una subcategoría: su id se resuelve por nombre
+        const sid=await findOrCreateByName('subcategories','category_id',desc.sub.cat,desc.sub.name);
+        if(!sid){lastSyncErrors[label]='no se pudo resolver la subcategoría';return false}
+        if(row)row.subcategory_id=sid;desc={...desc,match:{...desc.match,subcategory_id:sid}};
+      }
+      if(desc.op==='ensure'){const id=await findOrCreateByName(desc.table,desc.col,desc.match[desc.col],desc.match.name);if(id){delete lastSyncErrors[label];return true}lastSyncErrors[label]=lastSyncErrors[label]||'no se pudo guardar';return false}
+      if(desc.op==='upsert')q=sb.from(desc.table).upsert({user_id:currentUserId,...row},{onConflict:desc.conflict});
+      else{q=desc.op==='delete'?sb.from(desc.table).delete():sb.from(desc.table).update(row);
+        if(!desc.match.id)q=q.eq('user_id',currentUserId);
+        for(const k in desc.match)if(k!=='sub')q=q.eq(k,desc.match[k])}
+      return await cloudWrite(q,label)||isMissingTableError(lastSyncErrors[label]);
+    }
     case 'settings':return await pushSettingsNow();
     case 'child_budget':{
       const r=Store.getChildBudgetRow(desc.k);if(!r)return true;
@@ -4568,8 +4598,9 @@ function queueRetryableWrite(key,desc){
 async function retryFailedWrites(){
   const keys=Object.keys(retryableWrites);
   for(const k of keys){
-    const ok=await execRetryableWrite(retryableWrites[k]);
-    if(ok)delete retryableWrites[k];
+    const d=retryableWrites[k];if(!d)continue;
+    const ok=await execRetryableWrite(d);
+    if(ok&&retryableWrites[k]===d)delete retryableWrites[k]; // r84: si mientras tanto se anotó otra, esa sigue pendiente
   }
   saveRetryableWrites();
 }
@@ -4581,8 +4612,7 @@ async function processSyncQueue(){
     if(item.entity!=='transaction')continue;
     if(item.action==='delete'){
       if(isUUID(item.id)){
-        const ok=await cloudWrite(sb.from('transactions').update({deleted_at:new Date().toISOString()}).eq('id',item.id),'borrar transacción (reintento)');
-        if(ok)dequeueTxSync(item.id);
+        await Store._pushTxDelete(item.id);
       } else dequeueTxSync(item.id); // nunca llegó a existir en la nube, nada que borrar ahí
     } else {
       const tx=Store.getTransactionById(item.id);
@@ -4760,7 +4790,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -5097,7 +5127,7 @@ async function pullFromSupabase(){
     // se conservan y se suben después de guardar (syncNWHistoryUp).
     const nwByKey=new Map();
     results.net_worth_snapshots.forEach(n=>{
-      nwByKey.set(n.period_key,{k:n.period_key,nw:centsToAmt(n.net_worth_cents),assets:centsToAmt(n.assets_cents),debts:centsToAmt(n.debts_cents)});
+      nwByKey.set(n.period_key,{k:n.period_key,...(n.created_at?{at:ymdLocal(new Date(n.created_at))}:{}),nw:centsToAmt(n.net_worth_cents),assets:centsToAmt(n.assets_cents),debts:centsToAmt(n.debts_cents)});
     });
     const localOnlyNW=(S.nwHistory||[]).filter(h=>h&&h.k&&!nwByKey.has(h.k));
     localOnlyNW.forEach(h=>nwByKey.set(h.k,h));
@@ -5112,6 +5142,12 @@ async function pullFromSupabase(){
     // siempre. Ahora: si hubo cualquier cambio local mientras se leía, esta
     // copia NO se aplica y se vuelve a sincronizar en un momento (subiendo
     // primero lo tuyo, como siempre).
+    // r84: la primera vez que se calcula el punto de partida de una cuenta, su saldo no debe haber cambiado
+    // mientras se leían los movimientos (otro dispositivo escribiendo): si cambió, se intenta en un momento.
+    if(results.accounts.some(a=>!((_pr.accBase||{})[a.id])&&!(((S.accBase||{})[a.id]||{}).t))){
+      const {data:ac2,error:e2}=await fetchAllRows('accounts');
+      if(e2||results.accounts.some(a=>{const b=(ac2||[]).find(x=>x.id===a.id);return !b||b.balance_cents!==a.balance_cents})){schedulePullRetry();return}
+    }
     if((save.rev||0)!==rev0||syncQueue.length||Object.keys(retryableWrites).length){
       console.info('Sincronización pospuesta: hubo cambios en este dispositivo mientras se leía la nube.');
       schedulePullRetry();
@@ -5125,7 +5161,14 @@ async function pullFromSupabase(){
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;S.assets=newAssets;
     S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
     S.nwHistory=newNwHistory;
+    const _ab=accBasePull(_pr.accBase); // r84: el saldo sale de los movimientos, no del número guardado
+    const _lk=healTxLinks();
+    // Cambios a mano y leídas que otro dispositivo pisó al subir sus preferencias: se vuelven a subir.
+    const _pk=(k)=>Object.keys(S[k]||{}).some(x=>!((_pr[k]||{})[x])||(k==='balLog'&&S.balLog[x].length>_pr.balLog[x].length));
     save();
+    if(_ab.push||_pk('alertRead')||_pk('balLog'))pushSettings();
+    _ab.fix.forEach(id=>{const a=Store.getAccountById(id);if(a&&isUUID(id)){a.balAbs=true;queueRetryableWrite('account:'+id,{fn:'account',id})}});
+    if(_lk.length){_lk.forEach(id=>enqueueTxSync(id,'upsert'));setTimeout(processSyncQueue,0)}
     tdcIntSweep(); // r73: intereses de tarjeta, ya con lo que hizo otro dispositivo
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
     try{const cs=S.settings.skin;if(cs){const want=cs==='clasico'?'':cs;if(want!==currentSkin())applySkin(want,true)}if(setRow&&!setRow.preferences?.skin)pushSettings()}catch(e){}
@@ -5344,8 +5387,14 @@ function customSectionToCloud(s){
 
 // ---- Reconciliación de nombre -> id en la nube, para las "entidades sin id
 // propio localmente" (subcategorías, miembros/categorías de sección) ----
-async function findOrCreateByName(table,filterCol,filterVal,name,extra){
-  const {data:existing}=await sb.from(table).select('id').eq(filterCol,filterVal).eq('name',name).is('deleted_at',null).limit(1);
+const _focP={};
+function findOrCreateByName(table,filterCol,filterVal,name,extra){
+  const k=table+'|'+filterVal+'|'+name;
+  return _focP[k]||(_focP[k]=_findOrCreateByName(table,filterCol,filterVal,name,extra).finally(()=>{delete _focP[k]}));
+}
+async function _findOrCreateByName(table,filterCol,filterVal,name,extra){
+  const {data:existing,error:e0}=await sb.from(table).select('id').eq(filterCol,filterVal).eq('name',name).is('deleted_at',null).limit(1);
+  if(e0){console.warn('Supabase: no se pudo leer '+table+':',e0.message);return null} // r84: sin leer no se crea (saldría repetida)
   if(existing&&existing.length)return existing[0].id;
   const {data:created,error}=await sb.from(table).insert({user_id:currentUserId,[filterCol]:filterVal,name,...extra}).select('id').single();
   if(error){console.warn(`Supabase: no se pudo crear "${name}" en ${table}:`,error.message);return null}
@@ -5381,7 +5430,7 @@ async function pushAllToSupabase(opts){
     // Reconcilia cualquier referencia a una cuenta que cambió de id
     const fixAcc=id=>accIdMap[id]||id;
     S.transactions.forEach(t=>{if(t.accountId)t.accountId=fixAcc(t.accountId);if(t.accountId2)t.accountId2=fixAcc(t.accountId2);});
-    Object.keys(accIdMap).forEach(o=>{if((S.balLog||{})[o]){S.balLog[accIdMap[o]]=S.balLog[o];delete S.balLog[o]}}); // r83
+    Object.keys(accIdMap).forEach(o=>{['balLog','accBase'].forEach(k=>{if((S[k]||{})[o]){S[k][accIdMap[o]]=S[k][o];delete S[k][o]}})}); // r83
     S.debts_owed.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.debts_iowe.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.subscriptions.forEach(s=>{if(s.accountId)s.accountId=fixAcc(s.accountId);});
@@ -5573,11 +5622,18 @@ async function _pushAccountSafe(id){
   return true;
 }
 
+// r84: primero lo que otros registros necesitan (cuentas, categorías, préstamos), luego movimientos, y otra vuelta si algo esperaba a otro.
+async function flushQueues(){
+  for(let i=0;i<3;i++){
+    const n0=syncQueue.length+Object.keys(retryableWrites).length;if(!n0)return;
+    await retryFailedWrites();await processSyncQueue();
+    const n=syncQueue.length+Object.keys(retryableWrites).length;if(!n||(i&&n>=n0))return;
+  }
+}
 async function safeSyncPull(){
   if(!sb||!currentUserId||!localOwnerOK())return;
   if(importFlag()||_importRunning)return; // un reemplazo por importación está en curso o sin terminar: no se baja nada de la nube
-  await processSyncQueue();
-  await retryFailedWrites();
+  await flushQueues();
   const pendingTx=S.transactions.filter(t=>!isUUID(t.id));
   for(const t of pendingTx)await Store._pushTransaction(t,false);
   if(pendingTx.length)toast(`Se recuperaron ${pendingTx.length} transacción(es) pendiente(s) de sincronizar`);
@@ -5729,8 +5785,7 @@ async function claimLocalData(userId,viaForm){
 function pendingChangesCount(){return syncQueue.length+Object.keys(retryableWrites).length+S.transactions.filter(t=>!isUUID(t.id)).length}
 // Intenta subir lo pendiente antes de cerrar sesión (sin traer nada de la nube).
 async function flushPendingBeforeLogout(){
-  await processSyncQueue();
-  await retryFailedWrites();
+  await flushQueues();
   for(const t of S.transactions.filter(t=>!isUUID(t.id)))await Store._pushTransaction(t,false);
 }
 
@@ -6249,7 +6304,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -6349,7 +6404,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -6417,7 +6472,72 @@ sortCategoriesAlpha();
 // Aviso (solo si hubo datos dañados; completar claves nuevas es normal y silencioso).
 setTimeout(()=>{if(window.__stateRecovery&&window.__stateRecovery.kind==='corrupt'&&typeof toast==='function')toast('Los datos locales estaban dañados: se guardó una copia y se empezó limpio. Inicia sesión para recuperar lo sincronizado.',false)},1500);
 
+// ==================== r84: SALDO DERIVADO ====================
+// Antes el saldo era un contador suelto: cada movimiento le sumaba o restaba, y si una subida se cruzaba,
+// se repetía o se perdía, quedaba mal para siempre sin que nada lo notara (origen de las diferencias entre
+// «Factura pendiente» y «Facturas por mes»). Ahora: saldo = punto de partida + efecto de los movimientos.
+//   S.accBase[cuenta] = {c: punto de partida en centavos, t: cuándo lo fijaste tú ('' = calculado al
+//   actualizar la app), adj: [{d: fecha, v: centavos}] ajustes hechos a mano, incluidos en c}
+// Viaja en las preferencias; entre dispositivos gana el más reciente de cada cuenta.
+const _cts=n=>Math.round(M(n)*100);
+function txBalSums(txs){
+  const o={};const add=(id,c)=>{if(id)o[id]=(o[id]||0)+c};
+  (txs||[]).forEach(t=>{
+    if(!t||txNoBalanceEffect(t))return;const c=_cts(t.amount);
+    if(t.type==='income')add(t.accountId,c);
+    else if(t.type==='expense')add(t.accountId,-c);
+    else if(t.type==='transfer'){if(t.accountId2){add(t.accountId,-c);add(t.accountId2,c)}else add(t.accountId,t.transferDirection==='in'?c:-c)}
+  });
+  return o;
+}
+function accBaseAdopt(a,balC,sum){
+  const c=balC-sum,lim=_cts(a.limit||0);const e={c,t:'',adj:[]};
+  // Una tarjeta no puede empezar con más disponible que su límite: ese sobrante es un ajuste hecho a mano.
+  if(a.type==='credit'&&lim>0&&c>lim)e.adj.push({d:td_(),v:c-lim});
+  return e;
+}
+function accBaseApply(){
+  const B=S.accBase=S.accBase||{};const sums=txBalSums(S.transactions);
+  (S.accounts||[]).forEach(a=>{
+    if(!a||!a.id)return;const sm=sums[a.id]||0;
+    const e=B[a.id]||(B[a.id]=accBaseAdopt(a,_cts(a.balance),sm));
+    const v=(e.c+sm)/100;if(_cts(a.balance)!==e.c+sm)a.balance=v;
+  });
+}
+// Cambio a mano del saldo o del límite. En tarjetas el ajuste a la deuda es lo que cambió el disponible
+// menos lo que cambió el límite (si el banco te sube el límite, no debes ni más ni menos).
+function accBaseManual(a,oldBal,oldLim){
+  const dB=_cts(a.balance)-_cts(oldBal),dL=a.type==='credit'?_cts(a.limit||0)-_cts(oldLim||0):0;
+  if(!dB&&!dL)return false;
+  const B=S.accBase=S.accBase||{};const e=B[a.id]||accBaseAdopt({...a,limit:oldLim},_cts(oldBal),txBalSums(S.transactions)[a.id]||0);
+  B[a.id]={c:e.c+dB,t:new Date().toISOString(),adj:dB-dL?[...(e.adj||[]),{d:td_(),v:dB-dL}]:(e.adj||[])};
+  return true;
+}
+// Al traer la nube. Devuelve {push: hay que subir preferencias, fix: cuentas cuyo saldo guardado en la nube no cuadra}
+function accBasePull(cloudB){
+  const C=cloudB&&typeof cloudB==='object'&&!Array.isArray(cloudB)?cloudB:{},L=S.accBase||{},B={};let push=false;const fix=[];
+  const ok=e=>e&&Number.isFinite(e.c);const sums=txBalSums(S.transactions);
+  S.accounts.forEach(a=>{
+    const c=ok(C[a.id])?C[a.id]:null,l=ok(L[a.id])?L[a.id]:null;
+    let e=c&&l?((l.t||'')>(c.t||'')?l:c):c||(l&&l.t?l:null);
+    if(!e)e=accBaseAdopt(a,_cts(a.cloudBal),sums[a.id]||0);
+    if(e!==c)push=true;
+    B[a.id]=e;const v=e.c+(sums[a.id]||0);
+    if(v!==_cts(a.cloudBal))fix.push(a.id);
+    a.balance=v/100;
+  });
+  S.accBase=B;return{push,fix};
+}
+// Deuda que la tarjeta ya traía antes de tus registros y ajustes a mano con fecha (para armar las facturas).
+function accCardBase(a){
+  const e=(S.accBase||{})[a.id],lim=_cts(a.limit||0);
+  if(!e||(!(lim>0)&&_cts(a.balance)>0))return{opening:0,adj:[]};
+  const adj=(e.adj||[]).filter(x=>x&&x.d&&x.v);
+  return{opening:(lim-e.c+adj.reduce((x,y)=>x+y.v,0))/100,adj:adj.map(x=>({d:x.d,v:x.v/100}))};
+}
+
 function save(){
+  try{accBaseApply()}catch(e){console.warn('saldos:',e)}
   save.rev=(save.rev||0)+1; // r74: contador de cambios locales (la sincronización lo usa para no pisarlos)
   try{
     localStorage.setItem('finance_v4',JSON.stringify(S));
@@ -6480,8 +6600,9 @@ const Store = {
   addAccount(data){
     const acc={id:uid(),...data};
     S.accounts.push(acc);
+    (S.accBase=S.accBase||{})[acc.id]={c:_cts(acc.balance),t:new Date().toISOString(),adj:[]}; // r84
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('accounts').insert(accountToCloud(acc)),`crear cuenta ${acc.name}`);
+    if(sb&&currentUserId){queueRetryableWrite('account:'+acc.id,{fn:'account',id:acc.id});pushSettings()}
     return acc;
   },
   updateAccount(id,patch){
@@ -6490,7 +6611,9 @@ const Store = {
     // r74: si aquí cambia el saldo (ajuste a mano), ese número se sube tal cual.
     // Si el formulario solo reenvía el mismo saldo (cambiaste el nombre, el color…), no cuenta como ajuste.
     if(patch&&'balance' in patch&&M(patch.balance)!==M(acc.balance))acc.balAbs=true;
+    const _b0=acc.balance,_l0=acc.limit;
     Object.assign(acc,patch);
+    if(accBaseManual(acc,_b0,_l0))pushSettings(); // r84
     save();
     // upsert, no update: si esta cuenta nunca llegó a crearse en la nube
     // (ej. falló antes por el CHECK constraint de 'type'), un .update()
@@ -6505,7 +6628,7 @@ const Store = {
   deleteAccount(id){
     S.accounts=S.accounts.filter(a=>a.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('accounts').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar cuenta');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('accounts',id,'borrar cuenta');
   },
 
   // ---------------- TRANSACTIONS ----------------
@@ -6542,6 +6665,8 @@ const Store = {
     this.reverseBalance(old);
     const idx=S.transactions.findIndex(t=>t.id===id);
     const updated={...old,...patch};
+    // r84: «sin efecto en cuenta» vive en la nota del préstamo; si editas la nota no debe empezar a mover el saldo.
+    if(txNoBalanceEffect(old)&&updated.debtId&&!txNoBalanceEffect(updated))updated.notes=(updated.notes?updated.notes+' · ':'')+'sin efecto en cuenta';
     // Asignación a hijos: si el movimiento está asignado y se edita (por ejemplo
     // desde Transacciones), el reparto se mantiene coherente SIN que el
     // formulario lo sepa — igual que Vehículos mantiene su registro. Si cambia el
@@ -6899,72 +7024,57 @@ const Store = {
       // página se recarga a la mitad, el borrado sigue pendiente en la cola
       // en vez de perderse silenciosamente.
       enqueueTxSync(id,'delete');
-      cloudWrite(sb.from('transactions').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar transacción')
-        .then(ok=>{if(ok)dequeueTxSync(id);}); // si falla, se queda en la cola tal cual para el próximo reintento
+      this._pushTxDelete(id); // si falla, se queda en la cola tal cual para el próximo reintento
     }
     // Si esta transacción es una mitad de una transferencia (formato
     // nuevo, dos transacciones vinculadas), se borra también la otra
     // mitad — de lo contrario quedaría un movimiento huérfano de un solo
     // lado, sin su contraparte.
-    if(tx.linkedTxId){
-      const linked=this.getTransactionById(tx.linkedTxId);
-      if(linked)this.deleteTransaction(tx.linkedTxId);
-    }
+    const linked=txPartner(tx);if(linked)this.deleteTransaction(linked.id); // r84: también si solo la otra mitad tiene el enlace
   },
   // Sube una transacción a Supabase, resolviendo category_id/subcategory_id
   // por nombre (localmente tx.category/tx.subcategory son texto).
-  async _pushTransaction(tx,isUpdate){
+  // r84: las subidas de UN movimiento van en orden y siempre mandan su estado ACTUAL. Antes el alta y la edición
+  // viajaban a la vez: la edición llegaba antes que el alta (0 filas, sin error) y se daba por buena; así se perdía
+  // el enlace de las transferencias o el movimiento completo si se había capturado sin internet.
+  _pushTransaction(tx){
+    const id=tx.id;const C=this._txChain||(this._txChain={});
+    const run=()=>this._pushTransactionNow(tx,id);const p=(C[id]||Promise.resolve()).then(run,run);
+    C[id]=p;p.catch(()=>{}).then(()=>{if(C[id]===p)delete C[id]});
+    return p;
+  },
+  _pushTxDelete(id){
+    const C=this._txChain||(this._txChain={});
+    const run=async()=>{const ok=await cloudWrite(sb.from('transactions').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar transacción');if(ok)dequeueTxSync(id);return ok};
+    const p=(C[id]||Promise.resolve()).then(run,run);C[id]=p;p.catch(()=>{}).then(()=>{if(C[id]===p)delete C[id]});
+    return p;
+  },
+  async _pushTransactionNow(tx0,id0){
+    const find=()=>S.transactions.find(t=>t===tx0)||this.getTransactionById(tx0.id)||this.getTransactionById(id0);
+    const tx=find();if(!tx)return true; // se borró mientras esperaba: su borrado va en la misma fila
+    if(!localOwnerOK())return false;
+    const fail=msg=>{lastSyncErrors['transacción '+(tx.description||'')]=msg;enqueueTxSync(tx.id,'upsert');return false};
     let catId=null,subcatId=null;
-    if(tx.category){
-      const c=S.categories.find(c=>c.name===tx.category);
-      if(c&&isUUID(c.id))catId=c.id;
-    }
-    if(tx.subcategory&&catId){
-      // Localmente las subcategorías son solo texto (sin id propio) — se
-      // resuelve/crea por nombre en la nube, igual que en otras partes de
-      // la app (ej. al guardar una categoría nueva desde Ajustes).
-      subcatId=await findOrCreateByName('subcategories','category_id',catId,tx.subcategory,{});
-    }
-    const payload=transactionToCloud(tx,catId,subcatId);
-    if(isUpdate&&isUUID(tx.id)){
-      // Edición explícita de un registro que YA SABEMOS que existe en la
-      // nube (viene de updateTransaction, no de un reintento a ciegas).
-      const ok=await cloudWrite(sb.from('transactions').update(payload).eq('id',tx.id),'actualizar transacción');
-      if(typeof dequeueTxSync==='function'){if(ok)dequeueTxSync(tx.id);else enqueueTxSync(tx.id,'upsert');}
-      return ok;
-    }
-    // Creación, o reintento sin certeza de si ya llegó a existir en la
-    // nube (ej. un intento anterior falló a medias). Antes esto siempre
-    // usaba INSERT — pero si un reintento anterior SÍ había logrado crear
-    // la fila, un segundo INSERT con el mismo id fallaría por llave
-    // duplicada. Y si veníamos de la cola de reintentos con isUpdate=true
-    // "adivinado" por tener id UUID, un UPDATE sobre una fila que nunca se
-    // llegó a crear no hace nada Y TAMPOCO avisa error (0 filas afectadas
-    // no es un error) — la app pensaba que había sincronizado sin haber
-    // creado nada. Por eso: cuando el id ya es UUID, usamos upsert por id
-    // (crea si no existe, actualiza si ya existía) — seguro en ambos casos.
+    if(tx.category){const c=S.categories.find(c=>c.name===tx.category);if(c&&isUUID(c.id))catId=c.id}
     try{
-      let query;
-      if(isUUID(tx.id)){
-        query=sb.from('transactions').upsert(payload,{onConflict:'id'}).select('id').single();
-      }else{
-        const p2={...payload};delete p2.id;
-        query=sb.from('transactions').insert(p2).select('id').single();
+      if(tx.subcategory&&catId){
+        subcatId=await findOrCreateByName('subcategories','category_id',catId,tx.subcategory,{});
+        if(!subcatId)return fail('no se pudo guardar la subcategoría «'+tx.subcategory+'»'); // antes se subía sin ella y se perdía
       }
-      const {data,error}=await query;
-      if(error){
-        console.warn('Supabase: no se pudo crear la transacción',tx.description,error.message);
-        if(typeof enqueueTxSync==='function')enqueueTxSync(tx.id,'upsert');
-        return false;
+      const payload=transactionToCloud(tx,catId,subcatId);let wait=false;
+      const send=pl=>{if(isUUID(tx.id))return sb.from('transactions').upsert(pl,{onConflict:'id'}).select('id').single();const p2={...pl};delete p2.id;return sb.from('transactions').insert(p2).select('id').single()};
+      let {data,error}=await send(payload);
+      if(error&&payload.linked_tx_id&&/linked_tx_id|foreign key/i.test(error.message||'')){
+        // Su pareja todavía no está en la nube: sube sin enlace y se completa en cuanto llegue la otra mitad.
+        wait=!!this.getTransactionById(tx.linkedTxId);({data,error}=await send({...payload,linked_tx_id:null}));
       }
-      if(data.id!==tx.id){tx.id=data.id;save();}
-      if(typeof dequeueTxSync==='function')dequeueTxSync(tx.id);
+      if(error){console.warn('Supabase: no se pudo guardar la transacción',tx.description,error.message);return fail(error.message)}
+      delete lastSyncErrors['transacción '+(tx.description||'')];
+      if(data&&data.id&&data.id!==tx.id){const old=tx.id;tx.id=data.id;dequeueTxSync(old);save()}
+      if(wait){enqueueTxSync(tx.id,'upsert');clearTimeout(this._linkT);this._linkT=setTimeout(processSyncQueue,700)}
+      else if(find()===tx)dequeueTxSync(tx.id); // si cambió mientras subía, su nueva versión sigue en la cola
       return true;
-    }catch(err){
-      console.warn('Supabase: error de red creando transacción',tx.description,err);
-      if(typeof enqueueTxSync==='function')enqueueTxSync(tx.id,'upsert');
-      return false;
-    }
+    }catch(err){console.warn('Supabase: error de red con la transacción',tx.description,err);return fail(String(err&&err.message||err))}
   },
   // Mueve dinero entre cuentas al crear una transacción (lógica idéntica a
   // la que antes vivía suelta como función global applyBalance()).
@@ -7093,20 +7203,20 @@ const Store = {
     S.categories.push(cat);
     sortCategoriesAlpha();
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('categories').insert(categoryToCloud(cat)),`crear categoría ${cat.name}`);
+    if(sb&&currentUserId)queueRetryableWrite('category:'+cat.id,{fn:'category',id:cat.id});
     return cat;
   },
   // r63: renombrar / cambiar ícono (en la nube las transacciones van por id)
   updateCategory(id,patch){
     const c=this.getCategoryById(id);if(!c)return null;
     Object.assign(c,patch);if(patch.name)sortCategoriesAlpha();save();
-    if(sb&&currentUserId&&isUUID(id)){const up={};if(patch.name!==undefined)up.name=patch.name;if(patch.icon!==undefined)up.icon=patch.icon;cloudWrite(sb.from('categories').update(up).eq('id',id),'actualizar categoría '+c.name)}
+    if(sb&&currentUserId&&isUUID(id))queueRetryableWrite('category:'+id,{fn:'category',id});
     return c;
   },
   deleteCategory(id){
     S.categories=S.categories.filter(c=>c.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('categories').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar categoría');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('categories',id,'borrar categoría');
   },
   addSubcategory(categoryId,name){
     const c=this.getCategoryById(categoryId);
@@ -7114,7 +7224,7 @@ const Store = {
     c.subs.push(name);
     c.subs.sort(alfaES);
     save();
-    if(sb&&currentUserId&&isUUID(categoryId))cloudWrite(sb.from('subcategories').insert({user_id:currentUserId,category_id:categoryId,name}),`crear subcategoría ${name}`);
+    if(sb&&currentUserId&&isUUID(categoryId))queueRaw('subcategories','ensure',null,{category_id:categoryId,name},'crear subcategoría '+name,{col:'category_id'});
     return c;
   },
   deleteSubcategory(categoryId,name){
@@ -7125,8 +7235,7 @@ const Store = {
     // Las subcategorías no tienen id propio localmente — hay que buscarla
     // en la nube por (category_id, name) antes de poder borrarla.
     if(sb&&currentUserId&&isUUID(categoryId)){
-      sb.from('subcategories').update({deleted_at:new Date().toISOString()}).eq('category_id',categoryId).eq('name',name)
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo borrar subcategoría',name,error.message)});
+      queueRaw('subcategories','update',{deleted_at:new Date().toISOString()},{category_id:categoryId,name},'borrar subcategoría '+name);
     }
   },
 
@@ -7149,8 +7258,7 @@ const Store = {
     const topCat=S.categories.find(c=>c.name===category&&c.type==='expense');
     if(topCat){
       if(!isUUID(topCat.id))return;
-      sb.from('budgets').upsert({user_id:currentUserId,category_id:topCat.id,period_key:period,limit_cents:amtToCents(limit)},{onConflict:'user_id,category_id,period_key'})
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo sincronizar presupuesto',category,period,error.message)});
+      queueRaw('budgets','upsert',{category_id:topCat.id,period_key:period,limit_cents:amtToCents(limit)},{category_id:topCat.id,period_key:period},'presupuesto '+category,{conflict:'user_id,category_id,period_key'});
       return;
     }
     // No es una categoría de nivel superior — debe ser una subcategoría.
@@ -7161,11 +7269,7 @@ const Store = {
     const parentName=getCatParent(category);
     const parentCat=parentName?S.categories.find(c=>c.name===parentName):null;
     if(!parentCat||!isUUID(parentCat.id))return;
-    findOrCreateByName('subcategories','category_id',parentCat.id,category).then(subId=>{
-      if(!subId)return;
-      sb.from('subcategory_budgets').upsert({user_id:currentUserId,subcategory_id:subId,period_key:period,limit_cents:amtToCents(limit)},{onConflict:'user_id,subcategory_id,period_key'})
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo sincronizar presupuesto de subcategoría',category,period,error.message)});
-    });
+    queueRaw('subcategory_budgets','upsert',{period_key:period,limit_cents:amtToCents(limit)},{period_key:period,sub:parentCat.id+'|'+category},'presupuesto '+category,{conflict:'user_id,subcategory_id,period_key',sub:{cat:parentCat.id,name:category}});
   },
   deleteBudget(id,category,period){
     S.budgets=S.budgets.filter(b=>b.id!==id);
@@ -7177,18 +7281,13 @@ const Store = {
     const topCat=S.categories.find(c=>c.name===category&&c.type==='expense');
     if(topCat){
       if(!isUUID(topCat.id))return;
-      sb.from('budgets').delete().eq('user_id',currentUserId).eq('category_id',topCat.id).eq('period_key',period)
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo borrar presupuesto',category,period,error.message)});
+      queueRaw('budgets','delete',null,{category_id:topCat.id,period_key:period},'borrar presupuesto '+category);
       return;
     }
     const parentName=getCatParent(category);
     const parentCat=parentName?S.categories.find(c=>c.name===parentName):null;
     if(!parentCat||!isUUID(parentCat.id))return;
-    findOrCreateByName('subcategories','category_id',parentCat.id,category).then(subId=>{
-      if(!subId)return;
-      sb.from('subcategory_budgets').delete().eq('user_id',currentUserId).eq('subcategory_id',subId).eq('period_key',period)
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo borrar presupuesto de subcategoría',category,period,error.message)});
-    });
+    queueRaw('subcategory_budgets','delete',null,{period_key:period,sub:parentCat.id+'|'+category},'borrar presupuesto '+category,{sub:{cat:parentCat.id,name:category}});
   },
 
   // ---------------- BUDGET GOALS (ingreso esperado + % de ahorro) ----------------
@@ -7200,15 +7299,14 @@ const Store = {
     else { S.budgetGoals.push({id:uid(),period,expectedIncome,savingsPct}); }
     save();
     if(sb&&currentUserId){
-      sb.from('budget_goals').upsert({user_id:currentUserId,period_key:period,expected_income_cents:amtToCents(expectedIncome||0),savings_pct:savingsPct||0},{onConflict:'user_id,period_key'})
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo sincronizar meta de presupuesto',period,error.message)});
+      queueRaw('budget_goals','upsert',{period_key:period,expected_income_cents:amtToCents(expectedIncome||0),savings_pct:savingsPct||0},{period_key:period},'meta de presupuesto '+period,{conflict:'user_id,period_key'});
     }
   },
   // r51: borrar el ingreso esperado / % de ahorro de un mes (al borrar el presupuesto del mes).
   deleteBudgetGoal(period){
     S.budgetGoals=S.budgetGoals.filter(g=>g.period!==period);
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('budget_goals').delete().eq('user_id',currentUserId).eq('period_key',period),'borrar meta de presupuesto '+period);
+    if(sb&&currentUserId)queueRaw('budget_goals','delete',null,{period_key:period},'borrar meta de presupuesto '+period);
   },
 
   // ---------------- DEBTS ----------------
@@ -7221,7 +7319,7 @@ const Store = {
     const d={id:uid(),...data};
     this.getDebts(k).push(d);
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('debts').insert(debtToCloud(d,k==='owed'?'owed_to_me':'i_owe')),`crear deuda ${d.person}`);
+    if(sb&&currentUserId)queueRetryableWrite('debt:'+d.id,{fn:'debt',k,id:d.id});
     return d;
   },
   updateDebt(k,id,patch){
@@ -7238,7 +7336,7 @@ const Store = {
     if(k==='owed')S.debts_owed=S.debts_owed.filter(d=>d.id!==id);
     else S.debts_iowe=S.debts_iowe.filter(d=>d.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('debts').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar deuda');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('debts',id,'borrar deuda');
   },
   // Registra un abono/pago a una deuda (topado al monto total, nunca pasa
   // de 100%). No mueve dinero de cuenta — eso lo decide quien llama, según
@@ -7248,7 +7346,7 @@ const Store = {
     if(!d)return null;
     d.paid=Math.min(d.amount,(d.paid||0)+amount);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('debts').update({paid_cents:amtToCents(d.paid)}).eq('id',id),`abono a deuda ${d.person}`);
+    if(sb&&currentUserId&&isUUID(id))queueRetryableWrite('debt:'+id,{fn:'debt',k,id});
     return d;
   },
 
@@ -7259,7 +7357,7 @@ const Store = {
     const g={id:uid(),...data};
     S.goals.push(g);
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('goals').insert(goalToCloud(g)),`crear meta ${g.name}`);
+    if(sb&&currentUserId)queueRetryableWrite('goal:'+g.id,{fn:'goal',id:g.id});
     return g;
   },
   updateGoal(id,patch){
@@ -7275,7 +7373,7 @@ const Store = {
   deleteGoal(id){
     S.goals=S.goals.filter(g=>g.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('goals').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar meta');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('goals',id,'borrar meta');
   },
 
   // ---------------- SUBSCRIPTIONS ----------------
@@ -7302,7 +7400,7 @@ const Store = {
     save();
     if(sb&&currentUserId){
       const cat=S.categories.find(c=>c.name===s.category);
-      cloudWrite(sb.from('subscriptions').insert(subscriptionToCloud(s,cat&&isUUID(cat.id)?cat.id:null)),`crear suscripción ${s.name}`);
+      queueRetryableWrite('subscription:'+s.id,{fn:'subscription',id:s.id});
     }
     return s;
   },
@@ -7319,7 +7417,7 @@ const Store = {
   deleteSubscription(id){
     S.subscriptions=S.subscriptions.filter(s=>s.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('subscriptions').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar suscripción');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('subscriptions',id,'borrar suscripción');
   },
 
   // ---------------- VEHICLES ----------------
@@ -7384,7 +7482,7 @@ const Store = {
     const v={id:uid(),records:[],...data};
     S.vehicles.push(v);
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('vehicles').insert(vehicleToCloud(v)),`crear vehículo ${v.name}`);
+    if(sb&&currentUserId)queueRetryableWrite('vehicle:'+v.id,{fn:'vehicle',id:v.id});
     return v;
   },
   updateVehicle(id,patch){
@@ -7403,7 +7501,7 @@ const Store = {
   deleteVehicle(id){
     S.vehicles=S.vehicles.filter(v=>v.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('vehicles').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar vehículo');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('vehicles',id,'borrar vehículo');
   },
   addVehicleRecord(vehicleId,data){
     const v=this.getVehicleById(vehicleId);
@@ -7446,7 +7544,7 @@ const Store = {
     if(!v)return;
     v.records=(v.records||[]).filter(r=>r.id!==recordId);
     save();
-    if(sb&&currentUserId&&isUUID(recordId))cloudWrite(sb.from('vehicle_records').update({deleted_at:new Date().toISOString()}).eq('id',recordId),'borrar registro de vehículo');
+    if(sb&&currentUserId&&isUUID(recordId))queueSoftDelete('vehicle_records',recordId,'borrar registro de vehículo');
   },
 
   // ---------------- BIENES (r80) ----------------
@@ -7523,7 +7621,7 @@ const Store = {
     const v={id:uid(),records:[],...data};
     S.investments.push(v);
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('investments').insert(investmentToCloud(v)),`crear inversión ${v.name}`);
+    if(sb&&currentUserId)queueRetryableWrite('investment:'+v.id,{fn:'investment',id:v.id});
     return v;
   },
   updateInvestment(id,patch){
@@ -7539,7 +7637,7 @@ const Store = {
   deleteInvestment(id){
     S.investments=S.investments.filter(v=>v.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('investments').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar inversión');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('investments',id,'borrar inversión');
   },
   addInvestmentRecord(investmentId,data){
     const v=this.getInvestmentById(investmentId);
@@ -7573,7 +7671,7 @@ const Store = {
     if(!v)return;
     v.records=(v.records||[]).filter(r=>r.id!==recordId);
     save();
-    if(sb&&currentUserId&&isUUID(recordId))cloudWrite(sb.from('investment_records').update({deleted_at:new Date().toISOString()}).eq('id',recordId),'borrar movimiento de inversión');
+    if(sb&&currentUserId&&isUUID(recordId))queueSoftDelete('investment_records',recordId,'borrar movimiento de inversión');
   },
 
   // ---------------- CUSTOM SECTIONS ----------------
@@ -7587,7 +7685,7 @@ const Store = {
     const s={id:uid(),records:[],...data};
     S.customSections.push(s);
     save();
-    if(sb&&currentUserId)cloudWrite(sb.from('custom_sections').insert(customSectionToCloud(s)),`crear sección ${s.name}`);
+    if(sb&&currentUserId)queueRetryableWrite('custom_section:'+s.id,{fn:'custom_section',id:s.id});
     return s;
   },
   updateCustomSection(id,patch){
@@ -7603,7 +7701,7 @@ const Store = {
   deleteCustomSection(id){
     S.customSections=S.customSections.filter(s=>s.id!==id);
     save();
-    if(sb&&currentUserId&&isUUID(id))cloudWrite(sb.from('custom_sections').update({deleted_at:new Date().toISOString()}).eq('id',id),'borrar sección');
+    if(sb&&currentUserId&&isUUID(id))queueSoftDelete('custom_sections',id,'borrar sección');
   },
   addSectionMember(sectionId,name){
     const s=this.getCustomSectionById(sectionId);
@@ -7612,7 +7710,7 @@ const Store = {
     if(s.members.includes(name))return null; // ya existe
     s.members.push(name);
     save();
-    if(sb&&currentUserId&&isUUID(sectionId))cloudWrite(sb.from('custom_section_members').insert({user_id:currentUserId,section_id:sectionId,name}),`agregar miembro ${name}`);
+    if(sb&&currentUserId&&isUUID(sectionId))queueRaw('custom_section_members','ensure',null,{section_id:sectionId,name},'agregar miembro '+name,{col:'section_id'});
     return s;
   },
   deleteSectionMember(sectionId,name){
@@ -7621,8 +7719,7 @@ const Store = {
     s.members=(s.members||[]).filter(x=>x!==name);
     save();
     if(sb&&currentUserId&&isUUID(sectionId)){
-      sb.from('custom_section_members').update({deleted_at:new Date().toISOString()}).eq('section_id',sectionId).eq('name',name)
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo borrar miembro',name,error.message)});
+      queueRaw('custom_section_members','update',{deleted_at:new Date().toISOString()},{section_id:sectionId,name},'borrar miembro '+name);
     }
   },
   addSectionCategory(sectionId,name){
@@ -7632,7 +7729,7 @@ const Store = {
     if(s.categories.includes(name))return null;
     s.categories.push(name);
     save();
-    if(sb&&currentUserId&&isUUID(sectionId))cloudWrite(sb.from('custom_section_categories').insert({user_id:currentUserId,section_id:sectionId,name}),`agregar categoría ${name}`);
+    if(sb&&currentUserId&&isUUID(sectionId))queueRaw('custom_section_categories','ensure',null,{section_id:sectionId,name},'agregar categoría '+name,{col:'section_id'});
     return s;
   },
   deleteSectionCategory(sectionId,name){
@@ -7641,8 +7738,7 @@ const Store = {
     s.categories=(s.categories||[]).filter(x=>x!==name);
     save();
     if(sb&&currentUserId&&isUUID(sectionId)){
-      sb.from('custom_section_categories').update({deleted_at:new Date().toISOString()}).eq('section_id',sectionId).eq('name',name)
-        .then(({error})=>{if(error)console.warn('Supabase: no se pudo borrar categoría',name,error.message)});
+      queueRaw('custom_section_categories','update',{deleted_at:new Date().toISOString()},{section_id:sectionId,name},'borrar categoría '+name);
     }
   },
   addSectionRecord(sectionId,data){
@@ -7652,7 +7748,7 @@ const Store = {
     const r={id:uid(),...data};
     s.records.push(r);
     save();
-    if(sb&&currentUserId&&isUUID(sectionId))this._pushSectionRecord(sectionId,r,false);
+    if(sb&&currentUserId&&isUUID(sectionId))queueRetryableWrite('section_record:'+r.id,{fn:'section_record',sectionId,recordId:r.id});
     return r;
   },
   updateSectionRecord(sectionId,recordId,patch){
@@ -7685,7 +7781,7 @@ const Store = {
     // Devuelve ok/fail para que quien llama (updateSectionRecord) sepa si
     // debe registrar esto en retryableWrites para reintentar después.
     if(isUpdate&&isUUID(r.id)){
-      return await cloudWrite(sb.from('custom_section_records').update(payload).eq('id',r.id),'actualizar registro de sección');
+      return await cloudWrite(sb.from('custom_section_records').upsert({id:r.id,...payload},{onConflict:'id'}),'sincronizar registro de sección');
     } else if(isUUID(r.id)){
       return await cloudWrite(sb.from('custom_section_records').insert(payload),'crear registro de sección');
     }
@@ -7696,7 +7792,7 @@ const Store = {
     if(!s)return;
     s.records=(s.records||[]).filter(r=>r.id!==recordId);
     save();
-    if(sb&&currentUserId&&isUUID(recordId))cloudWrite(sb.from('custom_section_records').update({deleted_at:new Date().toISOString()}).eq('id',recordId),'borrar registro de sección');
+    if(sb&&currentUserId&&isUUID(recordId))queueSoftDelete('custom_section_records',recordId,'borrar registro de sección');
   },
 };
 
@@ -8011,9 +8107,11 @@ function tdcStatements(a){
   const cd=a.cutDay,now=new Date(),todayStr=ymdLocal(now);
   const txs=S.transactions.filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id));
   const kNow=periodKeyForDate(todayStr,cd);
-  if(!txs.length)return{list:[],open:{charges:0,payments:0},kNow};
-  const kFirst=Math.min(kNow,...txs.map(t=>periodKeyForDate(t.date,cd)));
-  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0}))[f]+=v};
+  const CB=accCardBase(a); // r84
+  if(!txs.length&&Math.abs(CB.opening)<0.005&&!CB.adj.length)return{list:[],open:{charges:0,payments:0},kNow};
+  const kFirst=Math.min(Math.abs(CB.opening)>0.004?kNow-1:kNow,...txs.map(t=>periodKeyForDate(t.date,cd)),...CB.adj.map(x=>periodKeyForDate(x.d,cd)));
+  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0}))[f]+=v};
+  CB.adj.forEach(x=>bump(periodKeyForDate(x.d,cd),'fix',x.v));
   // r54: una transferencia marcada «Adelanto MSI» solo deja de contar como pago
   // si ese adelanto está registrado en alguna compra a MSI (advancePaid). Si la
   // compra se borró o perdió el dato, el dinero sí se pagó y cuenta como pago.
@@ -8033,12 +8131,12 @@ function tdcStatements(a){
       bump(k0,'n',1);bump(k0,'newMsi',M(t.amount));
     }
   });
-  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0};
-  // cadena desde 0
-  const list=[];let Sv=0;
+  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0};
+  // cadena desde lo que ya debías antes de tus registros (r84)
+  const list=[];let Sv=M(CB.opening);
   for(let k=kFirst;k<kNow;k++){
-    const x=g(k);const prev=Sv;Sv=M(prev-x.payments+x.charges+x.msi);
-    list.push({k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,adv:x.adv,newMsi:x.newMsi,amount:Sv});
+    const x=g(k);const prev=Sv;Sv=M(prev-x.payments+x.charges+x.msi-x.fix);
+    list.push({fix:M(x.fix),opening:k===kFirst?M(CB.opening):0,k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,adv:x.adv,newMsi:x.newMsi,amount:Sv});
   }
   const open=g(kNow);
   // ajuste para cuadrar con la factura pendiente actual (deuda previa a tus registros)
@@ -8058,7 +8156,7 @@ function tdcStatements(a){
     s.due=_tdcDueAfter(s.cut,a.payDay);
     s.latest=!next;
   });
-  return{list:list.reverse(),open:{charges:open.charges,payments:open.payments,start:_tdcKeyStart(kNow,cd)},inv,kNow,diff:X,chainPending:M(chainPending)};
+  return{list:list.reverse(),open:{charges:open.charges,payments:open.payments,start:_tdcKeyStart(kNow,cd),fix:M(open.fix)},inv,kNow,diff:X,chainPending:M(chainPending)};
 }
 let _tsAcc=null;
 async function tsFixBalance(id,newBal){
@@ -8091,7 +8189,7 @@ function renderTdcStatements(){
       <p>Las facturas de abajo salen solo de tus movimientos. Compara con tu banco: si tus movimientos están bien, ajusta el crédito disponible.</p>
       <button type="button" class="btn bg_ sm" onclick="tsFixBalance('${a.id}',${newBal})">Ajustar disponible a ${fmt(newBal)}</button> <button type="button" class="btn bg_ sm" onclick="cM('mo-tdcst');openDupReview('${a.id}')">Buscar duplicados</button></div>`;
   }
-  h+=`<div class="ts-open"><span>Periodo actual · desde ${fd(R.open.start)}</span><span>Cargos <b>${fmt(R.open.charges)}</b> · Pagos <b>${fmt(R.open.payments)}</b></span><small>Se factura en el próximo corte${R.inv?' ('+fd(R.inv.nextCut)+')':''}. Las mensualidades MSI se suman al cortar.</small></div>`;
+  h+=`<div class="ts-open"><span>Periodo actual · desde ${fd(R.open.start)}</span><span>Cargos <b>${fmt(R.open.charges)}</b> · Pagos <b>${fmt(R.open.payments)}</b></span><small>Se factura en el próximo corte${R.inv?' ('+fd(R.inv.nextCut)+')':''}. Las mensualidades MSI se suman al cortar.${R.open.fix?` Tu ajuste manual del disponible (${R.open.fix>0?'debes '+fmt(R.open.fix)+' menos':'debes '+fmt(-R.open.fix)+' más'}) se toma en cuenta en la próxima factura.`:''}</small></div>`;
   if(!R.list.length){h+='<p class="bx-muted" style="margin-top:14px">Todavía no hay facturas cerradas: la primera aparece después del próximo corte.</p>';body.innerHTML=h;return}
   const _ix={};try{tdcIntInfoAll(a,R).forEach(x=>{_ix[x.k]=x})}catch(e){} // r73
   h+=R.list.slice(0,24).map(s=>{
@@ -8124,10 +8222,11 @@ function renderTdcStatements(){
       <div class="ts-bar"><i style="width:${pf.toFixed(1)}%"></i></div><div class="ts-note">${note}</div>${carryTxt}${intNote}${extra>0.5?`<div class="ts-note">Además abonaste <b>${fmt(extra)}</b> a compras del periodo siguiente.</div>`:''}</summary>
       <div class="ts-d">
         ${s.opening?`<div><span>Saldo inicial (antes de tus registros)</span><b>${fmt(s.opening)}</b></div>`:''}
-        <div><span>Saldo anterior</span><b>${fmt(s.prev)}</b></div>
+        ${s.opening?'':`<div><span>Saldo anterior</span><b>${fmt(s.prev)}</b></div>`}
         <div><span>Pagos del periodo</span><b>−${fmt(s.payments)}</b></div>
         <div><span>Compras y disposiciones</span><b>+${fmt(s.charges)}</b></div>
         ${s.msi>0?`<div><span>Mensualidades MSI</span><b>+${fmt(s.msi)}</b></div>`:''}
+        ${s.fix?`<div><span>Ajuste manual del disponible</span><b>${s.fix>0?'−':'+'}${fmt(Math.abs(s.fix))}</b></div>`:''}
         <div class="t"><span>Saldo al corte</span><b>${fmt(s.amount)}</b></div>
         ${s.newMsi>0?`<div><span>Compras nuevas a MSI (se cobran por mensualidad, no completas)</span><b>${fmt(s.newMsi)}</b></div>`:''}
         ${s.adv>0?`<div><span>Adelantos a MSI (bajan el MSI, no esta factura)</span><b>${fmt(s.adv)}</b></div>`:''}
@@ -8508,14 +8607,19 @@ function renderDash(){
   const nwLive=lastSnap?nwOnBasis(nwp,lastSnap.k):nw;
   if(!nwSpark.length||nwSpark[nwSpark.length-1]!==nwLive)nwSpark.push(nwLive); // el snapshot de hoy puede no estar guardado todavía
   const prevKey=new Date(yr,mo-1).getFullYear()+'-'+String(new Date(yr,mo-1).getMonth()+1).padStart(2,'0');
-  const prevSnap=(S.nwHistory||[]).find(h=>h.k===prevKey);
+  // r84: se compara contra la foto con la que EMPEZÓ este mes. Antes usaba la del mes anterior, que se toma el
+  // día 1 de ese mes: el 22 de diciembre comparaba contra el 2 de noviembre.
+  const _curSnap=(S.nwHistory||[]).find(h=>h.k===yr+'-'+String(mo+1).padStart(2,'0'));
+  const _useCur=!!(_curSnap&&_curSnap.at&&_curSnap.at<_todayS);
+  const prevSnap=_useCur?_curSnap:(S.nwHistory||[]).find(h=>h.k===prevKey);
+  const _cmpLbl=prevSnap&&prevSnap.at?'desde el '+dateLocal(prevSnap.at).toLocaleDateString('es-MX',{day:'numeric',month:'long'}):'vs. mes pasado';
   let deltaHTML='';
   if(prevSnap){
     // Si el mes pasado se guardó sin tarjetas, se compara contra el patrimonio de hoy también sin tarjetas (misma base)
     const nwCmp=nwOnBasis(nwp,prevSnap.k);
     const delta=nwCmp-prevSnap.nw;
     const pct=prevSnap.nw!==0?Math.round(delta/Math.abs(prevSnap.nw)*100):0;
-    deltaHTML=`<div class="nw-hero-delta" style="color:${delta>=0?'var(--inc)':'var(--exp)'}">${delta>=0?'↑':'↓'} ${fmt(Math.abs(delta))} (${pct>=0?'+':''}${pct}%) vs. mes pasado</div>`;
+    deltaHTML=`<div class="nw-hero-delta" style="color:${delta>=0?'var(--inc)':'var(--exp)'}">${delta>=0?'↑':'↓'} ${fmt(Math.abs(delta))} (${pct>=0?'+':''}${pct}%) ${_cmpLbl}</div>`;
   }
   const daysInMonth=new Date(yr,mo+1,0).getDate();
   const flowVals=_early?windowFlowSeries(mtxs,_from30,30):monthFlowSeries(mtxs,now.getDate());
@@ -9035,7 +9139,7 @@ function openTxM(editId=null){
   editingTxId=editId;_editingTpLeg=false;resetTpUI();
   if(editId){
     const tx=S.transactions.find(t=>t.id===editId);if(!tx)return;
-    if(tx.linkedTxId){toast('Esta transacción es la mitad de una transferencia — bórrala (se borra el par completo) y créala de nuevo si necesitas cambiarla.',false);editingTxId=null;return}
+    if(tx.linkedTxId||txPartner(tx)){toast('Esta transacción es la mitad de una transferencia — bórrala (se borra el par completo) y créala de nuevo si necesitas cambiarla.',false);editingTxId=null;return}
     const lockedAcc=[tx.accountId,tx.accountId2].filter(Boolean).map(id=>Store.getAccountById(id)).find(a=>a?.locked);
     if(lockedAcc){toast(`"${lockedAcc.name}" está bloqueada — no se pueden editar movimientos de esta cuenta.`,false);return}
     _editingTpLeg=!!tx.thirdPartyRef;
@@ -9369,7 +9473,7 @@ async function saveTx(){
     // vinculadas — editar solo una mitad desde este formulario dejaría a
     // la otra mitad desincronizada (monto/fecha distintos entre las dos).
     // Más simple y seguro: pedir borrar y volver a crear.
-    if(existing?.linkedTxId){
+    if(existing&&(existing.linkedTxId||txPartner(existing))){
       toast('Esta transacción es la mitad de una transferencia — bórrala (se borra el par completo) y créala de nuevo si necesitas cambiarla.',false);
       return;
     }
@@ -11265,7 +11369,7 @@ function txGroupLabel(dateStr){
 async function delTx(id){
   const tx=Store.getTransactionById(id);if(!tx)return;
   if(tx.splitId)return spDeleteGroup(tx.splitId);
-  const linked=tx.linkedTxId?Store.getTransactionById(tx.linkedTxId):null;
+  const linked=txPartner(tx);
   const accountIds=[tx.accountId,tx.accountId2,linked?.accountId].filter(Boolean);
   const lockedAcc=accountIds.map(a=>Store.getAccountById(a)).find(a=>a?.locked);
   if(lockedAcc){toast(`"${lockedAcc.name}" está bloqueada — no se pueden eliminar movimientos de esta cuenta.`,false);return}
@@ -11299,7 +11403,7 @@ function openAccM(editId=null){
   if(editId){
     const a=S.accounts.find(x=>x.id===editId);if(!a)return;
     $('acc-modal-title').textContent='Editar cuenta';
-    $('ac-name').value=a.name;$('ac-type').value=a.type;$('ac-bal').value=a.balance;$('ac-lim').value=a.limit||'';
+    $('ac-name').value=a.name;$('ac-type').value=a.type;$('ac-bal').value=a.balance;$('ac-bal').dataset.v0=String(a.balance);$('ac-lim').value=a.limit||'';
     $('ac-cutday').value=a.cutDay||'';$('ac-payday').value=a.payDay||'';
     $('ac-minpct').value=a.minPayPct||'';$('ac-minfix').value=a.minPayFixed||'';
     {const rc=(S.tdcRates||{})[a.id];$('ac-rate').value=rc&&rc.rate?rc.rate:'';$('ac-intauto').checked=!rc||rc.auto!==false;} // r73
@@ -11445,7 +11549,7 @@ async function saveAcc(){
     // (aunque luego lo vacíes) para que el borrado también se sincronice.
     const prev=Store.getAccountById(eid);
     if(isCredit)minPay.minPayTouched=minPayPct!==null||minPayFixed!==null||!!(prev&&prev.minPayTouched);
-    const _b0=prev?prev.balance:null,_b1=M($('ac-bal').value)||0;
+    const _b0=prev?prev.balance:null,_b1=prev&&$('ac-bal').value===$('ac-bal').dataset.v0?M(prev.balance):M($('ac-bal').value)||0;
     Store.updateAccount(eid,{name,type:$('ac-type').value,balance:_b1,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
     if(_b0!==null)balLogAdd(eid,_b0,_b1,'edit');
     keepRate(eid);
@@ -11775,6 +11879,20 @@ async function delAcc(id){
 // ("sin efecto en cuenta") no tocó el saldo al crearse, así que tampoco debe
 // tocarlo al borrarlo o editarlo, ni contar en el saldo por día. Antes borrar
 // uno de estos movía el saldo de la cuenta por un dinero que nunca entró ni salió.
+// r84: la otra mitad de una transferencia, aunque solo una de las dos conserve el enlace.
+function txPartner(t){
+  if(!t)return null;
+  return (t.linkedTxId&&Store.getTransactionById(t.linkedTxId))||S.transactions.find(x=>x.linkedTxId===t.id)||null;
+}
+// Repara enlaces perdidos (no toca montos, fechas ni saldos). Devuelve los que hay que volver a subir.
+function healTxLinks(){
+  const by=new Map(S.transactions.map((t,i)=>[t.id,i]));const out=[];
+  S.transactions.forEach(t=>{
+    if(t.type!=='transfer'||!t.linkedTxId)return;const i=by.get(t.linkedTxId);const p=i===undefined?null:S.transactions[i];
+    if(p&&p.type==='transfer'&&!p.linkedTxId&&_cts(p.amount)===_cts(t.amount)&&p.transferDirection!==t.transferDirection){S.transactions[i]={...p,linkedTxId:t.id};out.push(p.id)}
+  });
+  return out;
+}
 function txNoBalanceEffect(t){return !!(t&&t.debtId&&/sin efecto en cuenta/.test(t.notes||''))}
 function periodKeyForDate(dateStr,cutDay){
   const d=dateLocal(dateStr);
@@ -11823,7 +11941,10 @@ function tdcInvoice(a,now){
     const debt=M(a.limit||0)>0?M(M(a.limit)-M(a.balance||0)):M(-M(a.balance||0)); // sin recortar: un saldo a favor también cuenta
     const openCharges=S.transactions.filter(t=>isTdcCharge(t,a.id)&&!t.msi&&t.date>=cutStr).reduce((x,t)=>x+M(t.amount),0);
     const msiUnbilled=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
-    rawPending=M(debt-openCharges-msiUnbilled);
+    // r84: un ajuste a mano corrige la deuda total en la fecha en que lo hiciste; si fue después del corte, no cambia
+    // la factura ya cortada (antes se le cargaba completo a ella y no cuadraba con «Facturas por mes»).
+    const openAdj=accCardBase(a).adj.filter(x=>x.d>=cutStr).reduce((x,y)=>x+y.v,0);
+    rawPending=M(debt-openCharges-msiUnbilled+openAdj);
     pending=Math.max(0,rawPending);
   }
   let payDate=null;
@@ -14055,7 +14176,7 @@ function catRename(c,nw){
   (S.customSections||[]).forEach(sec=>(sec.records||[]).forEach(r=>{if(r.cat===old)r.cat=nw}));
   Store.updateCategory(c.id,{name:nw});
   if(alts)pushSettings();
-  if(ch&&sb&&currentUserId)cloudWrite(sb.from('child_budgets').update({category:nw}).eq('user_id',currentUserId).eq('category',old),'renombrar categoría en presupuestos de hijos');
+  if(ch&&sb&&currentUserId)queueRaw('child_budgets','update',{category:nw},{category:old},'renombrar categoría en presupuestos de hijos');
 }
 // ---- subcategorías
 function openSCatM(cid,old){
@@ -14076,7 +14197,7 @@ function saveSCat(){
   const shared=S.categories.some(x=>x!==c&&(x.subs||[]).includes(old));
   if(!shared){(S.budgets||[]).forEach(b=>{if(b.category===old)b.category=n});let alts=false;Object.values(S.budgetAlts||{}).forEach(a=>{if(a&&a.limits&&catRenameKey(a.limits,old,n))alts=true});if(alts)pushSettings()}
   save();
-  if(sb&&currentUserId&&isUUID(cid))cloudWrite(sb.from('subcategories').update({name:n}).eq('category_id',cid).eq('name',old),'renombrar subcategoría');
+  if(sb&&currentUserId&&isUUID(cid))queueRaw('subcategories','update',{name:n},{category_id:cid,name:old},'renombrar subcategoría');
   cM('mo-scat');catRefresh();toast('Subcategoría renombrada');
 }
 async function delSCat(cid,s){
@@ -14167,6 +14288,8 @@ function diagStatus(){
     ['Sesión',currentUserId?'iniciada':'sin sesión'],
     ['Datos locales del usuario actual',currentUserId?(localOwnerOK()?'correctos':'NO coinciden'):'—'],
     ['Cambios pendientes de subir',String(pendingChangesCount())],
+    ['Transferencias sin su otra mitad',String(S.transactions.filter(t=>t.type==='transfer'&&!t.accountId2&&!t.thirdPartyRef&&!txPartner(t)&&t.description!=='Ajuste de saldo').length)],
+    ['Movimientos de cuentas que ya no existen',String(S.transactions.filter(t=>t.accountId&&!Store.getAccountById(t.accountId)).length)],
     ['Importación de respaldo',importFlag()?`pendiente (intento ${importFlag().attempts||0} de 3)`:'ninguna pendiente'],
     ['Service worker',sw],
     ['Pantalla actual',pg?pg.id.replace('page-',''):'—'],
@@ -14731,7 +14854,7 @@ if(!S.dupIgnore||typeof S.dupIgnore!=='object'||Array.isArray(S.dupIgnore))S.dup
 if(!S.tdcRates||typeof S.tdcRates!=='object'||Array.isArray(S.tdcRates))S.tdcRates={};
 if(!S.tdcInt||typeof S.tdcInt!=='object'||Array.isArray(S.tdcInt))S.tdcInt={};
 if(typeof S.tdcIntFrom!=='string')S.tdcIntFrom='';
-if(typeof S.nwAssetsFrom!=='string')S.nwAssetsFrom='';['alertRead','balLog'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});if(!Array.isArray(S.assets))S.assets=[]; // r80
+if(typeof S.nwAssetsFrom!=='string')S.nwAssetsFrom='';['alertRead','balLog','accBase'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});if(!Array.isArray(S.assets))S.assets=[]; // r80
 if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
@@ -18574,7 +18697,7 @@ function snapshotNW(){
   // r80: la primera foto mensual con bienes marca desde cuándo cuentan (viaja en las preferencias)
   if(!S.nwAssetsFrom&&withCards&&(p.bienes>0||p.bienesDebt>0)){S.nwAssetsFrom=key;try{pushSettings()}catch(e){}}
   const withAssets=withCards&&nwBasisIncludesAssets(key);
-  const entry={k:key,nw:withCards?(withAssets?p.nw:p.nwNoAssets):p.nwNoCards,assets:p.assets-p.held+(withAssets?p.bienes:0),debts:p.iOwe+(withCards?p.cards:0)+(withAssets?p.bienesDebt:0)};
+  const entry={k:key,at:td_(),nw:withCards?(withAssets?p.nw:p.nwNoAssets):p.nwNoCards,assets:p.assets-p.held+(withAssets?p.bienes:0),debts:p.iOwe+(withCards?p.cards:0)+(withAssets?p.bienesDebt:0)};
   S.nwHistory.push(entry);
   if(S.nwHistory.length>24)S.nwHistory.shift();
   save();
