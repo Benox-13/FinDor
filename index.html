@@ -1647,6 +1647,9 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .po-cmp{border:1px dashed var(--bdr2);border-radius:var(--r2);padding:11px 13px;font-size:12.5px;color:var(--t2);line-height:1.5;margin-bottom:12px}
 .po-cmp b{font-family:var(--f-num);color:var(--txt)}
 .po-sv b{color:var(--inc)}
+.po-now{font-size:13px;color:var(--t2);line-height:1.5;margin:0 0 10px}.po-now b{font-family:var(--f-num);color:var(--txt);font-weight:600}
+#mo-payoff .mfoot{position:sticky;bottom:0;background:var(--bg2);z-index:2}
+@media (max-width:480px){#mo-payoff .ts-top,#ts-body .ts-top{grid-template-columns:1fr;gap:0;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r2);padding:2px 12px}#mo-payoff .ts-top div,#ts-body .ts-top div{flex-direction:row;justify-content:space-between;align-items:center;background:none;border:0;border-radius:0;padding:9px 0;font-size:12.5px}#mo-payoff .ts-top div+div,#ts-body .ts-top div+div{border-top:1px solid var(--bdr)}#mo-payoff .more-b{padding-left:8px;padding-right:8px}.po-tbl{font-size:11.5px}.po-tbl th,.po-tbl td{padding:6px 3px}}
 .po-ch{width:100%;height:120px;display:block;margin:6px 0 4px}
 .po-ch .ax{stroke:var(--bdr2);stroke-width:1}
 .po-ch .pl{fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
@@ -1657,10 +1660,14 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .po-tbl th{text-align:right;color:var(--t3);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--bdr);white-space:nowrap}
 .po-tbl th:first-child,.po-tbl td:first-child{text-align:left}
 .po-tbl td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--bdr);color:var(--t2);white-space:nowrap}
+.po-bar{height:8px;border-radius:999px;background:var(--bg4);margin:12px 0 6px;overflow:hidden}.po-bar i{display:block;height:100%;border-radius:999px;background:var(--ac)}
+.po-st{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--inc)}.po-st.late{color:var(--exp)}
+.po-rows{margin:0 0 14px}.po-rows .bc-row{align-items:baseline}.po-rows .bc-row:first-child{border-top:0}.po-rows .bc-row span{white-space:normal}
 .po-mini{display:flex;flex-direction:column;gap:2px;padding:11px 16px;border-top:1px solid var(--bdr);font-size:13px;cursor:pointer;background:color-mix(in srgb,var(--ac) 7%,transparent)}
 .po-mini b{font-family:var(--f-num)}
 .po-mini small{color:var(--t3);font-size:12px}
 
+.ln-note{font-size:12.5px;color:var(--t2);margin:-4px 2px 16px;line-height:1.5}.ln-note b,.tx-strip-n b{font-weight:600;color:var(--txt);white-space:nowrap}
 .tx-strip-n{font-size:12px;color:var(--t3);margin:-4px 0 12px;line-height:1.45}
 
 .ps-done .more-b{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -2407,6 +2414,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="m_ m_-bal"><div class="ml">Balance mes</div><div class="mv" id="d-bal">$0</div><div class="m_-spark" id="d-bal-spk"></div></div>
     <div class="m_ m_-sav"><div class="ml">Tasa ahorro</div><div class="mv" id="d-sav">0%</div><div class="ms">del ingreso</div><div class="m_-spark" id="d-sav-spk"></div></div>
   </div>
+  <div id="d-loans"></div>
   <div id="d-runway"></div>
   <div id="d-grid" class="dgrid"></div>
 </div>
@@ -3031,6 +3039,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mh"><span class="mttl" id="po-ttl">Plan para liquidar</span><button class="btn bg_ ico sm" onclick="cM('mo-payoff')" aria-label="Cerrar">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="po-acc">
+      <div id="po-view" style="display:none"></div>
+      <div id="po-form">
       <div id="po-now"></div>
       <div class="fg"><label class="fl" for="po-rev">Saldo que genera intereses ($)</label><input class="fc" type="number" id="po-rev" step="0.01" min="0" inputmode="decimal" oninput="poRender()"><div class="po-h" id="po-rev-h"></div></div>
       <div class="fg"><label class="fl" for="po-rate">Tasa de interés anual (%)</label><input class="fc" type="number" id="po-rate" step="0.01" min="0" max="300" inputmode="decimal" placeholder="Ej. 54" oninput="poRender()"><div class="po-h">Búscala en tu estado de cuenta como «tasa de interés ordinaria anual». No uses el CAT: ese incluye comisiones e IVA.</div></div>
@@ -3039,8 +3049,9 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="fg" id="po-months-g" style="display:none"><label class="fl" for="po-months">¿En cuántos meses quieres terminar?</label><input class="fc" type="number" id="po-months" step="1" min="1" max="120" inputmode="numeric" oninput="poRender()"></div>
       <details class="more"><summary>Más opciones (si sigues usando la tarjeta)</summary><div class="more-b"><div class="fg"><label class="fl" for="po-spend">¿Cuánto gastas en esta tarjeta al mes? ($)</label><input class="fc" type="number" id="po-spend" step="0.01" min="0" inputmode="decimal" placeholder="0" oninput="poRender()"><div class="po-h">Si la sigues usando mientras pagas, el plan lo suma cada mes.</div></div></div></details>
       <div id="po-res"></div>
+      </div>
     </div>
-    <div class="mfoot"><button class="btn bg_ sm" id="po-del" style="margin-right:auto;display:none" onclick="poDelete()">Quitar plan</button><button class="btn bg_ sm" onclick="cM('mo-payoff')">Cerrar</button><button class="btn bp sm" id="po-save" onclick="poSave()" disabled>Guardar plan</button></div>
+    <div class="mfoot"><button class="btn bg_ sm" id="po-del" style="margin-right:auto;display:none" onclick="poDelete()">Quitar plan</button><button class="btn bg_ sm" id="po-close" onclick="poClose()">Cerrar</button><button class="btn bp sm" id="po-edit" style="display:none" onclick="poShow('edit')">Editar plan</button><button class="btn bp sm" id="po-save" onclick="poSave()" disabled>Guardar plan</button></div>
   </div>
 </div>
 <div class="mo" id="mo-tx">
@@ -4330,7 +4341,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-22 · r84'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-22 · r86'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -8061,7 +8072,7 @@ function billingCardHTML(a){
     ${msiPending>0?`<div style="border-top:1px solid var(--bdr);padding:11px 16px;font-size:11px;line-height:1.55;color:var(--t3)">ⓘ <strong style="color:var(--t2)">Compras a MSI por facturar: ${fmt(msiPending)}.</strong> Ese monto ya se descontó de tu <em>Disponible</em> el día de cada compra, pero <em>Gastado</em> y <em>Factura pendiente</em> solo incluyen cada mensualidad cuando su periodo cierra con el corte. Por eso estos números no suman igual: es lo esperado, no un error.</div>`:''}
     ${a.cutDay?`<button type="button" class="bc-hist" onclick="openTdcStatements('${a.id}')"><span>🧾 Facturas por mes</span><small>Facturado y pagado de cada corte</small><i>›</i></button>`:''}
     ${poMiniHTML(a)}
-    <button type="button" class="bc-hist" onclick="openPayoff('${a.id}')"><span>📉 Plan para liquidar</span><small>${(S.payoffPlans||{})[a.id]?'Ver o cambiar tu plan':'Cuánto pagar al mes y cuándo terminas'}</small><i>›</i></button>
+    <button type="button" class="bc-hist" onclick="openPayoff('${a.id}')"><span>📉 Plan para liquidar</span><small>${(S.payoffPlans||{})[a.id]?'Ver tu plan':'Cuánto pagar al mes y cuándo terminas'}</small><i>›</i></button>
     <button type="button" class="bc-hist" onclick="openDupReview('${a.id}')"><span>🔍 Movimientos duplicados</span><small>Cargos o pagos registrados dos veces</small><i>›</i></button>
     <!-- Recent transactions for this card -->
     <div style="border-top:1px solid var(--bdr);padding:12px 16px">
@@ -8446,7 +8457,7 @@ function runwayData(){
   const now=new Date(),keys=[];
   for(let i=1;i<=3;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
   const tot={};
-  S.transactions.forEach(t=>{if(t.type!=='expense')return;const k=String(t.date).slice(0,7);if(keys.indexOf(k)>=0)tot[k]=(tot[k]||0)+M(t.amount)});
+  S.transactions.forEach(t=>{if(t.type!=='expense'||isLoanTx(t))return;const k=String(t.date).slice(0,7);if(keys.indexOf(k)>=0)tot[k]=(tot[k]||0)+M(t.amount)});
   const used=keys.filter(k=>tot[k]>0);
   const real=used.length?used.reduce((s,k)=>s+tot[k],0)/used.length:0;
   const usedNames=used.slice().reverse().map(k=>_MES_L[parseInt(k.slice(5))-1]);
@@ -8507,7 +8518,7 @@ function openRunwayM(){
       ${row('Ahorro al mes',col(d.r,x=>x.save===null?'—':(x.save>=0?'+':'−')+fmt(Math.abs(x.save))),col(d.p,x=>x.save===null?'—':(x.save>=0?'+':'−')+fmt(Math.abs(x.save))))}
       ${f.goalMonths>0?row('Objetivo '+f.goalMonths+' meses',col(d.r,x=>_toGoalTxt(x.toGoal)),col(d.p,x=>_toGoalTxt(x.toGoal))):''}
     </div>
-    <div class="si-s" style="margin-top:12px;line-height:1.5">${d.real?`Gasto real = promedio de ${d.usedNames.join(', ')} (sin transferencias ni operaciones con terceros).`:'Aún no hay un mes completo con gastos para calcular el gasto real.'}${f.income>0?` Ingreso mensual: ${fmt(f.income)}.`:' Agrega tu ingreso mensual para ver cuánto ahorras y en cuánto llegas al objetivo.'}</div>
+    <div class="si-s" style="margin-top:12px;line-height:1.5">${d.real?`Gasto real = promedio de ${d.usedNames.join(', ')} (sin transferencias, préstamos ni operaciones con terceros).`:'Aún no hay un mes completo con gastos para calcular el gasto real.'}${f.income>0?` Ingreso mensual: ${fmt(f.income)}.`:' Agrega tu ingreso mensual para ver cuánto ahorras y en cuánto llegas al objetivo.'}</div>
     ${bon.length?`<div class="slbl" style="margin:14px 0 6px">Bonos considerados</div>${bon.map(b=>`<div class="fin-bn"><span>${esc(b.name)} · ${_MES_L[b.month-1]}</span><b>${fmt(b.amount)}</b></div>`).join('')}`:''}`;
   oM('mo-runway');
 }
@@ -8591,8 +8602,9 @@ function renderDash(){
   const _from30S=_from30.getFullYear()+'-'+_p2(_from30.getMonth()+1)+'-'+_p2(_from30.getDate());
   const _todayS=yr+'-'+_p2(mo+1)+'-'+_p2(now.getDate());
   const mtxs=_early?S.transactions.filter(t=>t.date&&t.date>=_from30S&&t.date<=_todayS):S.transactions.filter(t=>t.date&&t.date.startsWith(_mPfx));
-  const inc=mtxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
-  const exp=mtxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
+  const ftxs=mtxs.filter(t=>!isLoanTx(t)); // r85: sin préstamos
+  const inc=ftxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
+  const exp=ftxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
   const bal=inc-exp,sav=inc>0?Math.round(bal/inc*100):0;
   const dw=S.dw;
   // Hero de patrimonio neto — lo primero que se ve, respondiendo "¿cuál es
@@ -8622,7 +8634,7 @@ function renderDash(){
     deltaHTML=`<div class="nw-hero-delta" style="color:${delta>=0?'var(--inc)':'var(--exp)'}">${delta>=0?'↑':'↓'} ${fmt(Math.abs(delta))} (${pct>=0?'+':''}${pct}%) ${_cmpLbl}</div>`;
   }
   const daysInMonth=new Date(yr,mo+1,0).getDate();
-  const flowVals=_early?windowFlowSeries(mtxs,_from30,30):monthFlowSeries(mtxs,now.getDate());
+  const flowVals=_early?windowFlowSeries(ftxs,_from30,30):monthFlowSeries(ftxs,now.getDate());
   const flowEnd=flowVals.length?flowVals[flowVals.length-1]:0;
   const monthName=now.toLocaleDateString('es-MX',{month:'long'});
   $('d-nw-hero').innerHTML=`<div class="nw-hero v2">
@@ -8648,6 +8660,7 @@ function renderDash(){
     _lb('.m_-inc',_early?'Ingresos 30 días':'Ingresos mes');_lb('.m_-exp',_early?'Gastos 30 días':'Gastos mes');
     _lb('.m_-bal',_early?'Balance 30 días':'Balance mes');_lb('.m_-sav',_early?'Ahorro 30 días':'Tasa ahorro');
     $('d-inc').textContent=fmt(inc);$('d-exp').textContent=fmt(exp);
+    {const ln=loanNote(mtxs,_early?'Préstamos, últimos 30 días':'Préstamos este mes');$('d-loans').innerHTML=ln?`<p class="ln-note">${ln}${secOn('loans')?` <button type="button" class="nwh-link" onclick="go('loans')">Ver préstamos</button>`:''}</p>`:''}
     const be=$('d-bal');be.textContent=fmt(bal);be.style.color=bal>=0?'var(--inc)':'var(--exp)';
     const se=$('d-sav');se.textContent=sav+'%';se.style.color=sav>=20?'var(--inc)':sav>=10?'var(--yel)':'var(--exp)';
     // Mini-gráficas de tendencia (últimos 6 meses) dentro de cada tarjeta
@@ -8657,7 +8670,7 @@ function renderDash(){
     const months6=[...Array(6)].map((_,i)=>{const d=new Date(yr,mo-5+i,1);return{m:d.getMonth(),y:d.getFullYear()}});
     // Una sola pasada por todos los movimientos (antes eran 12 pasadas, cada una con 2 conversiones de fecha por movimiento).
     const _ym={};
-    S.transactions.forEach(t=>{if(!t.date||(t.type!=='income'&&t.type!=='expense'))return;const k=t.date.slice(0,7),b=_ym[k]||(_ym[k]={income:0,expense:0});b[t.type]+=M(t.amount)});
+    S.transactions.forEach(t=>{if(!t.date||(t.type!=='income'&&t.type!=='expense')||isLoanTx(t))return;const k=t.date.slice(0,7),b=_ym[k]||(_ym[k]={income:0,expense:0});b[t.type]+=M(t.amount)});
     const _ymv=(m,y,ty)=>{const b=_ym[y+'-'+String(m+1).padStart(2,'0')];return b?b[ty]:0};
     const incSeries=months6.map(({m,y})=>_ymv(m,y,'income'));
     const expSeries=months6.map(({m,y})=>_ymv(m,y,'expense'));
@@ -8686,7 +8699,7 @@ function renderDash(){
   };
   let _dashCatsData=null;
   const buildCats=()=>{
-    const ce={};mtxs.filter(t=>t.type==='expense').forEach(t=>{ce[t.category]=(ce[t.category]||0)+M(t.amount)});
+    const ce={};ftxs.filter(t=>t.type==='expense').forEach(t=>{ce[t.category]=(ce[t.category]||0)+M(t.amount)});
     const srt=Object.entries(ce).sort((a,b)=>b[1]-a[1]);
     const total=srt.reduce((a,[,v])=>a+v,0);
     const top=srt.slice(0,6);
@@ -8800,7 +8813,8 @@ function renderDash(){
     const curPeriod=`${yr}-${String(mo+1).padStart(2,'0')}`;
     const budgetsThisMonth=S.categories.filter(c=>c.type==='expense').map(c=>({category:c.name,bgt:budgetForPeriod(c.name,curPeriod)})).filter(x=>x.bgt&&x.bgt.limit>0);
     if(!budgetsThisMonth.length)return[`<div class="card card-click" onclick="go('budget')"><div class="slbl">${slblBadge('📅','#22d3ee')} Presupuesto del mes</div><div style="color:var(--t3);font-size:13px;text-align:center;padding:8px">Sin presupuestos configurados</div></div>`];
-    const items=budgetsThisMonth.map(({category,bgt})=>{const sp=mtxs.filter(t=>t.type==='expense'&&(t.category===category||getCatParent(t.category)===category)).reduce((a,t)=>a+M(t.amount),0);const p=Math.min(100,sp/bgt.limit*100).toFixed(0);return`<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${getCatIcon(category)} ${esc(category)}</span><span style="font-family:'DM Mono',monospace;color:${p>90?'var(--red)':p>70?'var(--yel)':'var(--t2)'}">${fmt(sp)}/${fmt(bgt.limit)}</span></div><div class="pw"><div class="pb" style="width:${p}%;background:${p>90?'var(--redg)':p>70?'var(--yelg)':'var(--acg)'}"></div></div></div>`});
+    const bmtx=S.transactions.filter(t=>t.type==='expense'&&t.date&&t.date.startsWith(curPeriod)); // r85: siempre el mes, no los últimos 30 días de la primera semana
+    const items=budgetsThisMonth.map(({category,bgt})=>{const sp=bmtx.filter(t=>txInBudget(t,category)).reduce((a,t)=>a+M(t.amount),0);const p=Math.min(100,sp/bgt.limit*100).toFixed(0);return`<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${getCatIcon(category)} ${esc(category)}</span><span style="font-family:'DM Mono',monospace;color:${p>90?'var(--red)':p>70?'var(--yel)':'var(--t2)'}">${fmt(sp)}/${fmt(bgt.limit)}</span></div><div class="pw"><div class="pb" style="width:${p}%;background:${p>90?'var(--redg)':p>70?'var(--yelg)':'var(--acg)'}"></div></div></div>`});
     return[`<div class="card card-click" onclick="go('budget')"><div class="slbl">${slblBadge('📅','#22d3ee')} Presupuesto del mes</div><div class="g2">${items.join('')}</div></div>`];
   };
   // Próximos pagos: suscripciones y préstamos (que yo debo) con fecha
@@ -11221,17 +11235,19 @@ function renderTxP(){
 
   const tb=$('tx-tb');
   const summaryBar=$('tx-summary-bar');
+  // r85: los préstamos no suman en Ingresos ni Gastos. Si lo que se ve son SOLO préstamos, los totales son de préstamos.
+  const _ie=txs.filter(t=>t.type==='income'||t.type==='expense');
+  const _loanOnly=_ie.length>0&&_ie.every(isLoanTx);
+  const _cnt=t=>_loanOnly?!txNoBalanceEffect(t):!isLoanTx(t);
+  const _sInc=_ie.filter(t=>t.type==='income'&&_cnt(t)).reduce((a_,t)=>a_+M(t.amount),0);
+  const _sExp=_ie.filter(t=>t.type==='expense'&&_cnt(t)).reduce((a_,t)=>a_+M(t.amount),0);
   if(accId&&txs.length){
-    const totInc=txs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
-    const totExp=txs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
-    const bal=totInc-totExp;
+    const bal=_sInc-_sExp;
     summaryBar.innerHTML=`${txs.length} movimientos${isTDC&&billingPeriod?' · periodo seleccionado':fm?' · '+fm:''} · <span style="color:${bal>=0?'var(--inc)':'var(--exp)'};font-family:'DM Mono',monospace">${bal>=0?'+':''}${fmt(bal)}</span>`;
   } else {
     summaryBar.textContent=txs.length?`${txs.length} movimientos`:'';
   }
   // Tira de totales de lo que se está viendo (respeta filtros y búsqueda; sin transferencias)
-  const _sInc=txs.filter(t=>t.type==='income').reduce((a_,t)=>a_+M(t.amount),0);
-  const _sExp=txs.filter(t=>t.type==='expense').reduce((a_,t)=>a_+M(t.amount),0);
   // r54: viendo un periodo de facturación de una tarjeta, los totales son los
   // de la FACTURA: cargos normales + mensualidades MSI que caen en el periodo
   // (aunque la compra sea de antes), y pagos aparte. Antes sumaba las compras a
@@ -11246,7 +11262,7 @@ function renderTxP(){
     summaryBar.innerHTML=`${txs.length} movimientos · ${_open?'se factura al corte':'facturado en este periodo'}: <span style="font-family:'DM Mono',monospace;color:var(--exp)">${fmt(_ch+_mb)}</span>`;
     var _tdcStrip=`<div class="tx-strip"><div><span>Cargos</span><b style="color:var(--exp)">${fmt(_ch)}</b></div><div><span>Mensualidades MSI</span><b style="color:var(--pur,var(--exp))">${fmt(_mb)}</b></div><div><span>Pagos</span><b style="color:var(--inc)">${fmt(_pay)}</b></div></div>${_nm>0.004?`<div class="tx-strip-n">Compras a MSI en este periodo: ${fmt(_nm)}. No suman completas: solo su mensualidad.</div>`:''}`;
   }
-  const _strip=typeof _tdcStrip==='string'?_tdcStrip:txs.length?`<div class="tx-strip"><div><span>Ingresos</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>Gastos</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>`:'';
+  const _strip=typeof _tdcStrip==='string'?_tdcStrip:txs.length?`<div class="tx-strip"><div><span>${_loanOnly?'Entró':'Ingresos'}</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>${_loanOnly?'Salió':'Gastos'}</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>${_loanOnly?'<div class="tx-strip-n">Son préstamos: no cuentan como ingreso ni gasto.</div>':(n_=>n_?`<div class="tx-strip-n">${n_}</div>`:'')(loanNote(txs,'Préstamos'))}`:'';
 
   if(!txs.length){
     // Sin movimientos EN ESTE MES/FILTRO no significa "sin transacciones": solo se dice "todavía" si de verdad no hay ninguna.
@@ -11273,7 +11289,7 @@ function renderTxP(){
     // transacción con las dos cuentas) no tiene un "lado" único, así que
     // ahí se deja sin signo, como siempre.
     const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':t.transferDirection==='out'?'-':''):'';
-    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta">${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
+    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta">${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
   };
   // r56: un movimiento dividido se ve como UN renglón (con sus partes
   // desplegables) cuando todas sus partes están en la vista; si un filtro
@@ -11343,8 +11359,8 @@ function renderTxP(){
       if(bal!==null)parts.push(`<span style="text-transform:none;letter-spacing:normal;color:var(--t2);font-family:'DM Mono',monospace;font-weight:600">${fmt(bal)}</span>`);
       const balHtml=parts.length?`<span style="display:flex;gap:10px">${parts.join('')}</span>`:'';
       // Neto del día (ingresos − gastos; las transferencias no cuentan porque solo mueven dinero entre tus cuentas)
-      const dayNet=g.items.reduce((s_,t)=>s_+(t.type==='income'?M(t.amount):t.type==='expense'?-M(t.amount):0),0);
-      const hasMoves=g.items.some(t=>t.type==='income'||t.type==='expense');
+      const dayNet=g.items.reduce((s_,t)=>s_+(!_cnt(t)?0:t.type==='income'?M(t.amount):t.type==='expense'?-M(t.amount):0),0);
+      const hasMoves=g.items.some(t=>(t.type==='income'||t.type==='expense')&&_cnt(t));
       const netHtml=hasMoves?`<span class="tx-day-net" style="color:${dayNet>=0?'var(--inc)':'var(--exp)'}">${dayNet>=0?'+':'−'}${fmt(Math.abs(dayNet))}</span>`:'';
       return`<section class="tx-day"><div class="tx-date-hdr"><span class="tx-day-l">${esc(txGroupLabel(g.date))}</span><span class="tx-day-r">${balHtml}${netHtml}</span></div>${itemsHTML(g.items)}</section>`;
     }).join('');
@@ -11653,8 +11669,9 @@ function accountSummaryHTML(a){
   const tl={cash:'Efectivo',debit:'Débito'};const tc={cash:'bdg-g',debit:'bdg-b'};
   const accTxs=Store.queryTransactions({accountId:a.id,sortBy:'date',sortDir:'desc'});
   const monthTxs=accTxs.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr});
-  const inc=monthTxs.filter(t=>t.type==='income').reduce((s,t)=>s+M(t.amount),0);
-  const exp=monthTxs.filter(t=>t.type==='expense').reduce((s,t)=>s+M(t.amount),0);
+  const inc=monthTxs.filter(t=>t.type==='income'&&!isLoanTx(t)).reduce((s,t)=>s+M(t.amount),0);
+  const exp=monthTxs.filter(t=>t.type==='expense'&&!isLoanTx(t)).reduce((s,t)=>s+M(t.amount),0);
+  const _ln=a.balanceHidden?'':loanNote(monthTxs,'Préstamos este mes');
   const recent=accTxs.slice(0,8);
   return`<div class="det-hero" style="--hc:${a.color||'var(--ac)'}">
     <div class="dh-row">
@@ -11675,7 +11692,7 @@ function accountSummaryHTML(a){
   <div class="det-stats ds2">
     <div class="ds ds-inc"><span>Ingresos este mes</span><b>${a.balanceHidden?'••••••':fmt(inc)}</b></div>
     <div class="ds ds-exp"><span>Gastos este mes</span><b>${a.balanceHidden?'••••••':fmt(exp)}</b></div>
-  </div>
+  </div>${_ln?`<div class="tx-strip-n" style="margin:0 2px 14px">${_ln}</div>`:''}
   <div class="card det-moves">
     <div class="dm-head">
       <div class="dm-t">Últimos movimientos</div>
@@ -11894,6 +11911,24 @@ function healTxLinks(){
   return out;
 }
 function txNoBalanceEffect(t){return !!(t&&t.debtId&&/sin efecto en cuenta/.test(t.notes||''))}
+// ==================== r85: PRÉSTAMOS FUERA DE INGRESOS Y GASTOS ====================
+// Recibir, prestar, cobrar o pagar un préstamo mueve dinero, pero no es ingreso ni gasto. Esta es la ÚNICA regla:
+// la usan Inicio, Transacciones, el detalle de cuenta, Presupuesto, las alertas, «Meses de vida» y Análisis.
+// Los saldos, las facturas de tarjeta y la sección Préstamos no la usan: ahí el dinero sí se mueve.
+function isLoanTx(t){return !!(t&&(t.debtId||t.category==='Préstamos'))}
+function loanFlow(txs){
+  let i=0,o=0;(txs||[]).forEach(t=>{if(!isLoanTx(t)||txNoBalanceEffect(t))return;if(t.type==='income')i+=_cts(t.amount);else if(t.type==='expense')o+=_cts(t.amount)});
+  return{i:i/100,o:o/100};
+}
+function loanNote(txs,lbl){
+  const f=loanFlow(txs);if(!f.i&&!f.o)return '';
+  return`${lbl}: ${[f.i?`entró <b>${fmt(f.i)}</b>`:'',f.o?`salió <b>${fmt(f.o)}</b>`:''].filter(Boolean).join(' · ')}. No cuentan como ingreso ni gasto.`;
+}
+// Presupuesto: un préstamo solo se mide contra el límite de la propia categoría Préstamos, si le pusiste uno.
+function txInBudget(t,cat){
+  if(isLoanTx(t))return cat==='Préstamos'&&!txNoBalanceEffect(t);
+  return t.category===cat||getCatParent(t.category)===cat;
+}
 function periodKeyForDate(dateStr,cutDay){
   const d=dateLocal(dateStr);
   let y=d.getFullYear(),m=d.getMonth();
@@ -12114,10 +12149,10 @@ let anPeriod='month';let ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,chVeh;
 
 // ==================== r62: Análisis con números reales ====================
 // Por defecto Análisis cuenta solo gasto e ingreso REAL (igual que la salud
-// financiera): sin inversiones, préstamos, metas ni movimientos de terceros.
+// financiera): sin inversiones, préstamos, metas ni movimientos de terceros. Las apuestas sí cuentan (r86).
 let _anAll=(()=>{try{return localStorage.getItem('finance_v4_anAll')==='1'}catch(e){return false}})();
 let _anTab='res';
-function anIsCounted(t){return _anAll||t.type==='transfer'||fhIsReal(t)}
+function anIsCounted(t){return _anAll||t.type==='transfer'||anIsReal(t)}
 function anBase(){return S.transactions.filter(anIsCounted)}
 function anToggleAll(){_anAll=!_anAll;try{localStorage.setItem('finance_v4_anAll',_anAll?'1':'0')}catch(e){}renderAnalysis()}
 function anSetTab(t){
@@ -12128,13 +12163,13 @@ function anSetTab(t){
 }
 function anExclGroup(t){
   if(t.notes==='Movimiento de inversión'||t.category==='Inversiones')return 'Inversiones';
-  if(t.debtId||t.category==='Préstamos')return 'Préstamos';
+  if(isLoanTx(t))return 'Préstamos';
   if(t.goalId)return 'Metas';
   if(t.thirdPartyRef)return 'De terceros';
   return 'Otros';
 }
 function anExclHTML(raw){
-  const ex=raw.filter(t=>(t.type==='income'||t.type==='expense')&&!fhIsReal(t));
+  const ex=raw.filter(t=>(t.type==='income'||t.type==='expense')&&!anIsReal(t)&&(_anAll||!txNoBalanceEffect(t)));
   if(!ex.length)return '';
   // r68: los movimientos de cada inversión se muestran como neto ("te costó" / "te dejó")
   const invOf={};(S.investments||[]).forEach(v=>(v.records||[]).forEach(r=>{if(r.txId)invOf[r.txId]=v.name}));
@@ -12213,7 +12248,7 @@ function renderAnFixed(F,A){
   if(!A){el.innerHTML=`<div class="bx-card-h"><h3>Gastos fijos y variables</h3></div><p class="bx-muted" style="margin:0">Con un mes completo de movimientos se calcula cuánto de tu ingreso ya está comprometido.</p>`;return}
   const variable=M(Math.max(0,A.exp-F.total));const base=Math.max(A.inc,A.exp,1);const rest=M(A.inc-A.exp);
   const seg=(v,c)=>v>0?`<i style="flex:${v};background:${c}"></i>`:'';
-  el.innerHTML=`<div class="bx-card-h"><h3>Gastos fijos y variables</h3><small>promedio de ${A.n===1?'tu último mes':'tus últimos '+A.n+' meses'} completos</small></div>
+  el.innerHTML=`<div class="bx-card-h"><h3>Gastos fijos y variables</h3><small>promedio de ${A.n===1?'tu último mes completo':'tus últimos '+A.n+' meses completos'}${noBetsTxt()}</small></div>
     <div class="bx-stack vh-stack">${seg(F.total,anC('nw'))}${seg(variable,'#f0a020')}${rest>0?seg(rest,anC('inc')):''}</div>
     <div class="bx-leg">
       <span style="--c:${anC('nw')}">Fijos al mes${A.inc>0?' · '+Math.round(F.total/A.inc*100)+'% de tu ingreso':''}</span><b>${fmt(F.total)}</b>
@@ -12267,7 +12302,7 @@ function renderAnWords(o){
 function renderAnYear(A){
   const el=$('an-year');if(!el)return;
   const now=new Date();const y=now.getFullYear();const mo=now.getMonth();
-  const ytd=S.transactions.filter(t=>t.date.startsWith(String(y))&&fhIsReal(t));
+  const ytd=S.transactions.filter(t=>t.date.startsWith(String(y))&&anIsReal(t));
   const yi=M(ytd.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0)),ye=M(ytd.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0));
   const first=S.transactions.length?S.transactions.reduce((a,t)=>t.date<a?t.date:a,S.transactions[0].date):null;
   if(!A){el.innerHTML='<p class="bx-muted" style="margin:0">Con un mes completo de movimientos se calcula una proyección.</p>';return}
@@ -12277,7 +12312,7 @@ function renderAnYear(A){
   const rate=M(A.inc-A.exp);const close=M(yi-ye+rate*left+bonSum);const next12=M(rate*12+allBon);
   el.innerHTML=`<div class="bx-leg an-yr">
       <span style="--c:var(--t3)">Llevas en ${y} (ingresos − gastos reales)</span><b class="${yi-ye<0?'iv-neg':''}">${yi-ye<0?'−':''}${fmt(Math.abs(yi-ye))}</b>
-      <span style="--c:var(--t3)">Tu ritmo al mes (promedio de ${A.n} ${A.n===1?'mes':'meses'})</span><b class="${rate<0?'iv-neg':'iv-pos'}">${rate<0?'−':'+'}${fmt(Math.abs(rate))}</b>
+      <span style="--c:var(--t3)">Tu ritmo al mes (promedio de ${A.n} ${A.n===1?'mes':'meses'}${noBetsTxt()})</span><b class="${rate<0?'iv-neg':'iv-pos'}">${rate<0?'−':'+'}${fmt(Math.abs(rate))}</b>
       ${bon.map(b=>`<span style="--c:var(--inc)">${esc(b.name||'Bono')} (${new Date(y,b.month-1,1).toLocaleDateString('es-MX',{month:'long'})})</span><b class="iv-pos">+${fmt(b.amount)}</b>`).join('')}
       <span style="--c:${anC('nw')}"><strong>Cierre estimado de ${y}</strong></span><b class="${close<0?'iv-neg':'iv-pos'}">${close<0?'−':'+'}${fmt(Math.abs(close))}</b>
       <span style="--c:${anC('nw')}">En los próximos 12 meses a este ritmo${allBon?' (con tus bonos)':''}</span><b class="${next12<0?'iv-neg':'iv-pos'}">${next12<0?'−':'+'}${fmt(Math.abs(next12))}</b>
@@ -12407,10 +12442,27 @@ function anRankHTML(entries,palette,total){
 // Una parte sin datos (ej. sin presupuesto o sin tarjetas) no se califica y
 // su peso se reparte entre las demás.
 const FH_W={sav:25,bud:20,tdc:25,debt:15,cush:15};
+// r86: hay dos preguntas distintas y cada una tiene su regla.
+//  · «¿Qué pasó?» (Análisis, Salud financiera, «Llevas en el año») → anIsReal: incluye depósitos y retiros de
+//    APUESTAS, porque es dinero que sale y entra de la cuenta (así lo decidió Jean y así lo cuenta Inicio).
+//  · «¿Qué va a pasar?» (promedio para proyectar, ¿Me alcanza?, recurrentes sugeridos) → fhIsReal: sin apuestas,
+//    porque un premio de un mes no se puede suponer para el siguiente.
+// Los demás movimientos de inversión, negocios incluidos (opción A de r68), siguen fuera de las dos.
+function isInvTx(t){return t.notes==='Movimiento de inversión'||t.category==='Inversiones'}
+let _betC={k:null,ids:null};
+function betTxIds(){
+  const inv=S.investments||[];
+  const k=(save.rev||0)+'|'+S.transactions.length+'|'+inv.map(v=>v.id+':'+v.type+':'+(v.records||[]).length).join(',');
+  if(_betC.k!==k){const ids=new Set();inv.forEach(v=>{if(v.type==='apuesta')(v.records||[]).forEach(r=>{if(r.txId)ids.add(r.txId)})});_betC={k,ids}}
+  return _betC.ids;
+}
+function isBetTx(t){return (t.type==='income'||t.type==='expense')&&isInvTx(t)&&betTxIds().has(t.id)}
+function anIsReal(t){return fhIsReal(t)||isBetTx(t)}
+function noBetsTxt(){return S.transactions.some(isBetTx)?', sin apuestas':''}
 function fhIsReal(t){
   if(t.type!=='income'&&t.type!=='expense')return false;
-  if(t.debtId||t.category==='Préstamos'||t.thirdPartyRef||t.goalId||txNoBalanceEffect(t))return false;
-  if(t.notes==='Movimiento de inversión'||t.category==='Inversiones')return false;
+  if(isLoanTx(t)||t.thirdPartyRef||t.goalId)return false;
+  if(isInvTx(t))return false;
   return true;
 }
 function fhColor(v){return v==null?'var(--t3)':v>=80?'var(--inc)':v>=60?'var(--yel)':v>=40?'#fb923c':'var(--exp)'}
@@ -12423,8 +12475,8 @@ function finHealth(){
   let I=0,E=0,invIn=0,invOut=0;
   S.transactions.forEach(t=>{
     if(!t.date||t.date>today)return;
-    if((t.notes==='Movimiento de inversión'||t.category==='Inversiones')&&t.date>=fromS&&(t.type==='income'||t.type==='expense')){if(t.type==='income')invIn+=M(t.amount);else invOut+=M(t.amount)}
-    if(!fhIsReal(t))return;
+    if(isInvTx(t)&&!isBetTx(t)&&t.date>=fromS&&(t.type==='income'||t.type==='expense')){if(t.type==='income')invIn+=M(t.amount);else invOut+=M(t.amount)}
+    if(!anIsReal(t))return;
     if(t.type==='income'){if(t.date>=fromS)I+=M(t.amount);return}
     if(t.msi){
       const sc=msiSchedule(t);
@@ -12573,7 +12625,7 @@ function renderAnHealth(){
     <details class="fh-more"${_fhOpen()?' open':''} ontoggle="_fhSetOpen(this.open)"><summary><span>Ver qué hacer y el desglose</span></summary>
     ${fhPlan(H)}
     ${rows}
-    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, movimientos de inversión, abonos a objetivos ni operaciones de terceros; las compras a MSI cuentan por mensualidad.${inv}</p></details>`;
+    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, movimientos de inversión, abonos a objetivos ni operaciones de terceros${noBetsTxt()?' (las apuestas sí cuentan)':''}; las compras a MSI cuentan por mensualidad.${inv}</p></details>`;
 }
 // r58: el desglose va plegado por default; se recuerda si lo abriste (solo en este navegador).
 function _fhOpen(){try{return localStorage.getItem('finance_v4_fhOpen')==='1'}catch(e){return false}}
@@ -12771,7 +12823,7 @@ function renderAnalysisCashflow(){
       <div><span>Te queda libre</span><b class="${libre<0?'iv-neg':'iv-pos'}">${libre<0?'−':''}${fmt(Math.abs(libre))}</b></div>
     </div>
     <div class="bx-leg">${row('car','Mensualidades de vehículos',F.veh)}${row('wallet','Mensualidades MSI',F.msi)}${row('repeat','Suscripciones',F.subs)}${row('card','Mensualidades de deudas',F.debts)}</div>
-    <p class="bx-muted" style="margin:12px 0 0">El ingreso esperado es tu ingreso real promedio de ${A?(A.n===1?'tu último mes completo':'tus últimos '+A.n+' meses completos'):'—'}, sin inversiones ni préstamos.</p>`;
+    <p class="bx-muted" style="margin:12px 0 0">El ingreso esperado es tu ingreso real promedio de ${A?(A.n===1?'tu último mes completo':'tus últimos '+A.n+' meses completos'):'—'}, ${noBetsTxt()?'sin apuestas, inversiones ni préstamos':'sin inversiones ni préstamos'}.</p>`;
 }
 
 function renderAnalysisVehiclesInvestments(){
@@ -12971,11 +13023,13 @@ function _f0(v){return fmt(Math.round(v||0)).replace(/\.00(?=\D*$)/,'')}
 // principal, gasto por mes y subcategoría, e ingreso por mes.
 function _bxSpend(){
   const parent={};S.categories.forEach(c=>{if(c.type==='expense')(c.subs||[]).forEach(s=>{if(!(s in parent))parent[s]=c.name})});
-  const exp={},sub={},inc={};
+  const exp={},sub={},inc={},lb={};
+  const loanLim=p=>{if(!(p in lb)){const b=budgetForPeriod('Préstamos',p);lb[p]=!!(b&&b.limit>0)}return lb[p]};
   for(const t of S.transactions){
     if(!t||!t.date)continue;const p=String(t.date).slice(0,7);const a=M(t.amount)||0;
+    const ln=isLoanTx(t);if(ln&&(t.type!=='expense'||txNoBalanceEffect(t)||!loanLim(p)))continue; // r85
     if(t.type==='expense'){
-      const top=parent[t.category]||t.category||'';
+      const top=ln?'Préstamos':parent[t.category]||t.category||'';
       const E=exp[p]||(exp[p]={});E[top]=(E[top]||0)+a;
       const sn=t.subcategory||(parent[t.category]?t.category:'');
       if(sn){const U=sub[p]||(sub[p]={});U[sn]=(U[sn]||0)+a}
@@ -13293,6 +13347,7 @@ function renderBCat(){
   const msgs=[];
   if(X.isCur&&c.limit>0&&c.left>0)msgs.push(`Te quedan ${fmt(c.left)}: unos <b>${_f0(c.left/X.daysLeft)}</b> por día hasta fin de mes.`);
   if(c.proj!=null&&c.limit>0&&c.proj>c.limit&&c.st!=='over')msgs.push(`A este ritmo terminarías el mes en ${_f0(c.proj)}, ${_f0(c.proj-c.limit)} arriba del límite.`);
+  if(name==='Préstamos'&&c.limit<=0)msgs.push('Prestar o pagar una deuda no cuenta como gasto. Si quieres medirlo aquí, ponle un límite.');
   if(c.roll>0)msgs.push(`El límite incluye ${fmt(c.roll)} que sobró el mes pasado.`);
   if(msgs.length)h+=`<p class="bc-msg">${msgs.join(' ')}</p>`;
   const cur=b?b.limit:'';
@@ -13311,7 +13366,7 @@ function renderBCat(){
   }
   // movimientos
   const parent=X.SM.parent;
-  const txs=S.transactions.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(X.period)&&((parent[t.category]||t.category)===name))
+  const txs=S.transactions.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(X.period)&&(isLoanTx(t)?name==='Préstamos'&&c.limit>0&&!txNoBalanceEffect(t):(parent[t.category]||t.category)===name))
     .sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
   h+=`<div class="bc-sec">Movimientos de ${esc(_bxMonthOnly(X.period))}<small>${txs.length}</small></div>`;
   if(!txs.length)h+=`<p class="bx-muted">Sin gastos en ${esc(mname)}.</p>`;
@@ -16570,7 +16625,7 @@ function ipListHTML(investments){
 function ipIncomeVsRealHTML(investments){
   const nowK=td_().slice(0,7);const from=invAddMonth(nowK,-11);
   const ser=ipSeries(investments,from,nowK);if(!ser.some(x=>x.wd>0||x.eInc))return '';
-  return`<div class="card iv-chcard"><div class="bx-card-h"><h3>Ingresos de tus inversiones</h3><small>retiros contra tu ingreso real</small></div><div class="cht" style="height:210px"><canvas id="ch-ipl"></canvas></div><div class="bx-note">Tu ingreso real es sueldo y demás, sin inversiones ni préstamos.</div></div>`;
+  return`<div class="card iv-chcard"><div class="bx-card-h"><h3>Ingresos de tus inversiones</h3><small>retiros contra tu otro ingreso</small></div><div class="cht" style="height:210px"><canvas id="ch-ipl"></canvas></div><div class="bx-note">Aquí tu ingreso es sueldo y demás, sin inversiones ni préstamos.</div></div>`;
 }
 function ipDrawList(investments){
   if(_chIPL){try{_chIPL.destroy()}catch(e){}_chIPL=null}
@@ -16578,7 +16633,7 @@ function ipDrawList(investments){
   const nowK=td_().slice(0,7);const from=invAddMonth(nowK,-11);const ser=ipSeries(investments,from,nowK);
   const real=ser.map(x=>M(S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(x.k)&&fhIsReal(t)).reduce((a,t)=>a+M(t.amount),0)));
   const inc=anC('inc'),nw=anC('nw');const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}
-  const ds=[{type:'bar',label:'Retiros de inversiones',data:ser.map(x=>x.wd),backgroundColor:hexA(inc,.75),borderRadius:4,maxBarThickness:18,order:2},{type:'bar',label:'Tu ingreso real',data:real,backgroundColor:hexA(nw,.55),borderRadius:4,maxBarThickness:18,order:3}];
+  const ds=[{type:'bar',label:'Retiros de inversiones',data:ser.map(x=>x.wd),backgroundColor:hexA(inc,.75),borderRadius:4,maxBarThickness:18,order:2},{type:'bar',label:'Tu otro ingreso',data:real,backgroundColor:hexA(nw,.55),borderRadius:4,maxBarThickness:18,order:3}];
   if(ser.some(x=>x.eInc!=null))ds.push({type:'line',label:'Retiros esperados',data:ser.map(x=>x.eInc),borderColor:inc,borderDash:[5,4],borderWidth:2,pointRadius:2.5,order:1});
   _chIPL=new Chart(cv,{data:{labels:ser.map((x,i)=>invAxisLbl(x.k,i)),datasets:ds},options:o});
 }
@@ -18058,14 +18113,14 @@ function poState(a){
   const msiRem=M(msiTx.reduce((x,t)=>x+msiStatus(t).remainingBalance,0));
   const rev=M(Math.max(0,debt-msiRem));
   const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  let first=null,pkFirst=null,skipFirst=false;
+  let first=null,pkFirst=null,skipFirst=false,paid1=0;
   if(a.cutDay){
     const inv=tdcInvoice(a,now);
     const pkLast=periodKeyForDate(ymdLocal(inv.lastCut),a.cutDay);
     // Si todavía no vence la factura ya cortada, el primer pago es ese (sus MSI
     // ya están en el saldo). Si ya venció, el primero es el de la factura que
     // corta en el siguiente corte.
-    if(a.payDay&&inv.payDate&&inv.payDate>=t0){first=inv.payDate;pkFirst=pkLast-1;skipFirst=true}
+    if(a.payDay&&inv.payDate&&inv.payDate>=t0){first=inv.payDate;pkFirst=pkLast-1;skipFirst=true;paid1=Math.max(0,M(inv.paid||0))}
     else if(a.payDay){first=_tdcDueAfter(inv.nextCut,a.payDay);pkFirst=pkLast}
     else{first=inv.nextCut;pkFirst=pkLast}
   }
@@ -18084,10 +18139,11 @@ function poState(a){
     }
     msi.push(M(v));
   }
-  return{debt,msiRem,rev,lim,first,payDay:a.payDay||first.getDate(),skipFirst,msi};
+  return{debt,msiRem,rev,lim,first,payDay:a.payDay||first.getDate(),skipFirst,msi,paid1};
 }
 function poPayDate(first,j,payDay){return addMonthsLocal(first,j,payDay)}
-// Simulación. o: {rev, msi[], rate, lim, spend, spendFrom, mode:'pay'|'min', pay, max}
+// Simulación. o: {rev, msi[], rate, lim, spend, spendFrom, mode:'pay'|'min', pay, max, paid1}
+// paid1 (r85): lo que ya pagaste de la factura que está por vencer; el primer pago solo cubre lo que falte.
 function poSim(o){
   const r=Math.max(0,M(o.rate))/100/360*PO_DAYS;
   let R=M(o.rev),I=0,prev=Infinity,flat=0,paid=0,intTot=0,done=0;
@@ -18096,9 +18152,9 @@ function poSim(o){
     const msi=M(msiArr[i-1]||0);
     if(i>=(o.spendFrom||1))R=M(R+M(o.spend||0));
     const due=M(R+I+msi);
-    let p;
-    if(o.mode==='min'){const base=Math.max(M(0.015*R+I),o.lim>0?M(0.0125*o.lim):0);p=Math.min(due,M(base+msi))}
-    else p=Math.min(due,Math.max(0,M(o.pay)));
+    let p;const pre=i===1?Math.max(0,M(o.paid1||0)):0;
+    if(o.mode==='min'){const base=Math.max(M(0.015*R+I),o.lim>0?M(0.0125*o.lim):0);p=Math.min(due,Math.max(0,M(base+msi-pre)))}
+    else p=Math.min(due,Math.max(0,M(M(o.pay)-pre)));
     const after=M(due-p);
     rows.push({i,pay:p,int:I,msi,bal:after});
     paid=M(paid+p);intTot=M(intTot+I);
@@ -18125,16 +18181,17 @@ function poPayFor(base,N){
 let _poMode='pay',_poLast=null;
 function openPayoff(accId){
   const a=Store.getAccountById(accId);if(!a)return;
-  $('po-acc').value=accId;$('po-ttl').textContent=a.name+' · Plan para liquidar';
-  const p=(S.payoffPlans||{})[accId];const st=poState(a);
+  $('po-acc').value=accId;oM('mo-payoff');poShow('read'); // r85: con plan guardado, lectura; sin plan, el formulario
+}
+function poFill(a){
+  const accId=a.id,p=(S.payoffPlans||{})[accId],st=poState(a);
   _poMode=p&&p.mode==='months'?'months':'pay';
   $('po-rate').value=p&&p.rate!=null?p.rate:(tdcRateCfg(accId)?tdcRateCfg(accId).rate:''); // r73: tasa de la tarjeta
   $('po-rev').value=st&&!st.noInfo?st.rev:'';
   $('po-pay').value=p&&p.mode!=='months'&&p.pay?p.pay:'';
   $('po-months').value=p&&p.mode==='months'&&p.months?p.months:'';
   $('po-spend').value=p&&p.spend?p.spend:'';
-  $('po-del').style.display=p?'':'none';
-  poSetMode(_poMode,true);oM('mo-payoff');poRender();
+  poSetMode(_poMode,true);
 }
 function poSetMode(m,silent){
   _poMode=m==='months'?'months':'pay';
@@ -18152,6 +18209,70 @@ function poChart(rev,plan,mn){
   return`<svg class="po-ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lo que debes mes a mes: tu plan contra pagar solo el mínimo"><line class="ax" vector-effect="non-scaling-stroke" x1="0" y1="${H-4}" x2="${W}" y2="${H-4}"/><polyline class="mn" vector-effect="non-scaling-stroke" points="${pts(b)}"/><polyline class="pl" vector-effect="non-scaling-stroke" points="${pts(a)}"/></svg>
     <div class="po-leg"><span><i style="background:var(--ac)"></i>Tu plan</span><span><i style="background:var(--exp)"></i>Solo el mínimo${mn.rows.length>n?' (sigue después)':''}</span><span>${poDur(n)} en la gráfica</span></div>`;
 }
+function poMinTxt(mn){return`Si pagas solo el mínimo: ${mn.done?'terminas en <b>'+poDur(mn.done)+'</b>':'<b>más de 50 años</b>'} y pagas <b>${fmt(mn.intTot)}</b> de intereses e IVA${mn.done?'':' (y contando)'}.`}
+function poDetailHTML(st,rev,plan,mn){
+  const save$=M(mn.intTot-plan.intTot);const rows=plan.rows.slice(0,120);const skip=plan.rows[0]&&plan.rows[0].pay<=0.004?1:0;
+  return`<div class="po-cmp">${poMinTxt(mn)}${save$>0.5?` <span class="po-sv">Con tu plan te ahorras <b>${fmt(save$)}</b> de intereses${mn.done&&mn.done>plan.done?' y terminas '+poDur(mn.done-plan.done)+' antes':''}.</span>`:''}</div>`
+    +poChart(rev,plan,mn)
+    +`<details class="more"><summary>Mes a mes (${plan.done-skip} pago${plan.done-skip===1?'':'s'})</summary><div class="more-b"><div style="overflow-x:auto"><table class="po-tbl"><thead><tr><th>Pago</th><th>Pagas</th><th>Intereses</th><th>MSI</th><th>Debes</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${poMonthLbl(poPayDate(st.first,r.i-1,st.payDay))}</td><td>${skip&&r.i===1?'Pagado':_f0(r.pay)}</td><td>${_f0(r.int)}</td><td>${r.msi>0.004?_f0(r.msi):'—'}</td><td>${_f0(r.bal)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="bx-muted" style="margin-top:10px">Es una estimación: el banco calcula los intereses por día y puede cobrar comisiones. «Intereses» ya incluye el IVA y «Debes» es lo que queda después del pago.</p></div></details>`;
+}
+// ---- r85: el plan guardado se abre en vista de lectura; se cambia solo con «Editar plan» ----
+// Siguiente pago del plan. Misma cuenta que Pendientes y ¿Me alcanza?: el pago del plan menos lo que ya
+// pagaste de esta factura, y nunca más que la factura. Si ya quedó cubierta, sigue la del mes que viene.
+function poNextPay(a,p,st){
+  const pay=M(p.pay||0);
+  if(st.skipFirst){
+    let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}
+    const left=inv?M(Math.min(Math.max(0,M(pay-st.paid1)),Math.max(0,M(inv.pending)))):pay;
+    if(left>0.5)return{date:st.first,amt:left,paid:st.paid1};
+    return{date:poPayDate(st.first,1,st.payDay),amt:Math.min(pay,st.debt),done:st.first};
+  }
+  return{date:st.first,amt:Math.min(pay,st.debt),paid:0};
+}
+function poReadHTML(a){
+  const pr=poProgress(a);if(!pr)return '';
+  const p=pr.p,st=pr.st,pay=M(p.pay||0),rev0=M(p.rev||0),endD=p.end?dateLocal(p.end):null;
+  const late=!!(st&&!pr.doneNow&&pr.diff>Math.max(500,M(rev0*0.02)));
+  const row=(l,v,s_)=>`<div class="bc-row"><span>${l}${s_?`<small>${s_}</small>`:''}</span><b>${v}</b></div>`;
+  let bar='';
+  if(st&&rev0>0.5){
+    const down=M(rev0-st.rev),w=Math.max(0,Math.min(100,down/rev0*100));
+    bar=`<div class="po-bar" role="img" aria-label="Avance de la deuda: ${Math.round(w)} %"><i style="width:${w.toFixed(1)}%"></i></div><p style="margin-top:0">${down>0.5?`Has bajado <b>${fmt(down)}</b> de <b>${fmt(rev0)}</b>`:down<-0.5?`Debes <b>${fmt(-down)}</b> más que los <b>${fmt(rev0)}</b> con que empezaste`:`Empezaste con <b>${fmt(rev0)}</b>`}</p>`;
+  }
+  let h=`<div class="po-hero"><div class="po-big">Pagas ${fmt(pay)} al mes</div>${endD?`<p>Terminas en <b>${poMonthLbl(endD)}</b>${p.n?` · ${p.n} pago${p.n===1?'':'s'}`:''}</p>`:''}${bar}<span class="po-st${late?' late':''}">${esc(poStatusTxt(pr))}</span></div>`;
+  if(!st)h+='<div class="iv-warn" style="margin:0 0 12px">Para comparar el plan con lo que debes, captura el <b>límite de crédito</b> de esta tarjeta en Cuentas › Editar.</div>';
+  const nx=st&&!pr.doneNow&&pay>0?poNextPay(a,p,st):null;
+  h+=`<div class="po-rows">${nx?row('Próximo pago',fmt(nx.amt),fmtDate(ymdLocal(nx.date))+(nx.done?` · la de ${poMonthLbl(nx.done)} ya está cubierta`:nx.paid>0.5?` · ya pagaste ${fmt(nx.paid)}`:'')):''}${p.rate!=null?row('Tasa de interés anual',p.rate+' %'):''}${p.intTot!=null?row('Intereses e IVA de todo el plan',fmt(p.intTot)):''}${M(p.spend||0)>0?row('Sigues gastando en la tarjeta',fmt(p.spend)+' al mes'):''}${p.start?row('Empezó',fmtDate(p.start),rev0>0.5?'Con '+fmt(rev0)+' que generaban intereses':''):''}</div>`;
+  if(!st)return h;
+  h+=`<div class="ts-top"><div>Debes hoy<b>${fmt(st.debt)}</b></div><div>MSI por facturar<b>${fmt(st.msiRem)}</b></div><div>Con intereses<b class="${st.rev>0.5?'neg':''}">${fmt(st.rev)}</b></div></div>`;
+  if(pr.doneNow||!(pay>0)||p.rate==null)return h;
+  const base={rev:st.rev,msi:st.msi,rate:p.rate,lim:st.lim,spend:M(p.spend||0),spendFrom:st.skipFirst?2:1,paid1:st.paid1};
+  const plan=poSim({...base,mode:'pay',pay}),mn=poSim({...base,mode:'min'});
+  h+='<div class="bc-sec">Desde hoy</div>';
+  if(!plan.done)return h+`<div class="iv-warn" style="margin:0 0 12px"><b>Con ${fmt(pay)} al mes la deuda ya no baja.</b> Toca «Editar plan» para pagar más.</div><div class="po-cmp">${poMinTxt(mn)}</div>`;
+  const last=poPayDate(st.first,plan.done-1,st.payDay);
+  const dm=endD?(last.getFullYear()-endD.getFullYear())*12+last.getMonth()-endD.getMonth():0;
+  h+=`<p class="po-now">${dm===0?`Con lo que debes hoy terminas en <b>${poMonthLbl(last)}</b>${endD?', como dice el plan':''}.`:`Con lo que debes hoy terminarías en <b>${poMonthLbl(last)}</b>, ${poDur(Math.abs(dm))} ${dm>0?'después':'antes'} de lo planeado.`} Te faltan <b>${fmt(plan.intTot)}</b> de intereses e IVA.</p>`;
+  return h+poDetailHTML(st,st.rev,plan,mn);
+}
+let _poView=false;
+function poShow(m){
+  const a=Store.getAccountById($('po-acc').value);if(!a)return;
+  const has=!!(S.payoffPlans||{})[a.id];_poView=m==='read'&&has;
+  $('po-view').style.display=_poView?'':'none';$('po-form').style.display=_poView?'none':'';
+  $('po-edit').style.display=_poView?'':'none';$('po-save').style.display=_poView?'none':'';$('po-del').style.display=_poView?'':'none';
+  $('po-close').textContent=!_poView&&has?'Cancelar':'Cerrar';$('po-save').textContent=has?'Guardar cambios':'Guardar plan';
+  $('po-ttl').textContent=a.name+' · '+(_poView?'Tu plan':has?'Editar plan':'Plan para liquidar');
+  delete $('mo-payoff').dataset.dirty;
+  if(_poView)$('po-view').innerHTML=poReadHTML(a);else{poFill(a);poRender()}
+  const mb=$('mo-payoff').querySelector('.mbody');if(mb)mb.scrollTop=0;
+}
+async function poClose(){
+  if(_poView||!(S.payoffPlans||{})[$('po-acc').value]){moTryClose('mo-payoff');return}
+  if(moDirty('mo-payoff')&&!await confirm_('¿Descartar los cambios?','Cambiaste el plan y no lo has guardado. Si cancelas, sigues editando.','Descartar'))return;
+  poShow('read');
+}
 function poRender(){
   const a=Store.getAccountById($('po-acc').value);const box=$('po-res'),now=$('po-now');if(!a||!box||!now)return;
   _poLast=null;$('po-save').disabled=true;
@@ -18165,10 +18286,10 @@ function poRender(){
   const rev=M($('po-rev').value),rawRate=$('po-rate').value,rate=parseFloat(rawRate),spend=Math.max(0,M($('po-spend').value)||0);
   if(!(rev>0.5)){box.innerHTML=st.msiRem>0.5?'<p class="bx-muted">No tienes saldo que genere intereses: solo MSI, que se pagan en su calendario sin intereses. No necesitas plan. 🎉</p>':'<p class="bx-muted">No debes nada en esta tarjeta. 🎉</p>';return}
   if(rawRate===''||!(rate>=0&&rate<=300)){box.innerHTML='<p class="bx-muted">Escribe la tasa de interés anual para calcular.</p>';return}
-  const base={rev,msi:st.msi,rate,lim:st.lim,spend,spendFrom:st.skipFirst?2:1};
+  const base={rev,msi:st.msi,rate,lim:st.lim,spend,spendFrom:st.skipFirst?2:1,paid1:st.paid1};
   const mn=poSim({...base,mode:'min'});
-  const min1=mn.rows.length?mn.rows[0].pay:0;
-  const mnTxt=`Si pagas solo el mínimo: ${mn.done?'terminas en <b>'+poDur(mn.done)+'</b>':'<b>más de 50 años</b>'} y pagas <b>${fmt(mn.intTot)}</b> de intereses e IVA${mn.done?'':' (y contando)'}.`;
+  const m1=poSim({...base,paid1:0,mode:'min',max:1});const min1=m1.rows.length?m1.rows[0].pay:0;
+  const mnTxt=poMinTxt(mn);
   let P;
   if(_poMode==='months'){
     const N=parseInt($('po-months').value,10);
@@ -18186,17 +18307,12 @@ function poRender(){
     return;
   }
   const lastD=poPayDate(st.first,plan.done-1,st.payDay);
-  const save$=M(mn.intTot-plan.intTot);
   let h=`<div class="po-hero"><div class="po-big">Terminas en ${poDur(plan.done)}</div>
     <p>${_poMode==='months'?`Paga <b>${fmt(P)}</b> al mes. `:''}El último pago sería en <b>${poMonthLbl(lastD)}</b>.</p>
     <p>En total pagas <b>${fmt(plan.paid)}</b>; de eso, <b>${fmt(plan.intTot)}</b> son intereses e IVA.</p>
     ${plan.msiAfter>0.5?`<p>Después te quedan ${fmt(plan.msiAfter)} de MSI que se siguen pagando en su calendario, sin intereses.</p>`:''}</div>`;
   if(P<min1-0.5&&_poMode==='pay')h+=`<div class="iv-warn" style="margin-top:0;margin-bottom:12px">Ese pago es menor que el mínimo del primer mes (unos <b>${fmt(min1)}</b>): el banco te cobraría comisión y te reportaría como atrasado.</div>`;
-  h+=`<div class="po-cmp">${mnTxt}${save$>0.5?` <span class="po-sv">Con tu plan te ahorras <b>${fmt(save$)}</b> de intereses${mn.done&&mn.done>plan.done?' y terminas '+poDur(mn.done-plan.done)+' antes':''}.</span>`:''}</div>`;
-  h+=poChart(rev,plan,mn);
-  const rows=plan.rows.slice(0,120);
-  h+=`<details class="more"><summary>Mes a mes (${plan.done} pagos)</summary><div class="more-b"><div style="overflow-x:auto"><table class="po-tbl"><thead><tr><th>Pago</th><th>Pagas</th><th>Intereses</th><th>MSI</th><th>Debes después</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${poMonthLbl(poPayDate(st.first,r.i-1,st.payDay))}</td><td>${fmt(r.pay)}</td><td>${fmt(r.int)}</td><td>${r.msi>0.004?fmt(r.msi):'—'}</td><td>${fmt(r.bal)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="bx-muted" style="margin-top:10px">Es una estimación: el banco calcula los intereses por día y puede cobrar comisiones. «Intereses» ya incluye el IVA.</p></div></details>`;
+  h+=poDetailHTML(st,rev,plan,mn);
   box.innerHTML=h;
   _poLast={P,plan,base,st,months:_poMode==='months'?parseInt($('po-months').value,10):null};
   $('po-save').disabled=false;
@@ -18206,7 +18322,7 @@ function poSave(){
   if(!L||!L.plan||!L.plan.done||!Store.getAccountById(accId))return;
   S.payoffPlans=S.payoffPlans||{};
   S.payoffPlans[accId]={mode:_poMode,rate:L.base.rate,pay:L.P,months:L.months,spend:L.base.spend||0,rev:L.base.rev,
-    start:td_(),first:ymdLocal(L.st.first),payDay:L.st.payDay,n:L.plan.done,
+    start:td_(),first:ymdLocal(L.st.first),payDay:L.st.payDay,n:L.plan.done-(L.plan.rows[0].pay<=0.004?1:0),
     end:ymdLocal(poPayDate(L.st.first,L.plan.done-1,L.st.payDay)),intTot:L.plan.intTot,
     sched:L.plan.rows.slice(0,120).map(r=>Math.round(r.bal))};
   if(!tdcRateCfg(accId)&&L.base.rate>0){S.tdcRates=S.tdcRates||{};S.tdcRates[accId]={rate:L.base.rate,auto:true}} // r73: la tasa queda en la tarjeta
@@ -18226,6 +18342,8 @@ function poProgress(a){
   const st=poState(a);if(!st||st.noInfo)return{p,st:null};
   const sched=Array.isArray(p.sched)?p.sched:[];const first=dateLocal(p.first||td_()),t0=td_();
   let k=0;while(k<sched.length&&ymdLocal(poPayDate(first,k,p.payDay||first.getDate()))<=t0)k++;
+  // r85: si ya cubriste el pago que vence pronto, cuenta como hecho aunque falten días para la fecha
+  if(st.skipFirst&&k<sched.length&&st.paid1>=M(p.pay)-0.5&&ymdLocal(poPayDate(first,k,p.payDay||first.getDate()))===ymdLocal(st.first))k++;
   const exp=k===0?M(p.rev):M(sched[k-1]||0);
   return{p,st,k,exp,diff:M(st.rev-exp),doneNow:st.rev<=0.5};
 }
@@ -18577,7 +18695,7 @@ function buildAlerts(){
     S.categories.filter(c=>c.type==='expense').forEach(c=>{
       const b=budgetForPeriod(c.name,curPeriod);
       if(!b||!(b.limit>0))return;
-      const spent=mtxs.filter(t=>t.category===c.name||getCatParent(t.category)===c.name).reduce((a,t)=>a+M(t.amount),0);
+      const spent=mtxs.filter(t=>txInBudget(t,c.name)).reduce((a,t)=>a+M(t.amount),0);
       if(spent>b.limit)alerts.push({k:'bgt|'+c.name+'|'+curPeriod+'|over',type:'warn',msg:'⚠️ Presupuesto excedido: '+c.name+' ('+fmt(spent)+'/'+fmt(b.limit)+')',action:"go('budget')"});
       else if(spent/b.limit>0.8)alerts.push({k:'bgt|'+c.name+'|'+curPeriod+'|80',type:'info',msg:'📊 '+c.name+' al '+(spent/b.limit*100).toFixed(0)+'% del presupuesto',action:"go('budget')"});
     });
