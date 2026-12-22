@@ -2268,6 +2268,22 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .as-eq-l{height:10px;border-radius:5px;margin-top:2px}
 .as-eq-l span{border-radius:5px}
 </style>
+<style id="r83">
+.al-row{display:block;width:100%;text-align:left;font:inherit;line-height:1.45;color:var(--txt);background:none;border:0;border-left:3px solid var(--yel);padding:9px 8px;margin-bottom:4px;cursor:pointer}
+.al-row:hover{background:var(--bg3)}
+.al-warn{border-left-color:var(--red)}.al-ok{border-left-color:var(--ac)}
+.al-read{color:var(--t3);border-left-color:var(--bdr2)}
+.al-lnk{display:block;font:inherit;font-weight:600;color:var(--ac);background:none;border:0;padding:10px 8px;cursor:pointer}
+.al-none{padding:8px;color:var(--t3)}
+.ferr{font-size:12.5px;font-weight:600;color:var(--exp);margin-top:6px;line-height:1.4}
+.fc.fbad{border-color:var(--exp)}
+.md:focus{outline:none}
+.bl-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bl-card{margin-top:14px}.bl-card h3{margin:0;font-size:15px}.bl-sub{font-size:12.5px;color:var(--t3);margin:4px 0 8px}
+.bl-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bdr);font-size:13px}
+.bl-row b,.bl-row span{display:block}.bl-row span{font-size:12px;color:var(--t2);margin-top:2px}
+.bl-r{text-align:right;margin-left:auto;white-space:nowrap;font-family:'DM Mono',monospace}
+</style>
 </head>
 <body>
 
@@ -3274,10 +3290,10 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mh"><span class="mttl" id="rc-title">Conciliar saldo</span><button class="btn bg_ ico sm" onclick="cM('mo-recon')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="rc-id">
-      <div class="fg"><label class="fl">Saldo en la app</label><div id="rc-app" style="font-family:'DM Mono',monospace;font-size:20px">—</div></div>
-      <div class="fg"><label class="fl">Saldo real (lo que ves en tu banco o cartera)</label><input class="fc" type="number" id="rc-real" placeholder="0.00" step="0.01" inputmode="decimal" oninput="updateReconDiff()"></div>
+      <div class="fg"><label class="fl" id="rc-app-l">Saldo en la app</label><div id="rc-app" style="font-family:'DM Mono',monospace;font-size:20px">—</div></div>
+      <div class="fg"><label class="fl" id="rc-real-l" for="rc-real">Saldo real (lo que ves en tu banco o cartera)</label><input class="fc" type="number" id="rc-real" placeholder="0.00" step="0.01" inputmode="decimal" oninput="updateReconDiff()"></div>
       <div id="rc-diff" style="font-size:13px;line-height:1.5;padding:10px 12px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--bdr);color:var(--t2)">Escribe el saldo real para compararlo.</div>
-      <div style="font-size:11px;color:var(--t3);margin-top:8px">El ajuste se guarda como una transferencia de un solo lado: no cuenta como ingreso ni gasto, así que no altera tu presupuesto ni tus análisis.</div>
+      <div id="rc-help" style="font-size:12px;color:var(--t3);margin-top:8px">El ajuste se guarda como una transferencia de un solo lado: no cuenta como ingreso ni gasto, así que no altera tu presupuesto ni tus análisis.</div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-recon')">Cancelar</button><button class="btn bp sm" id="rc-btn" onclick="applyRecon()" disabled>Aplicar ajuste</button></div>
   </div>
@@ -4314,7 +4330,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-17 · r82'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-22 · r83'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4744,7 +4760,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -4982,6 +4998,9 @@ async function pullFromSupabase(){
         const fromCloud=(results.assets||[]).filter(r=>!r.deleted_at).map(r=>{
           const a=assetFromCloud(r);
           // r82: tabla sin la columna info → se conservan los papeles del dispositivo
+          // r83: info vacía = la fila se subió antes de existir la columna; la app siempre guarda las claves.
+          if(r.info&&!Object.keys(r.info).length){const L=(S.assets||[]).find(x=>x.id===a.id);
+            if(L&&L.info&&Object.values(assetInfoNorm(L.info)).some(Boolean)){a.info=assetInfoNorm(L.info);setTimeout(()=>{if(Store.getAssetById(a.id))queueRetryableWrite('asset:'+a.id,{fn:'asset',id:a.id})},0)}}
           if(r.info===undefined){_assetNoInfoCol=true;const L=(S.assets||[]).find(x=>x.id===a.id);if(L&&L.info)a.info=assetInfoNorm(L.info)}
           return a;
         });
@@ -5104,7 +5123,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;S.assets=newAssets;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
     S.nwHistory=newNwHistory;
     save();
     tdcIntSweep(); // r73: intereses de tarjeta, ya con lo que hizo otro dispositivo
@@ -5362,6 +5381,7 @@ async function pushAllToSupabase(opts){
     // Reconcilia cualquier referencia a una cuenta que cambió de id
     const fixAcc=id=>accIdMap[id]||id;
     S.transactions.forEach(t=>{if(t.accountId)t.accountId=fixAcc(t.accountId);if(t.accountId2)t.accountId2=fixAcc(t.accountId2);});
+    Object.keys(accIdMap).forEach(o=>{if((S.balLog||{})[o]){S.balLog[accIdMap[o]]=S.balLog[o];delete S.balLog[o]}}); // r83
     S.debts_owed.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.debts_iowe.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.subscriptions.forEach(s=>{if(s.accountId)s.accountId=fixAcc(s.accountId);});
@@ -6134,10 +6154,71 @@ function sparklineSVG(vals,color,w=180,h=56){
 // Ahora solo cuenta una vez por modal, sin importar cuántas veces se
 // llame oM()/cM() seguidas para el mismo id.
 let _openModalCount=0;
+// ---- r83: ventanas ----
+const MO_NODIRTY=new Set(['mo-emoji','mo-dupr','mo-chpick','mo-chrep','mo-import','mo-nuke','mo-nuke-pw','mo-diag','mo-runway','mo-tdcst','mo-bzgrp']);
+let _moStack=[];
+const moTop=()=>{_moStack=_moStack.filter(x=>x.el.classList.contains('op'));return _moStack.length?_moStack[_moStack.length-1].el:null};
+function moOpened(el){
+  delete el.dataset.dirty;el.querySelectorAll('.ferr').forEach(x=>fieldErrClear(x._f));
+  const from=document.activeElement;
+  _moStack=_moStack.filter(x=>x.el!==el);_moStack.push({el,from:from&&from!==document.body?from:null});
+  // Cursor en el primer campo solo con mouse y teclado: en el celular abriría el teclado y taparía la ventana.
+  if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  setTimeout(()=>{
+    if(moTop()!==el||el.contains(document.activeElement))return;
+    const f=[...el.querySelectorAll('.mbody input,.mbody select,.mbody textarea')].find(i=>!/^(hidden|checkbox|radio|file|date|time|color)$/.test(i.type)&&!i.readOnly&&!i.disabled&&i.offsetParent);
+    const md=el.querySelector('.md');if(!f&&md)md.tabIndex=-1;
+    if(f||md)(f||md).focus({preventScroll:true});
+  },70);
+}
+function moClosed(el){
+  delete el.dataset.dirty;
+  const x=_moStack.find(z=>z.el===el);_moStack=_moStack.filter(z=>z.el!==el);
+  if(x&&x.from&&x.from.isConnected&&el.contains(document.activeElement)&&matchMedia('(hover:hover) and (pointer:fine)').matches)x.from.focus({preventScroll:true});
+}
+function moDirty(id){const o=$(id);return !!(o&&o.classList.contains('op')&&o.dataset.dirty)}
+async function moTryClose(id){
+  if(moDirty(id)&&!await confirm_('¿Descartar los cambios?','Escribiste algo que no se ha guardado. Si cancelas, sigues editando.','Descartar'))return;
+  cM(id);
+}
+// ---- r83: el error queda junto al campo (además del aviso) hasta que lo corriges ----
+const FIELD_ERR={
+  'mo-tx':[[/monto/i,'tx-amt','tx-dt'],[/categor/i,'tx-cat'],[/destino/i,'tx-acc2'],[/cuenta/i,'tx-acc'],[/meses/i,'tx-msi-mo']],
+  'mo-acc':[[/nombre/i,'ac-name'],[/porcentaje/i,'ac-minpct'],[/fijo/i,'ac-minfix'],[/tasa/i,'ac-rate']],
+  'mo-chtx':[[/costo|monto/i,'ct-amt'],[/fecha/i,'ct-dt'],[/tipo nuevo|subcategor/i,'ct-newsub'],[/categor/i,'ct-cat'],[/cuenta|tarjeta/i,'ct-acc']],
+  'mo-chgoal':[[/nombre/i,'cg-name'],[/importe/i,'cg-tgt'],[/fecha/i,'cg-due'],[/cuenta/i,'cg-acc'],[/planificado/i,'cg-plan']],
+  'mo-chbud':[[/total/i,'cb-total']],
+  'mo-billing-pay':[[/origen/i,'bpay-src'],[/campos/i,'bpay-amt','bpay-date']],
+  'mo-msi-pay':[[/cuenta/i,'msi-pay-acc'],[/monto/i,'msi-pay-amt']],
+  'mo-budget':[[/./,'bgt-cat','bgt-lim']],'mo-sub':[[/./,'sub-name','sub-cost']],'mo-debt':[[/persona/i,'d-person','d-amt','d-capital']],
+  'mo-ppay':[[/monto/i,'pp-amt']],'mo-merge':[[/nombre/i,'mg-name']],'mo-goal':[[/nombre/i,'g-name','g-tgt']],
+  'mo-cat':[[/nombre|renombrar/i,'ct-name']],'mo-scat':[[/./,'sc-name']],'mo-catmv':[[/./,'mv-to']],
+  'mo-vq':[[/fecha/i,'vq-dt'],[/./,'vq-amt']],'mo-vrem':[[/qué/i,'vrm-name'],[/fecha/i,'vrm-due']],'mo-vwal':[[/estaci/i,'vw-st'],[/./,'vw-bal']],
+  'mo-vehicle':[[/nombre/i,'v-name']],'mo-vrec':[[/fecha/i,'vr-dt'],[/cuenta/i,'vr-acc','vr-cat']],
+  'mo-investment':[[/nombre/i,'inv-name'],[/límite/i,'inv-limit'],[/valor/i,'inv-value']],'mo-ival':[[/fecha/i,'iv-dt'],[/./,'iv-amt']],
+  'mo-irec':[[/fecha/i,'ir-dt'],[/cuenta/i,'ir-acc'],[/categor/i,'ir-cat']],'mo-rcreg':[[/monto/i,'rg-amt'],[/cuenta/i,'rg-acc']],
+  'mo-rc':[[/nombre/i,'rr-name'],[/monto/i,'rr-amt']],'mo-cardplan':[[/./,'cp-amt']],'mo-igoal':[[/meta/i,'ig-target']],
+  'mo-asset':[[/nombre/i,'as-name'],[/vale/i,'as-value']],'mo-asset-val':[[/fecha/i,'asv-date'],[/vale/i,'asv-value']],
+  'mo-bzcash':[[/./,'bzc-amt']],'mo-bzpay':[[/pagaste$/i,'bp-amt','bp-acc'],[/fecha/i,'bp-dt']],'mo-bzrm':[[/cuánto/i,'br-amt'],[/cuenta/i,'br-acc']],
+  'mo-sec':[[/nombre/i,'sec-name']],'mo-sec-cfg':[[/./,'seccfg-new-member']],'mo-sec-rec':[[/./,'sr-dt','sr-amt']],
+  'mo-dpay':[[/./,'dpay-amt']],'mo-gab':[[/monto/i,'gab-amt'],[/cuenta/i,'gab-acc2']],'mo-tdcint':[[/./,'tdi-int']]};
+function fieldErr(msg){
+  const o=moTop();if(!o)return;const R=(FIELD_ERR[o.id]||[]).find(r=>r[0].test(msg));if(!R)return;
+  const fs=R.slice(1).map($).filter(f=>f&&(f.offsetParent||f.closest('details:not([open])')));if(!fs.length)return;
+  const f=fs.find(x=>!String(x.value||'').trim()||(x.type==='number'&&!(parseFloat(x.value)>0)))||fs[0];
+  fieldErrClear(f);
+  const det=f.closest('details:not([open])');if(det)det.open=true;
+  const e=document.createElement('div');e.className='ferr';e.id=f.id+'-err';e.textContent=msg;e._f=f;f._e=e;
+  (f.closest('.fg')||f.parentElement).appendChild(e);
+  f.classList.add('fbad');f.setAttribute('aria-invalid','true');f.setAttribute('aria-describedby',e.id);
+  f.focus({preventScroll:true});f.scrollIntoView({block:'center'});
+}
+function fieldErrClear(f){if(!f||!f._e)return;f._e.remove();f._e=null;f.classList.remove('fbad');f.removeAttribute('aria-invalid');f.removeAttribute('aria-describedby')}
 const oM=id=>{
   const el=$(id);
   if(!el.classList.contains('op')){
     el.classList.add('op');
+    moOpened(el); // r83
     _openModalCount++;
     document.body.classList.add('modal-open');
   }
@@ -6150,6 +6231,7 @@ const cM=id=>{
   const el=$(id);
   if(el.classList.contains('op')){
     el.classList.remove('op');
+    moClosed(el); // r83
     _openModalCount=Math.max(0,_openModalCount-1);
     if(_openModalCount===0)document.body.classList.remove('modal-open');
   }
@@ -6167,7 +6249,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -6267,7 +6349,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -6339,6 +6421,7 @@ function save(){
   save.rev=(save.rev||0)+1; // r74: contador de cambios locales (la sincronización lo usa para no pisarlos)
   try{
     localStorage.setItem('finance_v4',JSON.stringify(S));
+    alertsSoon(); // r83: el punto rojo se actualiza solo
     return true;
   }catch(err){
     console.error('save() falló:',err);
@@ -7693,6 +7776,7 @@ function showRowMenu(triggerEl,items){
 // nuevo reemplaza al anterior (y su botón) y reinicia el tiempo.
 let _toastT=null,_toastAct=null;
 function toast(msg,ok=true,act){
+  if(ok===false)try{fieldErr(String(msg))}catch(e){} // r83
   const t=$('toast');$('t-ic').textContent=ok?'✓':'✕';$('t-msg').textContent=msg;
   const b=$('t-act');_toastAct=act&&typeof act.fn==='function'?act.fn:null;
   if(b){if(_toastAct){b.textContent=act.label||'Deshacer';b.style.display=''}else{b.textContent='';b.style.display='none'}}
@@ -7981,7 +8065,7 @@ async function tsFixBalance(id,newBal){
   const a=S.accounts.find(x=>x.id===id);if(!a)return;
   const ok=await confirm_('¿Ajustar el crédito disponible?',`${esc(a.name)} pasará de ${fmt(a.balance)} a ${fmt(newBal)} de crédito disponible, para que cuadre con tus movimientos. Hazlo solo si ya revisaste que tus movimientos coinciden con tu banco. No se crea ninguna transacción.`,'Ajustar');
   if(!ok)return;
-  Store.updateAccount(id,{balance:newBal});
+  const _b0=a.balance;Store.updateAccount(id,{balance:newBal});balLogAdd(id,_b0,newBal,'mov');
   renderTdcStatements();try{renderAccounts();renderBilling&&renderBilling()}catch(e){}
   toast('Crédito disponible ajustado');
 }
@@ -11249,9 +11333,12 @@ function reconDiff(a,realStr){
 function openReconM(id){
   const a=Store.getAccountById(id);
   if(!a)return;
-  // Las tarjetas de crédito NO se concilian aquí: su saldo es "crédito
-  // disponible" y se mezcla con facturación y MSI.
-  if(a.type==='credit'){toast('Las tarjetas de crédito se concilian desde Facturación.',false);return}
+  // r83: en una tarjeta se compara el crédito disponible; se corrige el número y queda en
+  // «Cambios manuales de saldo» (sin crear un movimiento, para no alterar la factura).
+  const cr=a.type==='credit';
+  $('rc-app-l').textContent=cr?'Crédito disponible en la app':'Saldo en la app';
+  $('rc-real-l').textContent=cr?'Crédito disponible según tu banco':'Saldo real (lo que ves en tu banco o cartera)';
+  $('rc-help').textContent=cr?'Cuida que tu banco y la app tengan los mismos movimientos: un cargo que tu banco aún no refleja también se ve como diferencia. El cambio queda en «Cambios manuales de saldo» y no cuenta como gasto ni ingreso.':'El ajuste se guarda como una transferencia de un solo lado: no cuenta como ingreso ni gasto, así que no altera tu presupuesto ni tus análisis.';
   if(a.locked){toast('Esta cuenta está bloqueada — desbloquéala para conciliar el saldo.',false);return}
   if(a.balanceHidden){toast('Muestra el saldo de la cuenta (👁) para poder conciliarlo.',false);return}
   $('rc-id').value=id;
@@ -11278,7 +11365,7 @@ let _reconBusy=false;
 function applyRecon(){
   if(_reconBusy)return; // doble toque en móvil
   const a=Store.getAccountById($('rc-id').value);
-  if(!a||a.type==='credit'||a.locked)return;
+  if(!a||a.locked)return;
   const r=reconDiff(a,$('rc-real').value);
   if(!r||r.diff===0){updateReconDiff();return}
   // Si el saldo de la app cambió mientras la ventana estaba abierta (por
@@ -11290,6 +11377,11 @@ function applyRecon(){
   if($('rc-diff').textContent!==shown){toast('El saldo cambió mientras tenías abierta la ventana — revisa la diferencia y confirma de nuevo.',false);return}
   _reconBusy=true;
   try{
+    if(a.type==='credit'){
+      const b0=a.balance;Store.updateAccount(a.id,{balance:r.real});balLogAdd(a.id,b0,r.real,'conc');
+      cM('mo-recon');renderAccounts();renderDash();try{renderBilling()}catch(e){}
+      toast('Crédito disponible conciliado: '+fmt(r.real));return;
+    }
     const transferCat=ensureCategory('Transferencia','expense');
     Store.addTransaction({type:'transfer',amount:Math.abs(r.diff),date:td_(),time:tnow_(),
       description:'Ajuste de saldo',category:transferCat.name,accountId:a.id,
@@ -11301,6 +11393,24 @@ function applyRecon(){
   }finally{_reconBusy=false}
 }
 
+// r83: historial de cambios manuales de saldo. No es un movimiento: no cuenta como gasto ni ingreso.
+const BAL_HOW={edit:'Editaste la cuenta',conc:'Conciliaste con tu banco',mov:'Ajuste para cuadrar con tus movimientos'};
+function balLogAdd(id,before,after,how){
+  before=M(before);after=M(after);if(before===after)return;
+  S.balLog=S.balLog||{};
+  S.balLog[id]=[{id:uid(),dt:td_(),tm:tnow_(),a:before,b:after,how},...(S.balLog[id]||[])].slice(0,50);
+  save();pushSettings();
+}
+function balLogMerge(x,y){
+  const out={};[x,y].forEach(o=>{if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{if(!Array.isArray(o[k]))return;out[k]=out[k]||[];o[k].forEach(e=>{if(e&&e.id&&!out[k].some(z=>z.id===e.id))out[k].push(e)})})});
+  Object.keys(out).forEach(k=>{out[k].sort((p,q)=>(q.dt+q.tm).localeCompare(p.dt+p.tm));out[k]=out[k].slice(0,50)});
+  return out;
+}
+function balLogHTML(a){
+  const L=(S.balLog||{})[a.id]||[];if(!L.length||a.balanceHidden)return'';
+  return`<div class="card bl-card"><h3>Cambios manuales de saldo</h3><p class="bl-sub">${a.type==='credit'?'Crédito disponible que cambiaste':'Saldo que cambiaste'} a mano. No cuentan como gasto ni ingreso.</p>
+    ${L.map(e=>{const d=M(e.b-e.a);return`<div class="bl-row"><div><b>${fmtDate(e.dt)} · ${esc(String(e.tm||'').slice(0,5))}</b><span>${BAL_HOW[e.how]||'Cambio manual'}</span></div><div class="bl-r"><b>${d>0?'+':'−'}${fmt(Math.abs(d))}</b><span>${fmt(e.a)} → ${fmt(e.b)}</span></div></div>`}).join('')}</div>`;
+}
 async function saveAcc(){
   const name=$('ac-name').value.trim();if(!name){toast('Nombre requerido',false);return}
   const eid=$('ac-eid').value;
@@ -11335,7 +11445,9 @@ async function saveAcc(){
     // (aunque luego lo vacíes) para que el borrado también se sincronice.
     const prev=Store.getAccountById(eid);
     if(isCredit)minPay.minPayTouched=minPayPct!==null||minPayFixed!==null||!!(prev&&prev.minPayTouched);
-    Store.updateAccount(eid,{name,type:$('ac-type').value,balance:M($('ac-bal').value)||0,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
+    const _b0=prev?prev.balance:null,_b1=M($('ac-bal').value)||0;
+    Store.updateAccount(eid,{name,type:$('ac-type').value,balance:_b1,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
+    if(_b0!==null)balLogAdd(eid,_b0,_b1,'edit');
     keepRate(eid);
     toast('Cuenta actualizada');
   } else {
@@ -11426,9 +11538,9 @@ function closeAccountDetail(){currentAccountDetailId=null;renderAccounts();_rest
 function renderAccountDetailBody(a){
   $('acc-detail-title').textContent=a.name;
   if(a.type==='credit'){
-    $('acc-detail-body').innerHTML=billingCardHTML(a)+`<div style="text-align:center;margin-top:14px"><button class="btn bg_ sm" onclick="viewAccountTransactions('${a.id}')">Ver todas las transacciones →</button></div>`;
+    $('acc-detail-body').innerHTML=billingCardHTML(a)+`<div class="bl-acts"><button class="btn bg_ sm" onclick="openReconM('${a.id}')">Conciliar con mi banco</button><button class="btn bg_ sm" onclick="viewAccountTransactions('${a.id}')">Ver todas las transacciones →</button></div>`+balLogHTML(a);
   } else {
-    $('acc-detail-body').innerHTML=accountSummaryHTML(a);
+    $('acc-detail-body').innerHTML=accountSummaryHTML(a)+balLogHTML(a);
   }
 }
 function accountSummaryHTML(a){
@@ -14572,7 +14684,28 @@ if(S.settings?.theme)document.documentElement.setAttribute('data-theme',S.settin
 if(S.settings?.accent&&S.settings.accent!=='green')document.documentElement.setAttribute('data-accent',S.settings.accent);
 {const _sk=S.settings&&S.settings.skin;if(_sk)applySkin(_sk==='clasico'?'':_sk,true);else if(currentSkin())applySkin(currentSkin(),false);else applySkin('',false)}
 const nm=new Date();
-document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('op')}));
+// r83: tocar fuera, ✕, Cancelar y Escape pasan por moTryClose (pregunta si hay cambios sin guardar).
+// Solo cuenta si el toque EMPEZÓ fuera: seleccionar texto y soltar afuera ya no cierra la ventana.
+let _moDown=null;
+document.addEventListener('pointerdown',e=>{_moDown=e.target},true);
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&(!_moDown||_moDown===o))moTryClose(o.id)}));
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.mo button[onclick]');if(!b)return;
+  const m=/^cM\('([\w-]+)'\);?$/.exec(b.getAttribute('onclick').trim());
+  if(m&&moDirty(m[1])){e.preventDefault();e.stopPropagation();moTryClose(m[1])}
+},true);
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{
+  const t=e.target;const o=t.closest&&t.closest('.mo.op');if(!o||!t.matches('input,select,textarea'))return;
+  if(t.type!=='search'&&t.type!=='file'&&!MO_NODIRTY.has(o.id))o.dataset.dirty='1';
+  fieldErrClear(t);
+},true));
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.isComposing)return;
+  if(_rowMenuEl){closeRowMenu();return}
+  if($('confirm-overlay').classList.contains('op')){confirmResolve(false);return}
+  if($('dup-overlay').classList.contains('op')){dupResolve(false);return}
+  const o=moTop();if(o){e.preventDefault();moTryClose(o.id)}
+});
 
 // ============ MENÚ MÓVIL (hamburguesa) ============
 function toggleSidebar(){
@@ -14598,7 +14731,7 @@ if(!S.dupIgnore||typeof S.dupIgnore!=='object'||Array.isArray(S.dupIgnore))S.dup
 if(!S.tdcRates||typeof S.tdcRates!=='object'||Array.isArray(S.tdcRates))S.tdcRates={};
 if(!S.tdcInt||typeof S.tdcInt!=='object'||Array.isArray(S.tdcInt))S.tdcInt={};
 if(typeof S.tdcIntFrom!=='string')S.tdcIntFrom='';
-if(typeof S.nwAssetsFrom!=='string')S.nwAssetsFrom='';if(!Array.isArray(S.assets))S.assets=[]; // r80
+if(typeof S.nwAssetsFrom!=='string')S.nwAssetsFrom='';['alertRead','balLog'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});if(!Array.isArray(S.assets))S.assets=[]; // r80
 if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
@@ -16386,6 +16519,7 @@ function assetToCloud(a){
 function assetRow(a){const r=assetToCloud(a);if(_assetNoInfoCol)delete r.info;return r}
 function isNoInfoColErr(m){return /'info' column|column "?info"? .*does not exist/i.test(String(m||''))}
 async function assetUpsert(a){
+  _assetNoInfoCol=false; // r83: se reintenta con papeles por si ya se corrió el SQL
   let res=await sb.from('assets').upsert(assetRow(a),{onConflict:'id'});
   if(res&&res.error&&!_assetNoInfoCol&&isNoInfoColErr(res.error.message)){
     console.warn('Supabase: la tabla assets no tiene la columna info; corre assets.sql de r82. Se sube sin papeles.');
@@ -18306,9 +18440,9 @@ function showGlobalResults(){const q=$('global-search').value;if(q&&q.length>=2)
 function hideGlobalResults(){$('global-results').style.display='none'}
 
 // ==================== NOTIFICATIONS ====================
-function checkNotifications(){
-  if(!S.notif)return;
-  const alerts=[];const now=new Date();const mo=now.getMonth(),yr=now.getFullYear();
+function buildAlerts(){
+  const alerts=[];if(!S.notif)return alerts;
+  const late=d=>d<0?'late':'soon';const now=new Date();const mo=now.getMonth(),yr=now.getFullYear();
   // Budget exceeded
   if(S.notif.bgt!==false&&secOn('budget')){
     const mtxs=S.transactions.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr&&t.type==='expense'});
@@ -18321,8 +18455,8 @@ function checkNotifications(){
       const b=budgetForPeriod(c.name,curPeriod);
       if(!b||!(b.limit>0))return;
       const spent=mtxs.filter(t=>t.category===c.name||getCatParent(t.category)===c.name).reduce((a,t)=>a+M(t.amount),0);
-      if(spent>b.limit)alerts.push({type:'warn',msg:'⚠️ Presupuesto excedido: '+c.name+' ('+fmt(spent)+'/'+fmt(b.limit)+')',action:"go('budget')"});
-      else if(spent/b.limit>0.8)alerts.push({type:'info',msg:'📊 '+c.name+' al '+(spent/b.limit*100).toFixed(0)+'% del presupuesto',action:"go('budget')"});
+      if(spent>b.limit)alerts.push({k:'bgt|'+c.name+'|'+curPeriod+'|over',type:'warn',msg:'⚠️ Presupuesto excedido: '+c.name+' ('+fmt(spent)+'/'+fmt(b.limit)+')',action:"go('budget')"});
+      else if(spent/b.limit>0.8)alerts.push({k:'bgt|'+c.name+'|'+curPeriod+'|80',type:'info',msg:'📊 '+c.name+' al '+(spent/b.limit*100).toFixed(0)+'% del presupuesto',action:"go('budget')"});
     });
   }
   // Subs due in 3 days
@@ -18331,8 +18465,8 @@ function checkNotifications(){
       if(s.status&&s.status!=='active')return;
       const dl=daysUntil(s.nextDate);
       // r59: también las atrasadas (antes desaparecían al pasar la fecha)
-      if(dl<0)alerts.push({type:'warn',msg:'🔔 '+s.name+': su cobro era el '+fmtDate(s.nextDate)+' — renuévala o páusala',action:"go('subscriptions')"});
-      else if(dl<=3)alerts.push({type:'warn',msg:'🔔 '+s.name+(dl===0?' se cobra hoy':' se cobra en '+dl+'d')+' ('+fmt(s.cost)+')',action:"go('subscriptions')"});
+      if(dl<0)alerts.push({k:'sub|'+s.id+'|'+s.nextDate+'|'+late(dl),type:'warn',msg:'🔔 '+s.name+': su cobro era el '+fmtDate(s.nextDate)+' — renuévala o páusala',action:"go('subscriptions')"});
+      else if(dl<=3)alerts.push({k:'sub|'+s.id+'|'+s.nextDate+'|'+late(dl),type:'warn',msg:'🔔 '+s.name+(dl===0?' se cobra hoy':' se cobra en '+dl+'d')+' ('+fmt(s.cost)+')',action:"go('subscriptions')"});
     });
   }
   // Debts due in 7 days
@@ -18342,8 +18476,8 @@ function checkNotifications(){
       const dl=daysUntil(d.due);
       const owed=S.debts_owed.includes(d);
       // r59: las vencidas también avisan (antes solo las de los próximos 7 días)
-      if(dl<0)alerts.push({type:'warn',msg:'📅 '+(owed?d.person+' te debe ':'Le debes a '+d.person+' ')+fmt(rem)+' — venció el '+fmtDate(d.due),action:"go('loans')"});
-      else if(dl<=7)alerts.push({type:'warn',msg:'📅 '+(owed?d.person+' te paga ':'Pagas a '+d.person+' ')+fmt(rem)+(dl===0?' hoy':' en '+dl+'d'),action:"go('loans')"});
+      if(dl<0)alerts.push({k:'dbt|'+d.id+'|'+d.due+'|'+late(dl),type:'warn',msg:'📅 '+(owed?d.person+' te debe ':'Le debes a '+d.person+' ')+fmt(rem)+' — venció el '+fmtDate(d.due),action:"go('loans')"});
+      else if(dl<=7)alerts.push({k:'dbt|'+d.id+'|'+d.due+'|'+late(dl),type:'warn',msg:'📅 '+(owed?d.person+' te paga ':'Pagas a '+d.person+' ')+fmt(rem)+(dl===0?' hoy':' en '+dl+'d'),action:"go('loans')"});
     });
   }
   // r59: tarjetas — fecha límite de pago cercana o factura vencida
@@ -18353,8 +18487,8 @@ function checkNotifications(){
       let inv;try{inv=tdcInvoice(a,new Date())}catch(e){return}
       if(!inv||!(inv.pending>0.5)||!inv.payDate)return;
       const dl=Math.round((inv.payDate-t0)/864e5);
-      if(dl<0)alerts.push({type:'warn',msg:'💳 '+a.name+': factura vencida, faltan '+fmt(inv.pending)+' (venció el '+fmtDate(ymdLocal(inv.payDate))+')',action:"go('billing')"});
-      else if(dl<=5)alerts.push({type:'warn',msg:'💳 Paga '+fmt(inv.pending)+' de '+a.name+(dl===0?' hoy':' antes del '+fmtDate(ymdLocal(inv.payDate))),action:"go('billing')"});
+      if(dl<0)alerts.push({k:'tdc|'+a.id+'|'+ymdLocal(inv.payDate)+'|late',type:'warn',msg:'💳 '+a.name+': factura vencida, faltan '+fmt(inv.pending)+' (venció el '+fmtDate(ymdLocal(inv.payDate))+')',action:"go('billing')"});
+      else if(dl<=5)alerts.push({k:'tdc|'+a.id+'|'+ymdLocal(inv.payDate)+'|soon',type:'warn',msg:'💳 Paga '+fmt(inv.pending)+' de '+a.name+(dl===0?' hoy':' antes del '+fmtDate(ymdLocal(inv.payDate))),action:"go('billing')"});
     });
   }
   // r60: límite mensual de depósitos en inversiones (apuestas)
@@ -18362,30 +18496,32 @@ function checkNotifications(){
     (S.investments||[]).forEach(v=>{
       const lim=invLimit(v.id);if(!lim)return;
       const md=invMonthDeposits(v);
-      if(md>lim)alerts.push({type:'warn',msg:'🎲 Pasaste tu límite de '+v.name+' este mes: '+fmt(md)+' de '+fmt(lim),action:`go('investments');openInvestmentDetail('${v.id}')`});
-      else if(md>=lim*.8)alerts.push({type:'info',msg:'🎲 '+v.name+': llevas '+fmt(md)+' de '+fmt(lim)+' este mes',action:`go('investments');openInvestmentDetail('${v.id}')`});
+      if(md>lim)alerts.push({k:'inv|'+v.id+'|'+td_().slice(0,7)+'|over',type:'warn',msg:'🎲 Pasaste tu límite de '+v.name+' este mes: '+fmt(md)+' de '+fmt(lim),action:`go('investments');openInvestmentDetail('${v.id}')`});
+      else if(md>=lim*.8)alerts.push({k:'inv|'+v.id+'|'+td_().slice(0,7)+'|80',type:'info',msg:'🎲 '+v.name+': llevas '+fmt(md)+' de '+fmt(lim)+' este mes',action:`go('investments');openInvestmentDetail('${v.id}')`});
     });
     // r66: tope de pérdida del mes y depósitos pagados con tarjeta de crédito
     (S.investments||[]).forEach(v=>{
       const k=td_().slice(0,7);const p=ipGet(v.id,k);const R=ipReal(v,k);
-      if(p&&p.goal!=null&&p.goal<0&&R.res<p.goal)alerts.push({type:'warn',msg:'📉 '+v.name+': llevas '+invSigned(R.res)+' este mes; tu tope de pérdida era '+fmt(-p.goal),action:`go('investments');openInvestmentDetail('${v.id}')`});
-      const O=invOrigin(v,k,k);if(O.depTot>=1000&&O.credit/O.depTot>=0.5)alerts.push({type:'info',msg:'💳 '+Math.round(O.credit/O.depTot*100)+'% de tus depósitos a '+v.name+' este mes salieron de tu tarjeta de crédito ('+fmt(O.credit)+')',action:`go('investments');openInvestmentDetail('${v.id}')`});
+      if(p&&p.goal!=null&&p.goal<0&&R.res<p.goal)alerts.push({k:'invg|'+v.id+'|'+k,type:'warn',msg:'📉 '+v.name+': llevas '+invSigned(R.res)+' este mes; tu tope de pérdida era '+fmt(-p.goal),action:`go('investments');openInvestmentDetail('${v.id}')`});
+      const O=invOrigin(v,k,k);if(O.depTot>=1000&&O.credit/O.depTot>=0.5)alerts.push({k:'invc|'+v.id+'|'+k,type:'info',msg:'💳 '+Math.round(O.credit/O.depTot*100)+'% de tus depósitos a '+v.name+' este mes salieron de tu tarjeta de crédito ('+fmt(O.credit)+')',action:`go('investments');openInvestmentDetail('${v.id}')`});
     });
   }
   // r65: pendientes de recurrentes y mensualidades de vehículos
   if(S.notif.rec!==false){
     let it=[];try{it=pdItems().filter(i=>(i.key.indexOf('veh|')===0||!/^(sub|card)\|/.test(i.key))&&i.date<=td_())}catch(e){}
-    if(it.length)alerts.push({type:'info',msg:'📥 '+(it.length===1?'1 pendiente por registrar: ':it.length+' pendientes por registrar: ')+it.slice(0,3).map(i=>i.name).join(', '),action:"go('flow')"});
+    // r83: uno nuevo vuelve a avisar sin repetir los que ya leíste
+    const mk=(L,read)=>{if(L.length)alerts.push({ks:L.map(i=>'rec|'+i.key),read,type:'info',msg:'📥 '+(L.length===1?'1 pendiente por registrar: ':L.length+' pendientes por registrar: ')+L.slice(0,3).map(i=>i.name).join(', '),action:"go('flow')"})};
+    const R=S.alertRead||{};mk(it.filter(i=>!R['rec|'+i.key]),false);mk(it.filter(i=>R['rec|'+i.key]),true);
   }
   // r61: recordatorios de vehículos y saldo del monedero
   if(S.notif.veh!==false){
     (S.vehicles||[]).forEach(v=>{
       (v.reminders||[]).forEach(r=>{if(!r.due)return;const dd=vRemDays(r);
-        if(dd<0)alerts.push({type:'warn',msg:'🚗 '+r.name+' de '+v.name+': venció el '+fmtDate(r.due),action:`go('vehicles');openVehicleDetail('${v.id}')`});
-        else if(dd<=15)alerts.push({type:dd<=3?'warn':'info',msg:'🚗 '+r.name+' de '+v.name+' '+vRemTxt(r)+' ('+fmtDate(r.due)+')',action:`go('vehicles');openVehicleDetail('${v.id}')`});
+        if(dd<0)alerts.push({k:'rem|'+v.id+'|'+r.id+'|'+r.due+'|late',type:'warn',msg:'🚗 '+r.name+' de '+v.name+': venció el '+fmtDate(r.due),action:`go('vehicles');openVehicleDetail('${v.id}')`});
+        else if(dd<=15)alerts.push({k:'rem|'+v.id+'|'+r.id+'|'+r.due+'|soon',type:dd<=3?'warn':'info',msg:'🚗 '+r.name+' de '+v.name+' '+vRemTxt(r)+' ('+fmtDate(r.due)+')',action:`go('vehicles');openVehicleDetail('${v.id}')`});
       });
       let w=null;try{w=vWallet(v)}catch(e){}
-      if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push({type:'info',msg:'💳 Saldo de '+v.wallet.station+': '+fmt(w.bal)+', no alcanza para otra carga',action:`go('vehicles');openVehicleDetail('${v.id}')`});
+      if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push({k:'wal|'+v.id+'|'+(v.wallet.since||'')+'|'+w.tops.length,type:'info',msg:'💳 Saldo de '+v.wallet.station+': '+fmt(w.bal)+', no alcanza para otra carga',action:`go('vehicles');openVehicleDetail('${v.id}')`});
     });
   }
   // Goals close to target
@@ -18393,25 +18529,40 @@ function checkNotifications(){
     S.goals.forEach(g=>{
       const p=(g.saved||0)/g.target;
       // r59: «meta alcanzada» se avisa hasta que la tocas (antes se quedaba para siempre)
-      if(p>=1){if(!_goalSeen().includes(g.id))alerts.push({type:'ok',msg:'🎉 ¡Meta alcanzada! '+g.name,action:`_goalSeenAdd('${g.id}');go('goals')`})}
-      else if(p>=0.9)alerts.push({type:'info',msg:'🎯 '+g.name+' al '+(p*100).toFixed(0)+'%',action:"go('goals')"});
+      if(p>=1){alerts.push({k:'gol|'+g.id+'|100',read:_goalSeen().includes(g.id),type:'ok',msg:'🎉 ¡Meta alcanzada! '+g.name,action:"go('goals')"})}
+      else if(p>=0.9)alerts.push({k:'gol|'+g.id+'|90',type:'info',msg:'🎯 '+g.name+' al '+(p*100).toFixed(0)+'%',action:"go('goals')"});
     });
   }
-  // Update badge
-  const badge=$('notif-badge');const bell=$('notif-bell');
-  const warns=alerts.filter(a=>a.type==='warn').length;
-  if(badge){badge.style.display=warns>0?'block':'none'}
-  // Render list
-  const list=$('notif-list');
-  if(list){
-    if(!alerts.length){list.innerHTML='<div style="padding:8px;color:var(--t3)">Sin alertas activas ✓</div>';return}
-    const colors={warn:'var(--red)',info:'var(--yel)',ok:'var(--ac)'};
-    list.innerHTML=alerts.map(a=>`<div onclick="${a.action};toggleNotifPanel()" style="padding:7px 6px;border-bottom:1px solid var(--bdr);cursor:pointer;border-left:2px solid ${colors[a.type]};padding-left:8px;margin-bottom:2px" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='none'">${a.msg}</div>`).join('');
-  }
+  const R=S.alertRead||{};
+  alerts.forEach(a=>{a.ks=a.ks||[a.k];if(!a.read)a.read=a.ks.every(k=>R[k])});
+  return alerts;
+}
+// r83: alertas leídas. La clave incluye la situación (mes, fecha, «por vencer»/«vencido»), así que
+// una alerta leída solo vuelve si eso cambia. Viaja en las preferencias a tus otros dispositivos.
+let _alerts=[],_alertsT=null,_alertsOld=false;
+function alertsSoon(){clearTimeout(_alertsT);_alertsT=setTimeout(()=>{try{checkNotifications()}catch(e){console.warn('alertas',e)}},400)}
+function alertMark(list){
+  const t=td_();const R=S.alertRead=S.alertRead||{};let ch=false;
+  list.forEach(a=>a.ks.forEach(k=>{if(!R[k]){R[k]=t;ch=true}}));
+  if(!ch)return;
+  const lim=rcAddDays(t,-400);Object.keys(R).forEach(k=>{if(k.indexOf('gol|')!==0&&R[k]<lim)delete R[k]});
+  save();pushSettings();
+}
+function alertOpen(i){const a=_alerts[i];if(!a)return;alertMark([a]);toggleNotifPanel(false);(new Function(a.action))()}
+function alertReadAll(){alertMark(_alerts.filter(a=>!a.read));checkNotifications()}
+function checkNotifications(){
+  _alerts=buildAlerts();
+  const nw=_alerts.filter(a=>!a.read).length,old=_alerts.length-nw;
+  const badge=$('notif-badge');if(badge)badge.style.display=nw?'block':'none';
+  const bell=$('notif-bell');if(bell)bell.setAttribute('aria-label',nw?`Alertas: ${nw} sin leer`:'Alertas: ninguna sin leer');
+  const list=$('notif-list');if(!list)return;
+  const row=(a,i)=>`<button type="button" class="al-row al-${a.type}${a.read?' al-read':''}" onclick="alertOpen(${i})">${esc(a.msg)}</button>`;
+  const pick=rd=>_alerts.map((a,i)=>a.read===rd?row(a,i):'').join('');
+  list.innerHTML=(nw?pick(false)+'<button type="button" class="al-lnk" onclick="alertReadAll()">Marcar todas como leídas</button>':'<div class="al-none">Sin alertas nuevas ✓</div>')
+    +(old?`<button type="button" class="al-lnk" aria-expanded="${_alertsOld}" onclick="_alertsOld=!_alertsOld;checkNotifications()">${_alertsOld?'Ocultar leídas':'Ver leídas ('+old+')'}</button>${_alertsOld?pick(true):''}`:'');
 }
 function _goalSeen(){try{return JSON.parse(localStorage.getItem('finance_v4_goalSeen')||'[]')}catch(e){return[]}}
-function _goalSeenAdd(id){try{const a=_goalSeen();if(!a.includes(id)){a.push(id);localStorage.setItem('finance_v4_goalSeen',JSON.stringify(a))}}catch(e){}}
-function toggleNotifPanel(){const p=$('notif-panel');if(p){p.style.display=p.style.display==='none'?'block':'none';if(p.style.display==='block')checkNotifications()}}
+function toggleNotifPanel(on){const p=$('notif-panel');if(p){p.style.display=(on===undefined?p.style.display==='none':on)?'block':'none';if(p.style.display==='none')_alertsOld=false;if(p.style.display==='block')checkNotifications()}}
 
 // ==================== NET WORTH HISTORY ====================
 function snapshotNW(){
