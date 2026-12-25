@@ -260,7 +260,7 @@ select.fc option{background:var(--bg3)}
 .si-l{font-size:13px;font-weight:500}.si-s{font-size:12px;color:var(--t3);margin-top:2px}
 
 /* ============ TOGGLE SWITCH ============ */
-.sw{position:relative;width:40px;height:22px}.sw input{opacity:0;width:0;height:0}
+.sw{position:relative;flex:0 0 40px;width:40px;height:22px}.sw input{opacity:0;width:0;height:0}
 .sl{position:absolute;inset:0;background:var(--bg4);border-radius:20px;cursor:pointer;transition:.22s;border:1.5px solid var(--bdr2)}
 .sl:before{content:"";position:absolute;height:16px;width:16px;left:2px;bottom:2px;background:var(--t3);border-radius:50%;transition:.22s}
 input:checked+.sl{background:var(--acg);border-color:transparent}
@@ -3183,6 +3183,11 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         </div>
         <div style="font-size:11px;color:var(--t3);margin:0 0 12px">La tasa viene en tu estado de cuenta como «tasa de interés ordinaria anual» (no uses el CAT). Los intereses se estiman y luego los puedes corregir con los de tu estado de cuenta.</div>
       </div>
+      <div id="ac-open" class="rc-kind" style="display:none;margin:0 0 14px" role="radiogroup" aria-labelledby="ac-open-l">
+        <div class="fl" id="ac-open-l"></div>
+        <label><input type="radio" name="ac-op" value="cur"> Compras de este periodo: llegan en la próxima factura</label>
+        <label><input type="radio" name="ac-op" value="inv"> Factura ya cortada que me falta pagar</label>
+      </div>
       <div class="fs-h">Apariencia</div>
       <div class="fg"><label class="fl">Color</label>
         <div id="ac-colors" style="display:flex;gap:7px;margin-top:4px">
@@ -4371,7 +4376,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-24 · r87'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-25 · r88'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6551,7 +6556,7 @@ function accBaseManual(a,oldBal,oldLim){
   const dB=_cts(a.balance)-_cts(oldBal),dL=a.type==='credit'?_cts(a.limit||0)-_cts(oldLim||0):0;
   if(!dB&&!dL)return false;
   const B=S.accBase=S.accBase||{};const e=B[a.id]||accBaseAdopt({...a,limit:oldLim},_cts(oldBal),txBalSums(S.transactions)[a.id]||0);
-  B[a.id]={c:e.c+dB,t:new Date().toISOString(),adj:dB-dL?[...(e.adj||[]),{d:td_(),v:dB-dL}]:(e.adj||[])};
+  B[a.id]={c:e.c+dB,t:new Date().toISOString(),adj:dB-dL?[...(e.adj||[]),{d:td_(),v:dB-dL}]:(e.adj||[]),...(e.od?{od:e.od}:{})};
   return true;
 }
 // Al traer la nube. Devuelve {push: hay que subir preferencias, fix: cuentas cuyo saldo guardado en la nube no cuadra}
@@ -6574,7 +6579,28 @@ function accCardBase(a){
   const e=(S.accBase||{})[a.id],lim=_cts(a.limit||0);
   if(!e||(!(lim>0)&&_cts(a.balance)>0))return{opening:0,adj:[]};
   const adj=(e.adj||[]).filter(x=>x&&x.d&&x.v);
-  return{opening:(lim-e.c+adj.reduce((x,y)=>x+y.v,0))/100,adj:adj.map(x=>({d:x.d,v:x.v/100}))};
+  const op=(lim-e.c+adj.reduce((x,y)=>x+y.v,0))/100,L=adj.map(x=>({d:x.d,v:x.v/100}));
+  // r88: si dijiste que esa deuda son compras del periodo en curso, entra como cargo en la fecha en que creaste la
+  // tarjeta (od): no está en ninguna factura hasta el siguiente corte.
+  if(e.od&&op>0.004)return{opening:0,adj:[...L,{d:e.od,v:-op,op:true}]};
+  return{opening:op,adj:L};
+}
+// Deuda inicial que está en el periodo abierto (todavía sin facturar).
+function tdcOpeningNow(a){
+  if(!a||!a.cutDay)return 0;const cut=ymdLocal(lastCutDate(a.cutDay,new Date()));
+  return M(accCardBase(a).adj.filter(x=>x.op&&x.d>=cut).reduce((s_,x)=>s_-x.v,0));
+}
+// ¿Se puede elegir todavía? Solo si la tarjeta empezó con deuda y no tiene movimientos de facturas anteriores.
+function accOpenAsk(a){
+  if(!a||a.type!=='credit')return false;const e=(S.accBase||{})[a.id];if(!e)return false;
+  const cb=accCardBase(a);if(!(cb.opening>0.004)&&!cb.adj.some(x=>x.op))return false;
+  if(!a.cutDay)return true;
+  const cut=ymdLocal(lastCutDate(a.cutDay,new Date()));if(e.od&&e.od<cut)return false;
+  return !S.transactions.some(t=>(t.accountId===a.id||t.accountId2===a.id)&&t.date<cut);
+}
+function accOpenSet(id,cur){
+  const e=(S.accBase||{})[id];if(!e||!!e.od===!!cur)return;
+  const n={...e,t:new Date().toISOString()};if(cur)n.od=td_();else delete n.od;S.accBase[id]=n;save();pushSettings();
 }
 
 function save(){
@@ -8025,7 +8051,7 @@ function billingCardHTML(a){
     // NO cuenta aquí todavía (includeMsi=false): su mensualidad solo
     // aparece hasta que este periodo cierre con el corte (ver invoiceAmt
     // abajo), para no mostrarla dos veces en dos momentos distintos.
-    currentAmt=tdcSpendForPeriod(a.id,todayStr,a.cutDay,false);
+    currentAmt=M(tdcSpendForPeriod(a.id,todayStr,a.cutDay,false)+tdcOpeningNow(a)); // r88
     // Invoice = previous closed period (before last cut) — aquí SÍ
     // cuenta el MSI: es la primera y única vez que su mensualidad debe
     // aparecer, justo el día del corte.
@@ -8151,8 +8177,8 @@ function tdcStatements(a){
   const CB=accCardBase(a); // r84
   if(!txs.length&&Math.abs(CB.opening)<0.005&&!CB.adj.length)return{list:[],open:{charges:0,payments:0},kNow};
   const kFirst=Math.min(Math.abs(CB.opening)>0.004?kNow-1:kNow,...txs.map(t=>periodKeyForDate(t.date,cd)),...CB.adj.map(x=>periodKeyForDate(x.d,cd)));
-  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0}))[f]+=v};
-  CB.adj.forEach(x=>bump(periodKeyForDate(x.d,cd),'fix',x.v));
+  const P={};const bump=(k,f,v)=>{(P[k]||(P[k]={charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0,op:0}))[f]+=v};
+  CB.adj.forEach(x=>{const k=periodKeyForDate(x.d,cd);if(x.op){bump(k,'charges',-x.v);bump(k,'op',-x.v)}else bump(k,'fix',x.v)});
   // r54: una transferencia marcada «Adelanto MSI» solo deja de contar como pago
   // si ese adelanto está registrado en alguna compra a MSI (advancePaid). Si la
   // compra se borró o perdió el dato, el dinero sí se pagó y cuenta como pago.
@@ -8172,12 +8198,12 @@ function tdcStatements(a){
       bump(k0,'n',1);bump(k0,'newMsi',M(t.amount));
     }
   });
-  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0};
+  const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0,op:0};
   // cadena desde lo que ya debías antes de tus registros (r84)
   const list=[];let Sv=M(CB.opening);
   for(let k=kFirst;k<kNow;k++){
     const x=g(k);const prev=Sv;Sv=M(prev-x.payments+x.charges+x.msi-x.fix);
-    list.push({fix:M(x.fix),opening:k===kFirst?M(CB.opening):0,k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,adv:x.adv,newMsi:x.newMsi,amount:Sv});
+    list.push({op:M(x.op),fix:M(x.fix),opening:k===kFirst?M(CB.opening):0,k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,adv:x.adv,newMsi:x.newMsi,amount:Sv});
   }
   const open=g(kNow);
   // ajuste para cuadrar con la factura pendiente actual (deuda previa a tus registros)
@@ -8265,7 +8291,8 @@ function renderTdcStatements(){
         ${s.opening?`<div><span>Saldo inicial (antes de tus registros)</span><b>${fmt(s.opening)}</b></div>`:''}
         ${s.opening?'':`<div><span>Saldo anterior</span><b>${fmt(s.prev)}</b></div>`}
         <div><span>Pagos del periodo</span><b>−${fmt(s.payments)}</b></div>
-        <div><span>Compras y disposiciones</span><b>+${fmt(s.charges)}</b></div>
+        ${s.op?`<div><span>Lo que ya debías al crear la tarjeta</span><b>+${fmt(s.op)}</b></div>`:''}
+        <div><span>Compras y disposiciones</span><b>+${fmt(M(s.charges-s.op))}</b></div>
         ${s.msi>0?`<div><span>Mensualidades MSI</span><b>+${fmt(s.msi)}</b></div>`:''}
         ${s.fix?`<div><span>Ajuste manual del disponible</span><b>${s.fix>0?'−':'+'}${fmt(Math.abs(s.fix))}</b></div>`:''}
         <div class="t"><span>Saldo al corte</span><b>${fmt(s.amount)}</b></div>
@@ -11462,7 +11489,17 @@ let accColor='#6ee7b7';
 // es justo lo contrario — y una vez invertido, cada movimiento nuevo
 // arrastra el error y el "disponible" nunca cuadra. Ahora el campo
 // cambia de nombre y muestra una pista solo cuando el tipo es TDC.
+// r88: la app sabe cuánto debes, pero no de qué factura es; se pregunta al crear la tarjeta.
+function accOpenUI(){
+  const a=$('ac-eid').value?Store.getAccountById($('ac-eid').value):null;
+  const debt=M((M($('ac-lim').value)||0)-(M($('ac-bal').value)||0));
+  const show=$('ac-type').value==='credit'&&debt>0.004&&M($('ac-lim').value)>0&&$('ac-bal').value!==''&&(!a||accOpenAsk(a));
+  $('ac-open').style.display=show?'':'none';
+  if(show){const cb=a&&accCardBase(a),o=cb?M(cb.opening+cb.adj.reduce((s_,x)=>s_-(x.op?x.v:0),0)):debt;$('ac-open-l').textContent=a?'Al crearla ya debías '+fmt(o)+'. ¿Qué era?':'Ya debes '+fmt(debt)+' en esta tarjeta. ¿Qué es?'}
+  return show;
+}
 function onAccTypeChg(){
+  accOpenUI();
   const isCr=$('ac-type').value==='credit';
   $('ac-lim-g').style.display=isCr?'block':'none';
   $('ac-credit-dates').style.display=isCr?'block':'none';
@@ -11495,6 +11532,7 @@ function openAccM(editId=null){
   $('ac-bal-lbl').textContent=isCr?'Crédito disponible ahora':(editId?'Saldo actual':'Saldo inicial');
   $('ac-bal-hint').style.display=isCr?'block':'none';
   document.querySelectorAll('#ac-colors .swatch').forEach(s=>{s.classList.toggle('sel',s.dataset.c===accColor)});
+  {const e=editId&&(S.accBase||{})[editId],v=editId&&!(e&&e.od)?'inv':'cur';document.querySelectorAll('#ac-open input').forEach(i=>{i.checked=i.value===v});$('ac-bal').oninput=$('ac-lim').oninput=accOpenUI;accOpenUI()}
   oM('mo-acc');
 }
 
@@ -11620,6 +11658,7 @@ async function saveAcc(){
     }
   }
   const minPay=isCredit?{minPayPct,minPayFixed}:{};
+  const opAsk=accOpenUI(),opCur=(document.querySelector('#ac-open input:checked')||{}).value!=='inv';
   // r73: tasa de interés anual (preferencias, sin SQL). Vacío = sin tasa.
   let tdcRate=null;
   if(isCredit){const rr=$('ac-rate').value.trim();if(rr!==''){tdcRate=parseFloat(rr);if(!Number.isFinite(tdcRate)||tdcRate<=0||tdcRate>300){toast('La tasa de interés anual debe estar entre 0 y 300',false);return}tdcRate=Math.round(tdcRate*100)/100}}
@@ -11635,12 +11674,13 @@ async function saveAcc(){
     const _b0=prev?prev.balance:null,_b1=prev&&$('ac-bal').value===$('ac-bal').dataset.v0?M(prev.balance):M($('ac-bal').value)||0;
     Store.updateAccount(eid,{name,type:$('ac-type').value,balance:_b1,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
     if(_b0!==null)balLogAdd(eid,_b0,_b1,'edit');
+    if(opAsk)accOpenSet(eid,opCur);
     keepRate(eid);
     toast('Cuenta actualizada');
   } else {
     if(isCredit)minPay.minPayTouched=minPayPct!==null||minPayFixed!==null;
     const _na=Store.addAccount({name,balance:M($('ac-bal').value)||0,type:$('ac-type').value,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
-    if(_na)keepRate(_na.id);
+    if(_na){if(opAsk)accOpenSet(_na.id,opCur);keepRate(_na.id)}
     toast('Cuenta agregada');
   }
   cM('mo-acc');renderAccounts();renderDash();populateTxAccFilter();
@@ -11820,7 +11860,7 @@ function tdcPeriodSpend(a){
   const now=new Date();
   const toLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   // Periodo ABIERTO (todavía no corta) — MSI no cuenta aquí todavía.
-  return tdcSpendForPeriod(a.id,toLocal(now),a.cutDay,false);
+  return M(tdcSpendForPeriod(a.id,toLocal(now),a.cutDay,false)+tdcOpeningNow(a)); // r88
 }
 // BUG REAL ENCONTRADO: "Factura pendiente"/"pago pendiente" en las 3
 // pantallas que lo muestran (Facturación, la tarjeta de Cuentas, y el
@@ -16507,7 +16547,7 @@ function flowEvents(from,to){
     if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt=plan!=null?plan:poLater(a,pd)?poMinLeft(a):carry>0?0:(ppAmt!=null?ppAmt:inv.pending);if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name+(plan==null&&poLater(a,pd)?' (mínimo)':plan==null&&ppAmt!=null?' (plan)':''),kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
     // siguiente pago: el del plan si hay; si no, promedio de lo facturado en las últimas 3 facturas
     const nd=ymdLocal(addMonthsLocal(dateLocal(pd),1,a.payDay));
-    if(nd<=to){let est=0;if(pp!=null)est=pp;else{try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges+s.msi,0)/L.length+carry)}catch(e){}}
+    if(nd<=to){let est=0;if(pp!=null)est=pp;else{try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges-(s.op||0)+s.msi,0)/L.length+carry);else est=M(R&&R.open?R.open.charges:0)}catch(e){}}
       if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+(pp!=null?' (plan)':' (estimado)'),kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
   });
   try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
