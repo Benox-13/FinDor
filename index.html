@@ -4487,7 +4487,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="ct" id="confirm-title">¿Confirmar acción?</div>
     <div class="cs_" id="confirm-msg">Esta acción no se puede deshacer.</div>
     <div class="cf">
-      <button class="btn bg_ sm" onclick="confirmResolve(false)">Cancelar</button>
+      <button class="btn bg_ sm" id="confirm-no-btn" onclick="confirmResolve(false)">Cancelar</button>
       <button class="btn bd sm" onclick="confirmResolve(true)" id="confirm-ok-btn">Eliminar</button>
     </div>
   </div>
@@ -4512,7 +4512,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r105'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-26 · r106'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5068,6 +5068,7 @@ async function pullFromSupabase(){
     // --- accounts ---
     const newAccounts=results.accounts.map(a=>({
       id:a.id,name:a.name,type:accountTypeFromCloud(a.type),balance:centsToAmt(a.balance_cents),
+      born:a.created_at?ymdLocal(new Date(a.created_at)):(S.accounts.find(x=>x.id===a.id)||{}).born, // r106
       cloudBal:centsToAmt(a.balance_cents), // r74: base para subir solo lo que cambie en este dispositivo
       limit:a.limit_cents?centsToAmt(a.limit_cents):0,color:a.color||null,
       cutDay:a.cut_day||null,payDay:a.pay_day||null,
@@ -6670,6 +6671,33 @@ setTimeout(()=>{if(window.__stateRecovery&&window.__stateRecovery.kind==='corrup
 //   actualizar la app), adj: [{d: fecha, v: centavos}] ajustes hechos a mano, incluidos en c}
 // Viaja en las preferencias; entre dispositivos gana el más reciente de cada cuenta.
 const _cts=n=>Math.round(M(n)*100);
+// r106: movimientos de una tarjeta anteriores al día en que la creaste. El disponible que escribiste ya los trae
+// descontados, así que no vuelven a mover el saldo: solo dicen de qué era la deuda inicial.
+// S.accBase[cuenta].inc = ids; .b = día en que se creó.
+function isInc(t,id){const e=(S.accBase||{})[id];return !!(e&&e.inc&&t.date<=e.b&&(t.accountId===id||t.accountId2===id)&&e.inc.includes(t.id))}
+function incOff(id){const e=(S.accBase||{})[id];return e&&e.inc&&e.inc.length?-(txBalSums(S.transactions.filter(t=>isInc(t,id)))[id]||0):0}
+// Desde qué periodo quedaba algo por pagar al crearla: la última factura cortada, o el periodo abierto si ya la habías pagado.
+function incKeep(a,e){return periodKeyForDate(e.b,a.cutDay)-(e.od?0:1)}
+// Cuánto de este movimiento seguía en la deuda inicial.
+function incOwed(t,a,e){
+  if(t.accountId!==a.id||!isTdcCharge(t,a.id))return 0;if(!a.cutDay)return M(t.amount);
+  const n=incKeep(a,e)-periodKeyForDate(t.date,a.cutDay);
+  return t.msi?(n>=t.msi.months?0:Math.max(0,M(M(t.amount)-Math.max(0,n)*M(t.msi.monthly)))):n>0?0:M(t.amount);
+}
+// Si este movimiento pudo estar en la deuda inicial, el punto de partida que lo incluye; si no, null.
+function incFit(t,id,same){
+  const a=id&&Store.getAccountById(id),e=a&&(S.accBase||{})[id],born=e&&(e.b||a.born);
+  if(!e||a.type!=='credit'||!(M(a.limit)>0)||!born||!(same?t.date===born:t.date<born)||(e.inc||[]).includes(t.id)||/Adelanto de pago a meses sin intereses/.test(t.notes||''))return null;
+  const D=(_cts(a.limit)-e.c+(e.adj||[]).reduce((x,y)=>x+y.v,0))/100;if(!(D>0.004))return null;
+  const n={...e,b:born,inc:[...(e.inc||[]),t.id],t:new Date().toISOString()};
+  // una compra a meses solo estaba incluida si lo que le falta cabe en lo que debías
+  if((t.msi||same)&&S.transactions.filter(x=>(x.msi||same)&&x.id!==t.id&&isInc(x,id)).reduce((s_,x)=>s_+incOwed(x,a,n),incOwed(t,a,n))>D+0.004)return null;
+  return n;
+}
+function incMark(t,same){
+  [t.accountId,t.accountId2].forEach(id=>{const n=incFit(t,id,same);if(n){S.accBase[id]=n;pushSettings()}});
+}
+function incDrop(tid){Object.entries(S.accBase||{}).forEach(([id,e])=>{if((e.inc||[]).includes(tid))S.accBase[id]={...e,inc:e.inc.filter(x=>x!==tid),t:new Date().toISOString()}})}
 function txBalSums(txs){
   const o={};const add=(id,c)=>{if(id)o[id]=(o[id]||0)+c};
   (txs||[]).forEach(t=>{
@@ -6691,7 +6719,7 @@ function accBaseApply(){
   (S.accounts||[]).forEach(a=>{
     if(!a||!a.id)return;const sm=sums[a.id]||0;
     const e=B[a.id]||(B[a.id]=accBaseAdopt(a,_cts(a.balance),sm));
-    const v=(e.c+sm)/100;if(_cts(a.balance)!==e.c+sm)a.balance=v;
+    const v=e.c+sm+incOff(a.id);if(_cts(a.balance)!==v)a.balance=v/100;
   });
 }
 // Cambio a mano del saldo o del límite. En tarjetas el ajuste a la deuda es lo que cambió el disponible
@@ -6700,7 +6728,7 @@ function accBaseManual(a,oldBal,oldLim){
   const dB=_cts(a.balance)-_cts(oldBal),dL=a.type==='credit'?_cts(a.limit||0)-_cts(oldLim||0):0;
   if(!dB&&!dL)return false;
   const B=S.accBase=S.accBase||{};const e=B[a.id]||accBaseAdopt({...a,limit:oldLim},_cts(oldBal),txBalSums(S.transactions)[a.id]||0);
-  B[a.id]={c:e.c+dB,t:new Date().toISOString(),adj:dB-dL?[...(e.adj||[]),{d:td_(),v:dB-dL}]:(e.adj||[]),...(e.od?{od:e.od}:{})};
+  B[a.id]={c:e.c+dB,t:new Date().toISOString(),adj:dB-dL?[...(e.adj||[]),{d:td_(),v:dB-dL}]:(e.adj||[]),...(e.od?{od:e.od}:{}),...(e.b?{b:e.b}:{}),...(e.inc?{inc:e.inc}:{})};
   return true;
 }
 // Al traer la nube. Devuelve {push: hay que subir preferencias, fix: cuentas cuyo saldo guardado en la nube no cuadra}
@@ -6711,8 +6739,9 @@ function accBasePull(cloudB){
     const c=ok(C[a.id])?C[a.id]:null,l=ok(L[a.id])?L[a.id]:null;
     let e=c&&l?((l.t||'')>(c.t||'')?l:c):c||(l&&l.t?l:null);
     if(!e)e=accBaseAdopt(a,_cts(a.cloudBal),sums[a.id]||0);
+    const o=e===c?l:c;if(o&&o.inc&&o.c===e.c&&o.inc.some(x=>!(e.inc||[]).includes(x)))e={...e,b:e.b||o.b,inc:[...new Set([...(e.inc||[]),...o.inc])]}; // r106: se juntan los dos equipos
     if(e!==c)push=true;
-    B[a.id]=e;const v=e.c+(sums[a.id]||0);
+    B[a.id]=e;(S.accBase=S.accBase||{})[a.id]=e;const v=e.c+(sums[a.id]||0)+incOff(a.id);
     if(v!==_cts(a.cloudBal))fix.push(a.id);
     a.balance=v/100;
   });
@@ -6723,7 +6752,12 @@ function accCardBase(a){
   const e=(S.accBase||{})[a.id],lim=_cts(a.limit||0);
   if(!e||(!(lim>0)&&_cts(a.balance)>0))return{opening:0,adj:[]};
   const adj=(e.adj||[]).filter(x=>x&&x.d&&x.v);
-  const op=(lim-e.c+adj.reduce((x,y)=>x+y.v,0))/100,L=adj.map(x=>({d:x.d,v:x.v/100}));
+  let op=(lim-e.c+adj.reduce((x,y)=>x+y.v,0))/100;const L=adj.map(x=>({d:x.d,v:x.v/100}));
+  if(e.inc&&e.inc.length){ // r106: a la deuda inicial se le quita lo que ya tiene su propio movimiento
+    op=M(op-S.transactions.reduce((x,t)=>x+(isInc(t,a.id)?incOwed(t,a,e):0),0));
+    if(!a.cutDay)return{opening:op,adj:L};
+    return{opening:0,adj:Math.abs(op)>0.004?[...L,{d:e.od||rcAddDays(ymdLocal(_tdcKeyStart(periodKeyForDate(e.b,a.cutDay),a.cutDay)),-1),v:-op,op:true}]:L};
+  }
   // r88: si dijiste que esa deuda son compras del periodo en curso, entra como cargo en la fecha en que creaste la
   // tarjeta (od): no está en ninguna factura hasta el siguiente corte.
   if(e.od&&op>0.004)return{opening:0,adj:[...L,{d:e.od,v:-op,op:true}]};
@@ -6812,7 +6846,7 @@ const Store = {
   addAccount(data){
     const acc={id:uid(),...data};
     S.accounts.push(acc);
-    (S.accBase=S.accBase||{})[acc.id]={c:_cts(acc.balance),t:new Date().toISOString(),adj:[]}; // r84
+    acc.born=td_();(S.accBase=S.accBase||{})[acc.id]={b:acc.born,c:_cts(acc.balance),t:new Date().toISOString(),adj:[]}; // r84
     save();
     if(sb&&currentUserId){queueRetryableWrite('account:'+acc.id,{fn:'account',id:acc.id});pushSettings()}
     return acc;
@@ -6846,10 +6880,11 @@ const Store = {
   // ---------------- TRANSACTIONS ----------------
   getTransactions(){ return S.transactions; },
   getTransactionById(id){ return S.transactions.find(t=>t.id===id); },
-  addTransaction(data){
+  addTransaction(data,inc){
     const tx={id:uid(),...data};
     subLinkTx(tx); // r103
     S.transactions.push(tx);
+    incMark(tx,inc); // r106
     this.applyBalance(tx);
     save();
     // Si esta transacción nace ligada a un préstamo o meta (debtId/goalId),
@@ -6904,6 +6939,7 @@ const Store = {
     const msiFree=!!old.msi&&(!updated.msi||updated.type!=='expense'||updated.accountId!==old.accountId); // r100
     if(msiFree&&updated.msi)updated.msi={months:updated.msi.months,monthly:updated.msi.monthly,advancePaid:0};
     S.transactions[idx]=updated;
+    if(updated.date!==old.date||updated.accountId!==old.accountId||updated.type!==old.type){incDrop(id);incMark(updated)} // r106
     this.applyBalance(updated);
     save();
     if(msiFree)msiReleaseAdvances(old);
@@ -6933,7 +6969,9 @@ const Store = {
     // r105: el préstamo y el movimiento con el que se registró llevan el mismo monto
     if(updated.debtId&&updated.debtId===old.debtId&&updated.type===old.type&&M(updated.amount)!==M(old.amount)){
       const f=this._findDebt(updated.debtId);
-      if(f&&updated.type===(f.k==='iowe'?'income':'expense')&&f.d.capital==null&&M(f.d.amount)===M(old.amount))this.updateDebt(f.k,updated.debtId,{amount:M(updated.amount)});
+      if(f&&updated.type===(f.k==='iowe'?'income':'expense')&&debtMoved(f.d)===M(old.amount)){
+        const n=M(updated.amount);this.updateDebt(f.k,updated.debtId,M(f.d.capital)>0?{capital:n,amount:M(n+M(f.d.interest||0))}:{amount:n});
+      }
     }
     if(updated.debtId)this.recalcDebtPaid(updated.debtId);
     if(old.debtId&&old.debtId!==updated.debtId)this.recalcDebtPaid(old.debtId);
@@ -8039,7 +8077,7 @@ function reverseBalance(tx){ return Store.reverseBalance(tx); }
 
 // ==================== CONFIRM ====================
 let _confirmCb=null;
-function confirm_(title,msg,btnLabel='Eliminar'){
+function confirm_(title,msg,btnLabel='Eliminar',noLabel='Cancelar'){
   return new Promise(res=>{
     // Mismo bug que oM/cM: si confirm_() se llama dos veces seguidas
     // (doble toque en un botón de "Eliminar", por ejemplo) antes de que
@@ -8054,7 +8092,7 @@ function confirm_(title,msg,btnLabel='Eliminar'){
     _confirmCb=res;
     $('confirm-title').textContent=title;
     $('confirm-msg').textContent=msg;
-    $('confirm-ok-btn').textContent=btnLabel;
+    $('confirm-ok-btn').textContent=btnLabel;$('confirm-no-btn').textContent=noLabel;
     $('confirm-overlay').classList.add('op');
   });
 }
@@ -8339,7 +8377,7 @@ let _bpayType='total';
 // La cadena se ajusta para que la última factura coincida con «Factura
 // pendiente» (tdcInvoice); si la tarjeta ya tenía deuda antes de tus
 // registros, aparece como "Saldo inicial" en la factura más vieja.
-function _tdcIsPay(t,id){return((t.type==='transfer'&&((t.accountId===id&&t.transferDirection==='in')||t.accountId2===id))||(t.type==='income'&&t.accountId===id))&&!/Adelanto de pago a meses sin intereses/.test(t.notes||'')}
+function _tdcIsPay(t,id){return !isInc(t,id)&&((t.type==='transfer'&&((t.accountId===id&&t.transferDirection==='in')||t.accountId2===id))||(t.type==='income'&&t.accountId===id))&&!/Adelanto de pago a meses sin intereses/.test(t.notes||'')}
 function _tdcKeyStart(k,cd){return cutDateOf(Math.floor(k/12),k%12,cd)}
 function _tdcDueAfter(cut,payDay){if(!payDay)return null;let d=cutDateOf(cut.getFullYear(),cut.getMonth(),payDay);if(d<=cut)d=cutDateOf(cut.getFullYear(),cut.getMonth()+1,payDay);return d}
 function tdcStatements(a){
@@ -8363,14 +8401,16 @@ function tdcStatements(a){
   // r100: si la compra bajó de monto, lo adelantado que ya no cabe en ella es un pago normal.
   let advOver=txs.filter(t=>t.msi&&t.type==='expense'&&t.accountId===a.id).reduce((x,t)=>{const c=msiSchedule(t);return c?x+Math.max(0,M(c.advTotal-(c.total-c.bills.reduce((y,v)=>y+v,0)))):x},0);const advEx={};
   if(advOver>0.004)txs.filter(t=>advIds.has(t.id)).sort((x,y)=>y.date.localeCompare(x.date)).forEach(t=>{const v=M(Math.min(advOver,M(t.amount)));if(v>0){advEx[t.id]=v;advOver=M(advOver-v)}});
+  const kI=Math.max(...[0,...txs.filter(t=>isInc(t,a.id)).slice(0,1).map(()=>incKeep(a,S.accBase[a.id]))]); // r106: lo de antes ya estaba pagado
   txs.forEach(t=>{
-    const k=periodKeyForDate(t.date,cd);
+    const k=periodKeyForDate(t.date,cd),inc=isInc(t,a.id);
+    if(inc&&!t.msi&&(k<kI||!isTdcCharge(t,a.id)))return;
     if(isTdcCharge(t,a.id)&&!t.msi){bump(k,'charges',M(t.amount));bump(k,'n',1)}
     else if(isPay(t))bump(k,'payments',M(t.amount));
     else if(advIds.has(t.id)){const v=advEx[t.id]||0;bump(k,'adv',M(t.amount)-v);if(v)bump(k,'payments',v)}
     if(t.msi&&t.type==='expense'&&t.accountId===a.id){
       const k0=periodKeyForDate(t.date,cd);
-      for(let j=k0;j<kNow&&j<k0+(t.msi.months||0);j++){const v=msiPeriodAmount(t,ymdLocal(_tdcKeyStart(j,cd)),cd);if(v>0){bump(j,'msi',v)}}
+      for(let j=inc?Math.max(k0,kI):k0;j<kNow&&j<k0+(t.msi.months||0);j++){const v=msiPeriodAmount(t,ymdLocal(_tdcKeyStart(j,cd)),cd);if(v>0){bump(j,'msi',v)}}
       bump(k0,'n',1);bump(k0,'newMsi',M(t.amount));
     }
   });
@@ -9768,7 +9808,7 @@ async function saveTx(){
       if(f&&existing.type===(f.k==='iowe'?'expense':'income')){
         const mx=Math.max(0,M(M(f.d.amount)-M(f.d.paid||0)+M(existing.amount)));
         if(amt>mx+0.004&&amt>M(existing.amount)){toast(`No puedes ${f.k==='iowe'?'pagar':'cobrar'} más del restante: ${fmt(mx)}`,false);return}
-      }else if(f&&debtOriginTx(f.k,f.d)===existing&&amt<M(f.d.paid||0)-0.004){toast('Lo pagado debe estar entre $0 y el monto',false);return}
+      }else if(f&&debtOriginTx(f.k,f.d)===existing&&amt+M(f.d.amount)-debtMoved(f.d)<M(f.d.paid||0)-0.004){toast('Lo pagado debe estar entre $0 y el monto',false);return}
     }
     const ok=await confirm_('¿Guardar cambios?','Se actualizará esta transacción y se ajustará el balance de la cuenta.','Guardar');
     if(!ok)return;
@@ -9823,7 +9863,8 @@ async function saveTx(){
     // tarjeta, ver msiStatus()). "advancePaid" solo guarda dinero REAL
     // adelantado voluntariamente (ver openMsiAdvanceM/execMsiAdvance).
     msi:msiOn?{months:msiMo,monthly:amt/msiMo,advancePaid:0}:null};
-  Store.addTransaction(tx);
+  const inc=incFit(tx,accId,true)?await confirm_('¿Ya estaba incluida en lo que debías?','','Sí','No'):false; // r106: mismo día en que creaste la tarjeta
+  Store.addTransaction(tx,inc);
   cM('mo-tx');renderDash();renderTxP();toast('Transacción guardada');saveBtn.disabled=false;
 }
 
@@ -12116,7 +12157,7 @@ function tdcPeriodSpend(a){
 function tdcPaidSince(accountId,sinceDateStr){
   // r49: >= — el día de corte ya es del periodo nuevo, así que un pago ese día
   // abona a la factura recién cerrada (antes no contaba en ninguna factura).
-  return S.transactions.filter(t=>t.date>=sinceDateStr&&(
+  return S.transactions.filter(t=>t.date>=sinceDateStr&&!isInc(t,accountId)&&(
     (t.type==='transfer'&&((t.accountId===accountId&&t.transferDirection==='in')||(t.accountId2===accountId)))|| // pago con transferencia (formato nuevo y viejo)
     (t.type==='income'&&t.accountId===accountId) // ingreso directo en la tarjeta (ej. pago con puntos, cashback, reembolso) — también reduce lo pendiente
   )).reduce((s,t)=>s+M(t.amount),0);
@@ -14430,8 +14471,8 @@ function openDebtM(k,editId=null){
     $('d-start').value=d.start||'';$('d-due').value=d.due||'';$('d-desc').value=d.desc||'';
     $('d-acc').value=d.accountId||'';
     $('d-has-interest').checked=!!(d.capital!=null||d.interest!=null);
-    $('d-capital').value=d.capital!=null?d.capital:'';$('d-interest').value=d.interest!=null?d.interest:'';
-    togDebtInterest();if($('d-has-interest').checked)calcDebtTotalFromInterest();
+    togDebtInterest();$('d-capital').value=d.capital!=null?d.capital:'';$('d-interest').value=d.interest!=null?d.interest:'';
+    if($('d-has-interest').checked)calcDebtTotalFromInterest();
     $('d-has-installments').checked=!!d.installments;
     $('d-inst-months').value=d.installments?.months||'';
     togDebtInstallments();
@@ -14446,8 +14487,10 @@ function openDebtM(k,editId=null){
 // r105: el movimiento con el que se registró el préstamo (solo si es uno y tiene su mismo monto)
 function debtOriginTx(k,d){
   if(!d)return null;const L=S.transactions.filter(t=>t.debtId===d.id&&t.type===(k==='iowe'?'income':'expense'));
-  return L.length===1&&M(L[0].amount)===M(d.amount)?L[0]:null;
+  return L.length===1&&(M(L[0].amount)===M(d.amount)||M(L[0].amount)===debtMoved(d))?L[0]:null;
 }
+// r106: lo que entra o sale de la cuenta al prestar es el capital, sin los intereses
+function debtMoved(d){return M(d.capital)>0?M(d.capital):M(d.amount)}
 // r105: mensualidades ya cubiertas, según lo pagado
 function debtPaidN(d){const n=d.installments.months,q=M(d.amount/n);return q>0?Math.max(0,Math.min(n,Math.floor((M(d.paid||0)+0.01*n)/q))):0}
 async function saveDebt(){
@@ -14472,7 +14515,10 @@ async function saveDebt(){
   if(manualPaid<0||manualPaid>amt+0.004){toast('Lo pagado debe estar entre $0 y el monto',false);return} // r105
   if(hasInstallments&&!(parseInt($('d-inst-months').value)>0)){toast('Escribe el número de meses',false);return}
   if($('d-due').value&&$('d-start').value&&$('d-due').value<$('d-start').value){toast('La fecha límite no puede ser antes del inicio',false);return}
-  const orig=eid?debtOriginTx(k,Store.getDebtById(k,eid)):null,chgO=orig&&M(orig.amount)!==amt?orig:null;
+  const mov=hasInterest&&M($('d-capital').value)>0?M($('d-capital').value):amt; // r106
+  const d0=eid?Store.getDebtById(k,eid):null,orig=debtOriginTx(k,d0);
+  const movO=orig&&M(orig.amount)!==debtMoved(d0)?amt:mov; // anterior a la r106: se registró con intereses y así se queda
+  const chgO=orig&&M(orig.amount)!==movO?orig:null;
   if(chgO){
     if(chgO.splitId){toast('Este movimiento es parte de una compra dividida: cámbialo desde Movimientos → Dividir.',false);return}
     const la=!txNoBalanceEffect(chgO)&&Store.getAccountById(chgO.accountId);
@@ -14491,7 +14537,7 @@ async function saveDebt(){
   if(eid){
     const ok=await confirm_('¿Guardar cambios?','Se actualizará esta deuda.','Guardar');
     if(!ok)return;
-    Store.updateDebt(k,eid,obj);if(chgO)Store.updateTransaction(chgO.id,{amount:amt});toast('Deuda actualizada');
+    Store.updateDebt(k,eid,obj);if(chgO)Store.updateTransaction(chgO.id,{amount:movO});toast('Deuda actualizada');
   }
   else{const created=Store.addDebt(k,obj);newDebtId=created.id;toast('Deuda registrada')}
   if(isNew){
@@ -14510,12 +14556,12 @@ async function saveDebt(){
     if($('d-autotx').checked&&accId){
       const acc=Store.getAccountById(accId);
       if(acc){
-        acc.balance=M(acc.balance)+(k==='iowe'?+amt:-amt);
+        acc.balance=M(acc.balance)+(k==='iowe'?+mov:-mov);
         Store._syncAccountBalance(accId); // antes esto nunca llegaba a Supabase
       }
     }
     ensureCategory('Préstamos','expense');
-    const loanTx={id:uid(),type:startType,amount:amt,date:obj.start||td_(),time:tnow_(),description:startLabel+person,category:'Préstamos',subcategory:k==='iowe'?'Debo':'Me deben',accountId:accId||'',debtId:newDebtId,notes:`${k==='iowe'?'Me prestaron':'Presté'} — vence: ${obj.due||'sin fecha'}`+(accId&&$('d-autotx').checked?'':', sin efecto en cuenta')};
+    const loanTx={id:uid(),type:startType,amount:mov,date:obj.start||td_(),time:tnow_(),description:startLabel+person,category:'Préstamos',subcategory:k==='iowe'?'Debo':'Me deben',accountId:accId||'',debtId:newDebtId,notes:`${k==='iowe'?'Me prestaron':'Presté'} — vence: ${obj.due||'sin fecha'}`+(accId&&$('d-autotx').checked?'':', sin efecto en cuenta')};
     S.transactions.push(loanTx);
     save();
     // Antes la transacción se quedaba solo en localStorage — nunca se subía
