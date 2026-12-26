@@ -949,6 +949,13 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .pl-ov{font-size:12px;color:var(--exp);margin-top:5px}.pl-b{padding:0 0 12px}
 .pl-tx{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13px}.pl-tx>div:first-child{flex:1;min-width:0}.pl-tx small{display:block;color:var(--t3);font-size:11.5px}.pl-tx b{font-family:var(--f-num,'DM Mono',monospace);font-weight:500;white-space:nowrap}
 .pk-r{border-top:1px solid var(--bdr);padding:10px 0}.pk-r label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:13px}.pk-r label>div{flex:1;min-width:0}.pk-r small{display:block;color:var(--t3);font-size:11.5px;margin-top:2px}.pk-r b{font-family:var(--f-num,'DM Mono',monospace);font-weight:500;white-space:nowrap}.pk-r input{width:20px;height:20px;flex-shrink:0;accent-color:var(--act)}
+.pl-acts{display:flex;gap:8px;flex-shrink:0}.pl-acts .btn{width:auto}
+.pa-seg{grid-template-columns:1fr 1fr}.pa-seg .p2b{min-height:40px}
+.pa-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.pa-nav b{font-size:15px;font-weight:600}.pa-nav .btn:disabled{opacity:.35}
+.pa-say{font-size:17px;line-height:1.45;font-weight:600;margin:0 0 16px}
+.pa-h{font-size:13px;font-weight:600;color:var(--t2);margin:20px 0 4px}
+.pa-r{border-top:1px solid var(--bdr);padding:12px 0}.pa-r p{margin:6px 0 0;font-size:12.5px;color:var(--t2);line-height:1.45}.pa-r .neg,.pa-d.neg{color:var(--exp)}.pa-d{font-size:12.5px;color:var(--t2);margin-top:6px}
+.pl-hint{font-size:12px;color:var(--t2);margin:-2px 0 10px 2px}
 .pl-card .gr-ov{stroke:var(--exp)!important}
 .goal-btn{margin-top:12px}.goal-btn .btn{width:auto;min-width:120px}
 @media (max-width:420px){.goal-ring{width:70px;height:70px}.goal-em{font-size:24px}}
@@ -2712,7 +2719,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 
 <!-- GOALS -->
 <div id="page-goals" class="page">
-  <div class="ph"><div><div class="pt">Objetivos</div><div class="ps">Metas con fecha límite</div></div><button class="btn bp" onclick="newGoalMenu(this)">+ Nuevo</button></div>
+  <div class="ph"><div><div class="pt">Objetivos</div><div class="ps">Metas con fecha límite</div></div><div class="pl-acts"><button class="btn bg_" id="pl-an-btn" style="display:none" onclick="openPlAn()">Análisis</button><button class="btn bp" onclick="newGoalMenu(this)">+ Nuevo</button></div></div>
   <div id="goals-g"></div>
 </div>
 
@@ -3792,6 +3799,16 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mfoot"><button class="btn bg_ sm" onclick="openPlanPick(_plId)">Agregar gastos existentes</button><button class="btn bp sm" onclick="openPlanTx(_plId,'')">Registrar gasto</button></div>
   </div>
 </div>
+<div class="mo" id="mo-plan-an">
+  <div class="md">
+    <div class="mh"><span class="mttl">Análisis de planes</span><button class="btn bg_ ico sm" aria-label="Cerrar" onclick="cM('mo-plan-an')">✕</button></div>
+    <div class="mbody">
+      <div class="an-seg pa-seg" id="pa-seg"></div>
+      <div class="pa-nav"><button class="btn bg_ ico sm" id="pa-prev" aria-label="Anterior" onclick="plAnNav(-1)">‹</button><b id="pa-lbl" aria-live="polite"></b><button class="btn bg_ ico sm" id="pa-next" aria-label="Siguiente" onclick="plAnNav(1)">›</button></div>
+      <div id="pa-body"></div>
+    </div>
+  </div>
+</div>
 <div class="mo" id="mo-plan-tx">
   <div class="md">
     <div class="mh"><span class="mttl">Registrar gasto</span><button class="btn bg_ ico sm" aria-label="Cerrar" onclick="cM('mo-plan-tx')">✕</button></div>
@@ -4459,7 +4476,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-25 · r95'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-25 · r96'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6340,7 +6357,7 @@ function sparklineSVG(vals,color,w=180,h=56){
 // llame oM()/cM() seguidas para el mismo id.
 let _openModalCount=0;
 // ---- r83: ventanas ----
-const MO_NODIRTY=new Set(['mo-plan','mo-emoji','mo-dupr','mo-chpick','mo-chrep','mo-import','mo-nuke','mo-nuke-pw','mo-diag','mo-runway','mo-tdcst','mo-bzgrp']);
+const MO_NODIRTY=new Set(['mo-plan','mo-plan-an','mo-emoji','mo-dupr','mo-chpick','mo-chrep','mo-import','mo-nuke','mo-nuke-pw','mo-diag','mo-runway','mo-tdcst','mo-bzgrp']);
 let _moStack=[];
 const moTop=()=>{_moStack=_moStack.filter(x=>x.el.classList.contains('op'));return _moStack.length?_moStack[_moStack.length-1].el:null};
 function moOpened(el){
@@ -14388,7 +14405,7 @@ function renderGoals(){
   if(typeof childGoalsRefresh==='function')childGoalsRefresh(); // cualquier cambio en una meta se refleja en Hijos
   const el=$('goals-g');
   const allGoals=Store.getGoals();
-  const plans=plCardsHTML();
+  const plans=plCardsHTML();$('pl-an-btn').style.display=plans?'':'none';
   if(!allGoals.length){el.innerHTML=plans||emptyState('◎','Sin objetivos todavía','Crea tu primera meta de ahorro — un viaje, un fondo de emergencia, lo que quieras — y ve tu progreso reflejado aquí.','+ Nuevo objetivo',"newGoalMenu(this)");return}
   const active=allGoals.filter(g=>!g.finalized);
   const finalized=allGoals.filter(g=>g.finalized);
@@ -14485,15 +14502,16 @@ function plRenameCat(old,nw,oldSub,nwSub){
 }
 // Un gasto suma; la devolución de una compra resta.
 function plVal(t){return t.type==='expense'?M(t.amount):isRefundTx(t)?-M(t.amount):0}
-function plCalc(p){
+function plSavedAt(p,at){return M(M(p.saved)-(Array.isArray(p.sv)?p.sv:[]).reduce((a,x)=>a+(x.d>at?M(x.v):0),0))}
+function plCalc(p,at){ // at (opcional): cómo iba el plan ese día
   const byId=new Map(S.transactions.map(t=>[t.id,t])),ids=new Set(p.items.map(i=>i.id)),g={'':[]};p.items.forEach(i=>g[i.id]=[]);
-  Object.entries(p.links).forEach(([tid,it])=>{const t=byId.get(tid);if(t&&(t.type==='expense'||isRefundTx(t)))g[ids.has(it)?it:''].push(t)});
+  Object.entries(p.links).forEach(([tid,it])=>{const t=byId.get(tid);if(t&&(!at||t.date<=at)&&(t.type==='expense'||isRefundTx(t)))g[ids.has(it)?it:''].push(t)});
   const sum=a=>M(a.reduce((x,t)=>x+plVal(t),0));
   Object.values(g).forEach(a=>a.sort((x,y)=>x.date<y.date?1:-1));
   const rows=p.items.map(i=>({...i,est:M(i.est),txs:g[i.id],real:sum(g[i.id])})),loose={txs:g[''],real:sum(g[''])};
   const est=M(rows.reduce((a,r)=>a+r.est,0)),real=M(rows.reduce((a,r)=>a+r.real,0)+loose.real);
   // Lo que falta pagar va por concepto: pasarte en uno no le quita a otro.
-  const toPay=M(rows.reduce((a,r)=>a+Math.max(0,r.est-r.real),0)),held=Math.max(0,M(M(p.saved)-real)),miss=Math.max(0,M(toPay-held));
+  const toPay=M(rows.reduce((a,r)=>a+Math.max(0,r.est-r.real),0)),held=Math.max(0,M((at?plSavedAt(p,at):M(p.saved))-real)),miss=Math.max(0,M(toPay-held));
   const dl=p.date?daysUntil(p.date):null,months=dl!==null&&dl>0?Math.max(1,Math.ceil(dl/30.4)):null;
   return{rows,loose,est,real,toPay,held,miss,dl,months,monthly:months?M(miss/months):null};
 }
@@ -14535,7 +14553,7 @@ function plFormCat(v){$('pl-cat').innerHTML='<option value="">Elige una categor�
 function plFormDraw(){
   $('pl-kinds').innerHTML=Object.entries(PL_KINDS).map(([k,v])=>`<button type="button" data-k="${k}" class="${k===_pf.kind?'on':''}" aria-pressed="${k===_pf.kind}" onclick="plSetKind('${k}')"><span aria-hidden="true">${v.i}</span>${v.l}</button>`).join('');
   const v=_pf.kind==='viaje';$('pl-end-g').style.display=v?'':'none';$('pl-date-l').textContent=v?'Salida':'Fecha';
-  $('pl-items').innerHTML=_pf.items.map((x,i)=>`<div class="pl-row"><input class="fc pl-iname" type="text" maxlength="40" aria-label="Concepto" value="${esc(x.name)}" oninput="_pf.items[${i}].name=this.value;_pf.itT=true"><input class="fc pl-est" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Costo estimado" value="${x.est||''}" oninput="_pf.items[${i}].est=Math.max(0,M(this.value));_pf.itT=true;plTotal()"><button type="button" class="btn bg_ ico sm pl-x" aria-label="Quitar concepto" onclick="plDelItem(${i})">✕</button></div>`).join('');
+  $('pl-items').innerHTML=_pf.items.map((x,i)=>`<div class="pl-row"><input class="fc pl-iname" type="text" maxlength="40" aria-label="Concepto" value="${esc(x.name)}" oninput="_pf.items[${i}].name=this.value;_pf.itT=true"><input class="fc pl-est" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Costo estimado" value="${x.est||''}" oninput="_pf.items[${i}].est=Math.max(0,M(this.value));_pf.itT=true;plTotal()"><button type="button" class="btn bg_ ico sm pl-x" aria-label="Quitar concepto" onclick="plDelItem(${i})">✕</button></div>${(h=>h?`<div class="pl-hint">En tus planes anteriores gastaste ${h} % más de lo estimado.</div>`:'')(plHist(_pf.kind,x.name,_pf.id))}`).join('');
   plTotal();
 }
 function plSetKind(k){
@@ -14558,7 +14576,7 @@ function savePlan(){
   if(!cat){toast('Elige una categoría',false);return}
   const items=_pf.items.map(i=>({id:i.id,name:i.name.trim(),est:M(i.est)})).filter(i=>i.name||i.est>0).map(i=>({...i,name:i.name||'Otro'}));
   const old=_pf.id?plGet(_pf.id):null,id=old?old.id:uid(),keep=new Set(items.map(i=>i.id));
-  const p={links:{},no:{},saved:0,...(old||{}),id,name,kind:_pf.kind,date,end,people:ppl,cat,items};
+  const p={links:{},no:{},saved:0,sv:[],at:td_(),...(old||{}),id,name,kind:_pf.kind,date,end,people:ppl,cat,items};
   Object.keys(p.links).forEach(t=>{if(!keep.has(p.links[t]))p.links[t]=''});
   S.plans[id]=p;plSave();cM('mo-plan-f');renderGoals();toast(old?'Plan actualizado':'Plan creado');openPlan(id);
 }
@@ -14566,7 +14584,7 @@ function savePlan(){
 function openPlan(id){if(!plGet(id))return;if(_plId!==id)_plOpen.clear();_plId=id;renderPlan();oM('mo-plan')}
 function plRefresh(){if(document.getElementById('page-goals').classList.contains('on'))renderGoals();if(_plId&&plGet(_plId)&&$('mo-plan').classList.contains('op'))renderPlan()}
 function plTog(k){_plOpen.has(k)?_plOpen.delete(k):_plOpen.add(k);renderPlan()}
-function plSetSaved(v){const p=plGet(_plId);if(!p)return;p.saved=Math.max(0,M(v));plSave();plRefresh()}
+function plSetSaved(v){const p=plGet(_plId);if(!p)return;const n=Math.max(0,M(v)),d=M(n-M(p.saved)),t=td_();if(!d)return;if(!Array.isArray(p.sv))p.sv=[];const x=p.sv.find(y=>y.d===t);if(x)x.v=M(x.v+d);else p.sv.push({d:t,v:d});p.saved=n;plSave();plRefresh()}
 function renderPlan(){
   const p=plGet(_plId);if(!p)return;const c=plCalc(p),n=p.people||1,box=(k,l,v,st)=>`<div class="m_ m_-${k}"><div class="ml">${l}</div><div class="mv"${st||''}>${fmt(v)}</div></div>`;
   $('pv-ttl').textContent=plKind(p).i+' '+p.name;
@@ -14636,6 +14654,71 @@ function savePlanPick(){
   if(_pk.dates)plDateCands(p).forEach(t=>{if(!_pk.sel.has(t.id))p.no[t.id]=1}); // los que no elegiste no se vuelven a sugerir
   _pk.sel.forEach((it,tid)=>{p.links[tid]=it;delete p.no[tid];_plOpen.add(it)});
   plSave();cM('mo-plan-pick');plRefresh();if(n)toast(n===1?'Gasto agregado':n+' gastos agregados');
+}
+
+// ==================== r96: ANÁLISIS DE PLANES ====================
+const plNorm=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+function plStart(p){ // los planes de la r95 no guardaban cuándo se crearon: se toma su primer movimiento
+  if(p.at)return p.at;const L=(p.sv||[]).map(x=>x.d);S.transactions.forEach(t=>{if(t.id in p.links)L.push(t.date)});
+  return L.sort()[0]||td_();
+}
+const plEnd=p=>p.end||p.date||'';
+const plDone=p=>!!plEnd(p)&&plEnd(p)<td_();
+function plSpentIn(p,pre){return M(S.transactions.reduce((a,t)=>a+(t.id in p.links&&String(t.date).startsWith(pre)?plVal(t):0),0))}
+function plMonth(k){
+  const t0=td_(),a=k+'-01',last=rcAddDays(invAddMonth(k,1)+'-01',-1),b=last<t0?last:t0;
+  const all=M(realTxs(S.transactions).reduce((x,t)=>x+(t.type==='expense'&&t.date.startsWith(k)?M(t.amount):0),0)),rows=[];
+  plAll().forEach(p=>{
+    const at=plStart(p),spent=plSpentIn(p,k);if(!spent&&(at>last||(plEnd(p)&&plEnd(p)<a)))return;
+    // Lo que tocaba: lo que faltaba al empezar el mes (o al crear el plan) entre los meses que quedaban.
+    // Cubrirlo es apartar o pagar directo. Pagar con lo ya apartado no cuenta dos veces.
+    const from=at>a&&at<=last?at:a,c1=plCalc(p,b);let due=null,done=0;
+    if(p.date&&p.date>=from&&at<=last){const c0=plCalc(p,rcAddDays(from,-1)),dl=Math.round((dateLocal(p.date)-dateLocal(from))/864e5);
+      due=M(c0.miss/Math.max(1,Math.ceil(dl/30.4)));done=Math.max(0,M(c0.miss-c1.miss))}
+    const ov=c1.rows.filter(r=>r.est>0&&r.real>r.est).sort((x,y)=>(y.real-y.est)-(x.real-x.est))[0];
+    rows.push({id:p.id,name:p.name,icon:plKind(p).i,spent,due,done,over:c1.est>0?Math.max(0,M(c1.real+c1.toPay-c1.est)):0,overName:ov?ov.name:''});
+  });
+  rows.sort((x,y)=>y.spent-x.spent);return{spent:M(rows.reduce((x,r)=>x+r.spent,0)),all,rows};
+}
+function plYear(y){
+  const Y=String(y),L=plAll(),sum=k=>M(L.reduce((a,p)=>a+plSpentIn(p,k+'-'),0)),con={};
+  // Solo planes terminados y con gastos: un plan a medias o que no se hizo no dice si estimaste bien.
+  const done=L.filter(p=>plDone(p)&&plEnd(p).startsWith(Y)).map(p=>({p,c:plCalc(p)})).filter(x=>x.c.real>0).sort((a,b)=>plEnd(a.p)<plEnd(b.p)?1:-1);
+  const cmp=done.filter(x=>x.c.est>0);
+  cmp.forEach(x=>x.c.rows.forEach(r=>{if(!(r.est>0))return;const k=plNorm(r.name),o=con[k]||(con[k]={name:k.charAt(0).toUpperCase()+k.slice(1),est:0,real:0});if(r.name.trim()&&plNorm(r.name)===k&&/^[A-ZÁÉÍÓÚÑ]/.test(r.name.trim()))o.name=r.name.trim();o.est=M(o.est+r.est);o.real=M(o.real+r.real)}));
+  return{spent:sum(Y),prev:sum(String(y-1)),done:done.map(x=>({id:x.p.id,name:x.p.name,icon:plKind(x.p).i,est:x.c.est,real:x.c.real})),
+    est:M(cmp.reduce((a,x)=>a+x.c.est,0)),real:M(cmp.reduce((a,x)=>a+x.c.real,0)),over:Object.values(con).filter(o=>o.real>o.est+0.004).sort((a,b)=>(b.real-b.est)-(a.real-a.est)).slice(0,5)};
+}
+// % de más que sueles gastar en un concepto (mismo tipo de plan, 2 o más terminados, y te pasaste en la mayoría)
+function plHist(kind,name,skip){
+  const k=plNorm(name);if(!k)return null;let e=0,r=0,n=0,ov=0;
+  plAll().forEach(p=>{if(p.kind!==kind||p.id===skip||!plDone(p))return;plCalc(p).rows.forEach(x=>{if(plNorm(x.name)===k&&x.est>0&&x.real>0){n++;e+=x.est;r+=x.real;if(x.real>x.est)ov++}})});
+  const pct=e?Math.round((r/e-1)*100):0;return n>=2&&ov>n/2&&pct>=10?pct:null;
+}
+let _pa={m:'m',k:'',y:0};
+function openPlAn(){const t=td_();_pa={m:t.slice(5,7)==='12'?'y':'m',k:t.slice(0,7),y:+t.slice(0,4)};renderPlAn();oM('mo-plan-an')}
+function plAnMode(m){_pa.m=m;renderPlAn()}
+function plAnNav(d){if(_pa.m==='m')_pa.k=invAddMonth(_pa.k,d);else _pa.y+=d;renderPlAn()}
+function plAnFirst(){return plAll().reduce((a,p)=>{const L=[plStart(p),plEnd(p)];S.transactions.forEach(t=>{if(t.id in p.links)L.push(t.date)});return L.filter(Boolean).reduce((x,y)=>y<x?y:x,a)},td_())}
+function renderPlAn(){
+  const t0=td_(),f0=plAnFirst(),mm=_pa.m==='m';
+  $('pa-seg').innerHTML=[['m','Mes'],['y','Año']].map(([k,l])=>`<button type="button" class="p2b ${_pa.m===k?'on':''}" aria-pressed="${_pa.m===k}" onclick="plAnMode('${k}')">${l}</button>`).join('');
+  $('pa-lbl').textContent=mm?invMonthLbl(_pa.k,true):_pa.y;
+  $('pa-prev').disabled=mm?_pa.k<=f0.slice(0,7):_pa.y<=+f0.slice(0,4);$('pa-next').disabled=mm?_pa.k>=t0.slice(0,7):_pa.y>=+t0.slice(0,4);
+  $('pa-body').innerHTML=mm?plMonthHTML(_pa.k):plYearHTML(_pa.y);
+}
+const plBar=(v,t,bad)=>`<div class="pl-bar${bad?' ov':''}"><i style="width:${Math.max(0,Math.min(100,t>0?v/t*100:0)).toFixed(1)}%"></i></div>`;
+function plMonthHTML(k){
+  const m=plMonth(k),{y,m:mo}=invYM(k),nm=new Date(y,mo-1,1).toLocaleDateString('es-MX',{month:'long'}),pct=m.all>0?Math.round(m.spent/m.all*100):0;
+  const say=m.spent>0?`En ${nm} gastaste ${fmt(m.spent)} en planes${pct>=1&&pct<=100?`, ${pct}\u00a0% de tus gastos`:''}.`:`En ${nm} no gastaste en planes.`;
+  return`<p class="pa-say">${say}</p>${m.rows.map(r=>`<div class="pa-r"><div class="pl-l"><span>${r.icon} ${esc(r.name)}</span><span><b>${fmt(r.spent)}</b></span></div>${r.due>0?`<p>Apartaste o pagaste ${fmt(r.done)} de los ${fmt(r.due)} que tocaban.</p>${plBar(r.done,r.due)}`:''}${r.over>0?`<p class="neg">Se pasa ${fmt(r.over)} de lo estimado${r.overName?`, sobre todo en ${esc(r.overName.toLowerCase())}`:''}.</p>`:''}</div>`).join('')}`;
+}
+function plYearHTML(y){
+  const d=plYear(y),n=d.done.length,p=d.est>0?Math.round((d.real/d.est-1)*100):null,cur=String(y)===td_().slice(0,4);
+  const say=n?`En ${y} hiciste ${n} ${n===1?'plan':'planes'}${p===null?'':p===0?' y gastaste lo que estimaste':` y gastaste ${Math.abs(p)}\u00a0% ${p>0?'más':'menos'} de lo estimado${p>0&&d.over.length?`, sobre todo en ${esc(d.over[0].name.toLowerCase())}`:''}`}.`:cur?`En ${y} todavía no termina ningún plan.`:`En ${y} no terminó ningún plan.`;
+  const df=(e,r)=>e>0?(Math.abs(r-e)<0.005?'Justo lo estimado':`${fmt(Math.abs(r-e))} ${r>e?'de más':'de menos'} (${Math.round(Math.abs(r/e-1)*100)}\u00a0%)`):'';
+  const row=(l,o)=>`<div class="pa-r"><div class="pl-l"><span>${l}</span><span><b>${fmt(o.real)}</b>${o.est>0?` de ${fmt(o.est)}`:''}</span></div>${o.est>0?plBar(o.real,o.est,o.real>o.est)+`<div class="pa-d${o.real>o.est?' neg':''}">${df(o.est,o.real)}</div>`:''}</div>`;
+  return`<p class="pa-say">${say}</p><div class="pa-r"><div class="pl-l"><span>Gastado en planes en ${y}</span><span><b>${fmt(d.spent)}</b></span></div>${d.prev>0?`<p>En ${y-1} fueron ${fmt(d.prev)}.</p>`:''}</div>${n?`<div class="pa-h">Estimado contra real</div>${d.done.map(o=>row(o.icon+' '+esc(o.name),o)).join('')}`:''}${d.over.length?`<div class="pa-h">Donde más te pasas</div>${d.over.map(o=>row(esc(o.name),o)).join('')}`:''}`;
 }
 
 // EV legacy removed — tracking unificado en Vehículos
