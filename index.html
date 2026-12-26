@@ -932,8 +932,8 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .goal-act{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .goal-v{margin-top:4px}.goal-v b{font-family:var(--f-num,'DM Mono',monospace);font-size:18px;font-weight:600;color:var(--inc)}.goal-v span{font-size:12px;color:var(--t3)}
 .goal-m{font-size:12px;color:var(--t3);margin-top:2px}.goal-pace{font-size:12px;color:var(--t2);margin-top:6px}.goal-pace b{font-family:var(--f-num,'DM Mono',monospace)}
-.pl-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
-.pl-kinds button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:10px 4px;border:1.5px solid var(--bdr2);border-radius:14px;background:none;color:var(--t2);font:600 12px var(--f-ui,'Sora',sans-serif);cursor:pointer}
+.pl-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.pl-kinds button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;padding:8px 3px;border:1.5px solid var(--bdr2);border-radius:14px;background:none;color:var(--t2);font:600 12px var(--f-ui,'Sora',sans-serif);cursor:pointer}
 .pl-kinds button span{font-size:20px;line-height:1}.pl-kinds button.on{border-color:var(--act);color:var(--txt);background:var(--bg3)}
 .pl-lh{display:flex;justify-content:space-between;font-size:12px;color:var(--t3);margin:2px 52px 6px 0}
 .pl-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.pl-row .pl-iname{flex:1;min-width:0}.pl-row .pl-est{flex:0 0 118px;width:118px;text-align:right}.pl-row .pl-x{flex-shrink:0}
@@ -3781,7 +3781,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="g2">
         <div class="fg"><label class="fl" for="pl-date" id="pl-date-l">Fecha</label><input class="fc" type="date" id="pl-date"></div>
         <div class="fg" id="pl-end-g"><label class="fl" for="pl-end">Regreso</label><input class="fc" type="date" id="pl-end"></div>
-        <div class="fg"><label class="fl" for="pl-ppl">Personas</label><input class="fc" type="number" id="pl-ppl" min="1" step="1" inputmode="numeric" oninput="plTotal()"></div>
+        <div class="fg" id="pl-ppl-g"><label class="fl" for="pl-ppl">Personas</label><input class="fc" type="number" id="pl-ppl" min="1" step="1" inputmode="numeric" oninput="plTotal()"></div>
       </div>
       <div class="fg"><label class="fl" for="pl-cat">Categoría de los gastos</label><select class="fc" id="pl-cat" onchange="_pf.catT=true"></select></div>
       <div class="pl-lh"><span>Concepto</span><span>Costo estimado</span></div>
@@ -4476,7 +4476,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-25 · r96'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-25 · r97'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -14484,9 +14484,15 @@ async function delG(id){const ok=await confirm_('¿Eliminar objetivo?','');if(!o
 // El plan NO guarda gastos: apunta a movimientos normales por id. No usar goalId: isApart los sacaría de tus gastos.
 // «saved» (apartado) solo es una marca; el dinero sigue en la cuenta.
 const PL_KINDS={
-  viaje:{l:'Viaje',i:'✈️',cat:['Entretenimiento','Viajes'],items:['Transporte','Hospedaje','Comida','Actividades','Compras','Seguro']},
-  salida:{l:'Salida',i:'🍽️',cat:['Entretenimiento','Salidas'],items:['Comida','Entradas','Transporte']},
-  fiesta:{l:'Fiesta',i:'🎉',cat:['Regalos y festejos','Fiestas'],items:['Lugar','Comida','Bebida','Música','Decoración']},
+  viaje:{l:'Viaje',i:'✈️',ph:'Viaje a la playa',cat:['Entretenimiento','Viajes'],items:['Transporte','Hospedaje','Comida','Actividades','Compras','Seguro']},
+  salida:{l:'Salida',i:'🍽️',ph:'Concierto',cat:['Entretenimiento','Salidas'],items:['Comida','Entradas','Transporte']},
+  fiesta:{l:'Fiesta',i:'🎉',ph:'Cumpleaños',cat:['Regalos y festejos','Fiestas'],items:['Lugar','Comida','Bebida','Música','Decoración']},
+  boda:{l:'Boda',i:'💍',cat:['Regalos y festejos','Fiestas'],ph:'Boda',items:['Lugar','Comida y bebida','Vestido y traje','Anillos','Foto y video','Música','Decoración','Invitaciones']},
+  navidad:{l:'Navidad y regalos',i:'🎄',cat:['Regalos y festejos','Regalos'],ph:'Navidad',items:['Regalos','Cena','Decoración','Posadas e intercambios']},
+  // solo: no se reparte entre personas
+  mudanza:{l:'Mudanza',i:'🚚',cat:['Hogar',''],solo:1,ph:'Casa nueva',items:['Depósito y primera renta','Camión de mudanza','Muebles','Servicios','Limpieza y pintura']},
+  remodelacion:{l:'Remodelación',i:'🛠️',cat:['Hogar','Mantenimiento'],solo:1,ph:'Cocina',items:['Materiales','Mano de obra','Muebles','Permisos','Imprevistos']},
+  compra:{l:'Compra grande',i:'🛍️',cat:['Otros gastos',''],solo:1,ph:'Computadora',items:['Compra','Envío e instalación','Accesorios','Garantía o seguro']},
   blanco:{l:'En blanco',i:'📋',cat:null,items:[]}
 };
 let _plId=null,_plOpen=new Set(),_plBack=null,_pf=null,_px=null,_pk=null;
@@ -14553,6 +14559,7 @@ function plFormCat(v){$('pl-cat').innerHTML='<option value="">Elige una categor�
 function plFormDraw(){
   $('pl-kinds').innerHTML=Object.entries(PL_KINDS).map(([k,v])=>`<button type="button" data-k="${k}" class="${k===_pf.kind?'on':''}" aria-pressed="${k===_pf.kind}" onclick="plSetKind('${k}')"><span aria-hidden="true">${v.i}</span>${v.l}</button>`).join('');
   const v=_pf.kind==='viaje';$('pl-end-g').style.display=v?'':'none';$('pl-date-l').textContent=v?'Salida':'Fecha';
+  const kd=PL_KINDS[_pf.kind]||PL_KINDS.blanco;$('pl-ppl-g').style.display=kd.solo?'none':'';$('pl-name').placeholder=kd.ph?'Ej: '+kd.ph:'';
   $('pl-items').innerHTML=_pf.items.map((x,i)=>`<div class="pl-row"><input class="fc pl-iname" type="text" maxlength="40" aria-label="Concepto" value="${esc(x.name)}" oninput="_pf.items[${i}].name=this.value;_pf.itT=true"><input class="fc pl-est" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Costo estimado" value="${x.est||''}" oninput="_pf.items[${i}].est=Math.max(0,M(this.value));_pf.itT=true;plTotal()"><button type="button" class="btn bg_ ico sm pl-x" aria-label="Quitar concepto" onclick="plDelItem(${i})">✕</button></div>${(h=>h?`<div class="pl-hint">En tus planes anteriores gastaste ${h} % más de lo estimado.</div>`:'')(plHist(_pf.kind,x.name,_pf.id))}`).join('');
   plTotal();
 }
@@ -14565,11 +14572,11 @@ function plSetKind(k){
 function plAddItem(){_pf.items.push({id:uid(),name:'',est:0});_pf.itT=true;$('mo-plan-f').dataset.dirty='1';plFormDraw();const L=document.querySelectorAll('#pl-items .pl-iname');L[L.length-1].focus()}
 function plDelItem(i){_pf.items.splice(i,1);_pf.itT=true;$('mo-plan-f').dataset.dirty='1';plFormDraw()}
 function plTotal(){
-  const t=M(_pf.items.reduce((a,i)=>a+M(i.est),0)),n=parseInt($('pl-ppl').value,10)||1;
+  const t=M(_pf.items.reduce((a,i)=>a+M(i.est),0)),n=(PL_KINDS[_pf.kind]||{}).solo?1:parseInt($('pl-ppl').value,10)||1;
   $('pl-total').innerHTML=`<span>Total <b>${fmt(t)}</b></span>${n>1?`<span><b>${fmt(t/n)}</b> por persona</span>`:''}`;
 }
 function savePlan(){
-  const name=$('pl-name').value.trim(),date=$('pl-date').value,end=_pf.kind==='viaje'&&date?$('pl-end').value:'',ppl=Number($('pl-ppl').value||1),cat=$('pl-cat').value;
+  const name=$('pl-name').value.trim(),date=$('pl-date').value,end=_pf.kind==='viaje'&&date?$('pl-end').value:'',ppl=(PL_KINDS[_pf.kind]||{}).solo?1:Number($('pl-ppl').value||1),cat=$('pl-cat').value;
   if(!name){toast('Nombre requerido',false);return}
   if(end&&end<date){toast('El regreso no puede ser antes de la salida',false);return}
   if(!Number.isInteger(ppl)||ppl<1){toast('Personas debe ser un entero mayor a 0',false);return}
