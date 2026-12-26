@@ -4430,11 +4430,39 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <select class="fc" id="gab-acc" onchange="onGabAccChange()"><option value="">Sin descontar de cuenta</option></select>
       </div>
       <div class="fg" id="gab-acc2-g" style="display:none"><label class="fl">Depositar en cuenta <span style="color:var(--t3);font-weight:400">(opcional — si tu meta vive en otra cuenta)</span></label>
-        <select class="fc" id="gab-acc2"><option value="">No depositar en otra cuenta</option></select>
+        <select class="fc" id="gab-acc2"><option value="">Se queda en la misma cuenta, apartado</option></select>
       </div>
       <div class="g2"><div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="gab-dt"></div><div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="gab-tm" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-gab')">Cancelar</button><button class="btn bp sm" onclick="execGab()">Abonar</button></div>
+  </div>
+</div>
+
+<!-- r102: APARTADOS -->
+<div class="mo" id="mo-potd">
+  <div class="md" style="max-width:420px">
+    <div class="mh"><span class="mttl" id="potd-ttl">Apartado</span><span style="display:flex;gap:6px"><button class="btn bg_ ico sm" title="Más opciones" onclick="potMenu(this)">⋮</button><button class="btn bg_ ico sm" onclick="cM('mo-potd')">✕</button></span></div>
+    <div class="mbody">
+      <input type="hidden" id="potd-id">
+      <div id="potd-bal" style="font-family:var(--f-num,'DM Mono',monospace);font-size:30px;font-weight:600"></div>
+      <div id="potd-sub" style="font-size:12px;color:var(--t3);margin:2px 0 16px"></div>
+      <div class="fg"><label class="fl" for="potd-amt">Monto ($)</label><input class="fc" type="number" inputmode="decimal" id="potd-amt" placeholder="0.00" step="0.01"></div>
+      <div id="potd-act" style="display:flex;gap:8px"><button class="btn bp" style="flex:1;justify-content:center" id="potd-in" onclick="potDo('in')">Apartar</button><button class="btn bg_" style="flex:1;justify-content:center" id="potd-back" onclick="potDo('back')">Regresar</button></div>
+      <div id="potd-ask" style="display:none"><div id="potd-q" style="font-weight:600;margin-bottom:10px"></div><div style="display:flex;gap:8px"><button class="btn bp" style="flex:1;justify-content:center" id="potd-yes" onclick="potBackUse(true)">Sí</button><button class="btn bg_" style="flex:1;justify-content:center" id="potd-no" onclick="potBackUse(false)">No</button></div></div>
+      <div class="bc-sec">Historial</div><div id="potd-hist"></div>
+    </div>
+  </div>
+</div>
+<div class="mo" id="mo-pot">
+  <div class="md" style="max-width:400px">
+    <div class="mh"><span class="mttl" id="pot-ttl">Nuevo apartado</span><button class="btn bg_ ico sm" onclick="cM('mo-pot')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="pot-id"><input type="hidden" id="pot-acc">
+      <div class="fg"><label class="fl" for="pot-name">Nombre</label><input class="fc" type="text" id="pot-name" maxlength="60" placeholder="Ej: Renta"></div>
+      <div class="fg" id="pot-amt-g"><label class="fl" for="pot-amt">Monto ($)</label><input class="fc" type="number" inputmode="decimal" id="pot-amt" placeholder="0.00" step="0.01"></div>
+      <details class="more" id="pot-more"><summary>Más opciones (objetivo)</summary><div class="more-b"><div class="fg"><label class="fl" for="pot-goal">Objetivo</label><select class="fc" id="pot-goal"></select></div></div></details>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-pot')">Cancelar</button><button class="btn bp sm" onclick="savePot()">Guardar</button></div>
   </div>
 </div>
 
@@ -4481,7 +4509,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r101'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-26 · r102'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4941,7 +4969,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},pots:S.pots||{},potAsk:S.potAsk||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -5315,11 +5343,11 @@ async function pullFromSupabase(){
     S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.nwInvFrom=newNwIF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;S.plans=newPlans;
     S.nwHistory=newNwHistory;
     const _ab=accBasePull(_pr.accBase); // r84: el saldo sale de los movimientos, no del número guardado
-    const _lk=healTxLinks();
+    const _lk=healTxLinks(),_pp=potsPull(_pr); // r102
     // Cambios a mano y leídas que otro dispositivo pisó al subir sus preferencias: se vuelven a subir.
     const _pk=(k)=>Object.keys(S[k]||{}).some(x=>!((_pr[k]||{})[x])||(k==='balLog'&&S.balLog[x].length>_pr.balLog[x].length));
     save();
-    if(_ab.push||_pk('alertRead')||_pk('balLog'))pushSettings();
+    if(_ab.push||_pp||_pk('alertRead')||_pk('balLog'))pushSettings();
     _ab.fix.forEach(id=>{const a=Store.getAccountById(id);if(a&&isUUID(id)){a.balAbs=true;queueRetryableWrite('account:'+id,{fn:'account',id})}});
     if(_lk.length){_lk.forEach(id=>enqueueTxSync(id,'upsert'));setTimeout(processSyncQueue,0)}
     tdcIntSweep(); // r73: intereses de tarjeta, ya con lo que hizo otro dispositivo
@@ -5585,6 +5613,7 @@ async function pushAllToSupabase(opts){
     const fixAcc=id=>accIdMap[id]||id;
     S.transactions.forEach(t=>{if(t.accountId)t.accountId=fixAcc(t.accountId);if(t.accountId2)t.accountId2=fixAcc(t.accountId2);});
     Object.keys(accIdMap).forEach(o=>{['balLog','accBase'].forEach(k=>{if((S[k]||{})[o]){S[k][accIdMap[o]]=S[k][o];delete S[k][o]}})}); // r83
+    Object.values(S.pots||{}).forEach(p=>{p.accId=fixAcc(p.accId)});
     S.debts_owed.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.debts_iowe.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.subscriptions.forEach(s=>{if(s.accountId)s.accountId=fixAcc(s.accountId);});
@@ -6458,7 +6487,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -6558,7 +6587,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -6822,6 +6851,7 @@ const Store = {
     if(tx.debtId)this.recalcDebtPaid(tx.debtId);
     if(tx.goalId)this.recalcGoalSaved(tx.goalId);
     tdcIntSoon(tx); // r100
+    potGoalSync(tx); // r102
     if(sb&&currentUserId){
       // La anotamos en la cola de reintentos DE UNA VEZ, antes de intentar
       // subirla — no solo si falla. Si no hiciéramos esto, y la página se
@@ -6896,6 +6926,7 @@ const Store = {
     if(old.debtId&&old.debtId!==updated.debtId)this.recalcDebtPaid(old.debtId);
     if(updated.goalId)this.recalcGoalSaved(updated.goalId);
     if(old.goalId&&old.goalId!==updated.goalId)this.recalcGoalSaved(old.goalId);
+    potGoalSync(old,updated); // r102
     if(sb&&currentUserId){
       // Mismo razonamiento que en addTransaction: anotar antes de intentar,
       // no solo si falla.
@@ -7215,6 +7246,7 @@ const Store = {
     // lado, sin su contraparte.
     const linked=txPartner(tx);if(linked)this.deleteTransaction(linked.id); // r84: también si solo la otra mitad tiene el enlace
     if(isMsiAdvIn(tx))msiDropAdvance(tx);else if(tx.msi)msiReleaseAdvances(tx); // r100
+    potGoalSync(tx); // r102
     tdcIntSoon(tx);
   },
   // Sube una transacción a Supabase, resolviendo category_id/subcategory_id
@@ -7353,7 +7385,7 @@ const Store = {
   // y devuelve un array. renderTxP() solo se encarga de dibujar lo que esta
   // función le entrega.
   queryTransactions({type,accountId,category,dateFrom,dateTo,monthPrefix,search,sortBy='date',sortDir='desc'}={}){
-    let txs=[...S.transactions];
+    let txs=S.transactions.filter(t=>!isPotTx(t)); // r102
     if(type)txs=txs.filter(t=>type==='tp'?!!t.thirdPartyRef:type==='ch'?(Array.isArray(t.childAlloc)&&t.childAlloc.length>0):t.type===type);
     if(accountId)txs=txs.filter(t=>t.accountId===accountId||(t.type==='transfer'&&t.accountId2===accountId)); // r99
     if(category)txs=txs.filter(t=>t.category===category);
@@ -7557,6 +7589,7 @@ const Store = {
   },
   deleteGoal(id){
     S.goals=S.goals.filter(g=>g.id!==id);
+    Object.values(S.pots||{}).forEach(p=>{if(p.goalId===id){p.goalId='';potSave(p)}}); // r102: el dinero sigue apartado
     save();
     if(sb&&currentUserId&&isUUID(id))queueSoftDelete('goals',id,'borrar meta');
   },
@@ -7577,7 +7610,7 @@ const Store = {
     return S.transactions.filter(t=>t.debtId===debtId).sort((a,b)=>new Date(b.date)-new Date(a.date));
   },
   getGoalHistory(goalId){
-    return S.transactions.filter(t=>t.goalId===goalId).sort((a,b)=>new Date(b.date)-new Date(a.date));
+    return S.transactions.filter(t=>t.goalId===goalId||(isPotTx(t)&&(potGet(potIdOf(t))||{}).goalId===goalId)).sort((a,b)=>new Date(b.date)-new Date(a.date));
   },
   addSubscription(data){
     const s={id:uid(),...data};
@@ -7652,12 +7685,7 @@ const Store = {
   },
   recalcGoalSaved(goalId){
     const g=this.getGoalById(goalId);if(!g)return;
-    const txSum=this.getGoalHistory(goalId).reduce((s,t)=>{
-      if(t.type==='expense')return s+M(t.amount);
-      if(t.type==='transfer'&&t.accountId2)return s+M(t.amount); // formato viejo de abono con cuenta destino
-      if(t.type==='transfer'&&t.transferDirection==='in')return s+M(t.amount);
-      return s;
-    },0);
+    const txSum=this.getGoalHistory(goalId).reduce((s,t)=>s+goalContribValue(t),0);
     // Mismo ajuste manual que en deudas — ver comentario en recalcDebtPaid.
     const saved=Math.max(0,Math.min(g.target,M(g.savedBaseline||0)+txSum));
     if(M(g.saved||0)===saved)return;
@@ -8134,7 +8162,7 @@ function creditCardDebt(a){
   return lim>0?Math.max(0,M(lim-bal)):Math.max(0,M(-bal));
 }
 function netWorthParts(){
-  const assets=S.accounts.reduce((a,x)=>a+(x.type==='credit'?0:M(x.balance||0)),0);
+  const assets=S.accounts.reduce((a,x)=>a+(x.type==='credit'?0:M(x.balance||0)+potsTotal(x.id)),0); // r102: lo apartado sigue siendo tuyo
   const owedToMe=S.debts_owed.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
   const iOwe=S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0);
   const held=Store.thirdPartyHeld(); // dinero de terceros retenido: no es patrimonio tuyo
@@ -8636,7 +8664,7 @@ function delBonus(id){
 // Cálculo central. "Ahorrado" = efectivo + débito activos, sin el dinero de terceros que pasa por tus cuentas.
 function runwayData(){
   const f=normFin(S.finProfile);
-  const saved=Math.max(0,S.accounts.filter(a=>!a.archived&&(a.type==='cash'||a.type==='debit')).reduce((s,a)=>s+M(a.balance||0),0)-Store.thirdPartyHeld());
+  const saved=Math.max(0,S.accounts.filter(a=>!a.archived&&(a.type==='cash'||a.type==='debit')).reduce((s,a)=>s+M(a.balance||0)+potsTotal(a.id),0)-Store.thirdPartyHeld());
   const now=new Date(),keys=[];
   for(let i=1;i<=3;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
   const tot={};
@@ -8864,7 +8892,7 @@ function renderDash(){
   // uno quede gigante y otro chiquito.
   const buildTxs=()=>{
     const r=[];{ // las 6 más recientes sin ordenar todo el historial
-      for(const t of S.transactions){const k=t.date+' '+(t.time||'00:00:00');
+      for(const t of S.transactions){if(isPotTx(t))continue;const k=t.date+' '+(t.time||'00:00:00');
         if(r.length===6&&!(k>r[5][0]))continue;
         let i=r.length;while(i>0&&r[i-1][0]<k)i--;
         r.splice(i,0,[k,t]);if(r.length>6)r.pop();}
@@ -10058,6 +10086,7 @@ function childGoalsRefresh(){
 function childGoals(childId){return Store.getGoals().filter(g=>g.childId===childId)}
 // Aportaciones que cuentan para una meta (mismas reglas que recalcGoalSaved).
 function goalContribValue(t){
+  if(isPotTx(t))return t.transferDirection!=='in'?M(t.amount):/ uso/.test(t.notes)?0:-M(t.amount); // r102
   if(t.type==='expense')return M(t.amount);
   if(t.type==='transfer'&&t.accountId2)return M(t.amount);
   if(t.type==='transfer'&&t.transferDirection==='in')return M(t.amount);
@@ -11826,6 +11855,7 @@ async function saveAcc(){
   const keepRate=id=>{const cur=(S.tdcRates||{})[id];const nx=isCredit&&tdcRate?{rate:tdcRate,auto:$('ac-intauto').checked}:null;
     if(JSON.stringify(cur||null)===JSON.stringify(nx))return;S.tdcRates=S.tdcRates||{};if(nx)S.tdcRates[id]=nx;else delete S.tdcRates[id];save();pushSettings()};
   if(eid){
+    if(isCredit&&potsTotal(eid)>0.004){toast('Esta cuenta tiene dinero apartado: regrésalo a disponible primero.',false);return} // r102
     const pv=Store.getAccountById(eid),bNow=M($('ac-bal').value)||0; // r99: el saldo de una tarjeta es crédito disponible, no dinero
     const flip=pv&&(pv.type==='credit')!==isCredit?(isCredit?`Pasa a ser tarjeta de crédito: ${fmt(bNow)} dejan de ser dinero tuyo y quedan como crédito disponible.`:`Deja de ser tarjeta de crédito: ${fmt(bNow)} de crédito disponible quedan como dinero tuyo.`):'';
     const ok=await confirm_('¿Guardar cambios?',flip||'Se actualizará esta cuenta.','Guardar');
@@ -11948,9 +11978,9 @@ function accountSummaryHTML(a){
       <div class="dh-main">
         <span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>
         <div class="dh-bal" style="color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</div>
-        <div style="font-size:12px;color:var(--t3);margin-top:2px">Saldo actual${a.locked?' · 🔒 Cuenta bloqueada':''}</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:2px">${potsTotal(a.id)>0.004?'Disponible':'Saldo actual'}${a.locked?' · 🔒 Cuenta bloqueada':''}</div>
         ${tpAccountNotes(a.id)}
-        <button class="btn bg_ sm" style="margin-top:10px" onclick="openReconM('${a.id}')">✓ Conciliar saldo</button> <button class="btn bg_ sm" style="margin-top:10px" onclick="openDupReview('${a.id}')">Buscar duplicados</button>
+        <button class="btn bg_ sm" style="margin-top:10px" onclick="openReconM('${a.id}')">✓ Conciliar saldo</button> <button class="btn bg_ sm" style="margin-top:10px" onclick="openDupReview('${a.id}')">Buscar duplicados</button>${a.type==='debit'&&!a.locked&&!a.archived?` <button class="btn bg_ sm" style="margin-top:10px" onclick="openPotM('','${a.id}')">+ Apartado</button>`:''}
       </div>
       <div class="dh-acts">
         <button class="btn bg_ ico sm" title="${a.locked?'Desbloquear cuenta':'Bloquear cuenta'}" onclick="toggleAccLocked('${a.id}')">${a.locked?'🔒':'🔓'}</button>
@@ -11963,6 +11993,7 @@ function accountSummaryHTML(a){
     <div class="ds ds-inc"><span>Ingresos este mes</span><b>${a.balanceHidden?'••••••':fmt(inc)}</b></div>
     <div class="ds ds-exp"><span>Gastos este mes</span><b>${a.balanceHidden?'••••••':fmt(exp)}</b></div>
   </div>
+  ${accPotsHTML(a)}
   <div class="card det-moves">
     <div class="dm-head">
       <div class="dm-t">Últimos movimientos</div>
@@ -12100,7 +12131,7 @@ function accountCardHTML(a){
     let _on='#fff';
     if(_col){const r=parseInt(_col.slice(1,3),16),g_=parseInt(_col.slice(3,5),16),bl=parseInt(_col.slice(5,7),16);if((0.299*r+0.587*g_+0.114*bl)>170)_on='#0c1512'}
     const _ti={cash:'wallet',debit:'bank',credit:'card'};
-    const _lbl=a.type==='credit'?'Crédito disponible':'Saldo';
+    const _pt=a.type==='credit'?0:potsTotal(a.id),_lbl=a.type==='credit'?'Crédito disponible':_pt>0.004?'Disponible':'Saldo';
     const _menu=`<button class="btn bg_ ico sm" title="${a.balanceHidden?'Mostrar saldo':'Ocultar saldo'}" onclick="toggleAccBalanceHidden('${a.id}')">${icon(a.balanceHidden?'eye-off':'eye',18)}</button>
         <button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'${a.locked?'Desbloquear movimientos':'Bloquear movimientos'}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${a.id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${a.id}')},{label:'${a.archived?'Desarchivar':'Archivar'}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${a.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${a.id}')}])">⋮</button>`;
     const _neg=!a.balanceHidden&&M(a.balance)<0;
@@ -12110,7 +12141,7 @@ function accountCardHTML(a){
         <div class="acard-top"><span class="acard-ic">${icon(_ti[a.type]||'wallet',18)}</span><span class="acard-type">${tl[a.type]||a.type}</span><div class="acard-act" onclick="event.stopPropagation()">${_menu}</div></div>
         <div class="acard-name">${esc(a.name)}${a.locked?' 🔒':''}</div>
         <div class="acard-lbl">${_lbl}</div>
-        <div class="acard-bal${_neg?' neg':''}">${accBalanceLabel(a)}</div>
+        <div class="acard-bal${_neg?' neg':''}">${accBalanceLabel(a)}</div>${_pt>0.004?`\n        <div class="acard-lbl">Apartado ${a.balanceHidden?'••••••':fmt(_pt)}</div>`:''}
       </div>
       ${_body.trim()?`<div class="acard-body">${_body}</div>`:''}
     </div>`;
@@ -12144,6 +12175,7 @@ async function toggleAccArchived(id){
 
 async function delAcc(id){
   const a=Store.getAccountById(id);if(!a)return;if(a.locked){toast(`"${a.name}" está bloqueada — desbloquéala para eliminarla.`,false);return}
+  if(potsTotal(id)>0.004){toast('Esta cuenta tiene dinero apartado: regrésalo a disponible primero.',false);return} // r102
   const ok=await confirm_('¿Eliminar cuenta?','Se eliminará la cuenta. Las transacciones asociadas permanecerán pero quedarán sin cuenta.');
   if(!ok)return;
   Store.deleteAccount(id);renderAccounts();renderDash();populateTxAccFilter();toast('Cuenta eliminada');
@@ -12169,6 +12201,116 @@ async function delAcc(id){
 // uno de estos movía el saldo de la cuenta por un dinero que nunca entró ni salió.
 // r84: la otra mitad de una transferencia, aunque solo una de las dos conserve el enlace.
 const trfIn=(t,accId)=>t.transferDirection?t.transferDirection==='in':t.accountId2===accId; // ¿entra dinero a esta cuenta?
+// ==================== r102: APARTADOS ====================
+// Dinero que sigue en la cuenta, pero separado de lo disponible (como en el banco). El saldo de la cuenta es lo DISPONIBLE.
+// Cada vez que se aparta o se regresa se guarda un movimiento interno ('transfer' sin pareja, con nota «Apartado #id»): así el
+// saldo sale de los movimientos, viaja entre dispositivos por renglón y se puede borrar. No es ingreso, gasto ni transferencia
+// de la persona: no sale en Movimientos, Inicio, CSV ni duplicados. S.pots={id:{id,name,accId,goalId,t,del}} solo tiene el
+// nombre y a qué objetivo va; si se pierde, potsHeal lo reconstruye.
+const POT_RE=/^Apartado #([\w-]+)( uso)?(?: obj:([\w-]+))?$/;
+function isPotTx(t){return !!t&&t.type==='transfer'&&(t.notes||'').startsWith('Apartado #')}
+let _potC={};
+function potIdx(){
+  const k=save.rev||0;if(_potC.k===k&&_potC.l===S.transactions&&_potC.n===S.transactions.length)return _potC.m;
+  const m={};S.transactions.forEach(t=>{if(!isPotTx(t))return;const r=POT_RE.exec(t.notes);if(!r)return;
+    const x=m[r[1]]||(m[r[1]]={bal:0,used:0,goal:0,rows:[]}),c=_cts(t.amount);x.rows.push(t);x.accId=t.accountId;if(r[3])x.goalId=r[3];
+    if(t.transferDirection==='in'){x.bal-=c;if(r[2])x.used+=c;else x.goal-=c}else{x.bal+=c;x.goal+=c}});
+  _potC={k,l:S.transactions,n:S.transactions.length,m};return m;
+}
+const potBal=id=>((potIdx()[id]||{}).bal||0)/100,potUsed=id=>((potIdx()[id]||{}).used||0)/100;
+const potGet=id=>(S.pots||{})[id],potList=f=>Object.values(S.pots||{}).filter(p=>!p.del&&(!f||f(p))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const potsOfAcc=id=>potList(p=>p.accId===id),potsTotal=id=>M(potsOfAcc(id).reduce((a,p)=>a+potBal(p.id),0));
+const potIdOf=t=>isPotTx(t)?(POT_RE.exec(t.notes)||[])[1]:null;
+function potSave(p){p.t=new Date().toISOString();S.pots=S.pots||{};S.pots[p.id]=p;save();pushSettings()}
+function potNew(name,accId,goalId){const p={id:uid(),name,accId,goalId:goalId||''};potSave(p);return p}
+// dir: 'in' aparta (baja lo disponible), 'back' regresa. use: el dinero regresa para usarse en su objetivo, así que el objetivo no baja.
+function potMove(id,amt,dir,use,date,time){
+  const p=potGet(id),a=p&&Store.getAccountById(p.accId);if(!a)return false;const v=M(amt);
+  if(!(v>0)){toast('Escribe un monto mayor a 0',false);return false}
+  if(a.locked){toast(`"${a.name}" está bloqueada — no se puede mover su dinero.`,false);return false}
+  const max=dir==='in'?Math.max(0,M(a.balance)):potBal(id);if(v>max+0.004){toast(dir==='in'?'Solo tienes '+fmt(max)+' disponibles':'Este apartado tiene '+fmt(max),false);return false}
+  Store.addTransaction({type:'transfer',amount:v,date:date||td_(),time:time||tnow_(),description:'Apartado: '+p.name,category:'',accountId:p.accId,transferDirection:dir==='in'?'out':'in',
+    notes:'Apartado #'+id+(dir!=='in'&&use?' uso':'')+(p.goalId?' obj:'+p.goalId:'')});
+  return true;
+}
+function potGoalSync(...L){const g=new Set();L.forEach(t=>{const p=potGet(potIdOf(t));if(p&&p.goalId)g.add(p.goalId)});g.forEach(id=>Store.recalcGoalSaved(id))}
+function potsHeal(){
+  let ch=false;S.pots=S.pots||{};Object.entries(potIdx()).forEach(([id,x])=>{const p=S.pots[id];
+    if(!p){const t=x.rows[x.rows.length-1];S.pots[id]={id,name:(t.description||'').replace(/^Apartado: /,'')||'Apartado',accId:x.accId,goalId:x.goalId&&Store.getGoalById(x.goalId)?x.goalId:'',t:''};ch=true}
+    else if(p.del&&x.bal>0){delete p.del;p.t=new Date().toISOString();ch=true}});
+  return ch;
+}
+function potsPull(pr){
+  const C=pr&&pr.pots&&typeof pr.pots==='object'?pr.pots:{},L=S.pots||{},R={};let push=false;
+  new Set([...Object.keys(C),...Object.keys(L)]).forEach(id=>{const c=C[id],l=L[id];R[id]=c&&l?((l.t||'')>(c.t||'')?l:c):c||l;if(R[id]!==c)push=true});
+  S.pots=R;const ca=(pr&&pr.potAsk)||{};if(Object.keys(S.potAsk||{}).some(k=>!ca[k]))push=true;S.potAsk={...ca,...(S.potAsk||{})};
+  return potsHeal()||push;
+}
+// ---- ventanas ----
+function potRefresh(){if(currentAccountDetailId||$('page-accounts').classList.contains('on'))renderAccounts();if($('page-goals').classList.contains('on'))renderGoals();renderDash()}
+function openPotM(id,accId){
+  const p=id?potGet(id):null;if(id&&!p)return;$('pot-id').value=id||'';$('pot-acc').value=p?p.accId:accId;
+  $('pot-ttl').textContent=p?'Editar apartado':'Nuevo apartado';$('pot-name').value=p?p.name:'';$('pot-amt').value='';$('pot-amt-g').style.display=p?'none':'';
+  const G=Store.getGoals().filter(g=>!g.finalized||(p&&g.id===p.goalId));$('pot-goal').innerHTML='<option value="">Ninguno</option>'+G.map(g=>`<option value="${esc(g.id)}">${esc((g.icon||'')+' '+g.name)}</option>`).join('');
+  $('pot-goal').value=p?p.goalId||'':'';$('pot-more').style.display=G.length?'':'none';$('pot-more').open=!!(p&&p.goalId);oM('mo-pot');
+}
+function savePot(){
+  const id=$('pot-id').value,name=$('pot-name').value.trim(),goal=$('pot-goal').value;if(!name){toast('Escribe un nombre',false);return}
+  if(id){const p=potGet(id),old=p.goalId;p.name=name;p.goalId=goal;potSave(p);[old,goal].forEach(g=>g&&Store.recalcGoalSaved(g));cM('mo-pot');potRefresh();if($('mo-potd').classList.contains('op'))openPot(id);toast('Apartado actualizado');return}
+  const acc=$('pot-acc').value,v=M($('pot-amt').value)||0,a=Store.getAccountById(acc);if(!a)return;
+  if(v<0||v>Math.max(0,M(a.balance))+0.004){toast('Solo tienes '+fmt(Math.max(0,M(a.balance)))+' disponibles',false);return}
+  if(a.locked){toast(`"${a.name}" está bloqueada — no se puede mover su dinero.`,false);return}
+  const p=potNew(name,acc,goal);if(v>0)potMove(p.id,v,'in');cM('mo-pot');potRefresh();toast('Apartado creado');
+}
+let _potBack=0;
+function openPot(id){
+  const p=potGet(id);if(!p)return;const a=Store.getAccountById(p.accId),g=p.goalId&&Store.getGoalById(p.goalId),hid=a&&a.balanceHidden,f=v=>hid?'••••••':fmt(v);_potBack=0;
+  $('potd-id').value=id;$('potd-ttl').textContent=p.name;$('potd-bal').textContent=f(potBal(id));$('potd-sub').textContent=(a?a.name:'')+(g?' · '+(g.icon?g.icon+' ':'')+g.name:'');$('potd-amt').value='';potAskUse(false);
+  const R=((potIdx()[id]||{}).rows||[]).slice().reverse().sort((x,y)=>(y.date+(y.time||'')).localeCompare(x.date+(x.time||'')));
+  $('potd-hist').innerHTML=R.length?R.map(t=>{const back=t.transferDirection==='in',use=/ uso/.test(t.notes);return`<div class="bc-row"><span>${back?'Regresado':'Apartado'}${use&&g?' para '+esc(g.name):''}<small>${fmtDate(t.date)}</small></span><b style="margin-left:auto" class="${back?'':'iv-pos'}">${back?'−':'+'}${f(M(t.amount))}</b><button type="button" class="btn bg_ ico sm" title="Eliminar" onclick="potDelMove('${esc(t.id)}')">✕</button></div>`}).join(''):'<p class="bx-muted" style="margin:0">Sin movimientos todavía.</p>';
+  oM('mo-potd');
+}
+function potAskUse(on){const p=potGet($('potd-id').value),g=p&&p.goalId&&Store.getGoalById(p.goalId);$('potd-act').style.display=on?'none':'flex';$('potd-ask').style.display=on?'':'none';if(on)$('potd-q').textContent=`¿Es para ${g.name}?`}
+function potDo(dir){
+  const id=$('potd-id').value,p=potGet(id),v=M($('potd-amt').value)||0;if(!p)return;
+  if(dir==='back'&&p.goalId&&Store.getGoalById(p.goalId)&&v>0&&v<=potBal(id)+0.004){_potBack=v;potAskUse(true);return}
+  if(potMove(id,v,dir)){potRefresh();openPot(id);toast(dir==='in'?'Dinero apartado':'Dinero disponible')}
+}
+function potBackUse(use){const id=$('potd-id').value;if(potMove(id,_potBack,'back',use)){potRefresh();openPot(id);toast('Dinero disponible')}else potAskUse(false)}
+async function potDelMove(txId){
+  const t=Store.getTransactionById(txId),id=potIdOf(t);if(!id)return;
+  if(t.transferDirection!=='in'&&potBal(id)<M(t.amount)-0.004){toast('Ya regresaste parte de ese dinero: borra primero ese regreso.',false);return}
+  if(!await confirm_('¿Eliminar este movimiento?','El dinero vuelve a donde estaba antes.'))return;
+  Store.deleteTransaction(txId);potRefresh();openPot(id);toast('Eliminado');
+}
+async function potDel(id){
+  const p=potGet(id);if(!p)return;if(potBal(id)>0.004){toast('Primero regresa el dinero a disponible.',false);return}
+  if(!await confirm_('¿Eliminar apartado?',`«${p.name}» ya no aparecerá en tu cuenta.`))return;
+  p.del=true;potSave(p);cM('mo-potd');potRefresh();toast('Apartado eliminado');
+}
+function potMenu(btn){const id=$('potd-id').value;showRowMenu(btn,[{label:'Editar',icon:'✎',onClick:()=>openPotM(id)},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>potDel(id)}])}
+function accPotsHTML(a){
+  const L=potsOfAcc(a.id);if(!L.length)return'';const f=v=>a.balanceHidden?'••••••':fmt(v);
+  return`<div class="card det-moves" style="margin-bottom:12px"><div class="dm-head"><div class="dm-t">Apartado <b style="font-family:var(--f-num,'DM Mono',monospace)">${f(potsTotal(a.id))}</b></div></div>${L.map(p=>`<button type="button" class="bc-row" onclick="openPot('${esc(p.id)}')"><span>${esc(p.name)}</span><b>${f(potBal(p.id))} ›</b></button>`).join('')}</div>`;
+}
+// ---- objetivos ----
+function goalOldDeposits(g){return S.transactions.filter(t=>t.goalId===g.id&&t.type==='expense'&&t.accountId&&(x=>x&&x.type!=='credit')(Store.getAccountById(t.accountId)))}
+function goalPotsHTML(g){
+  let h='';const L=Object.values(S.pots||{}).filter(p=>p.goalId===g.id),act=L.filter(p=>!p.del&&potBal(p.id)>0.004),used=M(L.reduce((a,p)=>a+potUsed(p.id),0));
+  const nm=p=>{const a=Store.getAccountById(p.accId);return a?a.name:''},amt=p=>{const a=Store.getAccountById(p.accId);return a&&a.balanceHidden?'••••••':fmt(potBal(p.id))};
+  if(act.length)h+=`<div class="goal-pace">Apartado ${act.length===1?`<button type="button" class="nwh-link" onclick="event.stopPropagation();openPot('${esc(act[0].id)}')">${amt(act[0])}</button> en ${esc(nm(act[0]))}`:act.map(p=>`<button type="button" class="nwh-link" onclick="event.stopPropagation();openPot('${esc(p.id)}')">${esc(nm(p))} ${amt(p)}</button>`).join(' · ')}</div>`;
+  if(used>0.004)h+=`<div class="goal-pace">Usaste <b>${fmt(used)}</b></div>`;
+  if(!g.finalized&&!(S.potAsk||{})[g.id]){const O=goalOldDeposits(g),sum=M(O.reduce((a,t)=>a+M(t.amount),0));
+    if(sum>0.004)h+=`<div class="goal-pace" onclick="event.stopPropagation()">¿Estos <b>${fmt(sum)}</b> siguen apartados en ${esc([...new Set(O.map(t=>Store.getAccountById(t.accountId).name))].join(' y '))}?<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn bp sm" id="potask-yes-${esc(g.id)}" onclick="goalPotAnswer('${esc(g.id)}',true)">Sí</button><button type="button" class="btn bg_ sm" id="potask-no-${esc(g.id)}" onclick="goalPotAnswer('${esc(g.id)}',false)">No</button></div></div>`}
+  return h;
+}
+function goalPotFor(g,accId){return potList(p=>p.goalId===g.id&&p.accId===accId)[0]||potNew(g.name,accId,g.id)}
+// «Sí»: los abonos que ya salieron de la cuenta se vuelven un apartado. El saldo disponible no cambia.
+function goalPotAnswer(id,yes){
+  const g=Store.getGoalById(id);if(!g)return;S.potAsk=S.potAsk||{};S.potAsk[id]=1;
+  if(yes)goalOldDeposits(g).forEach(t=>{const p=goalPotFor(g,t.accountId);Store.updateTransaction(t.id,{type:'transfer',transferDirection:'out',goalId:undefined,category:'',subcategory:undefined,description:'Apartado: '+p.name,notes:'Apartado #'+p.id+' obj:'+g.id})});
+  save();pushSettings();renderGoals();renderDash();
+}
 function txPartner(t){
   if(!t)return null;
   return (t.linkedTxId&&Store.getTransactionById(t.linkedTxId))||S.transactions.find(x=>x.linkedTxId===t.id)||null;
@@ -12235,7 +12377,7 @@ function realPart(t){if(!isApart(t))return refundNorm(t);const g=isBizTx(t)?txGa
 function keptBetween(from,to){
   const own=new Set(S.accounts.filter(a=>a.type!=='credit').map(a=>a.id)),I=invTxInfo();let k=0;
   S.transactions.forEach(t=>{
-    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||txNoBalanceEffect(t))return;const c=_cts(t.amount);
+    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||isPotTx(t)||txNoBalanceEffect(t))return;const c=_cts(t.amount);
     if(t.type==='transfer'){
       if(t.accountId2){if(own.has(t.accountId))k-=c;if(own.has(t.accountId2))k+=c}
       else if(own.has(t.accountId))k+=t.transferDirection==='in'?c:-c;
@@ -12268,7 +12410,7 @@ function moneyMoves(from,to){
   const own=new Set(S.accounts.filter(a=>a.type!=='credit').map(a=>a.id)),I=invTxInfo();
   const R={inc:0,exp:0,ref:0,card:0,loans:0,biz:0,inv:0,goals:0,other:0,total:0,day:{}};
   S.transactions.forEach(t=>{
-    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||txNoBalanceEffect(t))return;const c=_cts(t.amount);
+    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||isPotTx(t)||txNoBalanceEffect(t))return;const c=_cts(t.amount);
     const add=(k,v)=>{R[k]+=v;R.total+=v;R.day[t.date]=(R.day[t.date]||0)+v};
     if(t.type==='transfer'){
       if(t.accountId2){const a=own.has(t.accountId),b=own.has(t.accountId2);if(a&&b)return;if(a||b)add(t.goalId?'goals':isCardPay(t)||!own.has(a?t.accountId2:t.accountId)?'card':'other',b?c:-c);return}
@@ -12314,7 +12456,7 @@ function realTxs(list,o){
   o={bets:true,biz:false,gains:true,loans:false,goals:false,big:true,msi:'full',...(o||{})};const today=td_(),out=[];const big=o.big?null:anBigIds();
   for(const t of list){
     if(!t||!t.date)continue;
-    if(t.type!=='income'&&t.type!=='expense'){out.push(t);continue}
+    if(t.type!=='income'&&t.type!=='expense'){if(!isPotTx(t))out.push(t);continue}
     if(t.thirdPartyRef||txNoBalanceEffect(t))continue;
     if(isLoanTx(t)){if(!o.loans)continue}
     else if(t.goalId){if(!o.goals)continue}
@@ -12811,7 +12953,7 @@ function daysElapsedInPeriod(){
 }
 
 function getPeriodTxs(raw){
-  const[f,z]=anRange();return(raw?S.transactions:anBase()).filter(t=>t.date>=f&&t.date<=z&&!(!raw&&refundOut(t,f))); // r101
+  const[f,z]=anRange();return(raw?S.transactions.filter(t=>!isPotTx(t)):anBase()).filter(t=>t.date>=f&&t.date<=z&&!(!raw&&refundOut(t,f))); // r101
 }
 
 // Mismo periodo, pero el INMEDIATAMENTE ANTERIOR — para poder comparar
@@ -13071,7 +13213,7 @@ function finHealth(){
       tip:od.length?`Ponte al corriente con ${od.slice(0,2).map(d=>esc(d.person)).join(' y ')}.`:hi?'Lo sano es que las mensualidades no pasen del 30 % de tu ingreso.':mo>1?'Abajo de un mes de ingreso es lo sano.':'Vas bien.'};
   }else parts.debt={score:full&&owe>0.004?0:null,late:od.length>0,detail:(owe>0.004?`Debes <b>${fmt(owe)}</b> a ${np} persona${np===1?'':'s'}${odTxt?`, y ${odTxt}`:''}. Falta tu ingreso para compararlo.`:'')+cTxt,tip:od.length?`Ponte al corriente con ${od.slice(0,2).map(d=>esc(d.person)).join(' y ')}.`:''};
   // ---- 5) Colchón ----
-  const liquid=S.accounts.filter(a=>(a.type==='debit'||a.type==='cash')&&!a.archived).reduce((x,a)=>x+M(a.balance||0),0)-(Store.thirdPartyHeld?Store.thirdPartyHeld():0);
+  const liquid=S.accounts.filter(a=>(a.type==='debit'||a.type==='cash')&&!a.archived).reduce((x,a)=>x+M(a.balance||0)+potsTotal(a.id),0)-(Store.thirdPartyHeld?Store.thirdPartyHeld():0);
   if(mExp>0){
     const mo=Math.max(0,liquid)/mExp;
     const sc=mo>=6?100:mo>=3?70+(mo-3)/3*30:mo>=1?35+(mo-1)/2*35:mo*35;
@@ -14501,12 +14643,7 @@ async function saveGoal(){
   // guarda como ajuste (savedBaseline) en vez de un número suelto, para
   // que un abono real que agregues/edites/borres después no lo borre.
   const manualSaved=M($('g-sav').value)||0;
-  const txSum=eid?Store.getGoalHistory(eid).reduce((s,t2)=>{
-    if(t2.type==='expense')return s+M(t2.amount);
-    if(t2.type==='transfer'&&t2.accountId2)return s+M(t2.amount);
-    if(t2.type==='transfer'&&t2.transferDirection==='in')return s+M(t2.amount);
-    return s;
-  },0):0;
+  const txSum=eid?Store.getGoalHistory(eid).reduce((s,t2)=>s+goalContribValue(t2),0):0;
   const savedBaseline=manualSaved-txSum;
   const obj={name:n,target:t,saved:manualSaved,savedBaseline,due:$('g-due').value,icon:$('g-icon').value||'🎯'};
   if(eid){
@@ -14546,6 +14683,7 @@ function renderGoals(){
     let pace='';
     if(!reached&&!g.finalized&&g.due&&dl!==null&&dl>0){const mths=Math.max(1,Math.ceil(dl/30.4));pace=`<div class="goal-pace">Para llegar a tiempo: <b>${fmt(rem/mths)}</b> al mes</div>`}
     try{pace+=goalInvLine(g)}catch(e){}
+    pace+=goalPotsHTML(g);
     return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> de ${fmt(g.target)} · ${p}%</span></div><div class="goal-m">${reached?'Lista para finalizar':'Faltan '+fmt(rem)}${g.due?' · límite '+fmtDate(g.due):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
   };
   const _gs=active.reduce((a,g)=>a+(g.saved||0),0),_gt=active.reduce((a,g)=>a+g.target,0);
@@ -14570,6 +14708,7 @@ function openGoalHistory(id){
   // desde la propia meta.
   $('goal-hist-tb').innerHTML=hist.length?hist.map(t=>{
     const a=Store.getAccountById(t.accountId);
+    if(isPotTx(t))return`<tr><td style="color:var(--t2)">${fmtDate(t.date)}${t.time?' · '+fmtTime(t.time):''}</td><td style="font-family:'DM Mono',monospace;color:${t.transferDirection==='in'?'var(--t2)':'var(--inc)'}">${t.transferDirection==='in'?(/ uso/.test(t.notes)?'Usaste ':'−'):''}${fmt(t.amount)}</td><td style="color:var(--t2)">${a?esc(a.name):'Sin cuenta'}</td><td><button class="btn bg_ ico sm" title="Ver apartado" onclick="cM('mo-goal-hist');openPot('${esc(potIdOf(t))}')">›</button></td></tr>`;
     return`<tr><td style="color:var(--t2)">${fmtDate(t.date)}${t.time?' · '+fmtTime(t.time):''}</td><td style="font-family:'DM Mono',monospace;color:var(--inc)">${fmt(t.amount)}</td><td style="color:var(--t2)">${a?esc(a.name):'Sin cuenta'}</td><td style="white-space:nowrap"><button class="btn bg_ ico sm" title="Editar" onclick="editGoalHistTx('${t.id}')">✎</button> <button class="btn bg_ ico sm" title="Eliminar" onclick="delGoalHistTx('${id}','${t.id}')">✕</button></td></tr>`;
   }).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--t3);padding:18px">Sin abonos registrados todavía (los abonos sin cuenta ligada también cuentan aquí)</td></tr>';
   oM('mo-goal-hist');
@@ -15158,7 +15297,7 @@ function diagStatus(){
     ['Sesión',currentUserId?'iniciada':'sin sesión'],
     ['Datos locales del usuario actual',currentUserId?(localOwnerOK()?'correctos':'NO coinciden'):'—'],
     ['Cambios pendientes de subir',String(pendingChangesCount())],
-    ['Transferencias sin su otra mitad',String(S.transactions.filter(t=>t.type==='transfer'&&!t.accountId2&&!t.thirdPartyRef&&!txPartner(t)&&t.description!=='Ajuste de saldo').length)],
+    ['Transferencias sin su otra mitad',String(S.transactions.filter(t=>t.type==='transfer'&&!t.accountId2&&!t.thirdPartyRef&&!isPotTx(t)&&!txPartner(t)&&t.description!=='Ajuste de saldo').length)],
     ['Movimientos de cuentas que ya no existen',String(S.transactions.filter(t=>t.accountId&&!Store.getAccountById(t.accountId)).length)],
     ['Importación de respaldo',importFlag()?`pendiente (intento ${importFlag().attempts||0} de 3)`:'ninguna pendiente'],
     ['Service worker',sw],
@@ -15729,6 +15868,7 @@ if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPla
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
 if(!S.plans||typeof S.plans!=='object'||Array.isArray(S.plans))S.plans={}; // r95
+['pots','potAsk'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}}); // r102
 S.finProfile=normFin(S.finProfile);
 try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
@@ -18752,7 +18892,7 @@ function openGabM(id){
   const gAcc=g.accountId?Store.getAccountById(g.accountId):null;
   $('gab-info').textContent=g.icon+' '+g.name+' — Falta: '+fmt(Math.max(0,g.target-(g.saved||0)))+(gAcc?' · Ahorro en: '+gAcc.name:'');
   $('gab-acc').innerHTML='<option value="">Sin descontar de cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
-  $('gab-acc2').innerHTML='<option value="">No depositar en otra cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
+  $('gab-acc2').innerHTML='<option value="">Se queda en la misma cuenta, apartado</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
   $('gab-acc2-g').style.display='none';
   $('gab-dt').value=td_();$('gab-tm').value=tnow_();$('gab-amt').value='';oM('mo-gab');
 }
@@ -18773,6 +18913,14 @@ async function execGab(){
   const newSaved=Math.min(g.target,(g.saved||0)+v);
   const accId=$('gab-acc').value;const accId2=$('gab-acc2').value;const dt=$('gab-dt').value||td_();const tm=$('gab-tm').value||tnow_();
   if(accId&&accId2&&accId===accId2){toast('La cuenta de origen y la de destino no pueden ser la misma',false);return}
+  const src_=accId&&Store.getAccountById(accId);
+  if(src_&&!accId2&&src_.type!=='credit'){ // r102: se queda en la misma cuenta, apartado
+    if(v>Math.max(0,M(src_.balance))+0.004){toast('Solo tienes '+fmt(Math.max(0,M(src_.balance)))+' disponibles',false);return}
+    const same=S.transactions.filter(t=>isPotTx(t)&&t.transferDirection==='out'&&t.accountId===accId&&t.date===dt&&_cts(t.amount)===_cts(v)&&(potGet(potIdOf(t))||{}).goalId===id);
+    if(!(await dupGuard([],{found:same})))return;
+    if(!potMove(goalPotFor(g,accId).id,v,'in',false,dt,tm))return;
+    cM('mo-gab');renderGoals();renderDash();updateNW();toast(newSaved>=g.target?'¡Meta alcanzada! 🎉':'Abono registrado');return;
+  }
   if(accId&&!(await dupGuard([accId2?{type:'transfer',amount:v,date:dt,accountId:accId,accountId2:accId2}:{type:'expense',amount:v,date:dt,accountId:accId}])))return; // r72
   Store.updateGoal(id,{saved:newSaved});
   // Antes esto SOLO registraba una transacción si elegías una cuenta de
@@ -18809,7 +18957,7 @@ async function execGab(){
 // Una transferencia del formato viejo (una sola fila con origen y destino)
 // cuenta como salida en una cuenta y entrada en la otra.
 function dupLegs(t){
-  if(!t)return[];const c=Math.round(M(t.amount)*100);if(!(c>0))return[];
+  if(!t||isPotTx(t))return[];const c=Math.round(M(t.amount)*100);if(!(c>0))return[];
   if(t.type==='expense'||t.type==='income')return t.accountId?[{acc:t.accountId,k:t.type,c}]:[];
   if(t.type==='transfer'){
     if(t.transferDirection==='out'||t.transferDirection==='in')return t.accountId?[{acc:t.accountId,k:t.transferDirection,c}]:[];
@@ -18843,19 +18991,19 @@ function dupFind(cand,excl){
   return out.sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
 }
 function dupItemHTML(t,acts){
-  const legs=dupLegs(t);const k=legs.length?legs[0].k:t.type;
+  const legs=dupLegs(t);const pot=isPotTx(t),k=pot?'Apartado':legs.length?legs[0].k:t.type;
   const cat=t.category?(t.category+(t.subcategory?' › '+t.subcategory:'')):'';
   const acc=t.type==='transfer'&&t.accountId2&&!t.transferDirection?dupAccName(t.accountId)+' → '+dupAccName(t.accountId2):dupAccName(t.accountId);
   return`<div class="dup-it"><div class="dup-r1"><b>${esc(t.description||'Sin descripción')}</b><span class="dup-amt">${fmt(t.amount)}</span></div>
     <div class="dup-r2">${fmtDate(t.date)}${t.time?' · '+esc(String(t.time).slice(0,5)):''} · ${esc(acc)} · ${dupKindLbl(k)}${cat?' · '+esc(cat):''}${t.msi?' · '+esc(t.msi.months)+' MSI':''}</div>
-    ${t.notes?`<div class="dup-r3">${esc(t.notes)}</div>`:''}${acts||''}</div>`;
+    ${t.notes&&!pot?`<div class="dup-r3">${esc(t.notes)}</div>`:''}${acts||''}</div>`;
 }
 // Aviso al guardar. cands: lista de movimientos que se van a crear (con su
 // cuenta, tipo, monto y fecha). Devuelve una promesa: true = guardar,
 // false = cancelar. Si no hay nada parecido, responde true al instante.
 let _dupCb=null;
 function dupGuard(cands,opts){
-  const seen=new Set(),found=[];
+  const seen=new Set(),found=[...((opts&&opts.found)||[])]; // r102: apartados iguales
   (cands||[]).forEach(c=>dupFind(c).forEach(t=>{if(!seen.has(t.id)){seen.add(t.id);found.push(t)}}));
   if(!found.length)return Promise.resolve(true);
   return new Promise(res=>{
@@ -19588,7 +19736,7 @@ function globalSearch(q){
   q=sinAc(q);
   const hits=[];
   if(secOn('assets'))(S.assets||[]).forEach(a=>{const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;if(sinAc((a.name||'')).includes(q)||sinAc(K.l).includes(q)||assetIds(a).some(x=>sinAc(String(x.v)).includes(q)))hits.push({label:K.ic+' '+esc(a.name)+' · Bienes · '+fmt(a.value),action:`go('assets');openAssetDetail('${esc(a.id)}')`})}); // r81
-  S.transactions.forEach(t=>{if(sinAc((t.description||'')).includes(q)||sinAc((t.category||'')).includes(q)){hits.push({label:'💸 '+esc(t.description)+' ('+fmt(t.amount)+')',action:`go('transactions')`})}});
+  S.transactions.forEach(t=>{if(!isPotTx(t)&&(sinAc((t.description||'')).includes(q)||sinAc((t.category||'')).includes(q))){hits.push({label:'💸 '+esc(t.description)+' ('+fmt(t.amount)+')',action:`go('transactions')`})}});
   if(secOn('goals'))S.goals.forEach(g=>{if(sinAc(g.name).includes(q)){hits.push({label:'🎯 '+esc(g.name),action:`go('goals')`})}});
   if(secOn('subscriptions'))S.subscriptions.forEach(s=>{if(sinAc(s.name).includes(q)){hits.push({label:'↻ '+esc(s.name)+' '+fmt(s.cost),action:`go('subscriptions')`})}});
   S.accounts.forEach(a=>{if(sinAc(a.name).includes(q)){hits.push({label:'▣ '+esc(a.name),action:`go('accounts')`})}});
