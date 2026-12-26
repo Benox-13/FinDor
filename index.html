@@ -1667,6 +1667,8 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .po-mini b{font-family:var(--f-num)}
 .po-mini small{color:var(--t3);font-size:12px}
 
+.md-rows{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;font-size:14px;color:var(--t2)}.md-rows b{color:var(--txt);font-weight:600;text-align:right;font-family:var(--f-num,'DM Mono',monospace)}.md-rows b.iv-neg{color:var(--exp)}.md-rows b.iv-pos{color:var(--inc)}.md-rows .md-t{border-top:1px solid var(--bdr);padding-top:14px;margin-top:0;font-weight:600;color:var(--txt)}.md-rows span.md-t{margin-right:-16px}
+.m-tap{cursor:pointer}.m-tap .ml::after,.an-hero-lbl.m-tap::after{content:'›';margin-left:6px;opacity:.7}.m-tap:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .tx-strip-n b{font-weight:600;color:var(--txt);white-space:nowrap}
 .tx-strip-n{font-size:12px;color:var(--t3);margin:-4px 0 12px;line-height:1.45}
 
@@ -2419,8 +2421,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   <div id="d-pend"></div>
   <div id="d-metrics" class="g4" style="margin-bottom:16px">
     <div class="m_ m_-inc"><div class="ml">Ingresos mes</div><div class="mv" id="d-inc">$0</div><div class="m_-spark" id="d-inc-spk"></div></div>
-    <div class="m_ m_-exp"><div class="ml">Gastos mes</div><div class="mv" id="d-exp">$0</div><div class="m_-spark" id="d-exp-spk"></div></div>
-    <div class="m_ m_-bal"><div class="ml">Balance mes</div><div class="mv" id="d-bal">$0</div><div class="m_-spark" id="d-bal-spk"></div></div>
+    <div class="m_ m_-exp m-tap" role="button" tabindex="0" onclick="openMoneyDetail('exp','d')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="ml">Gastos mes</div><div class="mv" id="d-exp">$0</div><div class="m_-spark" id="d-exp-spk"></div></div>
+    <div class="m_ m_-bal m-tap" role="button" tabindex="0" onclick="openMoneyDetail('bal','d')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="ml">Cambio en tu dinero</div><div class="mv" id="d-bal">$0</div><div class="m_-spark" id="d-bal-spk"></div></div>
     <div class="m_ m_-sav"><div class="ml">Tasa ahorro</div><div class="mv" id="d-sav">0%</div><div class="ms">del ingreso</div><div class="m_-spark" id="d-sav-spk"></div></div>
   </div>
   <div id="d-runway"></div>
@@ -2528,13 +2530,13 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   <div class="an-sec" data-sec="res">
   <div class="an-hero">
     <div class="an-hero-top">
-      <div class="an-hero-lbl">Balance del periodo</div>
-      <div class="mv an-hero-val" id="an-bal">$0</div>
+      <div class="an-hero-lbl m-tap" role="button" tabindex="0" onclick="openMoneyDetail('bal','an')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Cambio en tu dinero</div>
+      <div class="mv an-hero-val" id="an-bal" style="cursor:pointer" onclick="openMoneyDetail('bal','an')">$0</div>
       <div class="an-hero-sub" id="an-hero-sub"></div>
     </div>
     <div class="an-strip">
       <div class="m_ m_-inc"><div class="ml">Ingresos</div><div class="mv" id="an-inc">$0</div></div>
-      <div class="m_ m_-exp"><div class="ml">Gastos</div><div class="mv" id="an-exp">$0</div></div>
+      <div class="m_ m_-exp m-tap" role="button" tabindex="0" onclick="openMoneyDetail('exp','an')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="ml">Gastos</div><div class="mv" id="an-exp">$0</div></div>
       <div class="m_ m_-sav"><div class="ml">Tasa de ahorro</div><div class="mv" id="an-sav">0%</div></div>
     </div>
     <div class="an-excl" id="an-excl"></div>
@@ -2578,7 +2580,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   <div class="card"><div class="slbl">Ingresos por categoría</div>
     <div class="an-donut"><div class="cht"><canvas id="ch-inccat"></canvas></div><div class="an-rank" id="an-inc-rank"></div></div>
   </div>
-  <div class="card"><div class="slbl">Tendencia de balance</div><div class="cht" style="height:200px"><canvas id="ch-trend"></canvas></div></div>
+  <div class="card"><div class="slbl">Cambio en tu dinero por mes</div><div class="cht" style="height:200px"><canvas id="ch-trend"></canvas></div></div>
   <div class="an-h">Proyección del próximo mes</div>
   <div class="card" id="an-cashflow" style="margin-bottom:14px"></div>
   <div class="an-h">Proyección del año</div>
@@ -3309,6 +3311,13 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 
 <!-- CONCILIAR SALDO — compara el saldo de la app con el saldo real (banco o
      cartera) y, si hay diferencia, registra un movimiento "Ajuste de saldo". -->
+<!-- r92: detalle de gastos y del cambio en tu dinero -->
+<div class="mo" id="mo-money">
+  <div class="md" style="max-width:400px">
+    <div class="mh"><span class="mttl" id="md-ttl">Gastos</span><button class="btn bg_ ico sm" aria-label="Cerrar" onclick="cM('mo-money')">✕</button></div>
+    <div class="mbody" id="md-body"></div>
+  </div>
+</div>
 <!-- r87: devolución de una compra: el dinero regresa a la cuenta y resta del gasto de su categoría -->
 <div class="mo" id="mo-refund">
   <div class="md" style="max-width:400px">
@@ -4375,7 +4384,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-25 · r91'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-25 · r92'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -8585,16 +8594,6 @@ function openRunwayM(){
 // ==================== DASHBOARD V2 (r27) ====================
 // Gráfica del mes: flujo acumulado día a día (ingresos − gastos) desde el
 // día 1 hasta hoy. Son datos reales del mes; se dibuja en SVG sin librerías.
-function windowFlowSeries(txs,from,n){
-  const by=new Array(n).fill(0);
-  txs.forEach(t=>{const i=Math.round((dateLocal(t.date)-from)/86400000);if(i>=0&&i<n){if(t.type==='income')by[i]+=M(t.amount);else if(t.type==='expense')by[i]-=M(t.amount)}});
-  let acc=0;return by.map(v=>(acc+=v));
-}
-function monthFlowSeries(mtxs,today){
-  const byDay=new Array(today).fill(0);
-  mtxs.forEach(t=>{const d=dateLocal(t.date).getDate();if(d<=today){if(t.type==='income')byDay[d-1]+=M(t.amount);else if(t.type==='expense')byDay[d-1]-=M(t.amount)}});
-  let acc=0;return byDay.map(v=>(acc+=v));
-}
 function flowChartHTML(vals,daysInMonth){
   if(!vals.length)return '';
   const n=daysInMonth,W=300,H=100,pad=10;
@@ -8666,7 +8665,8 @@ function renderDash(){
   const ftxs=_early?_all.filter(t=>t.date>=_from30S&&t.date<=_todayS):_all.filter(t=>t.date.startsWith(_mPfx));
   const inc=ftxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=ftxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
-  const bal=inc-exp,sav=realSaving(inc,exp,_early?_from30S:_mPfx+'-01',_early?_todayS:_mPfx+'-31').pct; // r91
+  const _mf=_early?_from30S:_mPfx+'-01',_mt=_early?_todayS:_mPfx+'-31',_mm=moneyMoves(_mf,_mt);_md.d={from:_mf,to:_mt,txs:ftxs};
+  const bal=_mm.total,sav=realSaving(inc,exp,_mf,_mt).pct; // r92: bal = cambio en débito y efectivo
   const dw=S.dw;
   // Hero de patrimonio neto — lo primero que se ve, respondiendo "¿cuál es
   // mi situación financiera?" de un vistazo, con comparación contra el
@@ -8695,7 +8695,7 @@ function renderDash(){
     deltaHTML=`<div class="nw-hero-delta" style="color:${delta>=0?'var(--inc)':'var(--exp)'}">${delta>=0?'↑':'↓'} ${fmt(Math.abs(delta))} (${pct>=0?'+':''}${pct}%) ${_cmpLbl}</div>`;
   }
   const daysInMonth=new Date(yr,mo+1,0).getDate();
-  const flowVals=_early?windowFlowSeries(ftxs,_from30,30):monthFlowSeries(ftxs,now.getDate());
+  const flowVals=(()=>{const n=_early?30:now.getDate();let a=0;return[...Array(n)].map((_,i)=>{a+=_mm.day[ymdLocal(_early?new Date(yr,mo,now.getDate()-29+i):new Date(yr,mo,i+1))]||0;return a/100})})();
   const flowEnd=flowVals.length?flowVals[flowVals.length-1]:0;
   const monthName=now.toLocaleDateString('es-MX',{month:'long'});
   $('d-nw-hero').innerHTML=`<div class="nw-hero v2">
@@ -8719,7 +8719,7 @@ function renderDash(){
   {
     const _lb=(sel,t)=>{const e=document.querySelector('#d-metrics '+sel+' .ml');if(e)e.textContent=t};
     _lb('.m_-inc',_early?'Ingresos 30 días':'Ingresos mes');_lb('.m_-exp',_early?'Gastos 30 días':'Gastos mes');
-    _lb('.m_-bal',_early?'Balance 30 días':'Balance mes');_lb('.m_-sav',_early?'Ahorro 30 días':'Tasa ahorro');
+    _lb('.m_-bal','Cambio en tu dinero');_lb('.m_-sav',_early?'Ahorro 30 días':'Tasa ahorro');
     $('d-inc').textContent=fmt(inc);$('d-exp').textContent=fmt(exp);
     const be=$('d-bal');be.textContent=fmt(bal);be.style.color=bal>=0?'var(--inc)':'var(--exp)';
     const se=$('d-sav');se.textContent=sav+'%';se.style.color=sav>=20?'var(--inc)':sav>=10?'var(--yel)':'var(--exp)';
@@ -8734,11 +8734,11 @@ function renderDash(){
     const _ymv=(m,y,ty)=>{const b=_ym[y+'-'+String(m+1).padStart(2,'0')];return b?b[ty]:0};
     const incSeries=months6.map(({m,y})=>_ymv(m,y,'income'));
     const expSeries=months6.map(({m,y})=>_ymv(m,y,'expense'));
-    const balSeries=incSeries.map((v,i)=>v-expSeries[i]);
-    const savSeries=incSeries.map((v,i)=>{const k=months6[i].y+'-'+String(months6[i].m+1).padStart(2,'0');return realSaving(v,expSeries[i],k+'-01',k+'-31').pct});
+    const _k6=months6.map(({m,y})=>y+'-'+String(m+1).padStart(2,'0')),cashSeries=_k6.map(k=>moneyMoves(k+'-01',k+'-31').total);
+    const savSeries=incSeries.map((v,i)=>{const k=_k6[i];return realSaving(v,expSeries[i],k+'-01',k+'-31').pct});
     $('d-inc-spk').innerHTML=sparklineSVG(incSeries,anC2('inc','#30d693'),160,28);
     $('d-exp-spk').innerHTML=sparklineSVG(expSeries,anC2('exp','#ff5f6d'),160,28);
-    $('d-bal-spk').innerHTML=sparklineSVG(balSeries,anC2('nw','#4e9eff'),160,28);
+    $('d-bal-spk').innerHTML=sparklineSVG(cashSeries,anC2('nw','#4e9eff'),160,28);
     $('d-sav-spk').innerHTML=sparklineSVG(savSeries,anC2('nw','#a855f7'),160,28);
   }
   // Build grid of enabled widgets
@@ -11337,7 +11337,7 @@ function renderTxP(){
   const rowHTML=(t)=>{
     const a=Store.getAccountById(t.accountId);
     const clr=t.type==='income'?'var(--inc)':t.type==='expense'?'var(--exp)':'var(--blu)';
-    const metaParts=[esc(t.category)||'Sin categoría'];
+    const cp=isCardPay(t);const metaParts=[cp?'Pago de tarjeta':esc(t.category)||'Sin categoría'];
     if(t.subcategory)metaParts.push(esc(t.subcategory));
     metaParts.push(a?esc(a.name):'Sin cuenta');
     if(t.time)metaParts.push(fmtTime(t.time));
@@ -11350,7 +11350,7 @@ function renderTxP(){
     // transacción con las dos cuentas) no tiene un "lado" único, así que
     // ahí se deja sin signo, como siempre.
     const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':t.transferDirection==='out'?'-':''):'';
-    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta">${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
+    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta">${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":cp?"Pago de tarjeta":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
   };
   // r56: un movimiento dividido se ve como UN renglón (con sus partes
   // desplegables) cuando todas sus partes están en la vista; si un filtro
@@ -12082,6 +12082,47 @@ function realSaving(inc,exp,from,to,more){
   const net=M(inc-exp);if(!(inc>0))return{amt:0,pct:0,cut:false};
   if(net<=0)return{amt:net,pct:Math.round(net/inc*100),cut:false};
   const amt=M(Math.max(0,Math.min(net,keptBetween(from,to)+(more||0))));return{amt,pct:Math.round(amt/inc*100),cut:amt<net-0.5};
+}
+// ==================== r92: CAMBIO EN TU DINERO ====================
+// Todo lo que entró y salió de débito y efectivo (sin dinero de otros), por motivo. Comprar con la tarjeta no lo mueve; pagarla, sí.
+function isCardPay(t){
+  if(!t||t.type!=='transfer'||t.thirdPartyRef)return false;const cr=id=>{const a=id&&Store.getAccountById(id);return !!a&&a.type==='credit'};
+  if(t.accountId2)return cr(t.accountId2)&&!cr(t.accountId);
+  const o=(txPartner(t)||{}).accountId;return t.transferDirection==='in'?cr(t.accountId)&&!!o&&!cr(o):!cr(t.accountId)&&cr(o);
+}
+function moneyMoves(from,to){
+  const own=new Set(S.accounts.filter(a=>a.type!=='credit').map(a=>a.id)),I=invTxInfo();
+  const R={inc:0,exp:0,card:0,loans:0,biz:0,inv:0,goals:0,other:0,total:0,day:{}};
+  S.transactions.forEach(t=>{
+    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||txNoBalanceEffect(t))return;const c=_cts(t.amount);
+    const add=(k,v)=>{R[k]+=v;R.total+=v;R.day[t.date]=(R.day[t.date]||0)+v};
+    if(t.type==='transfer'){
+      if(t.accountId2){const a=own.has(t.accountId),b=own.has(t.accountId2);if(a&&b)return;if(a||b)add(t.goalId?'goals':isCardPay(t)||!own.has(a?t.accountId2:t.accountId)?'card':'other',b?c:-c);return}
+      if(!own.has(t.accountId))return;const o=(txPartner(t)||{}).accountId;
+      add(o?(own.has(o)?'other':'card'):t.goalId?'goals':'other',t.transferDirection==='in'?c:-c);return}
+    if(!own.has(t.accountId))return;const sg=t.type==='income'?1:-1;
+    if(isLoanTx(t))return add('loans',sg*c);if(t.goalId)return add('goals',sg*c);
+    if(isBizTx(t)){const g=_cts(txGain(t)),x=I.get(t.id);if(g)add('inc',g);if(c-g)add(x&&INV_KEEP[x.type]?'inv':'biz',sg*(c-g));return}
+    add(isRefundTx(t)?'exp':t.type==='income'?'inc':'exp',sg*c)});
+  Object.keys(R).forEach(k=>{if(k!=='day')R[k]=R[k]/100});return R;
+}
+// Detalle al tocar «Gastos» o «Cambio en tu dinero» (Inicio y Análisis).
+let _md={};
+function moneyDetailRows(kind,X){
+  if(kind==='exp'){
+    const g={};X.txs.forEach(t=>{if(t.type!=='expense')return;const k=t.accountId||'';g[k]=M((g[k]||0)+M(t.amount))});
+    const rows=Object.entries(g).filter(x=>Math.abs(x[1])>0.004).map(([id,v])=>{const a=Store.getAccountById(id);return[a?(a.type==='credit'?'Con tarjeta ':'Con ')+a.name:'Sin cuenta',v]}).sort((a,b)=>b[1]-a[1]);
+    return{t:'Gastos',rows,tot:['Total',M(rows.reduce((a,r)=>a+r[1],0))]};
+  }
+  const m=moneyMoves(X.from,X.to);
+  const rows=[['Ingresos a tus cuentas',m.inc],['Gastos con débito y efectivo',m.exp],[m.card>0?'Dinero que sacaste de la tarjeta':'Pagos a la tarjeta',m.card],['Préstamos',m.loans],['Negocio',m.biz],['Inversiones',m.inv],['Abonos a objetivos',m.goals],['Otros movimientos y ajustes',m.other]].filter(r=>Math.abs(r[1])>0.004);
+  return{t:'Cambio en tu dinero',rows,tot:['Cambio',m.total]};
+}
+function openMoneyDetail(kind,src){
+  const X=_md[src];if(!X)return;const D=moneyDetailRows(kind,X),sg=kind!=='exp';const f=v=>(sg?(v<0?'−':'+'):v<0?'−':'')+fmt(Math.abs(v));
+  $('md-ttl').textContent=D.t;
+  $('md-body').innerHTML=D.rows.length?`<div class="md-rows">${D.rows.map(r=>`<span>${esc(r[0])}</span><b class="${sg?(r[1]<0?'iv-neg':'iv-pos'):''}">${f(r[1])}</b>`).join('')}<span class="md-t">${D.tot[0]}</span><b class="md-t ${sg?(D.tot[1]<0?'iv-neg':'iv-pos'):''}">${f(D.tot[1])}</b></div>`:'<p class="bx-muted" style="margin:0">Sin movimientos en este periodo.</p>';
+  oM('mo-money');
 }
 // A dónde se fue lo que no quedó: lo que más pesó.
 function savingWhy(from,to){
@@ -12860,7 +12901,8 @@ function renderAnalysis(){
   const exp=txs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
   const bal=inc-exp;const _sv=anSaving(inc,exp),sav=_sv.pct;
   $('an-inc').textContent=fmt(inc);$('an-exp').textContent=fmt(exp);
-  $('an-bal').textContent=fmt(bal);$('an-bal').style.color=bal>=0?'var(--inc)':'var(--exp)';
+  const[_af,_at]=anRange();_md.an={from:_af,to:_at,txs};const cash=moneyMoves(_af,_at).total;
+  $('an-bal').textContent=fmt(cash);$('an-bal').style.color=cash>=0?'var(--inc)':'var(--exp)';
   $('an-sav').textContent=sav+'%';$('an-sav').style.color=sav>=20?'var(--inc)':sav>=10?'var(--yel)':'var(--exp)';
 
   // ---- Comparación vs periodo anterior + datos rápidos ----
@@ -12943,8 +12985,8 @@ function renderAnalysis(){
 
   // Line trend — balance per month
   if(ch3)ch3.destroy();
-  const balM=months.map((_,i)=>incM[i]-expM[i]);
-  ch3=new Chart($('ch-trend'),{type:'line',data:{labels,datasets:[{label:'Balance',data:balM,borderColor:anC('inc'),backgroundColor:hexA(anC('inc'),0.10),fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:anC('inc')},{label:'Gastos',data:expM,borderColor:anC('exp'),backgroundColor:hexA(anC('exp'),0.05),fill:false,tension:0.35,borderWidth:2,pointRadius:2}]},options:anOpts({legend:true,noZero:true})});
+  const balM=months.map(m=>moneyMoves(m+'-01',m+'-31').total);
+  ch3=new Chart($('ch-trend'),{type:'line',data:{labels,datasets:[{label:'Cambio en tu dinero',data:balM,borderColor:anC('inc'),backgroundColor:hexA(anC('inc'),0.10),fill:true,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:anC('inc')},{label:'Gastos',data:expM,borderColor:anC('exp'),backgroundColor:hexA(anC('exp'),0.05),fill:false,tension:0.35,borderWidth:2,pointRadius:2}]},options:anOpts({legend:true,noZero:true})});
 
   // Evolución del patrimonio — responde una pregunta distinta a
   // "Tendencia de balance" (que es flujo mensual): aquí se ve el
@@ -19160,7 +19202,7 @@ ${'═'.repeat(50)}
 RESUMEN
   Ingresos:      ${fmt(inc)}
   Gastos:        ${fmt(exp)}
-  Balance:       ${fmt(bal)}
+  Cambio en tu dinero: ${fmt(moneyMoves(...anRange()).total)}
   Tasa de ahorro: ${sav}%
 
 CUENTAS
