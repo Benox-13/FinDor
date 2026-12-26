@@ -256,7 +256,7 @@ select.fc option{background:var(--bg3)}
 /* ============ SETTINGS ============ */
 .ss{margin-bottom:26px}
 .ss h3{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--bdr)}
-.sr{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bdr)}.sr:last-child{border-bottom:none}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--bdr)}.sr:last-child{border-bottom:none}
 .si-l{font-size:13px;font-weight:500}.si-s{font-size:12px;color:var(--t3);margin-top:2px}
 
 /* ============ TOGGLE SWITCH ============ */
@@ -333,6 +333,9 @@ input:checked+.sl:before{transform:translateX(18px);background:#fff}
 .tx-date-hdr:first-child{padding-top:2px}
 .tx-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--bdr);border-radius:8px;transition:background .1s}
 .tx-row:hover{background:var(--bg3)}
+.tx-row.tx-found{background:var(--bg3);box-shadow:inset 3px 0 0 var(--act)}
+.sr>.sw{flex-shrink:0}
+@media(max-width:680px){.emo-b{min-height:36px!important}}
 .tx-icon{width:36px;height:36px;border-radius:10px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
 .tx-main{flex:1;min-width:0}
 .tx-desc{font-size:13px;font-weight:500;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2746,7 +2749,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <button class="tab" onclick="cfgTab('dashboard',this)"><span class="t-ic" data-ic="layout" data-size="18"></span><span class="t-tx"><b>Dashboard</b><small>Widgets y orden</small></span></button>
     <button class="tab" onclick="cfgTab('categorias',this)"><span class="t-ic" data-ic="tag" data-size="18"></span><span class="t-tx"><b>Categorías y secciones</b><small>Qué ves en la app</small></span></button>
     <button class="tab" onclick="cfgTab('notif',this)"><span class="t-ic" data-ic="bell" data-size="18"></span><span class="t-tx"><b>Notificaciones</b><small>Alertas</small></span></button>
-    <button class="tab" onclick="cfgTab('historial',this)"><span class="t-ic" data-ic="trend" data-size="18"></span><span class="t-tx"><b>Historial NW</b><small>Patrimonio mensual</small></span></button>
+    <button class="tab" onclick="cfgTab('historial',this)"><span class="t-ic" data-ic="trend" data-size="18"></span><span class="t-tx"><b>Patrimonio</b><small>Patrimonio mensual</small></span></button>
   </nav>
   <div class="cfg-main">
   <div id="cfg-perfil">
@@ -2770,6 +2773,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="pf-actions">
         <button class="btn bg_ sm" id="prof-edit-btn" onclick="toggleProfileEdit()">✎ Modificar</button>
         <button class="btn bp sm" id="prof-save-btn" style="display:none" onclick="saveProfileFull()">Guardar</button>
+        <button class="btn bg_ sm" id="prof-cancel-btn" style="display:none" onclick="toggleProfileEdit()">Cancelar</button>
         <button class="btn bd sm" onclick="authLogout()">Cerrar sesión</button>
       </div>
     </div>
@@ -2778,7 +2782,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="ss"><h3><span class="h-ic" data-ic="user" data-size="15"></span>Información personal</h3>
         <div class="g2">
           <div class="fg"><label class="fl">Nombre</label><input class="fc" id="cfg-name" placeholder="Tu nombre"></div>
-          <div class="fg"><label class="fl">Correo</label><input class="fc" id="cfg-email" type="email" placeholder="tu@correo.com"></div>
+          <div class="fg"><label class="fl">Correo</label><input class="fc" id="cfg-email" type="email" readonly tabindex="-1" style="opacity:.7"></div>
         </div>
         <div class="fg"><label class="fl">Moneda</label><select class="fc" id="cfg-cur" style="max-width:280px"><option value="MXN">MXN — Peso mexicano</option><option value="USD">USD — Dólar</option><option value="EUR">EUR — Euro</option></select></div>
         <div class="g2">
@@ -2837,7 +2841,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <button type="button" class="skin-opt" data-skin-opt="titanio" onclick="setSkin('titanio')"><div class="skin-prev" style="background:#0D0E11;color:#ECE9E2"><em style="color:#ECE9E2">Saldo</em><strong style="font-family:'Instrument Serif',Georgia,serif;font-weight:400">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#D2B878" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Titanio</b><span class="s">Oscuro. Grafito, marfil y acento latón.</span></button>
         <button type="button" class="skin-opt" data-skin-opt="cobalto" onclick="setSkin('cobalto')"><div class="skin-prev" style="background:#EEF0F4;color:#0B0C0F"><em style="color:#0B0C0F">Saldo</em><strong style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#2440FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Cobalto</b><span class="s">Claro. Tipografía grande y azul cobalto.</span></button>
       </div>
-      <div style="font-size:12px;color:var(--t3);margin-top:10px">Se guarda en este dispositivo. Papel moneda, Titanio y Cobalto traen sus propios colores; el tema y el acento solo aplican al Clásico.</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:10px">Papel moneda, Titanio y Cobalto traen sus propios colores; el tema y el acento solo aplican al Clásico.</div>
     </div>
     <div class="ss ss-clasico"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="moon"></div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" checked onchange="applyTheme()"><span class="sl"></span></label></div>
@@ -2860,13 +2864,13 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="ss">
       <h3><span class="h-ic" data-ic="layout" data-size="15"></span>Widgets del dashboard</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="pin"></div><div><div class="si-l">Métricas del mes</div><div class="si-s">Ingreso, gasto, balance y tasa de ahorro — siempre visibles</div></div></div></div>
-      <div style="font-size:12px;color:var(--t3);margin:12px 0 10px">Usa las flechas para moverlas, y la casilla para mostrarlas/ocultarlas — el orden y las que estén activas se reflejan tal cual en el Dashboard.</div>
+      <div style="font-size:12px;color:var(--t3);margin:12px 0 10px">Usa las flechas para moverlas, y el interruptor para mostrarlas u ocultarlas — el orden y las que estén activas se reflejan tal cual en el Dashboard.</div>
       <div id="dash-order-list"></div>
     </div>
   </div>
   <div id="cfg-categorias" style="display:none">
     <div class="ss" id="sec-card" style="margin-bottom:18px"><h3><span class="h-ic" data-ic="layout" data-size="15"></span>Secciones</h3>
-      <div class="si-s" style="margin:-4px 0 6px">Apaga lo que no uses. Se quita del menú, del Dashboard y de Pendientes; tus datos no se borran y vuelven al prenderla.</div>
+      <div class="si-s" style="margin:0 0 6px">Apaga lo que no uses. Se quita del menú, del Dashboard y de Pendientes; tus datos no se borran y vuelven al prenderla.</div>
       <div id="sec-toggles"></div>
     </div>
     <h3 style="font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px"><span class="h-ic" data-ic="tag" data-size="15"></span>Categorías</h3>
@@ -2879,7 +2883,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
   <div id="cfg-historial" style="display:none">
     <div class="ss"><h3><span class="h-ic" data-ic="trend" data-size="15"></span>Historial de patrimonio neto</h3>
-      <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Snapshot automático mensual de tu patrimonio. Se guarda al abrir la app cada mes.</div>
+      <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Se guarda solo cada mes, al abrir la app.</div>
       <div id="nw-history-list"></div>
       <div class="cht" style="height:200px;margin-top:16px"><canvas id="ch-nw"></canvas></div>
     </div>
@@ -3036,11 +3040,11 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mh"><span class="mttl">¿Qué quieres borrar?</span><button class="btn bg_ ico sm" onclick="cM('mo-nuke')">✕</button></div>
     <div class="mbody">
       <div style="display:flex;flex-direction:column;gap:10px">
-        <button class="btn bg_" style="text-align:left;padding:14px" onclick="askNukePassword('local')">
+        <button class="btn bg_" style="text-align:left;padding:14px;display:block;white-space:normal" onclick="askNukePassword('local')">
           <div style="font-weight:500;margin-bottom:3px">Solo este dispositivo</div>
           <div style="font-size:12px;color:var(--t3);font-weight:400">Borra lo guardado aquí. Tu cuenta en la nube (Supabase) queda intacta — si vuelves a iniciar sesión, tus datos se descargan de nuevo.</div>
         </button>
-        <button class="btn bd" style="text-align:left;padding:14px" onclick="askNukePassword('everything')">
+        <button class="btn bd" style="text-align:left;padding:14px;display:block;white-space:normal" onclick="askNukePassword('everything')">
           <div style="font-weight:500;margin-bottom:3px;color:var(--red)">Todo, incluida la nube</div>
           <div style="font-size:12px;color:var(--t3);font-weight:400">Borra este dispositivo Y todos tus datos en Supabase, para siempre. No se puede deshacer.</div>
         </button>
@@ -3594,7 +3598,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       </div>
       <details class="more"><summary>Más opciones (fecha límite, emoji)</summary><div class="more-b">
       <div class="fg"><label class="fl">Fecha límite</label><input class="fc" type="date" id="g-due"></div>
-      <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('g-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="g-icon" placeholder="🎯" maxlength="2"></div>
+      <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm emo-b" style="margin-left:6px" onclick="openEmojiPicker('g-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="g-icon" placeholder="🎯" maxlength="2"></div>
       </div></details>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-goal')">Cancelar</button><button class="btn bp sm" onclick="saveGoal()">Guardar</button></div>
@@ -3611,7 +3615,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <input type="hidden" id="ct-eid">
       <div class="fg"><label class="fl" for="ct-name">Nombre</label><input class="fc" type="text" id="ct-name" placeholder="Ej: Alimentación"><div id="ct-help" style="font-size:11px;color:var(--t3);margin-top:4px"></div></div>
       <div class="g2">
-        <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('ct-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="ct-icon" placeholder="🛒" maxlength="2"></div>
+        <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm emo-b" style="margin-left:6px" onclick="openEmojiPicker('ct-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="ct-icon" placeholder="🛒" maxlength="2"></div>
         <div class="fg" id="ct-type-g"><label class="fl" for="ct-type">Tipo</label><select class="fc" id="ct-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></div>
       </div>
     </div>
@@ -3747,7 +3751,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <div class="fg"><label class="fl">Cuenta a cargar</label><select class="fc" id="sub-acc"></select></div>
         <div class="fg"><label class="fl">Categoría</label><select class="fc" id="sub-cat"></select></div>
       </div>
-      <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('sub-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="sub-icon" placeholder="📺" maxlength="2"></div>
+      <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm emo-b" style="margin-left:6px" onclick="openEmojiPicker('sub-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="sub-icon" placeholder="📺" maxlength="2"></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-sub')">Cancelar</button><button class="btn bp sm" onclick="saveSub()">Guardar</button></div>
   </div>
@@ -3883,7 +3887,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       </div>
       <div class="g2">
         <div class="fg"><label class="fl">Placas</label><input class="fc" type="text" id="v-plate" placeholder="ABC-1234"></div>
-        <div class="fg"><label class="fl">Emoji / Ícono <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('v-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="v-icon" placeholder="🚗" maxlength="2"></div>
+        <div class="fg"><label class="fl">Emoji / Ícono <button type="button" class="btn bg_ sm emo-b" style="margin-left:6px" onclick="openEmojiPicker('v-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="v-icon" placeholder="🚗" maxlength="2"></div>
       </div>
       </div></details>
       <div class="fs-h">Apariencia</div>
@@ -4326,7 +4330,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       </div>
       <div class="g2">
         <div class="fg"><label class="fl">Nombre de la sección</label><input class="fc" type="text" id="sec-name" placeholder="Ej: Mascotas, Propiedades, Proyectos..."></div>
-        <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm" style="margin-left:6px" onclick="openEmojiPicker('sec-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="sec-icon" placeholder="🐾" maxlength="2"></div>
+        <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm emo-b" style="margin-left:6px" onclick="openEmojiPicker('sec-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="sec-icon" placeholder="🐾" maxlength="2"></div>
       </div>
       <div class="fg"><label class="fl">¿Cómo se llama cada elemento?</label>
         <input class="fc" type="text" id="sec-member-label" placeholder="Ej: Mascota, Propiedad, Proyecto, Auto, Cliente...">
@@ -4512,7 +4516,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r106'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-26 · r107'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4581,7 +4585,14 @@ const AUTH_URL_HINT=(()=>{
   }catch(e){return{recovery:false,error:''}}
 })();
 let _recoveryMode=AUTH_URL_HINT.recovery; // mientras sea true NO se entra a la app: primero hay que elegir la nueva contraseña
-const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+// r107: con alguien dentro, nunca se lee ni escribe en la nube sin su sesión (sin ella la nube contesta «vacío» o
+// «0 filas» sin error). Se trata como falta de red: el cambio se queda en la cola y se reintenta.
+function sbFetch(u,o){
+  const url=String((u&&u.url)||u);
+  if(currentUserId&&url.includes('/rest/v1/')){const h=new Headers((o&&o.headers)||(u&&u.headers)||{}).get('Authorization');if(!h||h==='Bearer '+SUPABASE_ANON_KEY)return Promise.reject(new TypeError('Failed to fetch'))}
+  return fetch(u,o);
+}
+const sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:sbFetch}}):null;
 let currentUserId=null; // se llena tras login exitoso — Postgres exige user_id explícito en cada insert (RLS)
 
 // ==================== COLA DE REINTENTOS (Fase 4, incremento 4) ====================
@@ -4963,17 +4974,100 @@ function pushSettings(){
   queueRetryableWrite('settings',{fn:'settings'});
 }
 // Subida real; devuelve true si salió bien (lo usa la cola y la migración inicial).
-async function pushSettingsNow(){
-  if(!sb||!currentUserId)return true;
-  return await cloudWrite(sb.from('settings').upsert({
-    user_id:currentUserId,currency:S.settings.currency||'MXN',
-    preferences:{name:S.settings.name||'',email:S.settings.email||'',photo:S.settings.photo||null,
+function prefsNow(){
+  return JSON.parse(JSON.stringify({name:S.settings.name||'',email:S.settings.email||'',photo:S.settings.photo||null,
       theme:S.settings.theme||'dark',accent:S.settings.accent||'green',
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},pots:S.pots||{},potAsk:S.potAsk||{}},
-  },{onConflict:'user_id'}),'ajustes');
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},pots:S.pots||{},potAsk:S.potAsk||{}}));
+}
+// r107: las preferencias viajan en un solo bloque. Antes ganaba el último equipo en subir y se perdía lo que el
+// otro había agregado. Ahora cada equipo recuerda la última copia que compartió con la nube (base): sube solo lo que
+// cambió desde entonces y toma de la nube lo demás. Si los dos cambian lo mismo, gana el último en subir.
+const PREFBASE_KEY='finance_v4_prefbase';
+const PREF_OWN=['pots','potAsk','alertRead','balLog','accBase']; // ya tienen su propia forma de juntarse
+const PREF_DEEP=new Set(['plans','budgetAlts','dashboardWidgets','notifications','finProfile']); // se combinan también por dentro
+const _pObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),_pIds=x=>Array.isArray(x)&&x.every(e=>e&&typeof e==='object'&&e.id);
+function _pSame(x,y){
+  if(x===y)return true;if(!x||!y||typeof x!=='object'||typeof y!=='object'||Array.isArray(x)!==Array.isArray(y))return false;
+  const a=Object.keys(x),b=Object.keys(y);return a.length===b.length&&a.every(k=>_pSame(x[k],y[k]));
+}
+function _pVal(b,l,c,deep){
+  if(_pSame(l,b))return c;
+  if(l===undefined)return _pSame(c,b)?undefined:c; // se borró aquí; si allá lo editaron después, se queda
+  if(c===undefined||_pSame(l,c))return l;
+  if(deep&&((_pObj(l)&&_pObj(c))||(_pIds(l)&&_pIds(c))))return _pMap(b,l,c,true);
+  return l;
+}
+function _pMap(b,l,c,deep){
+  if(_pIds(l)&&_pIds(c)){
+    const m=x=>new Map((_pIds(x)?x:[]).map(e=>[e.id,e])),B=m(b),L=m(l),C=m(c);
+    return [...new Set([...C.keys(),...L.keys()])].map(k=>_pVal(B.get(k),L.get(k),C.get(k),deep)).filter(x=>x!==undefined);
+  }
+  if(!_pObj(l)||!_pObj(c))return _pVal(b,l,c,false);
+  const B=_pObj(b)?b:{},R={};
+  new Set([...Object.keys(c),...Object.keys(l)]).forEach(k=>{const v=_pVal(B[k],l[k],c[k],deep);if(v!==undefined)R[k]=v});
+  return R;
+}
+const _pHash=t=>{let h=0;for(let i=0;i<(t||'').length;i++)h=(h*31+t.charCodeAt(i))|0;return t?t.length+':'+h:''};
+function prefBase(){try{return JSON.parse(localStorage.getItem(PREFBASE_KEY)||'null')}catch(e){return null}}
+function setPrefBase(p){
+  try{if(!p){localStorage.removeItem(PREFBASE_KEY);return}
+    const b={...p,photo:_pHash(p.photo)};PREF_OWN.forEach(k=>delete b[k]);localStorage.setItem(PREFBASE_KEY,JSON.stringify(b))}catch(e){}
+}
+function prefsMerge(base,l,c){
+  if(!c)return{...l};
+  const b=base||{},R={...c};
+  Object.keys(l).forEach(k=>{
+    if(c[k]===undefined||c[k]===null&&k!=='photo'){R[k]=l[k];return}
+    if(k==='photo')R[k]=_pHash(l[k])===(b[k]||'')?c[k]:l[k];
+    else if(k==='potAsk'||k==='alertRead')R[k]={...c[k],...l[k]};
+    else if(k==='balLog')R[k]=balLogMerge(l[k],c[k]);
+    else if(k==='pots'||k==='accBase'){
+      R[k]={...c[k]};
+      Object.keys(l[k]).forEach(id=>{const x=l[k][id],y=c[k][id];let e=!y||(x.t||'')>=(y.t||'')?x:y;
+        if(y&&(x.inc||y.inc)&&x.c===y.c)e={...e,b:e.b||x.b||y.b,inc:[...new Set([...(x.inc||[]),...(y.inc||[])])]};R[k][id]=e});
+    }else R[k]=typeof l[k]==='object'?_pMap(b[k],l[k],c[k],PREF_DEEP.has(k)):_pVal(b[k],l[k],c[k]);
+  });
+  return R;
+}
+// Lleva a la app lo que llegó del otro equipo. Devuelve true si algo cambió.
+function prefsToS(p){
+  const L=prefsNow(),D=k=>p[k]!==undefined&&!_pSame(p[k],L[k]);let ch=false;const put=(k,f)=>{if(D(k)){f(p[k]);ch=true}};
+  ['name','email','photo','theme','accent','dateFormat','timeFormat','showDailyBalance'].forEach(k=>put(k,v=>{S.settings[k]=v}));
+  if(p._cur&&p._cur!==S.settings.currency){S.settings.currency=p._cur;ch=true}
+  put('skin',v=>{S.settings.skin=v;try{const w=v==='clasico'?'':v;if(w!==currentSkin())applySkin(w,true)}catch(e){}});
+  put('dashboardWidgets',v=>{S.dw=v});put('notifications',v=>{S.notif=normNotif(v)});put('finProfile',v=>{S.finProfile=normFin(v)});
+  ['budgetRollover','budgetAlts','invLimits','recurring','recurDone','cardPlan','payoffPlans','dupIgnore','hiddenSecs','tdcRates','tdcInt','tdcIntFrom','nwAssetsFrom','nwInvFrom','invPlans','invGoals','invBiz','plans'].forEach(k=>put(k,v=>{S[k]=v}));
+  return ch;
+}
+const prefsFull=()=>({...prefsNow(),_cur:S.settings.currency||'MXN'});
+let _setChain=Promise.resolve(),_setWait=null; // una subida a la vez; las que esperan se juntan
+function pushSettingsNow(){
+  if(_setWait)return _setWait;
+  const run=()=>{_setWait=null;return _pushSettingsNow()};
+  _setWait=_setChain.then(run,run);_setChain=_setWait.catch(()=>{});
+  return _setWait;
+}
+async function _pushSettingsNow(){
+  if(!sb||!currentUserId)return true;
+  if(!localOwnerOK())return false;
+  const label='ajustes',uid_=currentUserId;let row=null;
+  try{
+    const {data,error}=await sb.from('settings').select('*').eq('user_id',uid_);
+    if(error){lastSyncErrors[label]=error.message;return false}
+    row=(data||[])[0]||null;
+  }catch(e){lastSyncErrors[label]=String(e&&e.message||e);return false}
+  if(!currentUserId||currentUserId!==uid_)return false;
+  const L0=prefsFull(),cloud=row&&row.preferences?{...row.preferences,_cur:row.currency||'MXN'}:null;
+  const Mx=prefsMerge(prefBase(),L0,cloud),{_cur,...preferences}=Mx;
+  if(!(await cloudWrite(sb.from('settings').upsert({user_id:uid_,currency:_cur,preferences},{onConflict:'user_id'}),label)))return false;
+  // Lo que se haya cambiado aquí mientras subía se conserva; tiene su propia subida en cola.
+  const ch=prefsToS(prefsMerge(L0,prefsFull(),Mx));
+  setPrefBase(Mx);
+  if(ch){save();refreshAllUI()}
+  return true;
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
 // permite: checking, savings, credit, cash, investment, other. La app usa
@@ -5016,6 +5110,41 @@ async function fetchAllRows(table,{softDelete=true,paged=true}={}){
   return{data:null,error:{message:'se superó el máximo de páginas ('+MAX_PAGES+') leyendo '+table}};
 }
 
+// r107: la misma categoría creada en dos equipos sin internet: se queda una (siempre la misma en los dos equipos).
+function catTwinsMerge(R){
+  const G=new Map(),out=[];
+  R.categories.forEach(c=>{const k=c.type+'|'+String(c.name||'').trim().toLowerCase();G.set(k,[...(G.get(k)||[]),c])});
+  G.forEach(L=>{
+    if(L.length<2)return;L.sort((a,b)=>(a.late||0)-(b.late||0)||(a.id<b.id?-1:1));const keep=L[0];
+    L.slice(1).forEach(d=>{
+      const has=new Set(R.subcategories.filter(x=>x.category_id===keep.id).map(x=>x.name)),mv=[],bud=[],drop=[];
+      R.subcategories.forEach(x=>{if(x.category_id===d.id&&!has.has(x.name)){has.add(x.name);x.category_id=keep.id;mv.push(x.id)}});
+      const per=new Set(R.budgets.filter(b=>b.category_id===keep.id).map(b=>b.period_key));
+      R.budgets=R.budgets.filter(b=>{if(b.category_id!==d.id)return true;if(per.has(b.period_key)){drop.push(b.id);return false}per.add(b.period_key);b.category_id=keep.id;bud.push(b.id);return true});
+      d.name=keep.name;out.push({keep:keep.id,dup:d.id,mv,bud,drop});
+    });
+  });
+  const gone=new Set(out.map(x=>x.dup));R.categories=R.categories.filter(c=>!gone.has(c.id));
+  return out;
+}
+// Un movimiento que llegó con la repetida cuando ya se había quitado: se vuelve a juntar para no perder su categoría.
+async function catTwinsLate(R){
+  const live=new Set(R.categories.map(c=>c.id)),miss=[...new Set([...R.transactions,...R.subscriptions].map(t=>t.category_id).filter(x=>x&&!live.has(x)))].slice(0,60);
+  if(!miss.length)return;
+  const {data,error}=await sb.from('categories').select('*').in('id',miss);if(error||!data)return;
+  const k=c=>c.type+'|'+String(c.name||'').trim().toLowerCase(),K=new Set(R.categories.map(k));
+  data.forEach(c=>{if(K.has(k(c)))R.categories.push({...c,late:1})});
+}
+async function catTwinsPush(L){
+  for(const x of L){
+    let ok=true;const w=async(q,l)=>{ok=ok&&await cloudWrite(q,l)};
+    for(const id of x.mv)await w(sb.from('subcategories').update({category_id:x.keep}).eq('id',id),'juntar subcategoría');
+    for(const id of x.bud)await w(sb.from('budgets').update({category_id:x.keep}).eq('id',id),'juntar límite');
+    for(const id of x.drop)await w(sb.from('budgets').delete().eq('id',id),'juntar límite');
+    for(const t of ['transactions','subscriptions'])await w(sb.from(t).update({category_id:x.keep}).eq('category_id',x.dup),'juntar categoría');
+    if(ok)await cloudWrite(sb.from('categories').update({deleted_at:new Date().toISOString()}).eq('id',x.dup),'juntar categoría');
+  }
+}
 async function pullFromSupabase(){
   if(!sb)return;
   const rev0=save.rev||0; // r74: cambios locales al empezar a leer la nube
@@ -5055,7 +5184,9 @@ async function pullFromSupabase(){
       return;
     }
 
+    await catTwinsLate(results); // r107
     const catById=Object.fromEntries(results.categories.map(c=>[c.id,c]));
+    const _twins=catTwinsMerge(results); // r107
     const subcatById=Object.fromEntries(results.subcategories.map(s=>[s.id,s]));
     const accNameOk=id=>id; // los ids de Supabase (uuid) funcionan igual de bien como id local — no hace falta remapear
 
@@ -5353,6 +5484,7 @@ async function pullFromSupabase(){
     // Cambios a mano y leídas que otro dispositivo pisó al subir sus preferencias: se vuelven a subir.
     const _pk=(k)=>Object.keys(S[k]||{}).some(x=>!((_pr[k]||{})[x])||(k==='balLog'&&S.balLog[x].length>_pr.balLog[x].length));
     save();
+    if(setRow)setPrefBase(prefsFull()); // r107: desde aquí, lo que cambie en este equipo
     if(_ab.push||_pp||_pk('alertRead')||_pk('balLog'))pushSettings();
     _ab.fix.forEach(id=>{const a=Store.getAccountById(id);if(a&&isUUID(id)){a.balAbs=true;queueRetryableWrite('account:'+id,{fn:'account',id})}});
     if(_lk.length){_lk.forEach(id=>enqueueTxSync(id,'upsert'));setTimeout(processSyncQueue,0)}
@@ -5362,6 +5494,7 @@ async function pullFromSupabase(){
     refreshAllUI();
     toast('Datos sincronizados desde la nube');
     shrinkExistingPhoto();
+    if(_twins.length)catTwinsPush(_twins);
     if(localOnlyNW.length)syncNWHistoryUp(localOnlyNW); // sin await a propósito: es "best-effort"
     // Sube lo que la nube aún no tiene: PRIMERO los perfiles y después sus presupuestos (la FK exige que el hijo exista).
     if(budgetGoalsLocalOnly.length)(async()=>{
@@ -5424,6 +5557,7 @@ async function cloudWrite(promise,label){
   // Candado: sin sesión, o con datos locales de OTRO usuario, no se envía nada (el query no se ejecuta si no se espera).
   if(!currentUserId||!localOwnerOK()){lastSyncErrors[label]='sin sesión o los datos locales son de otro usuario';return false}
   try{
+    if(await wipedElsewhere())return false; // r107
     const {error}=await promise;
     if(error){
       console.warn(`Supabase: no se pudo sincronizar "${label}":`,error.message);
@@ -5785,6 +5919,7 @@ async function _pushAccountSafe(id){
   const a=Store.getAccountById(id);if(!a)return true;
   const label=`sincronizar cuenta ${a.name}`;
   if(!sb||!currentUserId||!localOwnerOK()){lastSyncErrors[label]='sin sesión o los datos locales son de otro usuario';return false}
+  if(await wipedElsewhere())return false; // r107
   const sent=M(a.balance);
   const base=a.cloudBal==null?NaN:Number(a.cloudBal);
   let target=sent;
@@ -5793,6 +5928,7 @@ async function _pushAccountSafe(id){
     try{
       const {data,error}=await sb.from('accounts').select('balance_cents').eq('id',id).maybeSingle();
       if(error){console.warn(`Supabase: no se pudo leer el saldo de "${a.name}":`,error.message);lastSyncErrors[label]=error.message;return false}
+      if(!data&&await wipedElsewhere(true))return false; // r107: ya no está en la nube porque otro equipo borró todo
       if(data&&data.balance_cents!=null)fresh=centsToAmt(data.balance_cents);
     }catch(err){console.warn(`Supabase: error de red leyendo el saldo de "${a.name}":`,err);lastSyncErrors[label]=String(err?.message||err);return false}
     if(fresh!=null)target=M(fresh+M(sent-base));
@@ -5823,6 +5959,7 @@ async function flushQueues(){
 }
 async function safeSyncPull(){
   if(!sb||!currentUserId||!localOwnerOK())return;
+  if(await wipedElsewhere(true))return; // r107
   if(importFlag()||_importRunning)return; // un reemplazo por importación está en curso o sin terminar: no se baja nada de la nube
   await flushQueues();
   const pendingTx=S.transactions.filter(t=>!isUUID(t.id));
@@ -5936,6 +6073,21 @@ let _ownerMem=''; // respaldo en memoria por si localStorage no deja escribir
 // ---- Importar respaldo = reemplazar TODO (dispositivo y nube). Marca de "reemplazo pendiente" ----
 // Mientras exista la marca NO se baja nada de la nube (podría estar a medias y pisar el respaldo importado);
 // la app termina de subir el respaldo desde el dispositivo en la siguiente sincronización.
+// r107: «Borrar todo» deja su fecha en la nube (preferences.wipedAt). El equipo que todavía no la ha visto se vacía
+// antes de subir o bajar nada, para no regresar lo que ya se borró.
+const WIPE_KEY='finance_v4_wipe';let _wipeChk=0;
+function setWipeSeen(v){try{localStorage.setItem(WIPE_KEY,v)}catch(e){}}
+async function wipedElsewhere(force){
+  if(!sb||!currentUserId||_importRunning||(!force&&Date.now()-_wipeChk<5000))return false;
+  _wipeChk=Date.now();const id=currentUserId;let w='';
+  try{const {data,error}=await sb.from('settings').select('*').eq('user_id',id);if(error)return false;w=(((data||[])[0]||{}).preferences||{}).wipedAt||''}catch(e){return false}
+  if(!w||currentUserId!==id)return false;
+  let seen='';try{seen=localStorage.getItem(WIPE_KEY)||''}catch(e){}
+  if(seen===w)return false;
+  if(seen==='*'||!(hasLocalUserData()||(S.recurring||[]).length||Object.keys(S.plans||{}).length)){setWipeSeen(w);return false}
+  clearAllLocalAppData();setWipeSeen(w);currentUserId=null;reloadApp();
+  return true;
+}
 const IMPORT_FLAG='finance_v4_importpending';
 let _importRunning=false,_importPending=null,_importMsg='',_importWarned=false;
 function importFlag(){try{const v=JSON.parse(localStorage.getItem(IMPORT_FLAG)||'null');return v&&typeof v==='object'?v:null}catch(e){return null}}
@@ -5966,6 +6118,7 @@ async function claimLocalData(userId,viaForm){
   if(owner===userId)return true;
   if(owner){wipeDeviceData();return false} // eran de OTRO usuario: se limpia y se recarga para entrar con la nube de este
   // Sin dueño registrado (datos anteriores a esta versión)
+  if(hasLocalUserData())setWipeSeen('*'); // r107: datos de antes de tener cuenta: un borrado anterior no les aplica
   if(viaForm&&hasLocalUserData()){
     const mine=await confirmAboveAuth('Datos sin dueño registrado','Hay datos guardados en este dispositivo sin dueño registrado. ¿Son de esta cuenta? Si no son tuyos, pulsa Cancelar y se borrarán de este dispositivo (lo que ya esté sincronizado en la nube no se pierde).','Sí, son de esta cuenta');
     if(!mine){wipeDeviceData();return false}
@@ -5982,7 +6135,22 @@ async function flushPendingBeforeLogout(){
 
 function showAuthForm(){const a=$('auth-screen');a.setAttribute('data-state','form');a.style.display='flex'}
 function hideAuthScreen(){const a=$('auth-screen');a.style.display='none';a.setAttribute('data-state','form')}
+// Sesión guardada en este equipo (se borra al cerrar sesión)
+function savedSession(){
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^sb-.*-auth-token$/.test(k))continue;
+    const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.user&&v.user.id)return v.user}}catch(e){}
+  return null;
+}
+function dropSavedSession(){try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+// Sin red y con más de 1 h sin abrir la app la sesión no se puede renovar todavía: se entra con los datos de este equipo.
+function enterSaved(){
+  if(currentUserId)return true;
+  const u=savedSession();if(!u||_recoveryMode||getLocalOwner()!==u.id)return false;
+  _authEmail=u.email||'';currentUserId=u.id;hideAuthScreen();fullSync();return true;
+}
+let _authEmail='';
 async function authInit(){
+  if(!sb&&getLocalOwner()&&(savedSession()||{}).id!==getLocalOwner()){showAuthForm();return} // r107: cerró sesión en este equipo
   if(!sb){
     // Sin conexión a internet o el script de Supabase no cargó — dejamos
     // pasar directo a la app en vez de bloquear al usuario por completo
@@ -6010,7 +6178,8 @@ async function authInit(){
   });
   // Si revisar la sesión tarda (red lenta), a los 8 s se muestra el
   // formulario; si después sí llega la sesión, se entra igual.
-  const _slow=setTimeout(()=>{if(!currentUserId&&$('auth-screen').getAttribute('data-state')==='checking')showAuthForm()},8000);
+  const _slow=setTimeout(()=>{if(!currentUserId&&$('auth-screen').getAttribute('data-state')==='checking'&&!enterSaved())showAuthForm()},8000);
+  if(!navigator.onLine)enterSaved();
   let session=null;
   try{const r=await sb.auth.getSession();session=r&&r.data?r.data.session:null}catch(e){console.warn('getSession:',e)}
   clearTimeout(_slow);
@@ -6027,12 +6196,13 @@ async function authInit(){
   }
   if(session){
     if(!(await claimLocalData(session.user.id,false)))return; // sesión que ya existía: datos sin dueño se adoptan en silencio
-    currentUserId=session.user.id;
+    currentUserId=session.user.id;_authEmail=session.user.email||'';
     hideAuthScreen();
     fullSync();
     return;
   }
-  showAuthForm();
+  if(!AUTH_URL_HINT.error&&enterSaved())return;
+  currentUserId=null;showAuthForm();
   if(AUTH_URL_HINT.error){
     // Enlace vencido o ya usado: se ofrece pedir uno nuevo.
     cleanAuthUrl();
@@ -6182,30 +6352,42 @@ async function authSignup(){
   if(pass!==pass2){errEl.textContent='Las contraseñas no coinciden.';errEl.style.display='block';return}
   const btn=$('auth-submit-btn');btn.disabled=true;btn.textContent='Creando cuenta...';
   if(!sb){errEl.textContent='No hay conexión a Supabase ahora mismo.';errEl.style.display='block';btn.disabled=false;btn.textContent='Crear cuenta';return}
-  const {data,error}=await sb.auth.signUp({email,password:pass});
+  const {data,error}=await sb.auth.signUp({email,password:pass}).catch(e=>({data:null,error:e}));
   btn.disabled=false;btn.textContent='Crear cuenta';
   if(error){
-    errEl.textContent=error.message==='User already registered'?'Ya existe una cuenta con ese correo.':error.message;
+    errEl.textContent=authErrText(error);
     errEl.style.display='block';
     return;
   }
+  if(!data.session&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){errEl.textContent='Ya existe una cuenta con ese correo.';errEl.style.display='block';return} // r107
   $('auth-pass').value='';$('auth-pass2').value='';
   if(data.session){
     // El proyecto de Supabase tiene desactivada la confirmación por
     // correo — entra directo, igual que un login normal.
     if(!(await claimLocalData(data.user.id,true)))return;
-    currentUserId=data.user.id;
+    currentUserId=data.user.id;_authEmail=data.user.email||'';
     $('auth-screen').style.display='none';
     fullSync();
   } else {
     // El proyecto pide confirmar el correo antes de poder entrar (esto se
     // controla en Supabase, no aquí — ver Authentication → Settings).
+    setAuthMode('login'); // r107: primero, porque oculta los avisos
     infoEl.textContent='Cuenta creada — revisa tu correo y confirma tu cuenta antes de iniciar sesión.';
     infoEl.style.display='block';
-    setAuthMode('login');
   }
 }
 
+function authErrText(e){
+  const m=String((e&&e.message)||e||'')+' '+String((e&&e.code)||'')+' '+String((e&&e.status)||'');
+  if(/fetch|network|timeout/i.test(m))return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+  if(/Invalid login credentials|invalid_credentials/i.test(m))return 'Correo o contraseña incorrectos.';
+  if(/not confirmed|email_not_confirmed/i.test(m))return 'Primero confirma tu cuenta con el correo que te enviamos.';
+  if(/rate limit|too many|429/i.test(m))return 'Demasiados intentos. Espera unos minutos.';
+  if(/already registered|user_already_exists/i.test(m))return 'Ya existe una cuenta con ese correo.';
+  if(/weak|password should/i.test(m))return 'La contraseña es demasiado débil. Usa una más larga.';
+  if(/email/i.test(m))return 'Escribe un correo válido.';
+  return 'Algo falló. Inténtalo de nuevo en un momento.';
+}
 async function authLogin(){
   const email=$('auth-email').value.trim();
   const pass=$('auth-pass').value;
@@ -6213,15 +6395,15 @@ async function authLogin(){
   if(!email||!pass){errEl.textContent='Escribe tu correo y contraseña.';errEl.style.display='block';return}
   const btn=$('auth-submit-btn');btn.disabled=true;btn.textContent='Entrando...';
   if(!sb){errEl.textContent='No hay conexión a Supabase ahora mismo.';errEl.style.display='block';btn.disabled=false;btn.textContent='Iniciar sesión';return}
-  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass}).catch(e=>({data:null,error:e}));
   btn.disabled=false;btn.textContent='Iniciar sesión';
   if(error){
-    errEl.textContent=error.message==='Invalid login credentials'?'Correo o contraseña incorrectos.':error.message;
+    errEl.textContent=authErrText(error);
     errEl.style.display='block';
     return;
   }
   if(!(await claimLocalData(data.user.id,true)))return;
-  currentUserId=data.user.id;
+  currentUserId=data.user.id;_authEmail=data.user.email||'';
   $('auth-pass').value='';
   $('auth-screen').style.display='none';
   fullSync();
@@ -6247,7 +6429,8 @@ async function authLogout(){
     }
     // 3) Salir: sin id de usuario ya no se intenta escribir en la nube
     currentUserId=null;
-    try{if(sb)await sb.auth.signOut()}catch(e){console.warn('signOut:',e)}
+    try{if(sb)await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,navigator.onLine?4000:500))])}catch(e){console.warn('signOut:',e)}
+    dropSavedSession(); // r107: sin internet la librería no la quita
   }finally{_loggingOut=false}
   showAuthForm();
   $('auth-email').value='';$('auth-pass').value='';
@@ -8201,6 +8384,7 @@ function go(page){
 // verdad (la cola no está vacía), se reintenta subir de una vez.
 async function pushPendingIfAny(){
   if(!sb||!currentUserId||!navigator.onLine)return;
+  if((syncQueue.length||Object.keys(retryableWrites).length)&&await wipedElsewhere())return; // r107
   if(syncQueue.length)await processSyncQueue();
   if(Object.keys(retryableWrites).length)await retryFailedWrites();
 }
@@ -11622,7 +11806,7 @@ function renderTxP(){
     // transacción con las dos cuentas) no tiene un "lado" único, así que
     // ahí se deja sin signo, como siempre.
     const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':t.transferDirection==='out'?'-':accId?(trfIn(t,accId)?'+':'-'):''):'';
-    return`<div class="tx-row"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta${dp?' tx-dpm':''}">${dp?'<span class="tx-dp">Ingreso y pago de tarjeta · </span>':''}${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":cp?"Pago de tarjeta":dp?"Ingreso y pago de tarjeta":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
+    return`<div class="tx-row" data-txid="${esc(t.id)}"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta${dp?' tx-dpm':''}">${dp?'<span class="tx-dp">Ingreso y pago de tarjeta · </span>':''}${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":cp?"Pago de tarjeta":dp?"Ingreso y pago de tarjeta":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
   };
   // r56: un movimiento dividido se ve como UN renglón (con sus partes
   // desplegables) cuando todas sus partes están en la vista; si un filtro
@@ -15231,7 +15415,7 @@ function catReview(){
   const ico=S.categories.filter(catIconBad);
   if(ico.length)R.push({k:'ico',title:ico.length===1?'Una categoría sin ícono propio':ico.length+' categorías sin ícono propio',why:'Tienen el ícono genérico 📌 o un ícono que no se ve bien.',cats:ico});
   const usedSub=new Set(S.subscriptions.map(s=>s.category));const usedB=new Set((S.budgets||[]).map(b=>b.category));
-  const unused=S.categories.filter(c=>!catIsSys(c)&&!catTxs(c).length&&!usedSub.has(c.name)&&!usedB.has(c.name));
+  const unused=S.categories.filter(c=>!catIsSys(c)&&!catTxs(c).length&&!usedSub.has(c.name)&&!usedB.has(c.name)&&!recOf(c.name).length);
   if(unused.length)R.push({k:'unused',title:unused.length===1?'Una categoría sin usar':unused.length+' categorías sin usar',why:'No tienen movimientos, suscripciones ni presupuesto. Puedes borrarlas para que tus listas sean más cortas.',cats:unused});
   return R;
 }
@@ -15326,6 +15510,24 @@ function saveCat(){
   cM('mo-cat');catRefresh();toast('Categoría actualizada');
 }
 function catRenameKey(obj,old,nw){if(obj&&Object.prototype.hasOwnProperty.call(obj,old)){obj[nw]=obj[old];delete obj[old];return true}return false}
+// r107: recurrentes de una categoría (o de una de sus subcategorías)
+function recOf(name,type,sub){return rcList().filter(r=>r.category===name&&(!type||(r.kind||'expense')===type)&&(sub===undefined||r.subcategory===sub))}
+function recCat(old,nw,oldSub,nwSub){
+  const L=recOf(old,'',oldSub);if(!L.length)return false;const ids=new Set(L.map(r=>r.id));
+  S.recurring=rcList().map(r=>ids.has(r.id)?{...r,category:nw,...(oldSub!==undefined?{subcategory:nwSub||''}:nwSub!==undefined?{subcategory:nwSub||''}:{})}:r);
+  save();return true;
+}
+// Límites que se van con la categoría (o solo con una subcategoría). Los nombres repetidos en otra categoría no se tocan.
+function catLimits(c,sub){
+  const other=n=>S.categories.some(x=>x!==c&&((x.subs||[]).includes(n)||(x.name===n&&x.type===c.type)));
+  const N=new Set((sub!==undefined?[sub]:[...(c.type==='expense'?[c.name]:[]),...(c.subs||[])]).filter(n=>!other(n)));
+  return{names:N,rows:(S.budgets||[]).filter(b=>N.has(b.category))};
+}
+function dropLimits(c,sub){
+  const X=catLimits(c,sub);X.rows.forEach(b=>Store.deleteBudget(b.id,b.category,b.period));
+  let al=false;Object.values(S.budgetAlts||{}).forEach(a=>{if(a&&a.limits)X.names.forEach(n=>{if(n in a.limits){delete a.limits[n];al=true}})});if(al){save();pushSettings()}
+}
+const limitTxt=(c,sub)=>catLimits(c,sub).rows.length?' Su límite también se borra.':'';
 function catRename(c,nw){
   const old=c.name;
   S.transactions.forEach(t=>{if(t.category===old)t.category=nw});
@@ -15335,6 +15537,7 @@ function catRename(c,nw){
   let ch=false;(S.childBudgets||[]).forEach(r=>{if(r.category===old){r.category=nw;ch=true}});
   (S.customSections||[]).forEach(sec=>(sec.records||[]).forEach(r=>{if(r.cat===old)r.cat=nw}));
   Store.updateCategory(c.id,{name:nw});
+  if(recCat(old,nw))alts=true; // r107
   if(plRenameCat(old,nw))alts=true; // r95
   if(alts)pushSettings();
   if(ch&&sb&&currentUserId)queueRaw('child_budgets','update',{category:nw},{category:old},'renombrar categoría en presupuestos de hijos');
@@ -15358,6 +15561,8 @@ function saveSCat(){
   const shared=S.categories.some(x=>x!==c&&(x.subs||[]).includes(old));
   if(!shared){(S.budgets||[]).forEach(b=>{if(b.category===old)b.category=n});let alts=false;Object.values(S.budgetAlts||{}).forEach(a=>{if(a&&a.limits&&catRenameKey(a.limits,old,n))alts=true});if(alts)pushSettings()}
   if(plRenameCat(c.name,c.name,old,n))pushSettings(); // r95
+  if(recCat(c.name,c.name,old,n))pushSettings(); // r107
+  (S.subscriptions||[]).filter(x=>x.category===c.name&&(x.subcategory===old||(x.childInfo&&x.childInfo.sub===old))).forEach(x=>Store.updateSubscription(x.id,{...(x.subcategory===old?{subcategory:n}:{}),...(x.childInfo&&x.childInfo.sub===old?{childInfo:{...x.childInfo,sub:n}}:{})}));
   save();
   if(sb&&currentUserId&&isUUID(cid))queueRaw('subcategories','update',{name:n},{category_id:cid,name:old},'renombrar subcategoría');
   cM('mo-scat');catRefresh();toast('Subcategoría renombrada');
@@ -15365,7 +15570,8 @@ function saveSCat(){
 async function delSCat(cid,s){
   const c=S.categories.find(x=>x.id===cid);if(!c)return;
   const tx=catMoneyTxs(c,s);
-  const ok=await confirm_('¿Eliminar subcategoría?',tx.length?`Sus ${tx.length} movimiento${tx.length===1?'':'s'} se quedan en «${c.name}», sin subcategoría.`:`No hay movimientos en «${s}».`);if(!ok)return;
+  const ok=await confirm_('¿Eliminar subcategoría?',tx.length?`Sus ${tx.length} movimiento${tx.length===1?'':'s'} se quedan en «${c.name}», sin subcategoría.${limitTxt(c,s)}`:`No hay movimientos en «${s}».${limitTxt(c,s)}`);if(!ok)return;
+  dropLimits(c,s);if(recCat(c.name,c.name,s,''))pushSettings();
   tx.forEach(t=>Store.updateTransaction(t.id,{subcategory:undefined}));
   Store.deleteSubcategory(cid,s);catRefresh();toast('Subcategoría eliminada');
 }
@@ -15392,11 +15598,12 @@ function openCatMv(cid,sub){
   const c=S.categories.find(x=>x.id===cid);if(!c)return;
   const tx=catMoneyTxs(c,sub===undefined?undefined:sub);
   $('mv-cid').value=cid;$('mv-sub').value=sub===undefined?'\u0000':sub;
-  $('mv-info').innerHTML=`Se moverán <b>${tx.length}</b> movimiento${tx.length===1?'':'s'} de <b>${esc(c.name)}${sub!==undefined?' › '+esc(sub):''}</b> a:`;
+  const nr=recOf(c.name,'',sub).length;
+  $('mv-info').innerHTML=`Se mover${(tx.length||nr)===1?'á':'án'} <b>${tx.length||!nr?tx.length:nr}</b> ${tx.length||!nr?'movimiento'+(tx.length===1?'':'s'):'recurrente'+(nr===1?'':'s')} de <b>${esc(c.name)}${sub!==undefined?' › '+esc(sub):''}</b> a:`;
   const own=sub!==undefined?`${c.name}||${sub}`:null;
   $('mv-to').innerHTML='<option value="">Elegir…</option>'+catOptions(c.type,'').replace(own?`<option value="${esc(own)}">`:'\u0001','<option value="'+esc(own||'')+'" disabled>');
   $('mv-del-lbl').textContent=sub!==undefined?'Eliminar «'+sub+'» después':'Eliminar «'+c.name+'» después';
-  $('mv-del-s').textContent=sub!==undefined?'Sus movimientos ya estarán en la nueva categoría':'Sus suscripciones también se mueven';
+  $('mv-del-s').textContent=sub!==undefined?'Sus movimientos ya estarán en la nueva categoría.'+limitTxt(c,sub):'Sus suscripciones y recurrentes también se mueven.'+limitTxt(c);
   $('mv-del').checked=false;$('mv-del-g').style.display=catIsSys(c)&&sub===undefined?'none':'';
   oM('mo-catmv');
 }
@@ -15409,22 +15616,24 @@ async function saveCatMv(){
   const tx=catMoneyTxs(c,sub);
   tx.forEach(t=>Store.updateTransaction(t.id,{category:cat,subcategory:toSub||undefined}));
   if(sub===undefined)(S.subscriptions||[]).filter(s=>s.category===c.name).forEach(s=>Store.updateSubscription(s.id,{category:cat}));
+  const nr=recOf(c.name,'',sub).length;if(nr&&recCat(c.name,cat,sub,toSub||''))pushSettings(); // r107
   const del=$('mv-del').checked;
   cM('mo-catmv');
   if(del){
+    dropLimits(c,sub);
     if(sub!==undefined)Store.deleteSubcategory(cid,sub);
     else{Store.deleteCategory(cid);cM('mo-catd');_catOpen=null}
   }
-  catRefresh();toast(tx.length+(tx.length===1?' movimiento movido':' movimientos movidos')+(del?' y '+(sub!==undefined?'subcategoría':'categoría')+' eliminada':''));
+  catRefresh();toast((tx.length||!nr?tx.length+(tx.length===1?' movimiento movido':' movimientos movidos'):nr+(nr===1?' recurrente movido':' recurrentes movidos'))+(del?' y '+(sub!==undefined?'subcategoría':'categoría')+' eliminada':''));
 }
 async function delCat(id){
   const c=S.categories.find(x=>x.id===id);if(!c)return;
   if(catIsSys(c)){toast('La app usa esta categoría; no se puede borrar',false);return}
   const tx=catMoneyTxs(c);
-  if(tx.length){openCatMv(id);$('mv-del').checked=true;toast('Primero elige a dónde mover sus movimientos');return}
+  if(tx.length||recOf(c.name,c.type).length){openCatMv(id);$('mv-del').checked=true;toast('Primero elige a dónde mover sus '+(tx.length?'movimientos':'recurrentes'));return}
   const subs=(S.subscriptions||[]).filter(s=>s.category===c.name).length;
-  const ok=await confirm_('¿Eliminar categoría?',subs?`${subs} suscripción${subs===1?'':'es'} usa${subs===1?'':'n'} esta categoría y se quedará${subs===1?'':'n'} sin ella.`:'No tiene movimientos.');if(!ok)return;
-  Store.deleteCategory(id);if(_catOpen===id){cM('mo-catd');_catOpen=null}catRefresh();toast('Categoría eliminada');
+  const ok=await confirm_('¿Eliminar categoría?',subs?`${subs} suscripción${subs===1?'':'es'} usa${subs===1?'':'n'} esta categoría y se quedará${subs===1?'':'n'} sin ella.${limitTxt(c)}`:'No tiene movimientos.'+limitTxt(c));if(!ok)return;
+  dropLimits(c);Store.deleteCategory(id);if(_catOpen===id){cM('mo-catd');_catOpen=null}catRefresh();toast('Categoría eliminada');
 }
 
 // ==================== SETTINGS ====================
@@ -15437,6 +15646,7 @@ function cfgTab(t,el){
   if(t==='categorias'){renderSecToggles();renderCats()}
   if(t==='dashboard')renderDashOrderList();
   if(t==='historial')renderNWHistory();
+  if(t==='notif')Object.entries({bgt:'budget',dbt:'loans',sub:'subscriptions',gol:'goals',inv:'investments',veh:'vehicles'}).forEach(([k,x])=>{const e=$('n-'+k);if(e)e.closest('.sr').style.display=secOn(x)?'':'none'}); // r107
 }
 // ---- Diagnóstico ----
 function diagStatus(){
@@ -15494,7 +15704,7 @@ function renderSettings(){
   profileEditMode=false;
   $('prof-edit-fields').style.display='none';
   $('prof-edit-btn').style.display='inline-flex';
-  $('prof-save-btn').style.display='none';
+  $('prof-save-btn').style.display=$('prof-cancel-btn').style.display='none';
   $('prof-edit-hint').style.display='none';
   renderProfStats();
   $('cfg-dark').checked=!S.settings.theme||S.settings.theme==='dark';
@@ -15521,14 +15731,13 @@ function toggleProfileEdit(){
   profileEditMode=!profileEditMode;
   $('prof-edit-fields').style.display=profileEditMode?'block':'none';
   $('prof-edit-btn').style.display=profileEditMode?'none':'inline-flex';
-  $('prof-save-btn').style.display=profileEditMode?'inline-flex':'none';
+  $('prof-save-btn').style.display=$('prof-cancel-btn').style.display=profileEditMode?'inline-flex':'none';
   $('prof-edit-hint').style.display=profileEditMode?'flex':'none';
   $('prof-avatar').style.cursor=profileEditMode?'pointer':'default';
-  if(profileEditMode){$('cfg-name').value=S.settings.name||'';$('cfg-email').value=S.settings.email||'';$('cfg-cur').value=S.settings.currency||'MXN';}
+  if(profileEditMode){$('cfg-name').value=S.settings.name||'';$('cfg-email').value=profEmail();$('cfg-cur').value=S.settings.currency||'MXN';}
 }
 function saveProfileFull(){
   S.settings.name=$('cfg-name').value.trim();
-  S.settings.email=$('cfg-email').value.trim();
   S.settings.currency=$('cfg-cur').value;
   save();pushSettings();renderSettings();toggleProfileEdit();toast('Perfil guardado');
 }
@@ -15580,12 +15789,13 @@ async function shrinkExistingPhoto(){
     save();pushSettings();renderProfAvatar();
   }catch(err){console.warn('No se pudo reducir la foto guardada:',err)}
 }
+function profEmail(){return _authEmail||(savedSession()||{}).email||S.settings.email||''} // r107: el correo con el que entras
 function renderProfAvatar(){
   const img=$('prof-avatar-img');const emoji=$('prof-avatar-emoji');
   if(S.settings.photo){img.src=S.settings.photo;img.style.display='block';emoji.style.display='none';}
   else{img.style.display='none';emoji.style.display='block';}
   $('prof-name-display').textContent=S.settings.name||'Sin nombre';
-  $('prof-email-display').textContent=S.settings.email||'Sin correo';
+  $('prof-email-display').textContent=profEmail()||'Sin correo';
 }
 function saveAspecto(){save();toast('Aspecto guardado')}
 
@@ -15645,15 +15855,17 @@ function getDashOrder(){
   DASH_ORDER_DEFAULT.forEach(k=>{if(!merged.includes(k))merged.push(k)});
   return merged;
 }
+const DW_SEC={subs:'subscriptions',budget:'budget',debts:'loans',goals:'goals'}; // r107
+const dashShown=()=>getDashOrder().filter(k=>!DW_SEC[k]||secOn(DW_SEC[k]));
 function renderDashOrderList(){
   const el=$('dash-order-list');if(!el)return;
-  const order=getDashOrder();
+  const order=dashShown();
   el.innerHTML=order.map((k,i)=>`<div class="sr"><div style="display:flex;align-items:center;gap:8px"><span style="color:var(--t3);font-size:12px;width:14px">${i+1}</span><div class="si-l">${DASH_ORDER_LABELS[k]}</div></div><div style="display:flex;align-items:center;gap:4px"><button class="btn bg_ ico sm" ${i===0?'disabled':''} onclick="moveDashWidget('${k}',-1)" title="Subir">↑</button><button class="btn bg_ ico sm" ${i===order.length-1?'disabled':''} onclick="moveDashWidget('${k}',1)" title="Bajar">↓</button><label class="sw"><input type="checkbox" id="w-${k}" ${S.dw[k]?'checked':''} onchange="saveDW()"><span class="sl"></span></label></div></div>`).join('');
 }
 function moveDashWidget(key,dir){
   const order=getDashOrder();
-  const idx=order.indexOf(key);if(idx<0)return;
-  const newIdx=idx+dir;if(newIdx<0||newIdx>=order.length)return;
+  const V=dashShown(),to=V[V.indexOf(key)+dir];if(!V.includes(key)||!to)return;
+  const idx=order.indexOf(key),newIdx=order.indexOf(to);
   [order[idx],order[newIdx]]=[order[newIdx],order[idx]];
   S.dw.order=order;save();pushSettings();
   renderDashOrderList();renderDash();
@@ -15717,7 +15929,7 @@ async function confirmNukePassword(){
   const {error}=await sb.auth.signInWithPassword({email,password:pass});
   btn.disabled=false;btn.textContent=_nukePendingType==='import'?'Confirmar y reemplazar':'Confirmar y borrar';
   if(error){
-    $('nuke-pw-error').textContent='Contraseña incorrecta.';$('nuke-pw-error').style.display='block';
+    $('nuke-pw-error').textContent=/fetch|network|limit|429/i.test(String(error.message))?authErrText(error):'Contraseña incorrecta.';$('nuke-pw-error').style.display='block';
     return;
   }
   cM('mo-nuke-pw');
@@ -15785,7 +15997,12 @@ async function nukeEverything(){
       return false;
     }
   }
-  clearAllLocalAppData();
+  let w='';
+  if(sb&&currentUserId){
+    w=new Date().toISOString();
+    for(let i=0;i<2;i++){const {error}=await sb.from('settings').upsert({user_id:currentUserId,currency:'MXN',preferences:{wipedAt:w}},{onConflict:'user_id'});if(!error)break}
+  }
+  clearAllLocalAppData();if(w)setWipeSeen(w);
   location.reload();
   return true;
 }
@@ -15878,12 +16095,22 @@ async function finishImportUpload(){
   toast(`No se pudo terminar de subir el respaldo (${problems.length} problema${problems.length>1?'s':''}). Tus datos importados siguen en este dispositivo y la app volverá a intentarlo al abrirla; mientras tanto no se baja nada de la nube.`,false);
   return false;
 }
+// r107: si el respaldo viene de otra cuenta, sus identificadores ya están ocupados allá: entra como copia, con nuevos.
+async function backupNewIds(st){
+  const t=(st.accounts||[]).length?'accounts':'transactions',ids=(st[t]||[]).map(x=>x&&x.id).filter(isUUID).slice(0,60);
+  if(!ids.length)return st;
+  const {data,error}=await sb.from(t).select('id').in('id',ids);if(error)throw error;
+  if((data||[]).length)return st; // es de esta cuenta
+  const m={};
+  return JSON.parse(JSON.stringify(st).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,x=>m[x]||(m[x]=uid())));
+}
 async function runImportReplace(){
-  const incoming=_importPending;_importPending=null;
+  let incoming=_importPending;_importPending=null;
   if(!incoming){toast('No hay un respaldo para importar',false);return}
   if(_importRunning)return;
   _importRunning=true;
   try{
+    try{incoming=await backupNewIds(incoming)}catch(e){toast('Sin conexión. Revisa tu internet e inténtalo de nuevo.',false);return}
     // 1) Copia de seguridad del estado actual, por si hay que deshacer
     try{downloadJSON(S,`finance-backup-antes-de-importar-${td_()}.json`)}catch(e){console.warn('No se pudo descargar la copia de seguridad:',e)}
     // 2) Vaciar la nube con verificación. Si falla: no se toca nada de este dispositivo.
@@ -15897,7 +16124,7 @@ async function runImportReplace(){
     // 3) El respaldo pasa a ser el estado de este dispositivo; las colas pendientes del estado anterior ya no aplican
     retryableWrites={};syncQueue=[];saveRetryableWrites();saveSyncQueue();
     (incoming.accounts||[]).forEach(a=>{if(a){delete a.cloudBal;delete a.balAbs}}); // r74: la base de sincronización del respaldo ya no aplica
-    S=incoming;sortCategoriesAlpha();save();
+    S=incoming;setPrefBase(null);sortCategoriesAlpha();save();
     setImportFlag({t:Date.now(),attempts:0}); // desde aquí no se baja nada de la nube hasta terminar de subir
     refreshAllUI();
     // 4) Subir y verificar
@@ -19926,12 +20153,20 @@ function pickEmoji(e){
 }
 
 // ==================== GLOBAL SEARCH ====================
+// r107: abre el mes del movimiento y lo señala
+function showTxFound(id){
+  const t=Store.getTransactionById(id);if(!t)return;
+  go('transactions');txClearFilters();
+  const n=new Date(),[y,m]=t.date.split('-').map(Number);_txOffset=0;txMonthNav((y-n.getFullYear())*12+m-1-n.getMonth());
+  setTimeout(()=>{const e=document.querySelector('#page-transactions [data-txid="'+id+'"]');if(!e)return;
+    e.scrollIntoView({block:'center'});e.classList.add('tx-found');setTimeout(()=>e.classList.remove('tx-found'),2500)},30);
+}
 function globalSearch(q){
   const r=$('global-results');if(!q||q.length<2){r.style.display='none';return}
   q=sinAc(q);
   const hits=[];
   if(secOn('assets'))(S.assets||[]).forEach(a=>{const K=ASSET_KINDS[a.kind]||ASSET_KINDS.otro;if(sinAc((a.name||'')).includes(q)||sinAc(K.l).includes(q)||assetIds(a).some(x=>sinAc(String(x.v)).includes(q)))hits.push({label:K.ic+' '+esc(a.name)+' · Bienes · '+fmt(a.value),action:`go('assets');openAssetDetail('${esc(a.id)}')`})}); // r81
-  S.transactions.forEach(t=>{if(!isPotTx(t)&&(sinAc((t.description||'')).includes(q)||sinAc((t.category||'')).includes(q))){hits.push({label:'💸 '+esc(t.description)+' ('+fmt(t.amount)+')',action:`go('transactions')`})}});
+  S.transactions.forEach(t=>{if(!isPotTx(t)&&(sinAc((t.description||'')).includes(q)||sinAc((t.category||'')).includes(q))){hits.push({label:'💸 '+esc(t.description)+' ('+fmt(t.amount)+')',action:`showTxFound('${esc(t.id)}')`})}});
   if(secOn('goals'))S.goals.forEach(g=>{if(sinAc(g.name).includes(q)){hits.push({label:'🎯 '+esc(g.name),action:`go('goals')`})}});
   if(secOn('subscriptions'))S.subscriptions.forEach(s=>{if(sinAc(s.name).includes(q)){hits.push({label:'↻ '+esc(s.name)+' '+fmt(s.cost),action:`go('subscriptions')`})}});
   S.accounts.forEach(a=>{if(sinAc(a.name).includes(q)){hits.push({label:'▣ '+esc(a.name),action:`go('accounts')`})}});
@@ -20087,8 +20322,8 @@ let _chNW=null;
 function renderNWHistory(){
   if(!S.nwHistory||!S.nwHistory.length){$('nw-history-list').innerHTML='<div style="color:var(--t3);font-size:13px">Sin historial todavía. Se genera automáticamente cada mes.</div>';return}
   const h=[...S.nwHistory].sort((a,b)=>a.k>b.k?1:-1);
-  $('nw-history-list').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px">${h.slice(-6).reverse().map(x=>`<div class="card" style="padding:12px"><div style="font-size:11px;color:var(--t3);margin-bottom:4px">${x.k}</div><div style="font-family:'DM Mono',monospace;font-size:16px;color:${x.nw>=0?'var(--inc)':'var(--exp)'}">` +
-    x.nw.toLocaleString('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:0})+`</div></div>`).join('')}</div>`;
+  $('nw-history-list').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px">${h.slice(-6).reverse().map(x=>`<div class="card" style="padding:12px"><div style="font-size:11px;color:var(--t3);margin-bottom:4px">${dateLocal(x.k+'-01').toLocaleDateString('es-MX',{month:'long',year:'numeric'})}</div><div style="font-family:'DM Mono',monospace;font-size:16px;color:${x.nw>=0?'var(--inc)':'var(--exp)'}">` +
+    fmt(x.nw)+`</div></div>`).join('')}</div>`;
   const dark=uiIsDark();
   const gridC=dark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';
   const canv=$('ch-nw');if(!canv)return;
@@ -20149,6 +20384,7 @@ ${'═'.repeat(50)}`;
 
 // ==================== INIT SECTIONS IN SIDEBAR ====================
 renderSbSections();
+if(getLocalOwner()&&!prefBase()&&!retryableWrites.settings)setPrefBase(prefsFull()); // r107: primera vez, nada pendiente
 snapshotNW();
 setTimeout(checkNotifications, 800);
 
