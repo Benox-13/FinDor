@@ -1205,7 +1205,7 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
 .bc-per{display:grid;grid-template-columns:1fr 1fr}
 .bc-p1{padding:16px 18px;border-right:1px solid var(--bdr)}
 .bc-l{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;text-transform:none;letter-spacing:0}
-@media (max-width:680px){.bc-p1{padding:14px 14px}.bc-head{padding:18px 16px 16px}}
+@media (max-width:680px){.bc-per{grid-template-columns:1fr}.bc-p1{padding:14px 16px;border-right:0;border-bottom:1px solid var(--bdr)}.bc-head{padding:18px 16px 16px}}
 /* ============ r40: historiales ============ */
 .hist-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .hist-sum .m_{padding:12px 13px;border-radius:14px;background:var(--bg3);border:1px solid var(--bdr);box-shadow:none;min-width:0}
@@ -4481,7 +4481,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r99'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-26 · r100'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5441,6 +5441,7 @@ function transactionToCloud(t,catId,subcatId){
     msi:t.msi||null,updated_at:timeNorm?`${t.date}T${timeNorm}`:new Date().toISOString(),
     debt_id:t.debtId||null,goal_id:t.goalId||null,subscription_id:t.subscriptionId||null,
     transfer_direction:t.transferDirection||null,linked_tx_id:t.linkedTxId||null,
+    ...(isTdcIntTx(t)?{deleted_at:null}:{}), // r100: su id es fijo; si se quitó y vuelve, revive también en la nube
     // Operaciones con terceros: estas 3 columnas SOLO se envían cuando el
     // movimiento es parte de una operación con terceros. Así, ningún otro
     // movimiento depende de que las columnas existan en Supabase.
@@ -6820,6 +6821,7 @@ const Store = {
     // algún día no coincidiera.
     if(tx.debtId)this.recalcDebtPaid(tx.debtId);
     if(tx.goalId)this.recalcGoalSaved(tx.goalId);
+    tdcIntSoon(tx); // r100
     if(sb&&currentUserId){
       // La anotamos en la cola de reintentos DE UNA VEZ, antes de intentar
       // subirla — no solo si falla. Si no hiciéramos esto, y la página se
@@ -6861,9 +6863,13 @@ const Store = {
     if(updated.msi&&!('msi' in patch)&&M(updated.amount)!==M(old.amount)&&updated.msi.months>0){
       updated.msi={...updated.msi,monthly:M(updated.amount)/updated.msi.months};
     }
+    const msiFree=!!old.msi&&(!updated.msi||updated.type!=='expense'||updated.accountId!==old.accountId); // r100
+    if(msiFree&&updated.msi)updated.msi={months:updated.msi.months,monthly:updated.msi.monthly,advancePaid:0};
     S.transactions[idx]=updated;
     this.applyBalance(updated);
     save();
+    if(msiFree)msiReleaseAdvances(old);
+    tdcIntSoon(old,updated);
     // BUG REAL ENCONTRADO: editar una transacción desde "Transacciones"
     // nunca se reflejaba en el vehículo/préstamo/meta al que estuviera
     // ligada — cada uno vivía su vida por separado. Ahora, si esta
@@ -7208,6 +7214,8 @@ const Store = {
     // mitad — de lo contrario quedaría un movimiento huérfano de un solo
     // lado, sin su contraparte.
     const linked=txPartner(tx);if(linked)this.deleteTransaction(linked.id); // r84: también si solo la otra mitad tiene el enlace
+    if(isMsiAdvIn(tx))msiDropAdvance(tx);else if(tx.msi)msiReleaseAdvances(tx); // r100
+    tdcIntSoon(tx);
   },
   // Sube una transacción a Supabase, resolviendo category_id/subcategory_id
   // por nombre (localmente tx.category/tx.subcategory son texto).
@@ -8226,7 +8234,7 @@ function billingCardHTML(a){
         <div class="bc-l">Factura pendiente</div>
         ${a.cutDay?`<div style="font-size:10px;color:var(--t3);margin-bottom:6px">Período cerrado</div>`:''}
         <div style="font-family:'DM Mono',monospace;font-size:22px;color:${invoiceAmt>0?'var(--yel)':'var(--t3)'};font-weight:500">${fmt(invoiceAmt)}</div>
-        <div style="font-size:11px;color:var(--t3);margin-top:3px">${invoiceAmt>0?`pagar antes del día ${a.payDay||'—'}`:'sin factura pendiente'}</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:3px">${invoiceAmt>0?(a.payDay?`pagar antes del día ${a.payDay}`:''):'sin factura pendiente'}</div>
         ${invoiceAmt>0?`<button class="btn bg_ sm" style="margin-top:8px;font-size:11px;width:100%" onclick="openBillingPay('${a.id}',${invoiceAmt})">Pagar ${fmt(invoiceAmt)}</button>`:''}
         ${(()=>{const mi=_mi;if(!mi||!(invoiceAmt>0))return'';
           // r73: el mínimo es sobre la factura al corte y se descuenta lo ya pagado; cubierto = ya no se ofrece «Pagar mínimo».
@@ -8301,11 +8309,14 @@ function tdcStatements(a){
   txs.filter(t=>t.type==='transfer'&&t.transferDirection==='in'&&t.accountId===a.id&&/Adelanto de pago a meses sin intereses/.test(t.notes||'')).sort((x,y)=>x.date.localeCompare(y.date))
     .forEach(t=>{if(advLeft>=M(t.amount)-0.004){advIds.add(t.id);advLeft=M(advLeft-M(t.amount))}});
   const isPay=t=>((t.type==='transfer'&&((t.accountId===a.id&&t.transferDirection==='in')||t.accountId2===a.id))||(t.type==='income'&&t.accountId===a.id))&&!advIds.has(t.id);
+  // r100: si la compra bajó de monto, lo adelantado que ya no cabe en ella es un pago normal.
+  let advOver=txs.filter(t=>t.msi&&t.type==='expense'&&t.accountId===a.id).reduce((x,t)=>{const c=msiSchedule(t);return c?x+Math.max(0,M(c.advTotal-(c.total-c.bills.reduce((y,v)=>y+v,0)))):x},0);const advEx={};
+  if(advOver>0.004)txs.filter(t=>advIds.has(t.id)).sort((x,y)=>y.date.localeCompare(x.date)).forEach(t=>{const v=M(Math.min(advOver,M(t.amount)));if(v>0){advEx[t.id]=v;advOver=M(advOver-v)}});
   txs.forEach(t=>{
     const k=periodKeyForDate(t.date,cd);
     if(isTdcCharge(t,a.id)&&!t.msi){bump(k,'charges',M(t.amount));bump(k,'n',1)}
     else if(isPay(t))bump(k,'payments',M(t.amount));
-    else if(advIds.has(t.id))bump(k,'adv',M(t.amount));
+    else if(advIds.has(t.id)){const v=advEx[t.id]||0;bump(k,'adv',M(t.amount)-v);if(v)bump(k,'payments',v)}
     if(t.msi&&t.type==='expense'&&t.accountId===a.id){
       const k0=periodKeyForDate(t.date,cd);
       for(let j=k0;j<kNow&&j<k0+(t.msi.months||0);j++){const v=msiPeriodAmount(t,ymdLocal(_tdcKeyStart(j,cd)),cd);if(v>0){bump(j,'msi',v)}}
@@ -8314,12 +8325,13 @@ function tdcStatements(a){
   });
   const g=k=>P[k]||{charges:0,msi:0,payments:0,adv:0,n:0,newMsi:0,fix:0,op:0};
   // cadena desde lo que ya debías antes de tus registros (r84)
-  const list=[];let Sv=M(CB.opening);
+  const list=[];let Sv=M(CB.opening),took=0;
   for(let k=kFirst;k<kNow;k++){
-    const x=g(k);const prev=Sv;Sv=M(prev-x.payments+x.charges+x.msi-x.fix);
+    const x={...g(k)};const prev=Sv;x.fix=M(x.fix-took);Sv=M(prev-x.payments+x.charges+x.msi-x.fix);
+    took=tdcAdjShift(a,CB,ymdLocal(_tdcKeyStart(k+1,cd)),k+1<kNow?ymdLocal(_tdcKeyStart(k+2,cd)):null,Sv);x.fix=M(x.fix+took);Sv=M(Sv-took); // r100
     list.push({op:M(x.op),fix:M(x.fix),opening:k===kFirst?M(CB.opening):0,k,start:_tdcKeyStart(k,cd),cut:_tdcKeyStart(k+1,cd),prev,charges:x.charges,msi:x.msi,payments:x.payments,adv:x.adv,newMsi:x.newMsi,amount:Sv});
   }
-  const open=g(kNow);
+  const open={...g(kNow)};open.fix=M(open.fix-took);
   // ajuste para cuadrar con la factura pendiente actual (deuda previa a tus registros)
   const inv=tdcInvoice(a,now);
   const chainPending=(list.length?list[list.length-1].amount:0)-open.payments;
@@ -11619,7 +11631,7 @@ async function delTx(id){
     if((pr.g.meta.reimb||[]).some(x=>x.paid&&!x.forgiven)){toast('Tus socios ya te pagaron parte de este gasto. Elimina primero esos reembolsos.',false);return}
     Store.deleteInvestmentRecord(lv.id,pr.ap.id);Store.deleteInvestmentRecord(lv.id,pr.g.id);
   }
-  Store.deleteTransaction(id);
+  const iva=tdcIntIvaOf(tx);Store.deleteTransaction(id);if(iva)Store.deleteTransaction(iva.id); // r100
   renderTxP();renderDash();toast(linked?'Transferencia eliminada':'Transacción eliminada');
 }
 
@@ -12347,6 +12359,29 @@ function isTdcCharge(t,accountId){
 }
 // r49: factura de una tarjeta calculada en UN solo lugar (Facturación, la
 // tarjeta de Cuentas y el diálogo de pago usaban cada uno su copia).
+// r100: cuánto de los ajustes a mano hechos en [from,to) baja la factura ya cortada en `from` (monto stmt). El ajuste
+// se toma de lo que aún no se facturaba ese día; solo lo que no cabe ahí baja la factura, así nunca pide más de lo que debes.
+function tdcAdjShift(a,CB,from,to,stmt){
+  const inP=d=>d>=from&&(!to||d<to),L=CB.adj.filter(x=>inP(x.d)&&!x.op).sort((x,y)=>x.d.localeCompare(y.d));
+  if(!L.some(x=>x.v>0.004))return 0;
+  const T=S.transactions.filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id)),k0=periodKeyForDate(from,a.cutDay);let shift=0,used=0;
+  L.forEach(x=>{
+    if(!(x.v>0)){used+=x.v;return}
+    const seen=d=>d>=from&&d<x.d;
+    let open=CB.adj.filter(y=>y.op&&seen(y.d)).reduce((n,y)=>n-y.v,0);
+    T.forEach(t=>{
+      if(t.msi&&t.type==='expense'&&t.accountId===a.id){
+        if(t.date>=x.d)return;const c=msiSchedule(t);if(!c)return;const i=k0-c.p0-1;
+        const owe=i<0?c.total:i<c.owedAfter.length?c.owedAfter[i]:0;
+        open+=Math.max(0,owe-c.events.filter(e=>inP(e.date)).reduce((n,e)=>n+e.amount,0));
+      }else if(isTdcCharge(t,a.id)&&!t.msi&&seen(t.date))open+=M(t.amount);
+    });
+    const paid=T.filter(t=>seen(t.date)&&_tdcIsPay(t,a.id)).reduce((n,t)=>n+M(t.amount),0);
+    const v=Math.min(Math.max(0,x.v-Math.max(0,open-used)),Math.max(0,stmt-paid-shift));
+    shift=M(shift+v);used+=x.v-v;
+  });
+  return shift;
+}
 function tdcInvoice(a,now){
   if(!a||!a.cutDay)return null;
   now=now||new Date();
@@ -12373,8 +12408,9 @@ function tdcInvoice(a,now){
     const msiUnbilled=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
     // r84: un ajuste a mano corrige la deuda total en la fecha en que lo hiciste; si fue después del corte, no cambia
     // la factura ya cortada (antes se le cargaba completo a ella y no cuadraba con «Facturas por mes»).
-    const openAdj=accCardBase(a).adj.filter(x=>x.d>=cutStr).reduce((x,y)=>x+y.v,0);
+    const CB_=accCardBase(a),openAdj=CB_.adj.filter(x=>x.d>=cutStr).reduce((x,y)=>x+y.v,0);
     rawPending=M(debt-openCharges-msiUnbilled+openAdj);
+    if(openAdj>0.004||CB_.adj.some(x=>x.d>=cutStr&&x.v>0))rawPending=M(rawPending-tdcAdjShift(a,CB_,cutStr,null,M(rawPending+S.transactions.filter(t=>t.date>=cutStr&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0)))); // r100
     pending=Math.max(0,rawPending);
   }
   let payDate=null;
@@ -12400,15 +12436,36 @@ function tdcInvoice(a,now){
 // transferencias «Adelanto MSI: …»; si no se encuentran, se toman como de hoy.
 let _msiCache=null;
 function _msiC(){if(!_msiCache){_msiCache=new Map();setTimeout(()=>{_msiCache=null},0)}return _msiCache}
+// r100: un adelanto vive en la compra (msi.advances) y en su transferencia. Estas dos funciones los mantienen juntos.
+const MSI_ADV_NOTE='Adelanto de pago a meses sin intereses',CARD_PAY_NOTE='Pago de tarjeta de crédito';
+function isMsiAdvIn(t){return !!t&&t.type==='transfer'&&t.transferDirection==='in'&&(t.notes||'').includes(MSI_ADV_NOTE)}
+// Transferencia que corresponde a un adelanto guardado en la compra (los de antes de la r100 no guardaban cuál era).
+function msiAdvMatch(p,e,x){return e.tx?e.tx===x.id:x.accountId===p.accountId&&x.date===e.date&&M(x.amount)===M(e.amount)}
+// Se borró la transferencia: la compra deja de tener ese adelanto.
+function msiDropAdvance(x){
+  const L=S.transactions.filter(p=>p.msi&&p.type==='expense'&&M(p.msi.advancePaid!=null?p.msi.advancePaid:(p.msi.paidAmt||0))>0.004);
+  const evs=p=>Array.isArray(p.msi.advances)?p.msi.advances:[],same=p=>x.description==='Adelanto MSI: '+p.description&&p.accountId===x.accountId;
+  const p=L.find(p=>evs(p).some(e=>e.tx===x.id))||L.find(p=>same(p)&&evs(p).some(e=>msiAdvMatch(p,e,x)))||L.find(p=>evs(p).some(e=>msiAdvMatch(p,e,x)))||L.find(p=>same(p)&&!evs(p).length);
+  if(!p)return;const adv=evs(p).slice(),i=adv.findIndex(e=>msiAdvMatch(p,e,x));if(i>=0)adv.splice(i,1);
+  const paid=M(p.msi.advancePaid!=null?p.msi.advancePaid:(p.msi.paidAmt||0));
+  Store.updateTransaction(p.id,{msi:{months:p.msi.months,monthly:p.msi.monthly,advancePaid:Math.max(0,M(paid-M(x.amount))),advances:adv}});
+}
+// La compra se borró, dejó de ser a meses o pasó a otra tarjeta: el dinero sí se pagó, así que queda como pago normal.
+function msiReleaseAdvances(p){
+  const evs=Array.isArray(p.msi.advances)?p.msi.advances.slice():[],all=S.transactions.filter(x=>isMsiAdvIn(x)&&x.accountId===p.accountId),hit=[];
+  if(evs.length)evs.forEach(e=>{const c=all.filter(x=>!hit.includes(x)&&msiAdvMatch(p,e,x));const x=c.find(x=>x.description==='Adelanto MSI: '+p.description)||c[0];if(x)hit.push(x)});
+  else if(M(p.msi.advancePaid||0)>0)hit.push(...all.filter(x=>x.description==='Adelanto MSI: '+p.description&&x.date>=p.date));
+  hit.forEach(x=>{const o=txPartner(x);Store.updateTransaction(x.id,{notes:CARD_PAY_NOTE});if(o)Store.updateTransaction(o.id,{notes:CARD_PAY_NOTE})});
+}
 function msiAdvanceEvents(t){
   const tot=M(t.msi.advancePaid!=null?t.msi.advancePaid:(t.msi.paidAmt||0));
   if(!(tot>0))return[];
   let ev;
-  if(Array.isArray(t.msi.advances)&&t.msi.advances.length)ev=t.msi.advances.filter(x=>x&&x.date&&M(x.amount)>0).map(x=>({date:x.date,amount:M(x.amount)}));
-  else ev=S.transactions.filter(x=>x.type==='transfer'&&x.transferDirection==='in'&&x.accountId===t.accountId&&/Adelanto de pago a meses sin intereses/.test(x.notes||'')&&x.description==='Adelanto MSI: '+t.description&&x.date>=t.date).map(x=>({date:x.date,amount:M(x.amount)}));
+  if(Array.isArray(t.msi.advances)&&t.msi.advances.length)ev=t.msi.advances.filter(x=>x&&x.date&&M(x.amount)>0).map(x=>({date:x.date,amount:M(x.amount),...(x.tx?{tx:x.tx}:{})}));
+  else ev=S.transactions.filter(x=>x.type==='transfer'&&x.transferDirection==='in'&&x.accountId===t.accountId&&/Adelanto de pago a meses sin intereses/.test(x.notes||'')&&x.description==='Adelanto MSI: '+t.description&&x.date>=t.date).map(x=>({date:x.date,amount:M(x.amount),tx:x.id}));
   ev.sort((a,b)=>a.date.localeCompare(b.date));
   const out=[];let acc=0;
-  for(const e of ev){if(acc>=tot-0.004)break;const v=M(Math.min(e.amount,tot-acc));out.push({date:e.date,amount:v});acc=M(acc+v)}
+  for(const e of ev){if(acc>=tot-0.004)break;const v=M(Math.min(e.amount,tot-acc));out.push({date:e.date,amount:v,...(e.tx?{tx:e.tx}:{})});acc=M(acc+v)}
   if(tot-acc>0.004)out.push({date:td_(),amount:M(tot-acc)});
   return out;
 }
@@ -12488,7 +12545,7 @@ function renderMSI(){
     // Cuánto de este MSI toca pagar en el periodo actual — 0 si ya se
     // acabaron sus meses activos (por ejemplo, por un adelanto que lo
     // liquidó antes de tiempo).
-    const dueThisMonth=st.elapsed<st.effectiveMonths?st.monthly:0;
+    const sc_=msiSchedule(t),dueThisMonth=sc_?M(sc_.bills[st.elapsed]||0):st.elapsed<st.effectiveMonths?st.monthly:0; // r100: la última puede ser menor
     totalThisMonth+=dueThisMonth;
     totalRemaining+=st.remainingBalance;
     return`<div class="msi-r"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:500;font-size:13px">${esc(t.description)}</span><span style="color:var(--pur);font-family:'DM Mono',monospace;font-size:13px">${fmt(st.monthly)}/mes</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-bottom:5px"><span>TDC: ${tdcAcc?esc(tdcAcc.name):'—'} · ${st.months} meses${st.noCutDay?' · configura día de corte para seguimiento exacto':''}</span><span>${st.elapsed} transcurridos · ${st.remainingMonths} restantes</span></div><div class="pw" style="margin-bottom:8px"><div class="pb" style="width:${p}%;background:var(--pur)"></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:12px;color:var(--t3)">Te falta: <span style="font-family:'DM Mono',monospace;color:var(--txt)">${fmt(st.remainingBalance)}</span></span><button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,[{label:'Adelantar pago',icon:'⏩',onClick:()=>openMsiAdvanceM('${t.id}')}])">⋮</button></div></div>`;
@@ -12520,6 +12577,7 @@ function execMsiAdvance(){
   const amt=M($('msi-pay-amt').value)||0;
   if(!payAccId){toast('Selecciona la cuenta de origen',false);return}
   if(!(amt>0)){toast('Ingresa un monto válido',false);return}
+  const rem_=msiStatus(tx).remainingBalance;if(amt>rem_+0.004){toast('A esta compra le faltan '+fmt(rem_),false);return} // r100
   // Mismo patrón de transferencia (dos transacciones ligadas por
   // linkedTxId) que usa el pago normal de tarjeta (execBillingPay) — así
   // se ve y se cuenta exactamente igual en el resto de la app.
@@ -12530,8 +12588,8 @@ function execMsiAdvance(){
   Store.updateTransaction(outTx.id,{linkedTxId:inTx.id});
   const advancePaid=M(tx.msi.advancePaid!=null?tx.msi.advancePaid:(tx.msi.paidAmt||0))+amt;
   // r54: cada adelanto se guarda con su fecha para que el calendario sepa desde qué factura aplica.
-  const prevEv=msiAdvanceEvents(tx).map(e=>({date:e.date,amount:e.amount}));
-  const advances=[...prevEv,{date:td_(),amount:M(amt)}];
+  const prevEv=msiAdvanceEvents(tx).map(e=>({date:e.date,amount:e.amount,...(e.tx?{tx:e.tx}:{})}));
+  const advances=[...prevEv,{date:td_(),amount:M(amt),tx:inTx.id}];
   Store.updateTransaction(tx.id,{msi:{months:tx.msi.months,monthly:tx.msi.monthly,advancePaid,advances}});
   const newSt=msiStatus({...tx,msi:{...tx.msi,advancePaid,advances}});
   cM('mo-msi-pay');renderMSI();renderAccounts();renderDash();
@@ -17131,7 +17189,7 @@ function flowEvents(from,to){
     if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt=plan!=null?plan:poLater(a,pd)?poMinLeft(a):carry>0?0:(ppAmt!=null?ppAmt:inv.pending);if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name+(plan==null&&poLater(a,pd)?' (mínimo)':plan==null&&ppAmt!=null?' (plan)':''),kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
     // siguiente pago: el del plan si hay; si no, promedio de lo facturado en las últimas 3 facturas
     const nd=ymdLocal(addMonthsLocal(dateLocal(pd),1,a.payDay));
-    if(nd<=to){let est=0;if(pp!=null)est=pp;else{try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges-(s.op||0)+s.msi,0)/L.length+carry);else est=M(R&&R.open?R.open.charges:0)}catch(e){}}
+    if(nd<=to){let est=0;if(pp!=null)est=pp;else{try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges-(s.op||0)+s.msi,0)/L.length+carry);else est=M(R&&R.open?R.open.charges:0)}catch(e){}est=Math.max(0,M(est+Math.min(0,M(inv.rawPending||0))))} // r100: menos tu saldo a favor
       if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+(pp!=null?' (plan)':' (estimado)'),kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
   });
   try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
@@ -18936,7 +18994,7 @@ function poState(a){
   const msiRem=M(msiTx.reduce((x,t)=>x+msiStatus(t).remainingBalance,0));
   const rev=M(Math.max(0,debt-msiRem));
   const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  let first=null,pkFirst=null,skipFirst=false,paid1=0;
+  let first=null,pkFirst=null,skipFirst=false,paid1=0,unb=0;
   if(a.cutDay){
     const inv=tdcInvoice(a,now);
     const pkLast=periodKeyForDate(ymdLocal(inv.lastCut),a.cutDay);
@@ -18944,7 +19002,7 @@ function poState(a){
     // ya están en el saldo). Si ya venció, el primero es el de la factura que
     // corta en el siguiente corte.
     if(a.payDay&&inv.payDate&&inv.payDate>=t0){first=inv.payDate;pkFirst=pkLast-1;skipFirst=true;paid1=Math.max(0,M(inv.paid||0))}
-    else if(a.payDay){first=_tdcDueAfter(inv.nextCut,a.payDay);pkFirst=pkLast}
+    else if(a.payDay){first=_tdcDueAfter(inv.nextCut,a.payDay);pkFirst=pkLast;unb=Math.max(0,M(inv.pending))} // r100: ya venció sin pagarse completa: cobra intereses en el próximo corte
     else{first=inv.nextCut;pkFirst=pkLast}
   }
   if(!first)first=addMonthsLocal(t0,1);
@@ -18962,14 +19020,14 @@ function poState(a){
     }
     msi.push(M(v));
   }
-  return{debt,msiRem,rev,lim,first,payDay:a.payDay||first.getDate(),skipFirst,msi,paid1};
+  return{debt,msiRem,rev,lim,first,payDay:a.payDay||first.getDate(),skipFirst,msi,paid1,unb};
 }
 function poPayDate(first,j,payDay){return addMonthsLocal(first,j,payDay)}
 // Simulación. o: {rev, msi[], rate, lim, spend, spendFrom, mode:'pay'|'min', pay, max, paid1}
 // paid1 (r85): lo que ya pagaste de la factura que está por vencer; el primer pago solo cubre lo que falte.
 function poSim(o){
   const r=Math.max(0,M(o.rate))/100/360*PO_DAYS;
-  let R=M(o.rev),I=0,prev=Infinity,flat=0,paid=0,intTot=0,done=0;
+  let R=M(o.rev),I=M(Math.min(R,Math.max(0,M(o.unb||0)))*r*(1+PO_IVA)),prev=Infinity,flat=0,paid=0,intTot=0,done=0;
   const rows=[],max=o.max||PO_MAX,msiArr=o.msi||[];
   for(let i=1;i<=max;i++){
     const msi=M(msiArr[i-1]||0);
@@ -19070,7 +19128,7 @@ function poReadHTML(a){
   if(!st)return h;
   h+=`<div class="ts-top"><div>Debes hoy<b>${fmt(st.debt)}</b></div><div>MSI por facturar<b>${fmt(st.msiRem)}</b></div><div>Con intereses<b class="${st.rev>0.5?'neg':''}">${fmt(st.rev)}</b></div></div>`;
   if(pr.doneNow||!(pay>0)||p.rate==null)return h;
-  const base={rev:st.rev,msi:st.msi,rate:p.rate,lim:st.lim,spend:M(p.spend||0),spendFrom:st.skipFirst?2:1,paid1:st.paid1};
+  const base={rev:st.rev,msi:st.msi,rate:p.rate,lim:st.lim,spend:M(p.spend||0),spendFrom:st.skipFirst?2:1,paid1:st.paid1,unb:st.unb};
   const plan=poSim({...base,mode:'pay',pay}),mn=poSim({...base,mode:'min'});
   h+='<div class="bc-sec">Desde hoy</div>';
   if(!plan.done)return h+`<div class="iv-warn" style="margin:0 0 12px"><b>Con ${fmt(pay)} al mes la deuda ya no baja.</b> Toca «Editar plan» para pagar más.</div><div class="po-cmp">${poMinTxt(mn)}</div>`;
@@ -19109,7 +19167,7 @@ function poRender(){
   const rev=M($('po-rev').value),rawRate=$('po-rate').value,rate=parseFloat(rawRate),spend=Math.max(0,M($('po-spend').value)||0);
   if(!(rev>0.5)){box.innerHTML=st.msiRem>0.5?'<p class="bx-muted">No tienes saldo que genere intereses: solo MSI, que se pagan en su calendario sin intereses. No necesitas plan. 🎉</p>':'<p class="bx-muted">No debes nada en esta tarjeta. 🎉</p>';return}
   if(rawRate===''||!(rate>=0&&rate<=300)){box.innerHTML='<p class="bx-muted">Escribe la tasa de interés anual para calcular.</p>';return}
-  const base={rev,msi:st.msi,rate,lim:st.lim,spend,spendFrom:st.skipFirst?2:1,paid1:st.paid1};
+  const base={rev,msi:st.msi,rate,lim:st.lim,spend,spendFrom:st.skipFirst?2:1,paid1:st.paid1,unb:st.unb};
   const mn=poSim({...base,mode:'min'});
   const m1=poSim({...base,paid1:0,mode:'min',max:1});const min1=m1.rows.length?m1.rows[0].pay:0;
   const mnTxt=poMinTxt(mn);
@@ -19167,7 +19225,11 @@ function poProgress(a){
   let k=0;while(k<sched.length&&ymdLocal(poPayDate(first,k,p.payDay||first.getDate()))<=t0)k++;
   // r85: si ya cubriste el pago que vence pronto, cuenta como hecho aunque falten días para la fecha
   if(st.skipFirst&&k<sched.length&&st.paid1>=M(p.pay)-0.5&&ymdLocal(poPayDate(first,k,p.payDay||first.getDate()))===ymdLocal(st.first))k++;
-  const exp=k===0?M(p.rev):M(sched[k-1]||0);
+  let exp=k===0?M(p.rev):M(sched[k-1]||0);
+  // r100: los intereses que el plan ya esperaba y que el banco cobra antes del siguiente pago no son atraso.
+  const since=k===0?(p.start||''):ymdLocal(poPayDate(first,k-1,p.payDay||first.getDate()));
+  const got=S.transactions.filter(t=>t.accountId===a.id&&isTdcIntTx(t)&&t.date>=since&&t.date<=t0).reduce((x,t)=>x+M(t.amount),0);
+  if(got>0)exp=M(exp+Math.min(got,M(exp*Math.max(0,M(p.rate||0))/100/360*PO_DAYS*(1+PO_IVA))));
   return{p,st,k,exp,diff:M(st.rev-exp),doneNow:st.rev<=0.5};
 }
 function poStatusTxt(pr){
@@ -19318,6 +19380,7 @@ function tdcIntPost(a,x,intAmt,ivaAmt,st,est){
 // Registro automático. Corre después de traer los datos de la nube (o al abrir
 // en modo local), nunca antes: así ve lo que otro dispositivo ya hizo.
 function tdcIntSweep(){
+  tdcIntReview();
   try{
     if(!S.tdcIntFrom){S.tdcIntFrom=td_();save();pushSettings()}
     const done=[];
@@ -19338,6 +19401,36 @@ function tdcIntSweep(){
       toast('Intereses estimados registrados — '+done.join(' · ')+'. Compáralos con tu estado de cuenta.');
     }
   }catch(e){console.warn('Intereses de tarjeta:',e)}
+}
+// r100: los estimados que la app registró sola (sin confirmar ni corregir) se recalculan si después cambian los pagos o
+// cargos de esa factura; si resultó pagada a tiempo, se quitan. Se espera un momento para revisar una sola vez.
+let _tdcIntTm=null,_tdcIntBusy=false;
+function tdcIntSoon(...L){
+  if(_tdcIntBusy||!L.some(t=>t&&[t.accountId,t.accountId2].some(i=>Object.keys(S.tdcInt||{}).some(k=>k.startsWith(i+'|')&&S.tdcInt[k].st==='auto'))))return;
+  clearTimeout(_tdcIntTm);_tdcIntTm=setTimeout(tdcIntReview,60);
+}
+function tdcIntReview(){
+  if(_tdcIntBusy)return;_tdcIntBusy=true;let gone=false,ch=false;
+  try{
+    S.accounts.filter(a=>a.type==='credit'&&!a.archived&&!a.locked&&a.cutDay&&a.payDay).forEach(a=>{
+      Object.keys(S.tdcInt||{}).filter(k=>k.startsWith(a.id+'|')&&S.tdcInt[k].st==='auto').sort().forEach(key=>{
+        const mk=S.tdcInt[key],cut=key.slice(a.id.length+1),cur=tdcIntTxs(a.id,cut);
+        if(!cur.i||M(cur.i.amount)!==M(mk.int)||M(cur.v?cur.v.amount:0)!==M(mk.iva||0))return; // lo cambiaste tú
+        const R=tdcStatements(a),s=R&&R.list.find(s=>ymdLocal(_tdcKeyStart(s.k+2,a.cutDay))===cut);
+        if(!s||!s.due||ymdLocal(s.due)>=td_())return;
+        const x=tdcIntInfoAll(a,R).find(v=>v.key===key),e=x&&mk.est?tdcIntEstimate(a,x,mk.est.rate):null;
+        if(!x){tdcIntPost(a,{nextCutStr:cut,key},0,0,'auto',null);delete S.tdcInt[key];gone=ch=true}
+        else if(e&&e.interest>0.004&&(M(e.interest)!==M(mk.int)||M(e.iva)!==M(mk.iva||0))){tdcIntPost(a,x,e.interest,e.iva,'auto',e);ch=true}
+      });
+    });
+    if(ch){save();pushSettings();tdcIntRefresh();if(gone)toast('Intereses quitados')}
+  }catch(e){console.warn('Intereses de tarjeta:',e)}finally{_tdcIntBusy=false}
+}
+// Al borrar los intereses de un corte se borra también su IVA.
+function tdcIntIvaOf(tx){
+  if(!isTdcIntTx(tx)||tx.subcategory!==TDC_INT_SUB)return null;
+  const k=Object.keys(S.tdcInt||{}).find(k=>k.startsWith(tx.accountId+'|')&&tdcIntId(tx.accountId,k.slice(tx.accountId.length+1),'int')===tx.id);
+  return k?tdcIntTxs(tx.accountId,k.slice(tx.accountId.length+1)).v:null;
 }
 // Avisos de intereses en la tarjeta (Facturación y detalle de la cuenta).
 // r79: cuánto pagarías de intereses e IVA si NO pagas lo que falta de la factura ya
@@ -19363,7 +19456,7 @@ function tdcIntIfUnpaid(a,R){
 function tdcIfUnpaidHTML(a,R,invoiceAmt,minLeft){
   let u=null;try{u=tdcIntIfUnpaid(a,R)}catch(e){u=null}
   const dia='antes del día '+(a.payDay||'—');
-  if(!u)return minLeft?'':'Si no pagas el total '+dia+', lo que falte genera intereses.';
+  if(!u)return minLeft||!a.payDay?'':'Si no pagas el total '+dia+', lo que falte genera intereses.';
   const n=v=>`<strong style="color:var(--t2);font-family:'DM Mono',monospace">${fmt(v)}</strong>`;
   const lead=`Si no pagas los ${n(invoiceAmt>0?invoiceAmt:u.unpaid)} que faltan ${dia}`;
   const fee=minLeft?' Sin cubrir el mínimo, el banco además cobra comisión por pago tardío.':'';
