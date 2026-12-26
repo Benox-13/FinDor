@@ -1667,7 +1667,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .po-mini b{font-family:var(--f-num)}
 .po-mini small{color:var(--t3);font-size:12px}
 
-.ln-note{font-size:12.5px;color:var(--t2);margin:-4px 2px 16px;line-height:1.5}.ln-note b,.tx-strip-n b{font-weight:600;color:var(--txt);white-space:nowrap}
+.tx-strip-n b{font-weight:600;color:var(--txt);white-space:nowrap}
 .tx-strip-n{font-size:12px;color:var(--t3);margin:-4px 0 12px;line-height:1.45}
 
 .ps-done .more-b{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -2423,7 +2423,6 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="m_ m_-bal"><div class="ml">Balance mes</div><div class="mv" id="d-bal">$0</div><div class="m_-spark" id="d-bal-spk"></div></div>
     <div class="m_ m_-sav"><div class="ml">Tasa ahorro</div><div class="mv" id="d-sav">0%</div><div class="ms">del ingreso</div><div class="m_-spark" id="d-sav-spk"></div></div>
   </div>
-  <div id="d-loans"></div>
   <div id="d-runway"></div>
   <div id="d-grid" class="dgrid"></div>
 </div>
@@ -4376,7 +4375,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-25 · r89'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-25 · r90'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -8719,7 +8718,6 @@ function renderDash(){
     _lb('.m_-inc',_early?'Ingresos 30 días':'Ingresos mes');_lb('.m_-exp',_early?'Gastos 30 días':'Gastos mes');
     _lb('.m_-bal',_early?'Balance 30 días':'Balance mes');_lb('.m_-sav',_early?'Ahorro 30 días':'Tasa ahorro');
     $('d-inc').textContent=fmt(inc);$('d-exp').textContent=fmt(exp);
-    {const ln=loanNote(mtxs,_early?'Préstamos, últimos 30 días':'Préstamos este mes');$('d-loans').innerHTML=ln?`<p class="ln-note">${ln}${secOn('loans')?` <button type="button" class="nwh-link" onclick="go('loans')">Ver préstamos</button>`:''}</p>`:''}
     const be=$('d-bal');be.textContent=fmt(bal);be.style.color=bal>=0?'var(--inc)':'var(--exp)';
     const se=$('d-sav');se.textContent=sav+'%';se.style.color=sav>=20?'var(--inc)':sav>=10?'var(--yel)':'var(--exp)';
     // Mini-gráficas de tendencia (últimos 6 meses) dentro de cada tarjeta
@@ -11322,7 +11320,7 @@ function renderTxP(){
     summaryBar.innerHTML=`${txs.length} movimientos · ${_open?'se factura al corte':'facturado en este periodo'}: <span style="font-family:'DM Mono',monospace;color:var(--exp)">${fmt(_ch+_mb)}</span>`;
     var _tdcStrip=`<div class="tx-strip"><div><span>Cargos</span><b style="color:var(--exp)">${fmt(_ch)}</b></div><div><span>Mensualidades MSI</span><b style="color:var(--pur,var(--exp))">${fmt(_mb)}</b></div><div><span>Pagos</span><b style="color:var(--inc)">${fmt(_pay)}</b></div></div>${_nm>0.004?`<div class="tx-strip-n">Compras a MSI en este periodo: ${fmt(_nm)}. No suman completas: solo su mensualidad.</div>`:''}`;
   }
-  const _strip=typeof _tdcStrip==='string'?_tdcStrip:txs.length?`<div class="tx-strip"><div><span>${_loanOnly?'Entró':'Ingresos'}</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>${_loanOnly?'Salió':'Gastos'}</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>${_loanOnly?(_ie.every(isLoanTx)?'<div class="tx-strip-n">Son préstamos: no cuentan como ingreso ni gasto.</div>':''):(n_=>n_?`<div class="tx-strip-n">${n_}</div>`:'')(loanNote(txs,'Préstamos'))}`:'';
+  const _strip=typeof _tdcStrip==='string'?_tdcStrip:txs.length?`<div class="tx-strip"><div><span>${_loanOnly?'Entró':'Ingresos'}</span><b style="color:var(--inc)">${fmt(_sInc)}</b></div><div><span>${_loanOnly?'Salió':'Gastos'}</span><b style="color:var(--exp)">${fmt(_sExp)}</b></div><div><span>Neto</span><b style="color:${_sInc-_sExp>=0?'var(--inc)':'var(--exp)'}">${_sInc-_sExp>=0?'+':'−'}${fmt(Math.abs(_sInc-_sExp))}</b></div></div>`:'';
 
   if(!txs.length){
     // Sin movimientos EN ESTE MES/FILTRO no significa "sin transacciones": solo se dice "todavía" si de verdad no hay ninguna.
@@ -11778,7 +11776,6 @@ function accountSummaryHTML(a){
   const _mt=monthTxs.filter(t=>!isApart(t)).map(refundNorm);
   const inc=_mt.filter(t=>t.type==='income').reduce((s,t)=>s+M(t.amount),0);
   const exp=_mt.filter(t=>t.type==='expense').reduce((s,t)=>s+M(t.amount),0);
-  const _ln=a.balanceHidden?'':loanNote(monthTxs,'Préstamos este mes');
   const recent=accTxs.slice(0,8);
   return`<div class="det-hero" style="--hc:${a.color||'var(--ac)'}">
     <div class="dh-row">
@@ -11799,7 +11796,7 @@ function accountSummaryHTML(a){
   <div class="det-stats ds2">
     <div class="ds ds-inc"><span>Ingresos este mes</span><b>${a.balanceHidden?'••••••':fmt(inc)}</b></div>
     <div class="ds ds-exp"><span>Gastos este mes</span><b>${a.balanceHidden?'••••••':fmt(exp)}</b></div>
-  </div>${_ln?`<div class="tx-strip-n" style="margin:0 2px 14px">${_ln}</div>`:''}
+  </div>
   <div class="card det-moves">
     <div class="dm-head">
       <div class="dm-t">Últimos movimientos</div>
@@ -12023,14 +12020,6 @@ function txNoBalanceEffect(t){return !!(t&&t.debtId&&/sin efecto en cuenta/.test
 // la usan Inicio, Transacciones, el detalle de cuenta, Presupuesto, las alertas, «Meses de vida» y Análisis.
 // Los saldos, las facturas de tarjeta y la sección Préstamos no la usan: ahí el dinero sí se mueve.
 function isLoanTx(t){return !!(t&&(t.debtId||t.category==='Préstamos'))}
-function loanFlow(txs){
-  let i=0,o=0;(txs||[]).forEach(t=>{if(!isLoanTx(t)||txNoBalanceEffect(t))return;if(t.type==='income')i+=_cts(t.amount);else if(t.type==='expense')o+=_cts(t.amount)});
-  return{i:i/100,o:o/100};
-}
-function loanNote(txs,lbl){
-  const f=loanFlow(txs);if(!f.i&&!f.o)return '';
-  return`${lbl}: ${[f.i?`entró <b>${fmt(f.i)}</b>`:'',f.o?`salió <b>${fmt(f.o)}</b>`:''].filter(Boolean).join(' · ')}. No cuentan como ingreso ni gasto.`;
-}
 // Presupuesto: un préstamo solo se mide contra el límite de la propia categoría Préstamos, si le pusiste uno.
 // ==================== r87: UNA SOLA BASE DE INGRESOS Y GASTOS ====================
 // isApart: mueve dinero, pero no es ingreso ni gasto (préstamos, negocios e inversiones, metas). Las apuestas SÍ cuentan.
