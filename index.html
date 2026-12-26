@@ -403,7 +403,7 @@ body.modal-open #bottom-nav{display:none !important}
   .dgrid>.card.dcard-half{height:150px}
   /* El menú pasa de ocupar espacio fijo en el layout a flotar por encima,
      oculto fuera de la pantalla hasta que se abre. */
-  #sb{position:fixed;top:0;left:0;transform:translateX(-100%);transition:transform .25s ease;z-index:180;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  #sb{padding-bottom:calc(92px + env(safe-area-inset-bottom));position:fixed;top:0;left:0;transform:translateX(-100%);transition:transform .25s ease;z-index:180;box-shadow:0 0 40px rgba(0,0,0,.5)}
   #sb.open{transform:translateX(0)}
   /* Espacio arriba y abajo para que el contenido no quede tapado por la
      barra inferior fija. */
@@ -4509,7 +4509,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r102'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-26 · r103'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5227,6 +5227,7 @@ async function pullFromSupabase(){
       totalMonths:v.extra?.total_months||undefined,
       reminders:Array.isArray(v.extra?.reminders)?v.extra.reminders:[],
       odo:Array.isArray(v.extra?.odo)?v.extra.odo:[],
+      finAt:v.extra?.fin_at||undefined,
       loanBal:Array.isArray(v.extra?.loan_bal)?v.extra.loan_bal.map(o=>({dt:o.dt,amount:centsToAmt(o.amount_cents)})):[],
       wallet:v.extra?.wallet&&v.extra.wallet.station?{station:v.extra.wallet.station,since:v.extra.wallet.since,start:centsToAmt(v.extra.wallet.start_cents||0),topups:v.extra.wallet.topups||[],ignored:v.extra.wallet.ignored||[]}:null,
       icon:v.extra?.icon||'',
@@ -5527,7 +5528,7 @@ function rescaleChildInfo(ci,newCost){
 function childRecurringOf(childId){
   return S.subscriptions.filter(x=>(x.status||'active')==='active').filter(x=>{const ci=subChildInfo(x);return ci&&ci.alloc.some(a=>a.childId===childId)});
 }
-function recurringMonthlyShare(x,share){return M(share)*(x.freq==='monthly'?1:x.freq==='annual'?1/12:4.33)}
+function recurringMonthlyShare(x,share){return M(share)*(x.freq==='monthly'?1:x.freq==='annual'?1/12:52/12)}
 function subscriptionToCloud(s,catId){
   return{id:s.id,user_id:currentUserId,name:s.name,icon:s.icon||null,cost_cents:amtToCents(s.cost),
     freq:s.freq,next_date:s.nextDate,account_id:s.accountId||null,category_id:catId||null,status:s.status||'active',
@@ -5545,6 +5546,7 @@ function vehicleToCloud(v){
   if(v.loanBal&&v.loanBal.length)more.loan_bal=v.loanBal.map(o=>({dt:o.dt,amount_cents:amtToCents(o.amount)}));
   if(v.wallet&&v.wallet.station)more.wallet={...v.wallet,start_cents:amtToCents(v.wallet.start||0),start:undefined};
   if(v.icon)more.icon=v.icon;
+  if(v.finAt)more.fin_at=v.finAt; // r103
   const hasExtra=v.financed||v.monthlyPayment!=null||v.totalMonths!=null||Object.keys(more).length>0;
   const extra=hasExtra?{financed:!!v.financed,monthly_payment_cents:v.monthlyPayment!=null?amtToCents(v.monthlyPayment):null,total_months:v.totalMonths||null,...more}:null;
   return{id:v.id,user_id:currentUserId,name:v.name,brand:v.brand||null,model:v.model||null,
@@ -6841,6 +6843,7 @@ const Store = {
   getTransactionById(id){ return S.transactions.find(t=>t.id===id); },
   addTransaction(data){
     const tx={id:uid(),...data};
+    subLinkTx(tx); // r103
     S.transactions.push(tx);
     this.applyBalance(tx);
     save();
@@ -7247,6 +7250,7 @@ const Store = {
     const linked=txPartner(tx);if(linked)this.deleteTransaction(linked.id); // r84: también si solo la otra mitad tiene el enlace
     if(isMsiAdvIn(tx))msiDropAdvance(tx);else if(tx.msi)msiReleaseAdvances(tx); // r100
     potGoalSync(tx); // r102
+    subUndoTx(tx); // r103
     tdcIntSoon(tx);
   },
   // Sube una transacción a Supabase, resolviendo category_id/subcategory_id
@@ -8964,7 +8968,7 @@ function renderDash(){
   };
   const buildSubs=()=>{
     const activeSubs=S.subscriptions.filter(s=>(s.status||'active')==='active');
-    const monthlyTotal=activeSubs.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33),0);
+    const monthlyTotal=activeSubs.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0);
     const sorted=[...activeSubs].sort((a,b)=>new Date(a.nextDate)-new Date(b.nextDate));
     return[`<div class="card card-click" onclick="go('subscriptions')">
       <div class="slbl">${slblBadge('↻','#fb923c')} Suscripciones</div>
@@ -12806,7 +12810,7 @@ function anAvg3(){
 }
 // Pagos fijos al mes que ya sabes que vienen.
 function anFixedMonthly(){
-  const subs=M(S.subscriptions.filter(s=>(s.status||'active')==='active').reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33),0));
+  const subs=M(S.subscriptions.filter(s=>(s.status||'active')==='active').reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0));
   const debts=M(Store.getDebts('iowe').filter(d=>d.installments&&d.installments.months&&(d.installments.paid||0)<d.installments.months).reduce((a,d)=>a+M(d.amount/d.installments.months),0));
   let msi=0;try{msi=M(S.transactions.filter(t=>t.msi).reduce((a,t)=>{const st=msiStatus(t);if(!(st.remainingBalance>0))return a;const c=msiSchedule(t);return a+(c?M(c.bills[st.elapsed]||0):Math.min(M(t.msi.monthly),st.remainingBalance))},0))}catch(e){}
   let veh=0;const vlist=[];try{(S.vehicles||[]).forEach(v=>{const F=vFin(v);if(F&&F.left>0&&F.last>0){veh+=F.last;vlist.push(v.name)}})}catch(e){}
@@ -14161,12 +14165,13 @@ function openSubM(editId=null){
   const sc=$('sub-cat');sc.innerHTML='<option value="">Sin categoría</option>';
   S.categories.filter(c=>c.type==='expense').forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.icon+' '+c.name;sc.appendChild(o)});
   $('sub-cat').disabled=false;
-  if(editId){const s=Store.getSubscriptionById(editId);$('sub-acc').value=s.accountId||'';$('sub-cat').value=s.category||'';if(subChildInfo(s))$('sub-cat').disabled=true} // gasto de hijos: categoría fija; el reparto se edita desde Hijos
+  if(editId){const s=Store.getSubscriptionById(editId);accKeep($('sub-acc'),s.accountId);$('sub-cat').value=s.category||'';if(subChildInfo(s))$('sub-cat').disabled=true} // gasto de hijos: categoría fija; el reparto se edita desde Hijos
   oM('mo-sub');
 }
 async function saveSub(){
   const name=$('sub-name').value.trim();const cost=M($('sub-cost').value)||0;
   if(!name||!isValidAmount(cost)){toast('Nombre y costo requeridos (mayor a 0)',false);return}
+  if(!$('sub-ndt').value){toast('Escribe la fecha del próximo cobro',false);return}
   const eid=$('sub-eid').value;
   const obj={name,cost,freq:$('sub-freq').value,nextDate:$('sub-ndt').value,accountId:$('sub-acc').value,icon:$('sub-icon').value||'📦',category:$('sub-cat').value,since:$('sub-since').value||td_()};
   if(eid){
@@ -14202,7 +14207,7 @@ function renderSubs(){
   // Los totales y el "próximo cobro" SOLO consideran suscripciones
   // activas — una pausada o cancelada no debería sumar a "cuánto gasto al
   // mes en suscripciones" ni aparecer como próxima a cobrarse.
-  const monthly=activeSubs.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33),0);
+  const monthly=activeSubs.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0);
   $('sub-mon').textContent=fmt(monthly);$('sub-yr').textContent=fmt(monthly*12);$('sub-cnt').textContent=activeSubs.length;
   const sorted=[...activeSubs].sort((a,b)=>new Date(a.nextDate)-new Date(b.nextDate));
   $('sub-nxt').textContent=sorted[0]?fmtDate(sorted[0].nextDate):'—';
@@ -14213,7 +14218,7 @@ function renderSubs(){
     const dl=daysUntil(s.nextDate);
     const ciS=subChildInfo(s);
     const kidsBadge=ciS?` <span class="bdg bdg-n" style="margin-left:6px">👶 ${esc(ciS.alloc.map(a=>(Store.getChildById(a.childId)||{}).name||'').filter(Boolean).join(', '))}</span>`:'';
-    const monthlyCost=s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33;
+    const monthlyCost=s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12;
     const annualCost=monthlyCost*12;
     const hist=Store.getSubscriptionHistory(s.id);
     const totalPaid=hist.reduce((a,t)=>a+M(t.amount),0);
@@ -14228,10 +14233,10 @@ function renderSubs(){
     // Toda la tarjeta abre el historial al hacer clic — el menú y el
     // botón "Renovar" cortan la propagación.
     const dlTxt=dl<0?'Vencido':dl===0?'Hoy':dl===1?'Mañana':'en '+dl+' días';
-    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic">${esc(s.icon)}</span><div class="sub-main"><div class="sub-n">${esc(s.name)}${kidsBadge}</div><div class="sub-m">${fl[s.freq]||''} · ${status==='active'?'cobra '+fmtDate(s.nextDate)+' ('+dlTxt+')':(status==='paused'?'Pausada':'Cancelada')}${hist.length?' · '+hist.length+' pago'+(hist.length!==1?'s':'')+' ('+fmt(totalPaid)+')':''}</div></div><div class="sub-amt"><b>${fmt(monthlyCost)}<small>/mes</small></b><span>${fmt(annualCost)}/año</span></div><div class="sub-act" onclick="event.stopPropagation()">${status==='active'?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">Renovar</button>`:statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
+    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic">${esc(s.icon)}</span><div class="sub-main"><div class="sub-n">${esc(s.name)}${kidsBadge}</div><div class="sub-m">${fl[s.freq]||''} · ${status==='active'?(s.nextDate?'cobra '+fmtDate(s.nextDate)+' ('+dlTxt+')':'sin fecha de cobro'):(status==='paused'?'Pausada':'Cancelada')}${hist.length?' · '+hist.length+' pago'+(hist.length!==1?'s':'')+' ('+fmt(totalPaid)+')':''}</div></div><div class="sub-amt"><b>${fmt(monthlyCost)}<small>/mes</small></b><span>${fmt(annualCost)}/año</span></div><div class="sub-act" onclick="event.stopPropagation()">${status==='active'?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">Renovar</button>`:statusBadge}<button class="btn bg_ ico sm" title="Más opciones" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
   };
   // Barra de reparto: qué parte de lo que pagas al mes se lleva cada suscripción
-  const _mc=x=>x.freq==='monthly'?x.cost:x.freq==='annual'?x.cost/12:x.cost*4.33;
+  const _mc=x=>x.freq==='monthly'?x.cost:x.freq==='annual'?x.cost/12:x.cost*52/12;
   const _tot=activeSubs.reduce((a,x)=>a+_mc(x),0);
   const _pal=['var(--p1,#30d693)','var(--p2,#4e9eff)','var(--p3,#a855f7)','var(--p4,#ffb340)','var(--p5,#f472b6)','var(--p6,#22d3ee)'];
   const _bySize=[...activeSubs].sort((a,b)=>_mc(b)-_mc(a));
@@ -14250,7 +14255,11 @@ async function toggleSubStatus(id,newStatus){
     const ok=await confirm_('¿Cancelar suscripción?','Dejará de contar en tus totales y de sugerirte renovarla. Puedes reactivarla cuando quieras.','Cancelar suscripción');
     if(!ok)return;
   }
-  Store.updateSubscription(id,{status:newStatus});
+  const patch={status:newStatus};
+  // r103: lo que no se cobró mientras estuvo en pausa no se debe
+  if(newStatus==='active'&&(s.status||'active')!=='active'&&s.nextDate){let d=s.nextDate;for(let g=0;g<600&&d<td_();g++)d=subShift(s,d,1);
+    if(d!==s.nextDate){const an=s.billingDay||billingDayOf(s.nextDate,s.freq);patch.nextDate=d;if(an){patch.billingDay=an;patch.billingDayTouched=true}}}
+  Store.updateSubscription(id,patch);
   renderSubs();
   toast(newStatus==='paused'?'Suscripción pausada':newStatus==='cancelled'?'Suscripción cancelada':'Suscripción reactivada');
 }
@@ -14270,8 +14279,29 @@ function openSubHistory(id){
   }).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--t3);padding:18px">Sin renovaciones registradas todavía — dale "Renovar" cuando se cobre.</td></tr>';
   oM('mo-sub-hist');
 }
+// r103: fecha de cobro anterior (-1) o siguiente (1)
+function subShift(s,ymd,n){const an=s.billingDay||billingDayOf(s.nextDate,s.freq),D=dateLocal(ymd);return s.freq==='weekly'?rcAddDays(ymd,7*n):ymdLocal(addMonthsLocal(D,(s.freq==='annual'?12:1)*n,an))}
+function subNextPatch(s,ymd){const p={nextDate:ymd},an=s.billingDay||billingDayOf(s.nextDate,s.freq);if(an||s.billingDayTouched){p.billingDay=an||null;p.billingDayTouched=!!an||!!s.billingDayTouched}return p}
+// ¿Este gasto es el cobro que se espera? Mismo nombre, monto parecido y fecha cercana.
+function subIsPay(s,t){
+  if(!t||t.type!=='expense'||t.subscriptionId||t.debtId||t.goalId||t.splitId||t.thirdPartyRef||!s.nextDate)return false;
+  const n=x=>sinAc(String(x||'')).trim(),a=n(s.name),b=n(t.description);if(a.length<3||b.length<3||!(a.includes(b)||b.includes(a)))return false;
+  return Math.abs(M(t.amount)-M(s.cost))<=Math.max(1,M(s.cost)*0.10)&&Math.abs(rcDiff(t.date,s.nextDate))<=(s.freq==='weekly'?3:5);
+}
+// Capturado a mano: se liga a su suscripción, para no pedirlo ni restarlo otra vez.
+function subLinkTx(t){const s=(S.subscriptions||[]).find(x=>(x.status||'active')==='active'&&subIsPay(x,t));if(!s)return;t.subscriptionId=s.id;Store.updateSubscription(s.id,subNextPatch(s,subShift(s,s.nextDate,1)))}
+// Al borrar el último cobro registrado, la fecha regresa.
+function subUndoTx(t){
+  const s=t.subscriptionId&&Store.getSubscriptionById(t.subscriptionId);if(!s||!s.nextDate)return;
+  const p=subShift(s,s.nextDate,-1);if(Math.abs(rcDiff(t.date,p))<=(s.freq==='weekly'?3:15)&&!S.transactions.some(x=>x.id!==t.id&&x.subscriptionId===s.id&&x.date>=t.date))Store.updateSubscription(s.id,subNextPatch(s,p));
+}
+function accKeep(sel,id){const a=id&&Store.getAccountById(id);if(a&&![...sel.options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=a.name;sel.appendChild(o)}sel.value=id||''}
 async function renewSub(id){
   const s=Store.getSubscriptionById(id);if(!s)return;
+  if(!s.nextDate){toast('Escribe la fecha del próximo cobro',false);openSubM(id);return}
+  const acc=Store.getAccountById(s.accountId);
+  if(acc&&acc.locked){toast(`"${acc.name}" está bloqueada — no se pueden registrar movimientos en ella.`,false);return}
+  if(!acc||acc.archived){toast('Elige otra cuenta para esta suscripción',false);openSubM(id);return}
   const daysUntilDue=daysUntil(s.nextDate);
   const early=daysUntilDue>2;
   const msg=early
@@ -14279,19 +14309,11 @@ async function renewSub(id){
     : `Se registrará un gasto de ${fmt(s.cost)} y se adelantará la fecha de "${s.name}".`;
   const ok=await confirm_('¿Confirmar renovación?',msg,'Renovar');
   if(!ok)return;
-  // Fecha LOCAL (no UTC) y sin desbordar fin de mes (31-ene -> 28/29-feb).
-  const d=dateLocal(s.nextDate);
-  let nd;
-  // Día de cobro original: el guardado, o (en suscripciones creadas antes de
-  // este cambio) el de la fecha actual si es 29-31.
-  const anchor=s.billingDay||billingDayOf(s.nextDate,s.freq);
-  if(s.freq==='monthly')nd=addMonthsLocal(d,1,anchor);
-  else if(s.freq==='annual')nd=addMonthsLocal(d,12,anchor);
-  else{nd=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);}
-  const patch={nextDate:ymdLocal(nd)};
-  if(anchor||s.billingDayTouched){patch.billingDay=anchor||null;patch.billingDayTouched=!!anchor||!!s.billingDayTouched}
-  Store.updateSubscription(id,patch);
-  const rtx={type:'expense',amount:s.cost,date:td_(),time:tnow_(),description:s.name+' (suscripción)',category:s.category||'Entretenimiento',accountId:s.accountId,notes:'Renovación manual',subscriptionId:s.id};
+  // r103: queda con la fecha del cobro, no con la del día en que se registra
+  const pd=s.nextDate<td_()?s.nextDate:td_();
+  if(!await dupGuard([{type:'expense',amount:s.cost,date:pd,accountId:s.accountId}],{found:S.transactions.filter(t=>t.date!==pd&&subIsPay(s,t))}))return;
+  Store.updateSubscription(id,subNextPatch(s,subShift(s,s.nextDate,1)));
+  const rtx={type:'expense',amount:s.cost,date:pd,time:tnow_(),description:s.name+' (suscripción)',category:s.category||'Entretenimiento',accountId:s.accountId,notes:'Renovación manual',subscriptionId:s.id};
   // Gasto recurrente de hijos: el reparto se reescala al costo actual (suma exacta) y el gasto queda en "Hijos" con su tipo como subcategoría.
   const rci=subChildInfo(s);
   if(rci){
@@ -14784,7 +14806,7 @@ function plCalc(p,at){ // at (opcional): cómo iba el plan ese día
 // ¿Alcanza? El punto más bajo de tu Flujo a 60 días, menos lo ya apartado y lo que piden todos tus planes en ese plazo.
 function plFits(p){
   const c=plCalc(p);if(!c.monthly||!flowCashAccs().length)return null;
-  let free=M(flowProject(60,true).min.bal);
+  let free=M(flowProject(60,true,true).min.bal);
   plAll().forEach(q=>{const k=plCalc(q);if(k.months)free-=k.held+(k.monthly||0)*Math.min(2,k.months)});
   return{ok:free>=-0.004,left:M(free)};
 }
@@ -14903,11 +14925,13 @@ function plSetDue(k,v,el){
   const w=el&&el.closest('.pl-it').querySelector('.pl-stw');if(w)w.innerHTML=plState(p,plCalc(p).rows.find(r=>r.id===k));else plRefresh();
 }
 function plSetDone(k,v){const i=plItem(k);if(!i)return;if(v)i.done=1;else delete i.done;plSave();plRefresh();rcRefresh()}
-function plPending(){ // para Pendientes: lo que vence en 7 días o ya venció
-  const t0=td_(),to=rcAddDays(t0,7),from=rcAddDays(t0,-45),out=[];
-  plAll().forEach(p=>{if(p.closed)return;plCalc(p).rows.forEach(r=>{if(!r.due||!(r.left>0.004)||r.due>to||r.due<from)return;const key='plan|'+p.id+'|'+r.id+'|'+r.due;if((S.recurDone||{})[key])return;
-    out.push({key,date:r.due,kind:'Plan',name:r.name+' ('+p.name+')',amount:r.left,sign:-1,icon:plKind(p).i,act:`openPlanTx('${p.id}','${r.id}',${r.left})`,actL:'Registrar',skip:`rcSkip('${key}')`})})});
+function plDue(from,to){ // pagos con fecha que faltan
+  const out=[];plAll().forEach(p=>{if(p.closed)return;plCalc(p).rows.forEach(r=>{if(!r.due||!(r.left>0.004)||r.due>to||r.due<from)return;const key='plan|'+p.id+'|'+r.id+'|'+r.due;if((S.recurDone||{})[key])return;
+    out.push({p,r,key,date:r.due,left:r.left,name:r.name+' ('+p.name+')'})})});
   return out;
+}
+function plPending(){ // para Pendientes: lo que vence en 7 días o ya venció
+  const t0=td_();return plDue(rcAddDays(t0,-45),rcAddDays(t0,7)).map(x=>({key:x.key,date:x.date,kind:'Plan',name:x.name,amount:x.left,sign:-1,icon:plKind(x.p).i,act:`openPlanTx('${x.p.id}','${x.r.id}',${x.left})`,actL:'Registrar',skip:`rcSkip('${x.key}')`}));
 }
 // r98: cierre
 async function plClose(id){
@@ -16366,9 +16390,10 @@ async function saveVehicle(){
   if(eid){
     const ok=await confirm_('¿Guardar cambios?','Se actualizará este vehículo.','Guardar');
     if(!ok)return;
+    if(financed&&!(Store.getVehicleById(eid)||{}).financed)obj.finAt=td_();
     Store.updateVehicle(eid,obj);toast('Vehículo actualizado');
   }
-  else{Store.addVehicle(obj);toast('Vehículo agregado')}
+  else{if(financed)obj.finAt=td_();Store.addVehicle(obj);toast('Vehículo agregado')}
   cM('mo-vehicle');renderVehicles();
 }
 
@@ -17106,7 +17131,8 @@ function rcSave(){
   save();pushSettings();
 }
 // Fechas en que toca una regla, entre from y to (inclusive).
-function rcOcc(r,from,to){
+function rcOcc(r,from,to){const o=rcOccAll(r,from,to),G=r.gaps||[];return G.length?o.filter(d=>!G.some(g=>d>=g[0]&&d<g[1])):o} // r103: sin las fechas en pausa
+function rcOccAll(r,from,to){
   const out=[];const start=r.start||from;const f=from>start?from:start;if(f>to)return out;
   const F=dateLocal(f),T=dateLocal(to);
   if(r.freq==='monthly'||r.freq==='quincenal'){
@@ -17138,19 +17164,21 @@ function rcMatches(r,t){
 function rcEarlyMatch(r,t){const nm=(r.name||'').trim().toLowerCase();return rcMatches(r,t)&&((nm&&(t.description||'').toLowerCase().includes(nm))||(r.subcategory&&t.subcategory===r.subcategory))}
 // Estado de cada fecha de cada regla: done (marcado o ya registrado a mano), skip o pendiente.
 function rcStates(from,to){
-  const used=new Set();const out=[];const done=S.recurDone||{};
-  rcList().filter(r=>r.active!==false).forEach(r=>{
-    rcOcc(r,from,to).forEach(ymd=>{
-      const key=r.id+'|'+ymd;const mark=done[key];
-      if(mark==='skip'){out.push({r,ymd,key,st:'skip'});return}
-      if(mark&&mark!=='skip'){if(mark!=='done')used.add(mark);out.push({r,ymd,key,st:'done'});return}
-      const t=S.transactions.find(t=>!used.has(t.id)&&Math.abs(rcDiff(t.date,ymd))<=5&&rcMatches(r,t));
-      if(t){used.add(t.id);out.push({r,ymd,key,st:'done',tx:t});return}
-      // r87: ingreso mensual que llegó adelantado (hasta 20 días antes; ej. el sueldo de diciembre)
-      if(r.kind==='income'&&r.freq==='monthly'){const e=S.transactions.find(t=>!used.has(t.id)&&rcDiff(ymd,t.date)>5&&rcDiff(ymd,t.date)<=20&&rcEarlyMatch(r,t));if(e){used.add(e.id);out.push({r,ymd,key,st:'done',tx:e});return}}
-      out.push({r,ymd,key,st:'pend'});
-    });
-  });
+  // r103: primero lo registrado con el botón (si ese movimiento se borró, la fecha vuelve a quedar pendiente), luego el
+  // mismo nombre y al final la misma categoría, empezando por el monto más parecido. Un movimiento cubre una sola fecha.
+  const used=new Set(),done=S.recurDone||{},ids=new Set(S.transactions.map(t=>t.id)),out=[],L=rcList().filter(r=>r.active!==false);
+  L.forEach(r=>rcOcc(r,from,to).forEach(ymd=>{
+    const key=r.id+'|'+ymd,mark=done[key],o={r,ymd,key,st:'pend'};out.push(o);
+    if(mark==='skip')o.st='skip';else if(mark==='done')o.st='done';else if(mark&&ids.has(mark)){used.add(mark);o.st='done'}}));
+  const open=out.filter(o=>o.st==='pend');if(!open.length)return out;
+  const lo=rcAddDays(from,-20),hi=rcAddDays(to,5),T=S.transactions.filter(t=>(t.type==='income'||t.type==='expense')&&t.date>=lo&&t.date<=hi&&!used.has(t.id));
+  const nm=t=>(t.description||'').toLowerCase(),named=(r,t)=>{const n=(r.name||'').trim().toLowerCase();return !!n&&nm(t).includes(n)};
+  const pass=ok=>{const P=[];open.forEach(o=>{if(o.st==='pend')T.forEach(t=>{if(used.has(t.id))return;const d=rcDiff(o.ymd,t.date);if(ok(o.r,t,d))P.push({o,t,a:Math.abs(M(t.amount)-M(o.r.amount))/Math.max(1,M(o.r.amount)),d:Math.abs(d)})})});
+    P.sort((x,y)=>x.a-y.a||x.d-y.d).forEach(p=>{if(p.o.st==='pend'&&!used.has(p.t.id)){used.add(p.t.id);p.o.st='done';p.o.tx=p.t}})};
+  pass((r,t,d)=>Math.abs(d)<=5&&named(r,t)&&rcMatches(r,t));
+  pass((r,t,d)=>Math.abs(d)<=5&&rcMatches(r,t)&&!(r.subcategory&&t.subcategory&&r.subcategory!==t.subcategory)&&!L.some(q=>q!==r&&named(q,t)));
+  // r87: ingreso mensual que llegó adelantado (hasta 20 días antes; ej. el sueldo de diciembre)
+  pass((r,t,d)=>r.kind==='income'&&r.freq==='monthly'&&d>5&&d<=20&&rcEarlyMatch(r,t));
   return out;
 }
 // ---- mensualidad de vehículo: próxima fecha y si ya se pagó
@@ -17162,6 +17190,7 @@ function vhDue(v){
 }
 function vhOcc(v,from,to){
   const D=vhDue(v);if(!D)return[];const out=[];
+  if(!D.last){const n=v.finAt||td_().slice(0,8)+'01';if(from<n)from=n} // r103: antes de agregarlo no se debe nada
   const F=dateLocal(from);let y=F.getFullYear(),m=F.getMonth();
   for(let g=0;g<26&&out.length<D.F.left;g++){
     const ymd=ymdLocal(new Date(y,m,Math.min(D.day,rcDim(y,m))));
@@ -17175,6 +17204,15 @@ function vhOcc(v,from,to){
 function vhAccount(v){const t=vRecs(v).filter(r=>r.type==='installment'&&r.txId).map(r=>Store.getTransactionById(r.txId)).filter(Boolean).pop();return t?t.accountId:null}
 
 // ==================== PENDIENTES ====================
+// Lo que falta pagar de la factura si vence en 5 días o ya venció. Es la misma regla para Pendientes y Alertas (r103).
+function cardDue(a){
+  let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}
+  if(!inv||!inv.payDate||!(inv.pending>0.5))return null;const pd=ymdLocal(inv.payDate),dd=rcDiff(pd,td_());
+  if(dd>5)return null;const key='card|'+a.id+'|'+pd;if((S.recurDone||{})[key])return null;
+  if(dd<0){let mi=null;try{mi=tdcMinInfo(a)}catch(e){}if(mi&&mi.covered)return null} // r73: mínimo cubierto, no está vencida
+  const lt=poLater(a,pd),pp=lt?null:poActivePay(a),amt=lt?poMinLeft(a):pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),M(inv.pending))):M(inv.pending); // r72: plan para liquidar
+  return amt>0.5?{pd,dd,key,pp,amt}:null;
+}
 function pdItems(){
   const t0=td_();const from=rcAddDays(t0,-45),to=rcAddDays(t0,2);const items=[];
   if(secOn('flow'))rcStates(from,to).filter(x=>x.st==='pend').forEach(x=>items.push({key:x.key,date:x.ymd,kind:x.r.kind==='income'?'Ingreso':'Gasto',name:x.r.name,amount:M(x.r.amount),sign:x.r.kind==='income'?1:-1,icon:x.r.kind==='income'?'↓':'↑',
@@ -17184,12 +17222,7 @@ function pdItems(){
   (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;vhOcc(v,from,to).forEach(ymd=>{const D=vhDue(v);if((S.recurDone||{})['veh|'+v.id+'|'+ymd])return;
     items.push({key:'veh|'+v.id+'|'+ymd,date:ymd,kind:'Mensualidad',name:'Mensualidad '+v.name,amount:D.F.last,sign:-1,icon:'🚗',act:`pdVehReg('${v.id}','${ymd}')`,actL:'Registrar',skip:`rcSkip('veh|${v.id}|${ymd}')`})})});
   S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
-    let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}
-    if(!inv||!inv.payDate||!(inv.pending>0.5))return;const pd=ymdLocal(inv.payDate);const dd=rcDiff(pd,t0);
-    if(dd>5||dd<-10)return;const key='card|'+a.id+'|'+pd;if((S.recurDone||{})[key])return;
-    if(dd<0){let mi=null;try{mi=tdcMinInfo(a)}catch(e){}if(mi&&mi.covered)return} // r73: mínimo cubierto, no está vencida
-    const _lt=poLater(a,pd);const pp=_lt?null:poActivePay(a);const amtP=_lt?poMinLeft(a):pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),M(inv.pending))):M(inv.pending); // r72: plan para liquidar
-    if(!(amtP>0.5))return;
+    const cd_=cardDue(a);if(!cd_||cd_.dd<-10)return;const{pd,key,pp,amt:amtP}=cd_;
     items.push({key,date:pd,kind:'Tarjeta',name:'Pagar '+a.name+(pp!=null?' (plan)':''),amount:amtP,sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:'Ver factura',skip:`rcSkip('${key}')`,skipL:'Ya pagué'});
   });
   if(secOn('investments'))try{ipValueItems().forEach(i=>items.push(i))}catch(e){}
@@ -17244,7 +17277,7 @@ function openRcM(id,pre){
   $('rr-start').value=r?(r.start||td_()):(p.start||td_());
   rcFillSel(r?r.category:p.category,r?r.subcategory:p.subcategory);
   $('rr-acc').innerHTML=selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
-  const acc=r?r.accountId:p.accountId;if(acc)$('rr-acc').value=acc;
+  const acc=r?r.accountId:p.accountId;if(acc)accKeep($('rr-acc'),acc);
   $('rr-del').style.display=r?'':'none';rcFreqUI();oM('mo-rc');
 }
 function rcFillSel(cat,sub){const k=$('rr-kind').value;$('rr-cat').innerHTML='<option value="">Sin categoría</option>'+catOptions(k,cat?cat+'||'+(sub||''):'')}
@@ -17263,7 +17296,9 @@ async function delRc(){
   const id=$('rr-id').value;const ok=await confirm_('¿Eliminar recurrente?','Los movimientos que ya registraste no se borran.');if(!ok)return;
   S.recurring=rcList().filter(x=>x.id!==id);rcSave();cM('mo-rc');rcRefresh();
 }
-function rcToggle(id){S.recurring=rcList().map(x=>x.id===id?{...x,active:x.active===false}:x);rcSave();rcRefresh()}
+function rcToggle(id){S.recurring=rcList().map(x=>{if(x.id!==id)return x;const t=td_();
+  if(x.active!==false)return{...x,active:false,off:t};
+  const y={...x,active:true,gaps:(x.gaps||[]).concat(x.off===t?[]:[[x.off||'',t]]).slice(-12)};delete y.off;return y});rcSave();rcRefresh()}
 function rcNext(r){const o=rcOcc(r,td_(),rcAddDays(td_(),400));return o[0]||null}
 function rcFreqTxt(r){if(r.freq==='monthly')return (parseInt(r.day)||0)<=0?'Cada mes, el último día':'Cada mes, el día '+r.day;if(r.freq==='yearly'){const d=dateLocal(r.start);return 'Cada año, el '+d.getDate()+' de '+_MES_L[d.getMonth()]}return RC_FREQ[r.freq]||''}
 // Sugerencias: movimientos con la misma descripción y monto parecido en 2 de los últimos 3 meses.
@@ -17298,31 +17333,47 @@ function bonusGot(b,yy){
   const k=yy+'-'+String(b.month).padStart(2,'0');
   return S.transactions.some(t=>t.type==='income'&&t.date.startsWith(k)&&[t.description,t.category,t.subcategory].some(x=>n(x).includes(nm)));
 }
+// Lo que gastas en un día normal con débito y efectivo: últimos 3 meses o, si eres nuevo, desde tu primer movimiento.
+// Fuera: lo que Flujo ya cuenta aparte, lo de un plan y las compras grandes de una sola vez (r103).
 function flowAvgDaily(){
-  const cash=new Set(flowCashAccs().map(a=>a.id));const t0=td_().slice(0,7);let tot=0,days=0;
-  [1,2,3].map(i=>invAddMonth(t0,-i)).forEach(k=>{const tx=S.transactions.filter(t=>t.date.startsWith(k)&&t.type==='expense'&&cash.has(t.accountId)&&fhIsReal(t)&&!t.subscriptionId&&!anIsFixedTx(t)&&!rcList().some(r=>r.kind==='expense'&&rcMatches(r,t)));
-    if(!S.transactions.some(t=>t.date.startsWith(k)))return;const{y,m}=invYM(k);days+=rcDim(y,m-1);tot+=tx.reduce((a,t)=>a+M(t.amount),0)});
-  return days?M(tot/days):0;
+  const t0=td_(),k0=t0.slice(0,7),cash=new Set(flowCashAccs().map(a=>a.id)),past=S.transactions.filter(t=>t.date<=t0&&!isPotTx(t));if(!past.length)return 0;
+  const first=past.reduce((a,t)=>t.date<a?t.date:a,t0);let from=invAddMonth(k0,-3)+'-01',to=rcAddDays(k0+'-01',-1);
+  if(first>to){from=first;to=t0}else if(first>from)from=first;
+  const plan=new Set();plAll().forEach(p=>Object.keys(p.links).forEach(id=>plan.add(id)));
+  const L=past.filter(t=>t.date>=from&&t.date<=to&&t.type==='expense'),big=anBigIds(),nm=t=>(t.description||'').trim().toLowerCase();
+  const once=t=>big.has(t.id)&&!L.some(x=>x.id!==t.id&&nm(x)===nm(t)&&nm(t)&&x.date.slice(0,7)!==t.date.slice(0,7));
+  const tot=L.reduce((a,t)=>cash.has(t.accountId)&&fhIsReal(t)&&!t.subscriptionId&&!anIsFixedTx(t)&&!plan.has(t.id)&&!once(t)&&!rcList().some(r=>r.kind==='expense'&&rcMatches(r,t))?a+M(t.amount):a,0);
+  return M(tot/Math.max(3,rcDiff(to,from)+1));
 }
-function flowEvents(from,to){
+// Cuotas que faltan de una deuda a meses: se cuentan desde que empezó y se quitan las ya pagadas (r103).
+function debtQuotas(d,to){
+  const n=d.installments.months,q=M(d.amount/n),dueD=d.due?+d.due.slice(8,10):0,back=rcAddDays(td_(),-45);if(!(q>0))return[];
+  const st=d.start||(d.due?ymdLocal(addMonthsLocal(dateLocal(d.due),-n)):td_()),day=dueD||+st.slice(8,10);
+  let left=Math.max(d.installments.paid||0,Math.floor((M(d.paid||0)+0.01*n)/q));const out=[],F=dateLocal(st);
+  for(let i=0,c=0;c<n&&i<=n+1;i++){const x=new Date(F.getFullYear(),F.getMonth()+i,1),ymd=ymdLocal(new Date(x.getFullYear(),x.getMonth(),Math.min(day,rcDim(x.getFullYear(),x.getMonth()))));
+    if(ymd<=st)continue;c++;if(left>0){left--;continue}if(ymd>to)break;if(ymd>=back)out.push(ymd)}
+  return out.map(ymd=>({ymd,q}));
+}
+function flowEvents(from,to,noPlans){
   const t0=td_();const cash=new Set(flowCashAccs().map(a=>a.id));const ev=[];
   const firstCash=(flowCashAccs().find(a=>a.type==='debit')||flowCashAccs()[0]||{}).id;
-  const add=(date,amount,label,kind,acc,est)=>{if(date<t0)date=t0;if(date>to)return;ev.push({date,amount:M(amount),label,kind,acc,cash:acc?cash.has(acc):true,est:!!est})};
-  rcStates(rcAddDays(t0,-45),to).filter(x=>x.st==='pend').forEach(x=>add(x.ymd,(x.r.kind==='income'?1:-1)*x.r.amount,x.r.name,'Recurrente',x.r.accountId||firstCash,x.r.variable));
+  const live=new Set(S.accounts.filter(a=>!a.archived).map(a=>a.id));
+  const add=(date,amount,label,kind,acc,est)=>{if(acc&&!live.has(acc))acc=firstCash;if(date<t0)date=t0;if(date>to)return;ev.push({date,amount:M(amount),label,kind,acc,cash:acc?cash.has(acc):true,est:!!est})};
+  rcStates(rcAddDays(t0,-45),to)
+    .filter(x=>x.st==='pend'&&!(x.r.kind==='income'&&x.ymd<t0)) // r103: un ingreso que no llegó no se da por hecho
+    .forEach(x=>add(x.ymd,(x.r.kind==='income'?1:-1)*x.r.amount,x.r.name,'Recurrente',x.r.accountId||firstCash,x.r.variable));
   (S.subscriptions||[]).forEach(s=>{if(!secOn('subscriptions'))return;if((s.status||'active')!=='active'||!s.nextDate)return;let d=s.nextDate;const anchor=s.billingDay||null;
     for(let g=0;g<30&&d<=to;g++){add(d,-s.cost,s.name,'Suscripción',s.accountId||firstCash);
       const D=dateLocal(d);d=s.freq==='monthly'?ymdLocal(addMonthsLocal(D,1,anchor)):s.freq==='annual'?ymdLocal(addMonthsLocal(D,12,anchor)):rcAddDays(d,7)}});
   (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;const D=vhDue(v);if(!D)return;vhOcc(v,rcAddDays(t0,-45),to).forEach(ymd=>{if((S.recurDone||{})['veh|'+v.id+'|'+ymd])return;add(ymd,-D.F.last,'Mensualidad '+v.name,'Vehículo',vhAccount(v)||firstCash)})});
   (secOn('loans')?Store.getDebts('iowe'):[]).forEach(d=>{
     const rem=Math.max(0,M(d.amount)-M(d.paid||0));if(rem<=0)return;
-    if(d.installments&&d.installments.months){const left=d.installments.months-(d.installments.paid||0);if(left<=0)return;const q=M(d.amount/d.installments.months);
-      const day=d.due?+d.due.slice(8,10):1;let n=0;const F=dateLocal(t0);
-      for(let i=0;i<4&&n<left;i++){const y=F.getFullYear(),m=F.getMonth()+i;const ymd=ymdLocal(new Date(y,m,Math.min(day,rcDim(new Date(y,m,1).getFullYear(),new Date(y,m,1).getMonth()))));if(ymd>=t0&&ymd<=to){add(ymd,-q,'Cuota a '+d.person,'Deuda',firstCash);n++}}}
+    if(d.installments&&d.installments.months)debtQuotas(d,to).forEach(x=>add(x.ymd,-Math.min(x.q,rem),'Cuota a '+d.person+(x.ymd<t0?' (vencido)':''),'Deuda',firstCash));
     else if(d.due&&d.due<=to)add(d.due,-rem,'Pago a '+d.person+(d.due<t0?' (vencido)':''),'Deuda',firstCash);
   });
   S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
     let inv=null;try{inv=tdcInvoice(a,new Date())}catch(e){}if(!inv||!inv.payDate)return;
-    const pd=ymdLocal(inv.payDate);const key=a.id+'|'+pd;const plan=(S.cardPlan||{})[key];
+    const pd=ymdLocal(inv.payDate);const key=a.id+'|'+pd;const CP=S.cardPlan||{},plan=CP[key]!=null?Math.max(0,M(CP[key]-Math.max(0,M(inv.paid||0)-M(CP[key+'|p']||0)))):null; // r103: menos lo que ya pagaste desde que lo escribiste
     // r72: con un plan para liquidar vigente se cuenta el pago del plan (menos lo
     // ya pagado desde el corte, y nunca más que la factura), no la factura completa.
     const pp=poActivePay(a);const ppAmt=pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),Math.max(0,M(inv.pending)))):null;
@@ -17330,16 +17381,21 @@ function flowEvents(from,to){
     let mi=null;try{mi=tdcMinInfo(a)}catch(e){}const carry=pp==null&&pd<t0&&mi&&mi.covered?Math.max(0,M(inv.pending)):0;
     if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt=plan!=null?plan:poLater(a,pd)?poMinLeft(a):carry>0?0:(ppAmt!=null?ppAmt:inv.pending);if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name+(plan==null&&poLater(a,pd)?' (mínimo)':plan==null&&ppAmt!=null?' (plan)':''),kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
     // siguiente pago: el del plan si hay; si no, promedio de lo facturado en las últimas 3 facturas
-    const nd=ymdLocal(addMonthsLocal(dateLocal(pd),1,a.payDay));
-    if(nd<=to){let est=0;if(pp!=null)est=pp;else{try{const R=tdcStatements(a);const L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3);if(L.length)est=M(L.reduce((x,s)=>x+s.charges-(s.op||0)+s.msi,0)/L.length+carry);else est=M(R&&R.open?R.open.charges:0)}catch(e){}est=Math.max(0,M(est+Math.min(0,M(inv.rawPending||0))))} // r100: menos tu saldo a favor
+    // r103: si este periodo ya compraste más que tu promedio, cuenta lo que ya compraste; y todos los pagos que quepan en el plazo
+    let avg=0,now=0;if(pp==null)try{const R=tdcStatements(a),L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3),ps=R?ymdLocal(_tdcKeyStart(R.kNow,a.cutDay)):'';
+      now=M(R&&R.open?R.open.charges-(R.open.op||0)+S.transactions.reduce((x,t)=>t.msi&&t.type==='expense'&&t.accountId===a.id?x+M(msiPeriodAmount(t,ps,a.cutDay)||0):x,0):0);
+      avg=L.length?M(L.reduce((x,s)=>x+s.charges-(s.op||0)+s.msi,0)/L.length):now}catch(e){}
+    for(let g=1;g<7;g++){const nd=ymdLocal(addMonthsLocal(dateLocal(pd),g,a.payDay));if(nd>to)break;
+      let est=pp!=null?pp:g===1?M(Math.max(avg,now)+carry):avg;if(g===1)est=Math.max(0,M(est+Math.min(0,M(inv.rawPending||0)))); // r100: menos tu saldo a favor
       if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+(pp!=null?' (plan)':' (estimado)'),kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
   });
-  try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
+  if(secOn('investments'))try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
+  if(secOn('goals')&&!noPlans)try{plDue(rcAddDays(t0,-45),to).forEach(x=>add(x.date,-x.left,x.name,'Plan',firstCash))}catch(e){} // r103
   const fp=normFin(S.finProfile);(fp.bonuses||[]).forEach(b=>{const y=dateLocal(t0).getFullYear();[y,y+1].forEach(yy=>{const ymd=ymdLocal(new Date(yy,b.month-1,rcDim(yy,b.month-1)));if(ymd>=t0&&ymd<=to&&!bonusGot(b,yy))add(ymd,b.amount,(b.name||'Bono')+' (fecha aproximada)','Bono',firstCash,true)})});
   return ev.sort((a,b)=>a.date.localeCompare(b.date));
 }
-function flowProject(days,daily){
-  const t0=td_();const to=rcAddDays(t0,days);const ev=flowEvents(t0,to);
+function flowProject(days,daily,noPlans){
+  const t0=td_();const to=rcAddDays(t0,days);const ev=flowEvents(t0,to,noPlans);
   const held=Math.max(0,M(Store.thirdPartyHeld()));const start=M(flowCashAccs().reduce((a,x)=>a+M(x.balance||0),0)-held);const avg=daily?flowAvgDaily():0;
   const pts=[];let bal=start,min={bal:start,date:t0},firstNeg=null;
   for(let i=0;i<=days;i++){const d=rcAddDays(t0,i);ev.filter(e=>e.date===d&&e.cash).forEach(e=>bal+=e.amount);if(i>0)bal-=avg;bal=M(bal);pts.push({d,bal});if(bal<min.bal)min={bal,date:d};if(bal<0&&!firstNeg)firstNeg={date:d,bal}}
@@ -17360,7 +17416,7 @@ function flowPlan(key){
 function saveCardPlan(clear){
   const key=$('cp-key').value;S.cardPlan=S.cardPlan||{};
   const raw=$('cp-amt').value;
-  if(clear||raw===''){delete S.cardPlan[key]}else{const n=M(raw);if(!(n>=0)){toast('Monto inválido',false);return}S.cardPlan[key]=n}
+  if(clear||raw===''){delete S.cardPlan[key];delete S.cardPlan[key+'|p']}else{const n=M(raw);if(!(n>=0)){toast('Monto inválido',false);return}S.cardPlan[key]=n;let i=null;try{i=tdcInvoice(S.accounts.find(x=>x.id===key.split('|')[0]),new Date())}catch(e){}S.cardPlan[key+'|p']=M(i&&i.paid||0)}
   save();pushSettings();cM('mo-cardplan');renderFlow();
 }
 function renderFlow(){
@@ -17402,7 +17458,7 @@ function renderFlow(){
   const L=rcList();
   h+=`<div class="bx-sec"><h3>Recurrentes</h3><button class="btn bp sm" onclick="openRcM()">+ Recurrente</button></div>
   ${sug.length?`<div class="card fl-sug"><div class="bx-card-h"><h3>Encontramos esto en tus movimientos</h3></div>${sug.map((s,i)=>`<div class="pd-row"><span class="pd-ic ${s.kind==='income'?'in':'out'}">${s.kind==='income'?'↓':'↑'}</span><span class="pd-main"><b>${esc(s.name)}</b><small>${fmt(s.amount)} · ${s.day===0?'el último día de cada mes':'cada mes, el día '+s.day} · ${s.n} de los últimos 3 meses</small></span><span class="pd-acts"><button class="btn bp sm" onclick="rcSugAdd(${i})">Agregar</button><button class="btn bg_ sm" onclick="rcSugNo(${i})">No</button></span></div>`).join('')}</div>`:''}
-  <div class="card">${L.length?L.map(r=>{const nx=r.active===false?null:rcNext(r);return`<div class="pd-row pd-r4 ${r.active===false?'off':''}"><span class="pd-ic ${r.kind==='income'?'in':'out'}">${r.kind==='income'?'↓':'↑'}</span><span class="pd-main"><b>${esc(r.name)}</b><small>${rcFreqTxt(r)}${r.category?' · '+esc(r.category):''}${r.active===false?' · en pausa':nx?' · próximo '+fmtDate(nx):''}</small></span><span class="pd-amt ${r.kind==='income'?'iv-pos':''}">${r.kind==='income'?'+':'−'}${r.variable?'~':''}${fmt(r.amount)}</span><button class="btn bg_ ico sm" aria-label="Opciones de ${esc(r.name)}" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openRcM('${r.id}')},{label:'${r.active===false?'Reanudar':'Pausar'}',icon:'⏸',onClick:()=>rcToggle('${r.id}')}])">⋮</button></div>`}).join('')
+  <div class="card">${L.length?L.map(r=>{const nx=r.active===false?null:rcNext(r);return`<div class="pd-row pd-r4 ${r.active===false?'off':''}"><span class="pd-ic ${r.kind==='income'?'in':'out'}">${r.kind==='income'?'↓':'↑'}</span><span class="pd-main"><b>${esc(r.name)}</b><small>${rcFreqTxt(r)}${r.category?' · '+esc(r.category):''}${r.active===false?' · en pausa':nx?' · próximo '+fmtDate(nx):''}</small></span><span class="pd-amt ${r.kind==='income'?'iv-pos':''}">${r.variable?'~ ':''}${r.kind==='income'?'+':'−'}${fmt(r.amount)}</span><button class="btn bg_ ico sm" aria-label="Opciones de ${esc(r.name)}" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openRcM('${r.id}')},{label:'${r.active===false?'Reanudar':'Pausar'}',icon:'⏸',onClick:()=>rcToggle('${r.id}')}])">⋮</button></div>`}).join('')
     :'<p class="bx-muted" style="margin:0">Agrega lo que se repite y no es suscripción: tu sueldo, la renta, colegiaturas, lo que apartas para ahorrar… Suscripciones, mensualidades de vehículos, cuotas de deudas y pagos de tarjeta ya se toman solos.</p>'}</div>`;
   el.innerHTML=h;
   if(_chFlow){try{_chFlow.destroy()}catch(e){}_chFlow=null}
@@ -19770,7 +19826,7 @@ function buildAlerts(){
   if(S.notif.sub!==false&&secOn('subscriptions')){
     S.subscriptions.forEach(s=>{
       if(s.status&&s.status!=='active')return;
-      const dl=daysUntil(s.nextDate);
+      const dl=daysUntil(s.nextDate);if(dl===null)return;
       // r59: también las atrasadas (antes desaparecían al pasar la fecha)
       if(dl<0)alerts.push({k:'sub|'+s.id+'|'+s.nextDate+'|'+late(dl),type:'warn',msg:'🔔 '+s.name+': su cobro era el '+fmtDate(s.nextDate)+' — renuévala o páusala',action:"go('subscriptions')"});
       else if(dl<=3)alerts.push({k:'sub|'+s.id+'|'+s.nextDate+'|'+late(dl),type:'warn',msg:'🔔 '+s.name+(dl===0?' se cobra hoy':' se cobra en '+dl+'d')+' ('+fmt(s.cost)+')',action:"go('subscriptions')"});
@@ -19789,17 +19845,14 @@ function buildAlerts(){
   }
   // r59: tarjetas — fecha límite de pago cercana o factura vencida
   if(S.notif.tdc!==false){
-    const t0=new Date();t0.setHours(0,0,0,0);
     S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
-      let inv;try{inv=tdcInvoice(a,new Date())}catch(e){return}
-      if(!inv||!(inv.pending>0.5)||!inv.payDate)return;
-      const dl=Math.round((inv.payDate-t0)/864e5);
-      if(dl<0)alerts.push({k:'tdc|'+a.id+'|'+ymdLocal(inv.payDate)+'|late',type:'warn',msg:'💳 '+a.name+': factura vencida, faltan '+fmt(inv.pending)+' (venció el '+fmtDate(ymdLocal(inv.payDate))+')',action:"go('billing')"});
-      else if(dl<=5)alerts.push({k:'tdc|'+a.id+'|'+ymdLocal(inv.payDate)+'|soon',type:'warn',msg:'💳 Paga '+fmt(inv.pending)+' de '+a.name+(dl===0?' hoy':' antes del '+fmtDate(ymdLocal(inv.payDate))),action:"go('billing')"});
+      const c=cardDue(a);if(!c)return;
+      if(c.dd<0)alerts.push({k:'tdc|'+a.id+'|'+c.pd+'|late',type:'warn',msg:'💳 '+a.name+': factura vencida, faltan '+fmt(c.amt)+' (venció el '+fmtDate(c.pd)+')',action:"go('billing')"});
+      else alerts.push({k:'tdc|'+a.id+'|'+c.pd+'|soon',type:'warn',msg:'💳 Paga '+fmt(c.amt)+' de '+a.name+(c.dd===0?' hoy':' antes del '+fmtDate(c.pd)),action:"go('billing')"});
     });
   }
   // r60: límite mensual de depósitos en inversiones (apuestas)
-  if(S.notif.inv!==false){
+  if(S.notif.inv!==false&&secOn('investments')){
     (S.investments||[]).forEach(v=>{
       const lim=invLimit(v.id);if(!lim)return;
       const md=invMonthDeposits(v);
@@ -19821,7 +19874,7 @@ function buildAlerts(){
     const R=S.alertRead||{};mk(it.filter(i=>!R['rec|'+i.key]),false);mk(it.filter(i=>R['rec|'+i.key]),true);
   }
   // r61: recordatorios de vehículos y saldo del monedero
-  if(S.notif.veh!==false){
+  if(S.notif.veh!==false&&secOn('vehicles')){
     (S.vehicles||[]).forEach(v=>{
       (v.reminders||[]).forEach(r=>{if(!r.due)return;const dd=vRemDays(r);
         if(dd<0)alerts.push({k:'rem|'+v.id+'|'+r.id+'|'+r.due+'|late',type:'warn',msg:'🚗 '+r.name+' de '+v.name+': venció el '+fmtDate(r.due),action:`go('vehicles');openVehicleDetail('${v.id}')`});
@@ -19869,7 +19922,7 @@ function checkNotifications(){
     +(old?`<button type="button" class="al-lnk" aria-expanded="${_alertsOld}" onclick="_alertsOld=!_alertsOld;checkNotifications()">${_alertsOld?'Ocultar leídas':'Ver leídas ('+old+')'}</button>${_alertsOld?pick(true):''}`:'');
 }
 function _goalSeen(){try{return JSON.parse(localStorage.getItem('finance_v4_goalSeen')||'[]')}catch(e){return[]}}
-function toggleNotifPanel(on){const p=$('notif-panel');if(p){p.style.display=(on===undefined?p.style.display==='none':on)?'block':'none';if(p.style.display==='none')_alertsOld=false;if(p.style.display==='block')checkNotifications()}}
+function toggleNotifPanel(on){const p=$('notif-panel');if(p){p.style.display=(on===undefined?p.style.display==='none':on)?'block':'none';if(p.style.display==='none')_alertsOld=false;if(p.style.display==='block'){checkNotifications();const q=p.closest('#sb');if(q)q.scrollTop+=p.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(q).paddingBottom)||0)+8-q.getBoundingClientRect().bottom}}}
 
 // ==================== NET WORTH HISTORY ====================
 function snapshotNW(){
@@ -19948,7 +20001,7 @@ ${cats||'  Sin datos'}
 TOP 5 TRANSACCIONES
 ${topTxs||'  Sin transacciones'}
 
-SUSCRIPCIONES ACTIVAS: ${actS.length} (${fmt(actS.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*4.33),0))}/mes)
+SUSCRIPCIONES ACTIVAS: ${actS.length} (${fmt(actS.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0))}/mes)
 OBJETIVOS ACTIVOS: ${S.goals.filter(g=>g.saved<g.target).length}
 PRÉSTAMOS PENDIENTES: Me deben ${fmt(S.debts_owed.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0))} · Debo ${fmt(S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0))}
 ${'═'.repeat(50)}`;
