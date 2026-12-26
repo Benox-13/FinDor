@@ -4375,7 +4375,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-25 · r90'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-25 · r91'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4835,7 +4835,7 @@ async function pushSettingsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{}},
   },{onConflict:'user_id'}),'ajustes');
 }
 // La tabla `accounts` en Supabase tiene un CHECK constraint que solo
@@ -5157,6 +5157,7 @@ async function pullFromSupabase(){
     const _po=k=>(_pr[k]&&typeof _pr[k]==='object'&&!Array.isArray(_pr[k]))?_pr[k]:(S[k]||{});
     const newHiddenSecs=_po('hiddenSecs'); // r76: secciones apagadas (si la nube no las tiene, se conservan las locales)
     const newTdcRates=_po('tdcRates'),newTdcInt=_po('tdcInt'),newTdcIntFrom=typeof _pr.tdcIntFrom==='string'&&_pr.tdcIntFrom?_pr.tdcIntFrom:(S.tdcIntFrom||'');
+    const newNwIF=typeof _pr.nwInvFrom==='string'&&_pr.nwInvFrom?_pr.nwInvFrom:(S.nwInvFrom||''); // r91
     const newNwAF=typeof _pr.nwAssetsFrom==='string'&&_pr.nwAssetsFrom?_pr.nwAssetsFrom:(S.nwAssetsFrom||''); // r80: desde qué mes el patrimonio incluye bienes
     const newIPl=(_pr.invPlans&&typeof _pr.invPlans==='object')?_pr.invPlans:(S.invPlans||{});
     const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
@@ -5204,7 +5205,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;S.assets=newAssets;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.nwInvFrom=newNwIF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;
     S.nwHistory=newNwHistory;
     const _ab=accBasePull(_pr.accBase); // r84: el saldo sale de los movimientos, no del número guardado
     const _lk=healTxLinks();
@@ -6214,13 +6215,12 @@ function slblBadge(glifo,color){
 // La nota solo aparece si la gráfica mezcla meses sin tarjetas con meses con tarjetas
 function nwChartNote(hist){
   const el=$('nw-chart-note');if(!el)return;
-  const mixC=hist.some(h=>!nwBasisIncludesCards(h.k))&&hist.some(h=>nwBasisIncludesCards(h.k));
-  const mixA=!!S.nwAssetsFrom&&hist.some(h=>!nwBasisIncludesAssets(h.k))&&hist.some(h=>nwBasisIncludesAssets(h.k)); // r80
-  el.style.display=mixC||mixA?'block':'none';
-  const mA=mixA?invMonthLbl(S.nwAssetsFrom,true):'';
-  el.textContent=mixC&&mixA?`Desde nov 2026 el patrimonio incluye la deuda de tarjetas de crédito y desde ${mA} tus bienes (menos lo que debes de ellos); los meses anteriores no, por eso pueden verse escalones.`
-    :mixA?`Desde ${mA} el patrimonio incluye tus bienes (menos lo que debes de ellos); los meses anteriores no los incluyen, por eso puede verse un escalón en ese mes.`
-    :'Desde nov 2026 el patrimonio incluye la deuda de tarjetas de crédito; los meses anteriores no la incluyen, por eso puede verse un escalón en ese mes.';
+  const mix=f=>hist.some(h=>!f(h.k))&&hist.some(h=>f(h.k));const L=[];
+  if(mix(nwBasisIncludesCards))L.push('desde nov 2026 incluye la deuda de tarjetas de crédito');
+  if(S.nwAssetsFrom&&mix(nwBasisIncludesAssets))L.push(`desde ${invMonthLbl(S.nwAssetsFrom,true)} incluye tus bienes (menos lo que debes de ellos)`);
+  if(S.nwInvFrom&&mix(nwBasisIncludesInv))L.push(`desde ${invMonthLbl(S.nwInvFrom,true)} incluye tus inversiones`);
+  el.style.display=L.length?'block':'none';
+  el.textContent=L.length?'El patrimonio '+L.join('; ')+'. Los meses anteriores no, por eso pueden verse escalones.':'';
 }
 function sparklineSVG(vals,color,w=180,h=56){
   if(!vals||vals.length<2)return '';
@@ -6349,7 +6349,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -6449,7 +6449,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -8006,7 +8006,9 @@ function nwBasisIncludesCards(k){return String(k||'')>=NW_CARDS_FROM}
 // r80: la primera foto mensual que tuvo bienes guarda su mes en S.nwAssetsFrom; desde ahí las fotos los incluyen.
 function nwBasisIncludesAssets(k){const f=(typeof S!=='undefined'&&S&&S.nwAssetsFrom)||'';return !!f&&String(k||'')>=f}
 // Patrimonio de hoy calculado con la MISMA base que la foto del mes k (para comparar sin brincos falsos).
-function nwOnBasis(p,k){return !nwBasisIncludesCards(k)?p.nwNoCards:(nwBasisIncludesAssets(k)?p.nw:p.nwNoAssets)}
+// r91: igual para las inversiones (S.nwInvFrom).
+function nwBasisIncludesInv(k){const f=(typeof S!=='undefined'&&S&&S.nwInvFrom)||'';return !!f&&String(k||'')>=f}
+function nwOnBasis(p,k){if(!nwBasisIncludesCards(k))return p.nwNoCards;const a=nwBasisIncludesAssets(k)&&(p.bienes>0||p.bienesDebt>0),i=nwBasisIncludesInv(k)&&p.inver>0;return a||i?M(p.nwNoAssets+(a?p.bienes-p.bienesDebt:0)+(i?p.inver:0)):p.nwNoAssets}
 function creditCardDebt(a){
   const bal=M(a.balance||0),lim=M(a.limit||0);
   // Con límite: límite − disponible (si hay saldo a favor no se suma como patrimonio). Sin límite capturado: solo un saldo negativo cuenta como deuda.
@@ -8022,8 +8024,9 @@ function netWorthParts(){
   // r80: bienes (tu parte) y lo que todavía debes de ellos. Sin bienes, el resultado es idéntico al de antes.
   let B={value:0,debt:0};try{B=assetParts()}catch(e){}
   const nwNoAssets=nwNoCards-cards;
+  let inver=0;try{inver=M((S.investments||[]).reduce((a,v)=>a+(INV_NW[v.type]?invCurrent(v):0),0))}catch(e){} // r91
   const hasB=B.value>0||B.debt>0;
-  return{assets,owedToMe,iOwe,held,cards,nwNoCards,nwNoAssets,bienes:B.value,bienesDebt:B.debt,nw:hasB?M(nwNoAssets+B.value-B.debt):nwNoAssets};
+  return{assets,owedToMe,iOwe,held,cards,nwNoCards,nwNoAssets,bienes:B.value,bienesDebt:B.debt,inver,nw:hasB||inver>0?M(nwNoAssets+B.value-B.debt+inver):nwNoAssets};
 }
 function updateNW(){
   const nw=netWorthParts().nw;
@@ -8663,7 +8666,7 @@ function renderDash(){
   const ftxs=_early?_all.filter(t=>t.date>=_from30S&&t.date<=_todayS):_all.filter(t=>t.date.startsWith(_mPfx));
   const inc=ftxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=ftxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
-  const bal=inc-exp,sav=inc>0?Math.round(bal/inc*100):0;
+  const bal=inc-exp,sav=realSaving(inc,exp,_early?_from30S:_mPfx+'-01',_early?_todayS:_mPfx+'-31').pct; // r91
   const dw=S.dw;
   // Hero de patrimonio neto — lo primero que se ve, respondiendo "¿cuál es
   // mi situación financiera?" de un vistazo, con comparación contra el
@@ -8700,7 +8703,7 @@ function renderDash(){
       <div class="nw-hero-label">Patrimonio neto</div>
       <div class="nw-hero-val" data-v="${nw}">${fmt(nw)}</div>
       ${deltaHTML}
-      ${(nwp.bienes>0||nwp.bienesDebt>0)?`<div class="nwh-note"><span>Dinero ${fmt(M(nwp.assets-nwp.held+nwp.owedToMe))}</span> · ${secOn('assets')?`<button type="button" class="nwh-link" onclick="go('assets')">Bienes ${fmt(nwp.bienes)}</button>`:`<span>Bienes ${fmt(nwp.bienes)}</span>`} · <span>Deudas −${fmt(M(nwp.iOwe+nwp.cards+nwp.bienesDebt))}</span></div>`:nwp.cards>0?`<div class="nwh-note">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
+      ${(nwp.bienes>0||nwp.bienesDebt>0)?`<div class="nwh-note"><span>Dinero ${fmt(M(nwp.assets-nwp.held+nwp.owedToMe))}</span> · ${secOn('assets')?`<button type="button" class="nwh-link" onclick="go('assets')">Bienes ${fmt(nwp.bienes)}</button>`:`<span>Bienes ${fmt(nwp.bienes)}</span>`}${nwp.inver>0?` · ${secOn('investments')?`<button type="button" class="nwh-link" onclick="go('investments')">Inversiones ${fmt(nwp.inver)}</button>`:`<span>Inversiones ${fmt(nwp.inver)}</span>`}`:''} · <span>Deudas −${fmt(M(nwp.iOwe+nwp.cards+nwp.bienesDebt))}</span></div>`:nwp.cards>0?`<div class="nwh-note">Incluye −${fmt(nwp.cards)} de deuda en tarjetas</div>`:''}
     </div>
     <div class="nwh-chart">
       ${flowChartHTML(flowVals,_early?30:daysInMonth)}
@@ -8732,7 +8735,7 @@ function renderDash(){
     const incSeries=months6.map(({m,y})=>_ymv(m,y,'income'));
     const expSeries=months6.map(({m,y})=>_ymv(m,y,'expense'));
     const balSeries=incSeries.map((v,i)=>v-expSeries[i]);
-    const savSeries=incSeries.map((v,i)=>v>0?Math.round(balSeries[i]/v*100):0);
+    const savSeries=incSeries.map((v,i)=>{const k=months6[i].y+'-'+String(months6[i].m+1).padStart(2,'0');return realSaving(v,expSeries[i],k+'-01',k+'-31').pct});
     $('d-inc-spk').innerHTML=sparklineSVG(incSeries,anC2('inc','#30d693'),160,28);
     $('d-exp-spk').innerHTML=sparklineSVG(expSeries,anC2('exp','#ff5f6d'),160,28);
     $('d-bal-spk').innerHTML=sparklineSVG(balSeries,anC2('nw','#4e9eff'),160,28);
@@ -11294,9 +11297,9 @@ function renderTxP(){
   const summaryBar=$('tx-summary-bar');
   // r85: los préstamos no suman en Ingresos ni Gastos. Si lo que se ve son SOLO préstamos, los totales son de préstamos.
   const _ie=txs.filter(t=>t.type==='income'||t.type==='expense');
-  const _loanOnly=_ie.length>0&&_ie.every(isApart); // r87: préstamos, negocios o metas
-  const _cnt=t=>_loanOnly?!txNoBalanceEffect(t):!isApart(t);
-  const _in=_ie.filter(_cnt).map(refundNorm);
+  const _loanOnly=_ie.length>0&&_ie.every(t=>!realPart(t)); // préstamos, negocios o metas
+  const _part=t=>_loanOnly?(txNoBalanceEffect(t)?null:t):realPart(t);
+  const _in=_ie.map(_part).filter(Boolean);
   const _sInc=_in.filter(t=>t.type==='income').reduce((a_,t)=>a_+M(t.amount),0);
   const _sExp=_in.filter(t=>t.type==='expense').reduce((a_,t)=>a_+M(t.amount),0);
   if(accId&&txs.length){
@@ -11417,8 +11420,8 @@ function renderTxP(){
       if(bal!==null)parts.push(`<span style="text-transform:none;letter-spacing:normal;color:var(--t2);font-family:'DM Mono',monospace;font-weight:600">${fmt(bal)}</span>`);
       const balHtml=parts.length?`<span style="display:flex;gap:10px">${parts.join('')}</span>`:'';
       // Neto del día (ingresos − gastos; las transferencias no cuentan porque solo mueven dinero entre tus cuentas)
-      const dayNet=g.items.reduce((s_,t)=>s_+(!_cnt(t)?0:t.type==='income'?M(t.amount):t.type==='expense'?-M(t.amount):0),0);
-      const hasMoves=g.items.some(t=>(t.type==='income'||t.type==='expense')&&_cnt(t));
+      const dayNet=g.items.reduce((s_,t)=>{const x=(t.type==='income'||t.type==='expense')&&_part(t);return s_+(!x?0:x.type==='income'?M(x.amount):-M(x.amount))},0);
+      const hasMoves=g.items.some(t=>(t.type==='income'||t.type==='expense')&&_part(t));
       const netHtml=hasMoves?`<span class="tx-day-net" style="color:${dayNet>=0?'var(--inc)':'var(--exp)'}">${dayNet>=0?'+':'−'}${fmt(Math.abs(dayNet))}</span>`:'';
       return`<section class="tx-day"><div class="tx-date-hdr"><span class="tx-day-l">${esc(txGroupLabel(g.date))}</span><span class="tx-day-r">${balHtml}${netHtml}</span></div>${itemsHTML(g.items)}</section>`;
     }).join('');
@@ -11773,7 +11776,7 @@ function accountSummaryHTML(a){
   const tl={cash:'Efectivo',debit:'Débito'};const tc={cash:'bdg-g',debit:'bdg-b'};
   const accTxs=Store.queryTransactions({accountId:a.id,sortBy:'date',sortDir:'desc'});
   const monthTxs=accTxs.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr});
-  const _mt=monthTxs.filter(t=>!isApart(t)).map(refundNorm);
+  const _mt=monthTxs.map(realPart).filter(Boolean);
   const inc=_mt.filter(t=>t.type==='income').reduce((s,t)=>s+M(t.amount),0);
   const exp=_mt.filter(t=>t.type==='expense').reduce((s,t)=>s+M(t.amount),0);
   const recent=accTxs.slice(0,8);
@@ -12024,23 +12027,83 @@ function isLoanTx(t){return !!(t&&(t.debtId||t.category==='Préstamos'))}
 // ==================== r87: UNA SOLA BASE DE INGRESOS Y GASTOS ====================
 // isApart: mueve dinero, pero no es ingreso ni gasto (préstamos, negocios e inversiones, metas). Las apuestas SÍ cuentan.
 // realTxs: la lista con la que se calculan Inicio, Análisis, «Meses de vida» y los promedios:
+//   · de una inversión o negocio solo entra la ganancia (txGain);
 //   · una devolución de compra resta del gasto de su categoría (no es ingreso);
 //   · una compra a MSI cuenta completa el día de la compra (r89); Salud financiera, Tarjeta y Flujo usan la mensualidad.
-// o: {bets,biz,loans,goals,big,msi:'month'}; sin opciones = lo que muestra Inicio.
+// o: {bets,biz,gains,loans,goals,big,msi:'month'}; sin opciones = lo que muestra Inicio.
 const REFUND_NOTE='Devolución de compra';
 function isRefundTx(t){return !!(t&&t.type==='income'&&(t.notes||'').startsWith(REFUND_NOTE))}
 function refundNorm(t){return isRefundTx(t)?{...t,type:'expense',amount:-M(t.amount),_refund:true}:t}
 function isBizTx(t){return isInvTx(t)&&!isBetTx(t)}
+// ==================== r91: CÓMO CUENTA CADA TIPO DE INVERSIÓN ====================
+// Meter dinero no es gasto si sigue siendo tuyo, y recuperarlo no es ingreso: solo es ingreso lo que ganas.
+//   apuesta: gasto e ingreso completos (isBetTx) · ahorro, acciones, cripto, otro: primero recuperas lo que metiste, lo demás es ganancia
+//   inmueble: la renta es ingreso; la venta, solo la ganancia · negocio: el reparto de utilidades es ingreso; una devolución o el reembolso
+//   de un gasto que pagaste (movimiento agrupado, meta.op), no.
+const INV_KEEP={ahorro:1,acciones:1,cripto:1,otro:1,inmueble:1}; // lo que metes aquí sigue siendo tuyo (cuenta como ahorro)
+const INV_NW={ahorro:1,acciones:1,cripto:1,otro:1};              // suman al patrimonio con su valor de hoy
+let _invI={k:null,m:null};
+function invTxInfo(){
+  const inv=S.investments||[];const k=(save.rev||0)+'|'+S.transactions.length+'|'+inv.map(v=>v.id+':'+v.type+':'+(v.records||[]).length).join(',');
+  if(_invI.k===k)return _invI.m;const m=new Map();
+  inv.forEach(v=>{let left=0;(v.records||[]).filter(r=>(r.type==='aporte'||r.type==='retiro')&&invMine(r)&&r.dt)
+    .sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||''))||(a.type==='aporte'?-1:1)).forEach(r=>{
+      const a=_cts(r.amount),me=r.meta||{};let g=0;
+      if(r.type==='aporte')left+=a;
+      else if(v.type==='negocio')g=me.kind==='reparto'&&!me.op?a:0;
+      else if(v.type==='inmueble'&&me.kind==='renta')g=a;
+      else{const back=Math.min(left,a);left-=back;g=a-back}
+      if(r.txId)m.set(r.txId,{type:v.type,gain:v.type==='apuesta'?0:g/100});
+    })});
+  _invI={k,m};return m;
+}
+function txGain(t){if(!t||t.type!=='income'||!isInvTx(t))return 0;const x=invTxInfo().get(t.id);return x?Math.min(x.gain,M(t.amount)):0}
+// Lo que un movimiento suma a Ingresos o Gastos (null = nada). Una sola regla para Movimientos y el detalle de cuenta.
+function realPart(t){if(!isApart(t))return refundNorm(t);const g=isBizTx(t)?txGain(t):0;return g>0?{...t,amount:g}:null}
+// ==================== r91: AHORRO REAL ====================
+// Lo que de verdad quedó en tus cuentas (sin tarjetas ni dinero de otros) entre dos fechas. Lo que metiste a ahorro, inversiones u objetivos
+// sigue siendo tuyo: no resta.
+function keptBetween(from,to){
+  const own=new Set(S.accounts.filter(a=>a.type!=='credit').map(a=>a.id)),I=invTxInfo();let k=0;
+  S.transactions.forEach(t=>{
+    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||txNoBalanceEffect(t))return;const c=_cts(t.amount);
+    if(t.type==='transfer'){
+      if(t.accountId2){if(own.has(t.accountId))k-=c;if(own.has(t.accountId2))k+=c}
+      else if(own.has(t.accountId))k+=t.transferDirection==='in'?c:-c;
+      return}
+    if(!own.has(t.accountId)||t.goalId)return;
+    const x=isInvTx(t)?I.get(t.id):null;if(x&&INV_KEEP[x.type]){k+=_cts(txGain(t));return}
+    k+=t.type==='income'?c:-c});
+  return k/100;
+}
+// Ahorro = lo que no gastaste Y sigue siendo tuyo. Nunca más que ingresos − gastos: ni un préstamo ni comprar con la tarjeta son ahorro.
+// more: diferencia de «Ver sin…» en Análisis. Devuelve {amt, pct, cut: no te quedó lo que sobraba de ingresos − gastos}
+function realSaving(inc,exp,from,to,more){
+  const net=M(inc-exp);if(!(inc>0))return{amt:0,pct:0,cut:false};
+  if(net<=0)return{amt:net,pct:Math.round(net/inc*100),cut:false};
+  const amt=M(Math.max(0,Math.min(net,keptBetween(from,to)+(more||0))));return{amt,pct:Math.round(amt/inc*100),cut:amt<net-0.5};
+}
+// A dónde se fue lo que no quedó: lo que más pesó.
+function savingWhy(from,to){
+  const card=new Set(S.accounts.filter(a=>a.type==='credit').map(a=>a.id));let c=0,l=0,b=0;
+  S.transactions.forEach(t=>{
+    if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||txNoBalanceEffect(t))return;const v=M(t.amount);
+    if(t.accountId2&&card.has(t.accountId2))c+=v;
+    if(card.has(t.accountId))c+=t.type==='income'||(t.type==='transfer'&&t.transferDirection==='in')?v:-v;
+    else if(t.type!=='transfer'){const sg=t.type==='income'?-v:v;if(isLoanTx(t))l+=sg;else if(isBizTx(t)){const x=invTxInfo().get(t.id);if(x&&x.type==='negocio')b+=sg}}});
+  const top=[[c,'a pagar la tarjeta'],[l,'a préstamos'],[b,'a tu negocio']].sort((x,y)=>y[0]-x[0])[0];return top[0]>0.5?top[1]:'';
+}
 function isApart(t){return !!t&&(t.type==='income'||t.type==='expense')&&(isLoanTx(t)||!!t.goalId||isBizTx(t))}
 function realTxs(list,o){
-  o={bets:true,biz:false,loans:false,goals:false,big:true,msi:'full',...(o||{})};const today=td_(),out=[];const big=o.big?null:anBigIds();
+  o={bets:true,biz:false,gains:true,loans:false,goals:false,big:true,msi:'full',...(o||{})};const today=td_(),out=[];const big=o.big?null:anBigIds();
   for(const t of list){
     if(!t||!t.date)continue;
     if(t.type!=='income'&&t.type!=='expense'){out.push(t);continue}
     if(t.thirdPartyRef||txNoBalanceEffect(t))continue;
     if(isLoanTx(t)){if(!o.loans)continue}
     else if(t.goalId){if(!o.goals)continue}
-    else if(isInvTx(t)){if(!(isBetTx(t)?o.bets:o.biz))continue}
+    else if(isBetTx(t)){if(!o.bets)continue}
+    else if(isInvTx(t)&&!o.biz){const g=o.gains?txGain(t):0;if(g>0)out.push({...t,amount:g,_gain:true});continue}
     if(big&&big.has(t.id))continue;
     if(t.msi&&t.type==='expense'&&o.msi!=='full'){
       const sc=msiSchedule(t);
@@ -12318,15 +12381,17 @@ function anExclHTML(raw){
   if(!ex.length)return anOptHTML();
   // r68: los movimientos de cada inversión se muestran como neto ("te costó" / "te dejó")
   const invOf={};(S.investments||[]).forEach(v=>(v.records||[]).forEach(r=>{if(r.txId)invOf[r.txId]=v.name}));
-  const g={};ex.forEach(t=>{const k=bigOff&&bigOff.has(t.id)?'Gastos grandes':invOf[t.id]?'inv:'+invOf[t.id]:anExclGroup(t);const o=g[k]||(g[k]={i:0,o:0});if(t.type==='income')o.i+=M(t.amount);else o.o+=M(t.amount)});
-  const rows=Object.entries(g).sort((a,b)=>(b[1].i+b[1].o)-(a[1].i+a[1].o)).map(([k,o])=>{
+  const g={};ex.forEach(t=>{const k=bigOff&&bigOff.has(t.id)?'Gastos grandes':invOf[t.id]?'inv:'+invOf[t.id]:anExclGroup(t);const o=g[k]||(g[k]={i:0,o:0});if(isBizTx(t)){o.inv=1;const v_=M(M(t.amount)-txGain(t));if(t.type==='income')o.i+=v_;else o.o+=v_}else if(t.type==='income')o.i+=M(t.amount);else o.o+=M(t.amount)});
+  const rows=Object.entries(g).filter(([,o])=>o.i+o.o>0.004).sort((a,b)=>(b[1].i+b[1].o)-(a[1].i+a[1].o)).map(([k,o])=>{
+    if(o.inv)return`<span><b>${esc(k.startsWith('inv:')?k.slice(4):k)}</b> ${[o.o?`metiste <em>${fmt(M(o.o))}</em>`:'',o.i?`recuperaste <em>${fmt(M(o.i))}</em>`:''].filter(Boolean).join(' · ')}</span>`;
     if(k.startsWith('inv:')){const net=M(o.i-o.o);return`<span><b>${esc(k.slice(4))}</b> ${net<0?`te costó <em class="iv-neg">${fmt(-net)}</em> neto`:net>0?`te dejó <em class="iv-pos">${fmt(net)}</em> neto`:'quedó en $0 neto'} <small class="an-excl-s">(salió ${fmt(M(o.o))} · entró ${fmt(M(o.i))})</small></span>`}
     return`<span><b>${k}</b>${o.i?` entró <em class="iv-pos">${fmt(M(o.i))}</em>`:''}${o.i&&o.o?' ·':''}${o.o?` salió <em class="iv-neg">${fmt(M(o.o))}</em>`:''}</span>`}).join('');
+  if(!rows)return anOptHTML();
   return`${anOptHTML()}<div class="an-excl-h"><span>No se cuentan como gasto ni ingreso:</span></div><div class="an-excl-r">${rows}</div>`;
 }
 // Promedio de los últimos 3 meses completos con movimientos reales.
 function anAvg3(){
-  const now=new Date();const out=[];const _R=realTxs(S.transactions,{bets:false}).filter(t=>t.type!=='transfer');
+  const now=new Date();const out=[];const _R=realTxs(S.transactions,{bets:false,gains:false}).filter(t=>t.type!=='transfer');
   for(let i=1;i<=6&&out.length<3;i++){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
     const tx=_R.filter(t=>t.date.startsWith(k));if(!tx.length)continue;
@@ -12438,8 +12503,8 @@ function renderAnWords(o){
     L.push(`Llevas <b>${fmt(o.exp)}</b> de gasto este mes${o.expChange!==null&&o.prevExp>0?`, <b class="${o.expChange>0?'iv-neg':'iv-pos'}">${Math.abs(o.expChange)}% ${o.expChange>=0?'más':'menos'}</b> que el mes pasado a estas alturas`:''}.`);
     if(o.pace&&o.pace.est!==null)L.push(`Si sigues como en tus últimos meses, cerrarías el mes en unos <b>${fmt(o.pace.est)}</b>.`);
   } else L.push(`En ${perName} gastaste <b>${fmt(o.exp)}</b> e ingresaste <b>${fmt(o.inc)}</b>.`);
-  if(o.inc>0)L.push(o.bal>=0?`Ahorras el <b class="iv-pos">${o.sav}%</b> de lo que ingresas.`:`Gastas <b class="iv-neg">${fmt(-o.bal)}</b> más de lo que ingresas.`);
-  else if(o.exp>0)L.push('Aún no hay ingresos registrados en este periodo.');
+  if(o.inc>0&&!(o.bal>=0&&!/^Ahorras/.test(o.savTxt||'')))L.push(o.bal>=0?`Ahorras el <b class="iv-pos">${o.sav}%</b> de lo que ingresas.`:`Gastas <b class="iv-neg">${fmt(-o.bal)}</b> más de lo que ingresas.`);
+  else if(!(o.inc>0)&&o.exp>0)L.push('Aún no hay ingresos registrados en este periodo.');
   const up=o.changed.filter(x=>x.diff>0)[0];if(up&&anPeriod!=='all')L.push(`Lo que más subió: <b>${esc(up.k)}</b> (+${fmt(up.diff)}).`);
   if(o.big.list.length){const s=M(o.big.list.reduce((a,t)=>a+M(t.amount),0));L.push(`${o.big.list.length===1?'Un gasto grande':o.big.list.length+' gastos grandes'} suma${o.big.list.length===1?'':'n'} <b>${fmt(s)}</b> (${o.big.list.slice(0,3).map(t=>esc(t.description||t.category||'')).join(', ')}${o.big.list.length>3?'…':''}).`)}
   el.innerHTML=`<div class="bx-card-h"><h3>En resumen</h3></div><ul class="an-wl">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
@@ -12621,6 +12686,7 @@ function finHealth(){
   S.transactions.forEach(t=>{
     if(!t.date||t.date>today)return;
     if(isInvTx(t)&&!isBetTx(t)&&t.date>=fromS&&(t.type==='income'||t.type==='expense')){if(t.type==='income')invIn+=M(t.amount);else invOut+=M(t.amount)}
+    if(t.date>=fromS&&isBizTx(t))I+=txGain(t);
     if(!anIsReal(t))return;
     if(isRefundTx(t)){if(t.date>=fromS)E-=M(t.amount);return}
     if(t.type==='income'){if(t.date>=fromS)I+=M(t.amount);return}
@@ -12636,11 +12702,11 @@ function finHealth(){
   const parts={};
   // ---- 1) Ahorro ----
   if(I>0){
-    const r=(I-E)/I;
+    const kept=I>E?M(Math.max(0,Math.min(I-E,keptBetween(fromS,today)))):M(I-E),r=kept/I,cut=I>E&&kept<I-E-0.5,why=cut?savingWhy(fromS,today):''; // r91
     const sc=r>=0.2?100:r>=0?40+r/0.2*60:r>-0.2?40+r/0.2*40:0;
-    const need=Math.max(0,(0.2*I-(I-E))/3);
+    const need=Math.max(0,(0.2*I-kept)/3);
     parts.sav={score:Math.round(_cl(sc,0,100)),rate:r,I,E,
-      detail:`Últimos 90 días: entraron <b>${fmt(I)}</b> y salieron <b>${fmt(E)}</b> → ${r>=0?'ahorraste':'gastaste de más'} <b>${Math.round(Math.abs(r)*100)}%</b>${r>=0?' de lo que ganaste':''}.`,
+      detail:`Últimos 90 días: entraron <b>${fmt(I)}</b> y salieron <b>${fmt(E)}</b> → ${r>=0?'te quedó':'gastaste de más'} <b>${Math.round(Math.abs(r)*100)}%</b>${r>=0?' de lo que ganaste':''}.${why?' El resto se fue '+why+'.':''}`,
       tip:r>=0.2?'Vas arriba de la meta de 20 %. Mantén el ritmo.':`Para ahorrar 20 % necesitarías gastar unos <b>${_f0(need)}</b> menos al mes.`};
   }else parts.sav={score:null,detail:'Sin ingresos registrados en los últimos 90 días (sin contar préstamos, cobros ni inversiones).',tip:''};
   // ---- 2) Presupuesto ----
@@ -12771,19 +12837,28 @@ function renderAnHealth(){
     <details class="fh-more"${_fhOpen()?' open':''} ontoggle="_fhSetOpen(this.open)"><summary><span>Ver qué hacer y el desglose</span></summary>
     ${fhPlan(H)}
     ${rows}
-    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, inversiones y negocios, abonos a objetivos ni operaciones de terceros; las compras a MSI cuentan por mensualidad.${inv}</p></details>`;
+    <p class="fh-foot">Se calcula con tus datos a hoy, no con el periodo elegido arriba. No cuentan como ingreso ni gasto: transferencias, préstamos y cobros, lo que metes o recuperas de inversiones y negocios, abonos a objetivos ni operaciones de terceros; las compras a MSI cuentan por mensualidad.${inv}</p></details>`;
 }
 // r58: el desglose va plegado por default; se recuerda si lo abriste (solo en este navegador).
 function _fhOpen(){try{return localStorage.getItem('finance_v4_fhOpen')==='1'}catch(e){return false}}
 function _fhSetOpen(v){try{localStorage.setItem('finance_v4_fhOpen',v?'1':'0')}catch(e){}}
 function goHealth(){go('analysis');setTimeout(()=>{const e=$('an-health');if(!e)return;const d=e.querySelector('details.fh-more');if(d)d.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})},250)}
 
+// r91: ahorro del periodo elegido (con «Ver sin…», se mueve lo mismo que cambian ingresos y gastos).
+function anRange(){const n=new Date(),y=n.getFullYear(),Z='9999-12-31';return anPeriod==='month'?[td_().slice(0,7)+'-01',td_().slice(0,7)+'-31']:anPeriod==='3m'?[ymdLocal(monthsAgo(3)),Z]:anPeriod==='6m'?[ymdLocal(monthsAgo(6)),Z]:anPeriod==='year'?[y+'-01-01',y+'-12-31']:['0000',Z]}
+function anSaving(inc,exp){
+  const[f,t]=anRange();let more=0;
+  if(Object.keys(AN_DEF).some(k=>_anOpt[k]!==AN_DEF[k])){let n=0;realTxs(S.transactions).forEach(x=>{if(x.date>=f&&x.date<=t)n+=x.type==='income'?M(x.amount):x.type==='expense'?-M(x.amount):0});more=M(inc-exp-n)}
+  const R=realSaving(inc,exp,f,t,more);const zero=R.cut&&R.pct<=0,why=zero?savingWhy(f,t):'';
+  R.txt=!(inc>0)?'':inc<exp?`Gastas ${Math.abs(R.pct)}% más de lo que ingresas`:zero?`${anPeriod==='month'?'Este mes':'En este periodo'} no te quedó ahorro${why?': tu dinero se fue '+why:''}`:`Ahorras ${R.pct}% de lo que ingresas`;
+  return R;
+}
 function renderAnalysis(){
   try{renderAnHealth()}catch(e){console.warn('renderAnHealth',e)}
   const txs=getPeriodTxs();
   const inc=txs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=txs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
-  const bal=inc-exp;const sav=inc>0?Math.round(bal/inc*100):0;
+  const bal=inc-exp;const _sv=anSaving(inc,exp),sav=_sv.pct;
   $('an-inc').textContent=fmt(inc);$('an-exp').textContent=fmt(exp);
   $('an-bal').textContent=fmt(bal);$('an-bal').style.color=bal>=0?'var(--inc)':'var(--exp)';
   $('an-sav').textContent=sav+'%';$('an-sav').style.color=sav>=20?'var(--inc)':sav>=10?'var(--yel)':'var(--exp)';
@@ -12834,7 +12909,7 @@ function renderAnalysis(){
   anChartTheme(dark);
   // Frase bajo el balance (solo texto; no cambia ningún cálculo)
   const subEl=$('an-hero-sub');
-  if(subEl)subEl.textContent=inc>0?(bal>=0?`Ahorras ${sav}% de lo que ingresas`:`Gastas ${Math.abs(sav)}% más de lo que ingresas`):(exp>0?'Sin ingresos en el periodo':'Sin movimientos en el periodo');
+  if(subEl)subEl.textContent=inc>0?_sv.txt:(exp>0?'Sin ingresos en el periodo':'Sin movimientos en el periodo');
 
   // Bar chart: dynamic months based on selected period
   let months,labels;
@@ -12938,7 +13013,7 @@ function renderAnalysis(){
   const A=anAvg3();renderAnFixed(anFixedMonthly(),A);
   renderAnWhere(txs,exp);
   const big=anBigList(txs);renderAnBig(big,exp);
-  renderAnWords({inc,exp,bal,sav,expChange,prevExp,pace,changed,big});
+  renderAnWords({inc,exp,bal,sav,savTxt:_sv.txt,expChange,prevExp,pace,changed,big});
   renderAnYear(A);
 }
 
@@ -13173,7 +13248,8 @@ function _bxSpend(){
   const apLim=(c,p)=>{const k=c+p;if(!(k in lb)){const b=budgetForPeriod(c,p);lb[k]=!!(b&&b.limit>0)}return lb[k]};
   for(const t0 of S.transactions){
     if(!t0||!t0.date)continue;const t=refundNorm(t0);const p=String(t.date).slice(0,7);const a=M(t.amount)||0;
-    const ln=isLoanTx(t),bz=!ln&&isBizTx(t);if((ln||bz)&&(t.type!=='expense'||txNoBalanceEffect(t)||!apLim(ln?'Préstamos':'Inversiones',p)))continue;
+    const ln=isLoanTx(t),bz=!ln&&isBizTx(t);if(bz&&t.type==='income'){const g=txGain(t0);if(g>0)inc[p]=(inc[p]||0)+g;continue}
+    if((ln||bz)&&(t.type!=='expense'||txNoBalanceEffect(t)||!apLim(ln?'Préstamos':'Inversiones',p)))continue;
     if(t.type==='expense'){
       const top=ln?'Préstamos':parent[t.category]||t.category||'';
       const E=exp[p]||(exp[p]={});E[top]=(E[top]||0)+a;
@@ -15055,7 +15131,7 @@ if(!S.dupIgnore||typeof S.dupIgnore!=='object'||Array.isArray(S.dupIgnore))S.dup
 if(!S.tdcRates||typeof S.tdcRates!=='object'||Array.isArray(S.tdcRates))S.tdcRates={};
 if(!S.tdcInt||typeof S.tdcInt!=='object'||Array.isArray(S.tdcInt))S.tdcInt={};
 if(typeof S.tdcIntFrom!=='string')S.tdcIntFrom='';
-if(typeof S.nwAssetsFrom!=='string')S.nwAssetsFrom='';['alertRead','balLog','accBase'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});if(!Array.isArray(S.assets))S.assets=[]; // r80
+if(typeof S.nwAssetsFrom!=='string')S.nwAssetsFrom='';if(typeof S.nwInvFrom!=='string')S.nwInvFrom='';['alertRead','balLog','accBase'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});if(!Array.isArray(S.assets))S.assets=[]; // r80
 if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPlans={};
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
@@ -15748,14 +15824,21 @@ function anColHead(k,hid,bid,chips){
 function invCap(t){return t?t.charAt(0).toUpperCase()+t.slice(1):t}
 function invType(v){return INV_TYPES[v&&v.type]||INV_TYPES.otro}
 function invVals(v){return (v.records||[]).filter(r=>r.type==='valor'&&r.dt).sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')))}
-function invCurrent(v){const s=invVals(v);return s.length?M(s[s.length-1].amount||0):M(v.currentValue||0)}
+// r91: en ahorro, acciones, cripto y otro, lo que metes o sacas después del último valor que escribiste también cuenta.
+function invFlowsAfter(v,from,to){return M((v.records||[]).reduce((a,r)=>{if((r.type!=='aporte'&&r.type!=='retiro')||!r.dt||!invMine(r)||r.dt>to||(from&&(r.dt+(r.tm||''))<=from))return a;return a+(r.type==='aporte'?1:-1)*M(r.amount||0)},0))}
+function invCurrent(v){
+  const s=invVals(v),L=s[s.length-1];if(!INV_NW[v.type])return L?M(L.amount||0):M(v.currentValue||0);
+  if(L)return M(Math.max(0,M(L.amount||0)+invFlowsAfter(v,L.dt+(L.tm||''),td_())));
+  return M(v.currentValue||0)>0?M(v.currentValue):M(Math.max(0,invFlowsAfter(v,'',td_())));
+}
 // Valor al cierre de un día. Una inversión vieja sin fotos (valor sin fecha)
 // cuenta su valor desde hoy.
 function invValueAt(v,ymd,snaps){
   snaps=snaps||invVals(v);
-  if(!snaps.length)return ymd>=td_()?M(v.currentValue||0):0;
-  let val=0;for(const s of snaps){if(s.dt<=ymd)val=M(s.amount||0);else break}
-  return val;
+  const nw=INV_NW[v.type];
+  if(!snaps.length)return nw&&!(M(v.currentValue||0)>0)?M(Math.max(0,invFlowsAfter(v,'',ymd))):ymd>=td_()?M(v.currentValue||0):0;
+  let val=0,L=null;for(const s of snaps){if(s.dt<=ymd){val=M(s.amount||0);L=s}else break}
+  return nw?M(Math.max(0,val+invFlowsAfter(v,L?L.dt+(L.tm||''):'',ymd))):val;
 }
 function invStats(v){
   let dep=0,wd=0,first=null;
@@ -17510,8 +17593,11 @@ function bzEditorSave(id){
 // ---- datos extra del movimiento de negocio
 function bzFormUI(){
   const v=Store.getInvestmentById($('ir-iid').value);const g=$('ir-biz-g');if(!g)return;
-  const biz=v&&v.type==='negocio';g.style.display=biz?'':'none';if(!biz)return;
-  const t=$('ir-type').value;
+  const t=$('ir-type').value;const biz=v&&v.type==='negocio',inm=!!(v&&v.type==='inmueble'&&t==='retiro');
+  const O=inm?[['renta','Renta'],['venta','Venta']]:[['reparto','Reparto de utilidades'],['devolucion','Devolución de aporte']],rk=$('ir-rkind');
+  if(rk.options[0].value!==O[0][0])rk.innerHTML=O.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  g.style.display=biz||inm?'':'none';if(!biz&&!inm)return;
+  if(inm){['ir-who-g','ir-status-g','ir-fixed-g','ir-due-g'].forEach(i=>$(i).style.display='none');$('ir-rkind-g').style.display='';return}
   $('ir-who-g').style.display=(t==='aporte'||t==='retiro')?'':'none';
   $('ir-rkind-g').style.display=t==='retiro'?'':'none';
   $('ir-status-g').style.display=(t==='venta'||t==='gasto')?'':'none';
@@ -17523,13 +17609,16 @@ function bzFormUI(){
   if(t==='venta'||t==='gasto'||notMe){$('ir-autotx').checked=false;$('ir-tx-fields-g').style.display='none'}
 }
 function bzFormLoad(v,r){
-  const g=$('ir-biz-g');if(!g)return;if(!v||v.type!=='negocio'){g.style.display='none';return}
+  const g=$('ir-biz-g');if(!g)return;
+  if(v&&v.type==='inmueble'){bzFormUI();if(r&&r.type==='retiro')$('ir-rkind').value=(r.meta&&r.meta.kind)||'venta';return}
+  if(!v||v.type!=='negocio'){g.style.display='none';return}
   const m=(r&&r.meta)||{};
   $('ir-who').innerHTML=bzGet(v.id).partners.map(p=>`<option value="${p.id}">${p.me?'Yo':esc(p.name)}</option>`).join('');
-  $('ir-who').value=m.who||'me';$('ir-rkind').value=m.kind||'reparto';$('ir-status').value=m.status==='pending'?'pending':'paid';
+  $('ir-who').value=m.who||'me';bzFormUI();$('ir-rkind').value=m.kind||'reparto';$('ir-status').value=m.status==='pending'?'pending':'paid';
   $('ir-due').value=m.due||'';$('ir-fixed').checked=!!m.fixed;bzFormUI();
 }
 function bzFormMeta(v,type){
+  if(v&&v.type==='inmueble')return type==='retiro'?{kind:$('ir-rkind').value}:null;
   if(!v||v.type!=='negocio')return null;const m={};
   if(type==='aporte'||type==='retiro'){m.who=$('ir-who').value||'me';if(type==='retiro')m.kind=$('ir-rkind').value}
   if(type==='venta'||type==='gasto'){m.status=$('ir-status').value;if(m.status==='pending')m.due=$('ir-due').value||$('ir-dt').value;if(type==='gasto')m.fixed=$('ir-fixed').checked}
@@ -19017,7 +19106,9 @@ function snapshotNW(){
   // r80: la primera foto mensual con bienes marca desde cuándo cuentan (viaja en las preferencias)
   if(!S.nwAssetsFrom&&withCards&&(p.bienes>0||p.bienesDebt>0)){S.nwAssetsFrom=key;try{pushSettings()}catch(e){}}
   const withAssets=withCards&&nwBasisIncludesAssets(key);
-  const entry={k:key,at:td_(),nw:withCards?(withAssets?p.nw:p.nwNoAssets):p.nwNoCards,assets:p.assets-p.held+(withAssets?p.bienes:0),debts:p.iOwe+(withCards?p.cards:0)+(withAssets?p.bienesDebt:0)};
+  if(!S.nwInvFrom&&withCards&&p.inver>0){S.nwInvFrom=key;try{pushSettings()}catch(e){}}
+  const withInv=withCards&&nwBasisIncludesInv(key);
+  const entry={k:key,at:td_(),nw:nwOnBasis(p,key),assets:p.assets-p.held+(withAssets?p.bienes:0)+(withInv?p.inver:0),debts:p.iOwe+(withCards?p.cards:0)+(withAssets?p.bienesDebt:0)};
   S.nwHistory.push(entry);
   if(S.nwHistory.length>24)S.nwHistory.shift();
   save();
@@ -19055,7 +19146,7 @@ function exportReport(){
   const txs=getPeriodTxs();
   const inc=txs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=txs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
-  const bal=inc-exp;const sav=inc>0?Math.round(bal/inc*100):0;
+  const bal=inc-exp;const sav=anSaving(inc,exp).pct;
   const catExp={};txs.filter(t=>t.type==='expense').forEach(t=>{const k=getCatParent(t.category)||t.category||'Otros';catExp[k]=(catExp[k]||0)+M(t.amount)});
   const sortedCats=Object.entries(catExp).sort((a,b)=>b[1]-a[1]);
   const now=new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
