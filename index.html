@@ -333,6 +333,7 @@ input:checked+.sl:before{transform:translateX(18px);background:#fff}
 .tx-date-hdr:first-child{padding-top:2px}
 .tx-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--bdr);border-radius:8px;transition:background .1s}
 .tx-row:hover{background:var(--bg3)}
+.tx-row.tx-sched>.tx-icon,.tx-row.tx-sched .tx-desc,.tx-row.tx-sched .tx-amt,.tx-day:has(.tx-sched) .tx-day-net{opacity:.7}.tx-sch{color:var(--t2);font-weight:600}
 .tx-row.tx-found{background:var(--bg3);box-shadow:inset 3px 0 0 var(--act)}
 .sr>.sw{flex-shrink:0}
 @media(max-width:680px){.emo-b{min-height:36px!important}}
@@ -4516,7 +4517,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r107'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-26 · r108'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6843,6 +6844,7 @@ function sortCategoriesAlpha(){
 }
 let S = loadAppState();
 sortCategoriesAlpha();
+setTimeout(()=>{try{if(S.transactions.length)save()}catch(e){}},0); // r108: pudo llegar el día de algo programado
 // Aviso (solo si hubo datos dañados; completar claves nuevas es normal y silencioso).
 setTimeout(()=>{if(window.__stateRecovery&&window.__stateRecovery.kind==='corrupt'&&typeof toast==='function')toast('Los datos locales estaban dañados: se guardó una copia y se empezó limpio. Inicia sesión para recuperar lo sincronizado.',false)},1500);
 
@@ -6881,6 +6883,22 @@ function incMark(t,same){
   [t.accountId,t.accountId2].forEach(id=>{const n=incFit(t,id,same);if(n){S.accBase[id]=n;pushSettings()}});
 }
 function incDrop(tid){Object.entries(S.accBase||{}).forEach(([id,e])=>{if((e.inc||[]).includes(tid))S.accBase[id]={...e,inc:e.inc.filter(x=>x!==tid),t:new Date().toISOString()}})}
+// r108: un movimiento cuenta desde su día; antes solo está programado. Todo lo que calcula cifras de hoy usa txNow();
+// lo que guarda, sube, edita o lista movimientos usa S.transactions.
+const isSched=t=>!!t&&t.date>td_();
+function txNow(){const d=td_(),L=S.transactions;return L.some(t=>t.date>d)?L.filter(t=>!(t.date>d)):L}
+// Al cambiar el día (app abierta o que vuelve a primer plano) lo programado para hoy empieza a contar.
+let _dayK=td_();
+function dayCheck(){
+  const d=td_();if(d===_dayK)return false;_dayK=d;save();
+  autoSyncTick(); // los intereses de tarjeta se registran al sincronizar, ya con lo que hizo el otro equipo
+  try{const p=document.querySelector('.page.on'),id=p&&p.id.replace(/^page-/,'');if(id&&!document.querySelector('.mo.op,.confirm-overlay.op'))go(id);else refreshAllUI();updateNW();rcRefresh()}catch(e){console.warn('cambio de día:',e)}
+  return true;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});
+window.addEventListener('focus',()=>dayCheck());
+setInterval(dayCheck,30000);
+function noFuture(dt){if(!(dt>td_()))return false;toast('La fecha no puede ser futura',false);return true}
 function txBalSums(txs){
   const o={};const add=(id,c)=>{if(id)o[id]=(o[id]||0)+c};
   (txs||[]).forEach(t=>{
@@ -6898,10 +6916,10 @@ function accBaseAdopt(a,balC,sum){
   return e;
 }
 function accBaseApply(){
-  const B=S.accBase=S.accBase||{};const sums=txBalSums(S.transactions);
+  const B=S.accBase=S.accBase||{};const sums=txBalSums(txNow());
   (S.accounts||[]).forEach(a=>{
     if(!a||!a.id)return;const sm=sums[a.id]||0;
-    const e=B[a.id]||(B[a.id]=accBaseAdopt(a,_cts(a.balance),sm));
+    const e=B[a.id]||(B[a.id]=accBaseAdopt(a,_cts(a.balance),txBalSums(S.transactions)[a.id]||0));
     const v=e.c+sm+incOff(a.id);if(_cts(a.balance)!==v)a.balance=v/100;
   });
 }
@@ -6917,11 +6935,11 @@ function accBaseManual(a,oldBal,oldLim){
 // Al traer la nube. Devuelve {push: hay que subir preferencias, fix: cuentas cuyo saldo guardado en la nube no cuadra}
 function accBasePull(cloudB){
   const C=cloudB&&typeof cloudB==='object'&&!Array.isArray(cloudB)?cloudB:{},L=S.accBase||{},B={};let push=false;const fix=[];
-  const ok=e=>e&&Number.isFinite(e.c);const sums=txBalSums(S.transactions);
+  const ok=e=>e&&Number.isFinite(e.c);const sums=txBalSums(txNow());
   S.accounts.forEach(a=>{
     const c=ok(C[a.id])?C[a.id]:null,l=ok(L[a.id])?L[a.id]:null;
     let e=c&&l?((l.t||'')>(c.t||'')?l:c):c||(l&&l.t?l:null);
-    if(!e)e=accBaseAdopt(a,_cts(a.cloudBal),sums[a.id]||0);
+    if(!e)e=accBaseAdopt(a,_cts(a.cloudBal),txBalSums(S.transactions)[a.id]||0);
     const o=e===c?l:c;if(o&&o.inc&&o.c===e.c&&o.inc.some(x=>!(e.inc||[]).includes(x)))e={...e,b:e.b||o.b,inc:[...new Set([...(e.inc||[]),...o.inc])]}; // r106: se juntan los dos equipos
     if(e!==c)push=true;
     B[a.id]=e;(S.accBase=S.accBase||{})[a.id]=e;const v=e.c+(sums[a.id]||0)+incOff(a.id);
@@ -7340,7 +7358,7 @@ const Store = {
   // (las únicas cuyo saldo entra en el patrimonio). Es lo que se resta del
   // patrimonio. Si salió dinero tuyo primero, da negativo (te lo deben).
   thirdPartyHeld(){
-    return M(S.transactions.reduce((sum,t)=>{
+    return M(txNow().reduce((sum,t)=>{
       if(!t.thirdPartyRef)return sum;
       const a=this.getAccountById(t.accountId);
       if(!a||a.type==='credit')return sum;
@@ -7351,7 +7369,7 @@ const Store = {
   // "Incluye $X de terceros" del detalle de la cuenta).
   thirdPartyHeldByAccount(accId){
     const pending=new Set(this.thirdPartyOps().filter(o=>o.status==='pending').map(o=>o.ref));
-    return M(S.transactions.reduce((sum,t)=>{
+    return M(txNow().reduce((sum,t)=>{
       if(!t.thirdPartyRef||t.accountId!==accId||!pending.has(t.thirdPartyRef))return sum;
       return sum+(t.transferDirection==='in'?M(t.amount):t.transferDirection==='out'?-M(t.amount):0);
     },0));
@@ -7574,7 +7592,7 @@ const Store = {
     });
   },
   applyBalance(tx){
-    if(txNoBalanceEffect(tx))return;
+    if(txNoBalanceEffect(tx)||isSched(tx))return;
     const acc=this.getAccountById(tx.accountId);
     if(!acc)return;
     if(tx.type==='income')acc.balance=M(acc.balance)+M(tx.amount);
@@ -7598,7 +7616,7 @@ const Store = {
   },
   // Revierte exactamente lo que hizo applyBalance (antes: reverseBalance()).
   reverseBalance(tx){
-    if(txNoBalanceEffect(tx))return;
+    if(txNoBalanceEffect(tx)||isSched(tx))return;
     const acc=this.getAccountById(tx.accountId);
     if(!acc)return;
     if(tx.type==='income')acc.balance=M(acc.balance)-M(tx.amount);
@@ -8467,7 +8485,7 @@ function billingCardHTML(a){
   // completo), pero "Gastado" y "Factura pendiente" solo cuentan cada
   // mensualidad cuando su periodo cierra con el corte. De ahí la diferencia
   // entre los números (ver la nota informativa más abajo).
-  const msiPending=M(S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((sum,t)=>sum+msiStatus(t).remainingBalance,0));
+  const msiPending=M(txNow().filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((sum,t)=>sum+msiStatus(t).remainingBalance,0));
   const used=a.limit?a.limit-M(a.balance):null;
   const usedP=a.limit?Math.max(0,Math.min(100,used/a.limit*100)).toFixed(0):0;
   // r73: factura (una sola vez) y pago mínimo sobre la factura al corte.
@@ -8532,7 +8550,7 @@ function billingCardHTML(a){
         // Antes esto solo mostraba gastos (type==='expense'), así que un
         // pago a la tarjeta (una transferencia) NUNCA aparecía aquí —
         // parecía que el pago "no se había registrado" aunque sí existiera.
-        const recent=S.transactions.filter(t=>t.accountId===a.id&&(t.type==='expense'||t.type==='transfer')).sort((x,y)=>(y.date+(y.time||'')).localeCompare(x.date+(x.time||''))).slice(0,4);
+        const recent=txNow().filter(t=>t.accountId===a.id&&(t.type==='expense'||t.type==='transfer')).sort((x,y)=>(y.date+(y.time||'')).localeCompare(x.date+(x.time||''))).slice(0,4);
         return recent.length?recent.map(t=>{
           const isPay=t.type==='transfer'&&(t.transferDirection==='in'||t.accountId2===a.id); // r49: una disposición (sale de la tarjeta) no es un pago
           const sign=t.type==='expense'?'-':t.type==='transfer'?(isPay?'+':'-'):'';
@@ -8567,7 +8585,7 @@ function _tdcDueAfter(cut,payDay){if(!payDay)return null;let d=cutDateOf(cut.get
 function tdcStatements(a){
   if(!a||!a.cutDay)return null;
   const cd=a.cutDay,now=new Date(),todayStr=ymdLocal(now);
-  const txs=S.transactions.filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id));
+  const txs=txNow().filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id));
   const kNow=periodKeyForDate(todayStr,cd);
   const CB=accCardBase(a); // r84
   if(!txs.length&&Math.abs(CB.opening)<0.005&&!CB.adj.length)return{list:[],open:{charges:0,payments:0},kNow};
@@ -8915,7 +8933,7 @@ function runwayData(){
   const now=new Date(),keys=[];
   for(let i=1;i<=3;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
   const tot={};
-  realTxs(S.transactions,{bets:false}).forEach(t=>{if(t.type!=='expense')return;const k=String(t.date).slice(0,7);if(refundOut(t,k))return;if(keys.indexOf(k)>=0)tot[k]=(tot[k]||0)+M(t.amount)});
+  realTxs(txNow(),{bets:false}).forEach(t=>{if(t.type!=='expense')return;const k=String(t.date).slice(0,7);if(refundOut(t,k))return;if(keys.indexOf(k)>=0)tot[k]=(tot[k]||0)+M(t.amount)});
   const used=keys.filter(k=>tot[k]>0);
   const real=used.length?used.reduce((s,k)=>s+tot[k],0)/used.length:0;
   const usedNames=used.slice().reverse().map(k=>_MES_L[parseInt(k.slice(5))-1]);
@@ -9049,8 +9067,8 @@ function renderDash(){
   const _p2=n=>String(n).padStart(2,'0');
   const _from30S=_from30.getFullYear()+'-'+_p2(_from30.getMonth()+1)+'-'+_p2(_from30.getDate());
   const _todayS=yr+'-'+_p2(mo+1)+'-'+_p2(now.getDate());
-  const mtxs=_early?S.transactions.filter(t=>t.date&&t.date>=_from30S&&t.date<=_todayS):S.transactions.filter(t=>t.date&&t.date.startsWith(_mPfx));
-  const _all=realTxs(S.transactions); // r87: la misma base que Análisis
+  const mtxs=_early?txNow().filter(t=>t.date&&t.date>=_from30S&&t.date<=_todayS):txNow().filter(t=>t.date&&t.date.startsWith(_mPfx));
+  const _all=realTxs(txNow()); // r87: la misma base que Análisis
   const ftxs=_early?_all.filter(t=>t.date>=_from30S&&t.date<=_todayS&&!refundOut(t,_from30S)):_all.filter(t=>t.date.startsWith(_mPfx)&&!refundOut(t,_mPfx));
   const inc=ftxs.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0);
   const exp=ftxs.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0);
@@ -9139,7 +9157,7 @@ function renderDash(){
   // uno quede gigante y otro chiquito.
   const buildTxs=()=>{
     const r=[];{ // las 6 más recientes sin ordenar todo el historial
-      for(const t of S.transactions){if(isPotTx(t))continue;const k=t.date+' '+(t.time||'00:00:00');
+      for(const t of txNow()){if(isPotTx(t))continue;const k=t.date+' '+(t.time||'00:00:00');
         if(r.length===6&&!(k>r[5][0]))continue;
         let i=r.length;while(i>0&&r[i-1][0]<k)i--;
         r.splice(i,0,[k,t]);if(r.length>6)r.pop();}
@@ -9499,6 +9517,7 @@ async function spSave(){
   const desc=($('sp-desc').value||'').trim()||s.desc||'Sin descripción';
   const date=$('sp-date').value||s.date;
   const rows=s.rows.map((r,i)=>({...r,amount:i===0?spRest():M(r.amount)||0}));
+  if(rows.some(r=>r.kind!=='cat')&&noFuture(date))return; // r108
   // ---- validar todo antes de tocar nada ----
   for(let i=0;i<rows.length;i++){
     const r=rows[i];
@@ -9964,6 +9983,7 @@ async function saveTx(){
 
   if(editingTxId){
     const existing=Store.getTransactionById(editingTxId);
+    if(existing&&dt!==existing.date&&(existing.debtId||existing.goalId||isPotTx(existing)||Store.findVehicleRecordByTxId(existing.id)||Store.findInvestmentRecordByTxId(existing.id))&&noFuture(dt))return; // r108
     // Las transferencias del formato nuevo son dos transacciones
     // vinculadas — editar solo una mitad desde este formulario dejaría a
     // la otra mitad desincronizada (monto/fecha distintos entre las dos).
@@ -10522,7 +10542,7 @@ function childBudgetCats(c,period){
 function childCatKey(t){return t.category==='Hijos'?(t.subcategory||''):(t.category||'')}
 function childSpendByCat(childId,period){
   const m=new Map();
-  for(const t of S.transactions){
+  for(const t of txNow()){
     if(t.type!=='expense'||!Array.isArray(t.childAlloc)||!t.date||t.date.slice(0,7)!==period)continue;
     const a=t.childAlloc.find(x=>x&&x.childId===childId);
     if(!a)continue;
@@ -10692,10 +10712,10 @@ function setChildChartMonths(n){_childChartMonths=n===12?12:6;renderChildren()}
 // r105: la devolución de una compra de un hijo le baja su gasto en la misma proporción.
 let _chR={k:null,L:null};
 function childRefunds(){
-  const k=(save.rev||0)+'|'+S.transactions.length;if(_chR.k===k)return _chR.L;const L=[];
-  S.transactions.forEach(t=>{
+  const k=(save.rev||0)+'|'+txNow().length;if(_chR.k===k)return _chR.L;const L=[];
+  txNow().forEach(t=>{
     if(!isRefundTx(t)||(t.childAlloc||[]).length)return;
-    const d=refundBuy(t),C=S.transactions.filter(e=>e.type==='expense'&&e.date===d&&M(e.amount)>=M(t.amount)-0.004);
+    const d=refundBuy(t),C=txNow().filter(e=>e.type==='expense'&&e.date===d&&M(e.amount)>=M(t.amount)-0.004);
     let B=C.filter(e=>'Devolución: '+(e.description||e.category||'compra')===t.description);
     if(!B.length)B=C.filter(e=>e.category===t.category&&(e.subcategory||'')===(t.subcategory||''));
     const b=B.length===1?B[0]:B.find(e=>(e.childAlloc||[]).length&&e.accountId===t.accountId)||null;if(!b||!(b.childAlloc||[]).length)return;
@@ -10708,7 +10728,7 @@ function childRefundsOf(id){return childRefunds().map(r=>{const a=r.alloc.find(x
 // Lo que baja el gasto de un mes: devoluciones hechas el mismo mes que la compra.
 function childRefundsIn(id,period){return childRefundsOf(id).filter(m=>m.tx.date.slice(0,7)===period&&m.buy.date.slice(0,7)===period)}
 function childMovements(childId){
-  return S.transactions.filter(t=>Array.isArray(t.childAlloc)&&t.childAlloc.some(a=>a&&a.childId===childId))
+  return txNow().filter(t=>Array.isArray(t.childAlloc)&&t.childAlloc.some(a=>a&&a.childId===childId))
     .map(t=>({tx:t,share:M(t.childAlloc.find(a=>a.childId===childId).amount)})).concat(childRefundsOf(childId))
     .sort((a,b)=>(b.tx.date+(b.tx.time||''))<(a.tx.date+(a.tx.time||''))?-1:1);
 }
@@ -10762,7 +10782,7 @@ function childMovementsHTML(c){
   return`<div class="card" style="padding:14px 16px;margin-bottom:12px">${head}${filt}${tog}${_childMovView==='graficas'?childChartsHTML(c):listBody}</div>`;
 }
 function childMonthIncome(childId,period){
-  return M(S.transactions.reduce((sum,t)=>{
+  return M(txNow().reduce((sum,t)=>{
     if(t.type!=='income'||!Array.isArray(t.childAlloc)||!t.date||t.date.slice(0,7)!==period)return sum;
     const a=t.childAlloc.find(x=>x&&x.childId===childId);
     return a?sum+M(a.amount):sum;
@@ -10847,7 +10867,7 @@ function childAgeText(c){
 // gasto compartido cuenta solo la parte de ese hijo). Aún no hay movimientos
 // asignados (llegan en la Etapa 2), así que hoy da 0 con datos reales.
 function childMonthSpend(childId,period){
-  return M(S.transactions.reduce((sum,t)=>{
+  return M(txNow().reduce((sum,t)=>{
     if(t.type!=='expense'||!Array.isArray(t.childAlloc)||!t.date||t.date.slice(0,7)!==period)return sum;
     const a=t.childAlloc.find(x=>x&&x.childId===childId);
     return a?sum+M(a.amount):sum;
@@ -11592,7 +11612,7 @@ function setTxSort(col){
 function computeDailyBalances(accountId){
   const acc=Store.getAccountById(accountId);
   if(!acc)return{};
-  const all=Store.getTransactions()
+  const all=txNow()
     .filter(t=>t.accountId===accountId||t.accountId2===accountId)
     .slice().sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00')));
   // Efecto (con signo) de una transacción sobre ESTA cuenta en particular
@@ -11629,7 +11649,7 @@ function computeDailyBalances(accountId){
 // Facturación (ver tdcSpendForPeriod), para que ambos números siempre
 // cuenten la misma historia.
 function computeTDCDailyAccumulated(accountId,periodStartStr,periodEndStr){
-  const txs=S.transactions
+  const txs=txNow()
     .filter(t=>isTdcCharge(t,accountId)&&!t.msi&&t.date>=periodStartStr&&(!periodEndStr||t.date<=periodEndStr))
     .slice().sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00')));
   let running=0;
@@ -11660,7 +11680,7 @@ function msiBillingForPeriod(acc,periodStartStr){
   const pSel=periodKeyForDate(periodStartStr,cut);
   const pToday=periodKeyForDate(td_(),cut);
   const rows=[];
-  S.transactions.forEach(t=>{
+  txNow().forEach(t=>{
     if(!t.msi||t.type!=='expense'||t.accountId!==acc.id)return;
     const sc=msiSchedule(t);if(!sc)return;
     const idx=pSel-sc.p0; // 0 = periodo de la compra
@@ -11754,7 +11774,7 @@ function renderTxP(){
   const _ie=txs.filter(t=>t.type==='income'||t.type==='expense');
   const _loanOnly=_ie.length>0&&_ie.every(t=>!realPart(t)); // préstamos, negocios o metas
   const _pf=monthPrefix||dateFrom||'',_part=t=>_loanOnly?(txNoBalanceEffect(t)?null:t):refundOut(t,_pf)?null:realPart(t);
-  const _in=_ie.map(_part).filter(Boolean);
+  const _in=_ie.filter(t=>!isSched(t)).map(_part).filter(Boolean); // r108: los totales, solo con lo que ya pasó
   const _sInc=_in.filter(t=>t.type==='income').reduce((a_,t)=>a_+M(t.amount),0);
   const _sExp=_in.filter(t=>t.type==='expense').reduce((a_,t)=>a_+M(t.amount),0);
   if(accId&&txs.length){
@@ -11770,10 +11790,11 @@ function renderTxP(){
   // MSI completas (6,000 en vez de 1,000) y no veía las mensualidades de
   // compras anteriores, así que no cuadraba con Facturación.
   if(isTDC&&billingPeriod&&acc){
-    const _ch=txs.filter(t=>isTdcCharge(t,acc.id)&&!t.msi).reduce((x,t)=>x+M(t.amount),0);
+    const _now=txs.filter(t=>!isSched(t));
+    const _ch=_now.filter(t=>isTdcCharge(t,acc.id)&&!t.msi).reduce((x,t)=>x+M(t.amount),0);
     const _mb=msiBillingForPeriod(acc,dateFrom).total;
-    const _pay=txs.filter(t=>((t.type==='transfer'&&((t.accountId===acc.id&&t.transferDirection==='in')||t.accountId2===acc.id))||(t.type==='income'&&t.accountId===acc.id))).reduce((x,t)=>x+M(t.amount),0);
-    const _nm=txs.filter(t=>t.msi&&t.type==='expense').reduce((x,t)=>x+M(t.amount),0);
+    const _pay=_now.filter(t=>((t.type==='transfer'&&((t.accountId===acc.id&&t.transferDirection==='in')||t.accountId2===acc.id))||(t.type==='income'&&t.accountId===acc.id))).reduce((x,t)=>x+M(t.amount),0);
+    const _nm=_now.filter(t=>t.msi&&t.type==='expense').reduce((x,t)=>x+M(t.amount),0);
     const _open=periodKeyForDate(dateFrom,acc.cutDay)>=periodKeyForDate(td_(),acc.cutDay);
     summaryBar.innerHTML=`${txs.length} movimientos · ${_open?'se factura al corte':'facturado en este periodo'}: <span style="font-family:'DM Mono',monospace;color:var(--exp)">${fmt(_ch+_mb)}</span>`;
     var _tdcStrip=`<div class="tx-strip"><div><span>Cargos</span><b style="color:var(--exp)">${fmt(_ch)}</b></div><div><span>Mensualidades MSI</span><b style="color:var(--pur,var(--exp))">${fmt(_mb)}</b></div><div><span>Pagos</span><b style="color:var(--inc)">${fmt(_pay)}</b></div></div>${_nm>0.004?`<div class="tx-strip-n">Compras a MSI en este periodo: ${fmt(_nm)}. No suman completas: solo su mensualidad.</div>`:''}`;
@@ -11806,7 +11827,8 @@ function renderTxP(){
     // transacción con las dos cuentas) no tiene un "lado" único, así que
     // ahí se deja sin signo, como siempre.
     const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':t.transferDirection==='out'?'-':accId?(trfIn(t,accId)?'+':'-'):''):'';
-    return`<div class="tx-row" data-txid="${esc(t.id)}"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta${dp?' tx-dpm':''}">${dp?'<span class="tx-dp">Ingreso y pago de tarjeta · </span>':''}${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":cp?"Pago de tarjeta":dp?"Ingreso y pago de tarjeta":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
+    if(isSched(t))metaParts.unshift('<span class="tx-sch">Programado</span>');
+    return`<div class="tx-row${isSched(t)?' tx-sched':''}" data-txid="${esc(t.id)}"><div class="tx-icon">${getCatIcon(t.category)}</div><div class="tx-main"><div class="tx-desc">${esc(t.description)}</div><div class="tx-meta${dp?' tx-dpm':''}">${dp?'<span class="tx-dp">Ingreso y pago de tarjeta · </span>':''}${metaParts.join(' · ')}</div></div><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${sign}${fmt(t.amount)}</div><div class="tx-meta tx-kind">${isLoanTx(t)?"Préstamo":cp?"Pago de tarjeta":dp?"Ingreso y pago de tarjeta":tl[t.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?'Editar división':'Dividir en categorías…'}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}])">⋮</button></div>`;
   };
   // r56: un movimiento dividido se ve como UN renglón (con sus partes
   // desplegables) cuando todas sus partes están en la vista; si un filtro
@@ -11828,8 +11850,8 @@ function renderTxP(){
     const a=Store.getAccountById(o.accountId);
     const clr=o.type==='income'?'var(--inc)':'var(--exp)';
     const ord=parts.slice().sort((x,y)=>(x.id===t.splitId?-1:y.id===t.splitId?1:M(y.amount)-M(x.amount)));
-    const meta=[`Dividido en ${parts.length}`,a?esc(a.name):'Sin cuenta'];if(o.time)meta.push(fmtTime(o.time));
-    return`<div class="sp-grp"><div class="tx-row"><div class="tx-icon">✂</div><button type="button" class="tx-main sp-tg" aria-expanded="false" onclick="spToggle(this)"><div class="tx-desc">${esc(o.description)}</div><div class="tx-meta">${meta.join(' · ')}</div></button><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${o.type==='expense'?'-':'+'}${fmt(tot)}</div><div class="tx-meta tx-kind">${tl[o.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar división',icon:'✂',onClick:()=>openSplit('${o.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>spDeleteGroup('${t.splitId}')}])">⋮</button></div>
+    const meta=[`Dividido en ${parts.length}`,a?esc(a.name):'Sin cuenta'];if(o.time)meta.push(fmtTime(o.time));if(isSched(o))meta.unshift('<span class="tx-sch">Programado</span>');
+    return`<div class="sp-grp"><div class="tx-row${isSched(o)?' tx-sched':''}"><div class="tx-icon">✂</div><button type="button" class="tx-main sp-tg" aria-expanded="false" onclick="spToggle(this)"><div class="tx-desc">${esc(o.description)}</div><div class="tx-meta">${meta.join(' · ')}</div></button><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${o.type==='expense'?'-':'+'}${fmt(tot)}</div><div class="tx-meta tx-kind">${tl[o.type]}</div></div><button class="btn bg_ ico sm" title="Más opciones" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar división',icon:'✂',onClick:()=>openSplit('${o.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>spDeleteGroup('${t.splitId}')}])">⋮</button></div>
       <div class="sp-parts">${ord.map(p=>`<div class="sp-p"><span class="sp-pi">${getCatIcon(p.category)}</span><span class="sp-pl">${_spLabel(p)}</span><b>${fmt(p.amount)}</b></div>`).join('')}</div></div>`;
   }).join('');
 
@@ -12211,7 +12233,7 @@ function renderAccounts(){
 // cuentas). Solo cambia el texto: saldos, patrimonio y datos quedan igual.
 function tpAccountNotes(accId){
   let ops=[];
-  try{ops=Store.thirdPartyOps().filter(o=>o.status==='pending'&&o.legs.some(l=>l.accountId===accId))}catch(e){return''}
+  try{ops=Store.thirdPartyOps().map(o=>{const L=o.legs.filter(l=>!isSched(l)),T=Store.thirdPartyTotals(L);return L.length===o.legs.length?o:{...o,legs:L,diff:M(T.inTotal-T.outTotal)}}).filter(o=>o.status==='pending'&&o.legs.some(l=>l.accountId===accId))}catch(e){return''} // r108
   if(!ops.length)return'';
   const line=o=>{
     const who=esc(o.name||'un tercero'),d=M(o.diff||0);
@@ -12242,7 +12264,7 @@ function accountSummaryHTML(a){
   const now=new Date();
   const mo=now.getMonth(),yr=now.getFullYear();
   const tl={cash:'Efectivo',debit:'Débito'};const tc={cash:'bdg-g',debit:'bdg-b'};
-  const accTxs=Store.queryTransactions({accountId:a.id,sortBy:'date',sortDir:'desc'});
+  const accTxs=Store.queryTransactions({accountId:a.id,dateFrom:'0000',dateTo:td_(),sortBy:'date',sortDir:'desc'});
   const monthTxs=accTxs.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr});
   const _mt=monthTxs.map(realPart).filter(Boolean);
   const inc=_mt.filter(t=>t.type==='income').reduce((s,t)=>s+M(t.amount),0);
@@ -12318,9 +12340,9 @@ function viewAccountTransactions(accountId){
 // una vez, cuando ese periodo pasa a ser la factura.
 function tdcSpendForPeriod(accountId,periodDateStr,cutDay,includeMsi=true){
   const pKey=periodKeyForDate(periodDateStr,cutDay);
-  const nonMsi=S.transactions.filter(t=>isTdcCharge(t,accountId)&&!t.msi&&periodKeyForDate(t.date,cutDay)===pKey).reduce((s,t)=>s+M(t.amount),0);
+  const nonMsi=txNow().filter(t=>isTdcCharge(t,accountId)&&!t.msi&&periodKeyForDate(t.date,cutDay)===pKey).reduce((s,t)=>s+M(t.amount),0);
   if(!includeMsi)return nonMsi;
-  const msi=S.transactions.filter(t=>t.type==='expense'&&t.msi&&t.accountId===accountId).reduce((s,t)=>s+msiPeriodAmount(t,periodDateStr,cutDay),0);
+  const msi=txNow().filter(t=>t.type==='expense'&&t.msi&&t.accountId===accountId).reduce((s,t)=>s+msiPeriodAmount(t,periodDateStr,cutDay),0);
   return nonMsi+msi;
 }
 function tdcPeriodSpend(a){
@@ -12341,7 +12363,7 @@ function tdcPeriodSpend(a){
 function tdcPaidSince(accountId,sinceDateStr){
   // r49: >= — el día de corte ya es del periodo nuevo, así que un pago ese día
   // abona a la factura recién cerrada (antes no contaba en ninguna factura).
-  return S.transactions.filter(t=>t.date>=sinceDateStr&&!isInc(t,accountId)&&(
+  return txNow().filter(t=>t.date>=sinceDateStr&&!isInc(t,accountId)&&(
     (t.type==='transfer'&&((t.accountId===accountId&&t.transferDirection==='in')||(t.accountId2===accountId)))|| // pago con transferencia (formato nuevo y viejo)
     (t.type==='income'&&t.accountId===accountId) // ingreso directo en la tarjeta (ej. pago con puntos, cashback, reembolso) — también reduce lo pendiente
   )).reduce((s,t)=>s+M(t.amount),0);
@@ -12396,7 +12418,7 @@ function accountCardHTML(a){
     // Últimos movimientos — vista previa de las 2 transacciones más
     // recientes de esta cuenta, para no tener que entrar a Transacciones
     // solo para ver "¿qué pasó aquí últimamente?".
-    const recent=Store.queryTransactions({accountId:a.id,sortBy:'date',sortDir:'desc'}).slice(0,2);
+    const recent=Store.queryTransactions({accountId:a.id,dateFrom:'0000',dateTo:td_(),sortBy:'date',sortDir:'desc'}).slice(0,2);
     const recentHtml=recent.length?`<div class="acc-recent" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--bdr)">${recent.map(t=>{
       const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(trfIn(t,a.id)?'+':'-'):'';
       const clr=t.type==='expense'?'var(--exp)':t.type==='income'?'var(--inc)':'var(--blu)';
@@ -12486,8 +12508,8 @@ const POT_RE=/^Apartado #([\w-]+)( uso)?(?: obj:([\w-]+))?$/;
 function isPotTx(t){return !!t&&t.type==='transfer'&&(t.notes||'').startsWith('Apartado #')}
 let _potC={};
 function potIdx(){
-  const k=save.rev||0;if(_potC.k===k&&_potC.l===S.transactions&&_potC.n===S.transactions.length)return _potC.m;
-  const m={};S.transactions.forEach(t=>{if(!isPotTx(t))return;const r=POT_RE.exec(t.notes);if(!r)return;
+  const k=(save.rev||0)+'|'+td_();if(_potC.k===k&&_potC.l===S.transactions&&_potC.n===S.transactions.length)return _potC.m;
+  const m={};txNow().forEach(t=>{if(!isPotTx(t))return;const r=POT_RE.exec(t.notes);if(!r)return;
     const x=m[r[1]]||(m[r[1]]={bal:0,used:0,goal:0,rows:[]}),c=_cts(t.amount);x.rows.push(t);x.accId=t.accountId;if(r[3])x.goalId=r[3];
     if(t.transferDirection==='in'){x.bal-=c;if(r[2])x.used+=c;else x.goal-=c}else{x.bal+=c;x.goal+=c}});
   _potC={k,l:S.transactions,n:S.transactions.length,m};return m;
@@ -12662,7 +12684,7 @@ function realPart(t){if(!isApart(t))return refundNorm(t);const g=isBizTx(t)?txGa
 // sigue siendo tuyo: no resta.
 function keptBetween(from,to){
   const own=new Set(S.accounts.filter(a=>a.type!=='credit').map(a=>a.id)),I=invTxInfo();let k=0;
-  S.transactions.forEach(t=>{
+  txNow().forEach(t=>{
     if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||isPotTx(t)||txNoBalanceEffect(t))return;const c=_cts(t.amount);
     if(t.type==='transfer'){
       if(t.accountId2){if(own.has(t.accountId))k-=c;if(own.has(t.accountId2))k+=c}
@@ -12695,7 +12717,7 @@ function isDirectPay(t){
 function moneyMoves(from,to){
   const own=new Set(S.accounts.filter(a=>a.type!=='credit').map(a=>a.id)),I=invTxInfo();
   const R={inc:0,exp:0,ref:0,card:0,loans:0,biz:0,inv:0,goals:0,other:0,total:0,day:{}};
-  S.transactions.forEach(t=>{
+  txNow().forEach(t=>{
     if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||isPotTx(t)||txNoBalanceEffect(t))return;const c=_cts(t.amount);
     const add=(k,v)=>{R[k]+=v;R.total+=v;R.day[t.date]=(R.day[t.date]||0)+v};
     if(t.type==='transfer'){
@@ -12730,7 +12752,7 @@ function openMoneyDetail(kind,src){
 // A dónde se fue lo que no quedó: lo que más pesó.
 function savingWhy(from,to){
   const card=new Set(S.accounts.filter(a=>a.type==='credit').map(a=>a.id));let c=0,l=0,b=0;
-  S.transactions.forEach(t=>{
+  txNow().forEach(t=>{
     if(!t.date||t.date<from||t.date>to||t.thirdPartyRef||txNoBalanceEffect(t))return;const v=M(t.amount);
     if(t.accountId2&&card.has(t.accountId2))c+=v;
     if(card.has(t.accountId))c+=t.type==='income'||(t.type==='transfer'&&t.transferDirection==='in')?v:-v;
@@ -12741,7 +12763,7 @@ function isApart(t){return !!t&&(t.type==='income'||t.type==='expense')&&(isLoan
 function realTxs(list,o){
   o={bets:true,biz:false,gains:true,loans:false,goals:false,big:true,msi:'full',...(o||{})};const today=td_(),out=[];const big=o.big?null:anBigIds();
   for(const t of list){
-    if(!t||!t.date)continue;
+    if(!t||!t.date||t.date>today)continue;
     if(t.type!=='income'&&t.type!=='expense'){if(!isPotTx(t))out.push(t);continue}
     if(t.thirdPartyRef||txNoBalanceEffect(t))continue;
     if(isLoanTx(t)){if(!o.loans)continue}
@@ -12760,8 +12782,8 @@ function realTxs(list,o){
 // Gastos grandes de una sola vez: 4 veces tu gasto típico o más (mínimo $1,000), sin mensualidades ni apuestas.
 let _bigC={k:null,ids:null,thr:0};
 function anBigCalc(){
-  const k=(save.rev||0)+'|'+S.transactions.length;if(_bigC.k===k)return _bigC;
-  const ex=S.transactions.filter(t=>t.type==='expense'&&fhIsReal(t));const am=ex.map(t=>M(t.amount)).sort((a,b)=>a-b);
+  const k=(save.rev||0)+'|'+txNow().length;if(_bigC.k===k)return _bigC;
+  const ex=txNow().filter(t=>t.type==='expense'&&fhIsReal(t));const am=ex.map(t=>M(t.amount)).sort((a,b)=>a-b);
   const thr=Math.max(1000,(am.length?am[Math.floor(am.length/2)]:0)*4);
   _bigC={k,thr,ids:new Set(ex.filter(t=>M(t.amount)>=thr&&!anIsFixedTx(t)).map(t=>t.id))};return _bigC;
 }
@@ -12799,7 +12821,7 @@ function isTdcCharge(t,accountId){
 function tdcAdjShift(a,CB,from,to,stmt){
   const inP=d=>d>=from&&(!to||d<to),L=CB.adj.filter(x=>inP(x.d)&&!x.op).sort((x,y)=>x.d.localeCompare(y.d));
   if(!L.some(x=>x.v>0.004))return 0;
-  const T=S.transactions.filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id)),k0=periodKeyForDate(from,a.cutDay);let shift=0,used=0;
+  const T=txNow().filter(t=>t&&t.date&&(t.accountId===a.id||t.accountId2===a.id)),k0=periodKeyForDate(from,a.cutDay);let shift=0,used=0;
   L.forEach(x=>{
     if(!(x.v>0)){used+=x.v;return}
     const seen=d=>d>=from&&d<x.d;
@@ -12839,13 +12861,13 @@ function tdcInvoice(a,now){
   if(noDebtInfo){rawPending=M(spend-paid);pending=Math.max(0,rawPending)}
   else{
     const debt=M(a.limit||0)>0?M(M(a.limit)-M(a.balance||0)):M(-M(a.balance||0)); // sin recortar: un saldo a favor también cuenta
-    const openCharges=S.transactions.filter(t=>isTdcCharge(t,a.id)&&!t.msi&&t.date>=cutStr).reduce((x,t)=>x+M(t.amount),0);
-    const msiUnbilled=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
+    const openCharges=txNow().filter(t=>isTdcCharge(t,a.id)&&!t.msi&&t.date>=cutStr).reduce((x,t)=>x+M(t.amount),0);
+    const msiUnbilled=txNow().filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi).reduce((x,t)=>x+msiStatus(t).remainingBalance,0);
     // r84: un ajuste a mano corrige la deuda total en la fecha en que lo hiciste; si fue después del corte, no cambia
     // la factura ya cortada (antes se le cargaba completo a ella y no cuadraba con «Facturas por mes»).
     const CB_=accCardBase(a),openAdj=CB_.adj.filter(x=>x.d>=cutStr).reduce((x,y)=>x+y.v,0);
     rawPending=M(debt-openCharges-msiUnbilled+openAdj);
-    if(openAdj>0.004||CB_.adj.some(x=>x.d>=cutStr&&x.v>0))rawPending=M(rawPending-tdcAdjShift(a,CB_,cutStr,null,M(rawPending+S.transactions.filter(t=>t.date>=cutStr&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0)))); // r100
+    if(openAdj>0.004||CB_.adj.some(x=>x.d>=cutStr&&x.v>0))rawPending=M(rawPending-tdcAdjShift(a,CB_,cutStr,null,M(rawPending+txNow().filter(t=>t.date>=cutStr&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0)))); // r100
     pending=Math.max(0,rawPending);
   }
   let payDate=null;
@@ -12969,7 +12991,7 @@ function toggleMsiList(){
   if(head)head.setAttribute('aria-expanded',_msiOpen?'true':'false');
 }
 function renderMSI(){
-  const activeTx=S.transactions.filter(t=>t.msi&&msiStatus(t).remainingBalance>0);
+  const activeTx=txNow().filter(t=>t.msi&&msiStatus(t).remainingBalance>0);
   const el=$('msi-list');
   if(!activeTx.length){el.innerHTML='<div class="slbl">Meses sin intereses activos</div><div style="color:var(--t3);font-size:13px">Sin MSI activos</div>';return}
   let totalThisMonth=0,totalRemaining=0;
@@ -13094,7 +13116,7 @@ function anAvg3(){
 function anFixedMonthly(){
   const subs=M(S.subscriptions.filter(s=>(s.status||'active')==='active').reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0));
   const debts=M(Store.getDebts('iowe').filter(d=>d.installments&&d.installments.months&&debtPaidN(d)<d.installments.months).reduce((a,d)=>a+M(d.amount/d.installments.months),0));
-  let msi=0;try{msi=M(S.transactions.filter(t=>t.msi).reduce((a,t)=>{const st=msiStatus(t);if(!(st.remainingBalance>0))return a;const c=msiSchedule(t);return a+(c?M(c.bills[st.elapsed]||0):Math.min(M(t.msi.monthly),st.remainingBalance))},0))}catch(e){}
+  let msi=0;try{msi=M(txNow().filter(t=>t.msi).reduce((a,t)=>{const st=msiStatus(t);if(!(st.remainingBalance>0))return a;const c=msiSchedule(t);return a+(c?M(c.bills[st.elapsed]||0):Math.min(M(t.msi.monthly),st.remainingBalance))},0))}catch(e){}
   let veh=0;const vlist=[];try{(S.vehicles||[]).forEach(v=>{const F=vFin(v);if(F&&F.left>0&&F.last>0){veh+=F.last;vlist.push(v.name)}})}catch(e){}
   veh=M(veh);
   return{subs,debts,msi,veh,vlist,total:M(subs+debts+msi+veh)};
@@ -13204,10 +13226,10 @@ function renderAnYear(A){
   const now=new Date();const y=now.getFullYear();const mo=now.getMonth();
   const ytd=realTxs(S.transactions).filter(t=>t.date.startsWith(String(y))&&!refundOut(t,String(y)));
   const yi=M(ytd.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0)),ye=M(ytd.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0));
-  const first=S.transactions.length?S.transactions.reduce((a,t)=>t.date<a?t.date:a,S.transactions[0].date):null;
+  const _L=txNow(),first=_L.length?_L.reduce((a,t)=>t.date<a?t.date:a,_L[0].date):null;
   if(!A){el.innerHTML='<p class="bx-muted" style="margin:0">Con un mes completo de movimientos se calcula una proyección.</p>';return}
   const dim=new Date(y,mo+1,0).getDate();const left=(11-mo)+(dim-now.getDate())/dim;
-  const fp=normFin(S.finProfile);const bon=(fp.bonuses||[]).filter(b=>b.amount>0&&b.month>=mo+1&&!bonusGot(b,y));
+  const fp=normFin(S.finProfile);const bon=(fp.bonuses||[]).filter(b=>b.amount>0&&b.month>=mo+1&&!bonusGot(b,y,true));
   const bonSum=M(bon.reduce((a,b)=>a+M(b.amount),0));const allBon=M((fp.bonuses||[]).reduce((a,b)=>a+M(b.amount||0),0));
   const rate=M(A.inc-A.exp);const close=M(yi-ye+rate*left+bonSum);const next12=M(rate*12+allBon);
   el.innerHTML=`<div class="bx-leg an-yr">
@@ -13233,13 +13255,13 @@ function daysElapsedInPeriod(){
   if(anPeriod==='6m'){const c=monthsAgo(6);return Math.max(1,Math.round((now-c)/864e5))}
   if(anPeriod==='year'){const start=new Date(now.getFullYear(),0,1);return Math.max(1,Math.round((now-start)/864e5)+1)}
   // 'all': desde la transacción más vieja hasta hoy
-  if(!S.transactions.length)return 0;
-  const oldest=S.transactions.reduce((min,t)=>{const d=dateLocal(t.date);return d<min?d:min},dateLocal(S.transactions[0].date));
+  if(!txNow().length)return 0;
+  const oldest=txNow().reduce((min,t)=>{const d=dateLocal(t.date);return d<min?d:min},dateLocal(txNow()[0].date));
   return Math.max(1,Math.round((now-oldest)/864e5)+1);
 }
 
 function getPeriodTxs(raw){
-  const[f,z]=anRange();return(raw?S.transactions.filter(t=>!isPotTx(t)):anBase()).filter(t=>t.date>=f&&t.date<=z&&!(!raw&&refundOut(t,f))); // r101
+  const[f,z]=anRange();return(raw?txNow().filter(t=>!isPotTx(t)):anBase()).filter(t=>t.date>=f&&t.date<=z&&!(!raw&&refundOut(t,f))); // r101
 }
 
 // Mismo periodo, pero el INMEDIATAMENTE ANTERIOR — para poder comparar
@@ -13953,7 +13975,7 @@ function _bxSpend(){
   const parent={};S.categories.forEach(c=>{if(c.type==='expense')(c.subs||[]).forEach(s=>{if(!(s in parent))parent[s]=c.name})});
   const exp={},sub={},inc={},lb={};
   const apLim=(c,p)=>{const k=c+p;if(!(k in lb)){const b=budgetForPeriod(c,p);lb[k]=!!(b&&b.limit>0)}return lb[k]};
-  for(const t0 of S.transactions){
+  for(const t0 of txNow()){
     if(!t0||!t0.date||t0.goalId||t0.thirdPartyRef)continue;const t=refundNorm(t0);const p=String(t.date).slice(0,7);if(refundOut(t,p))continue;const a=M(t.amount)||0; // r101: guardar para un objetivo no es gastar
     const ln=isLoanTx(t),bz=!ln&&isBizTx(t);if(bz&&t.type==='income'){const g=txGain(t0);if(g>0)inc[p]=(inc[p]||0)+g;continue}
     if((ln||bz)&&(t.type!=='expense'||txNoBalanceEffect(t)||!apLim(ln?'Préstamos':'Inversiones',p)))continue;
@@ -14296,7 +14318,7 @@ function renderBCat(){
   }
   // movimientos
   const parent=X.SM.parent;
-  const txs=S.transactions.map(refundNorm).filter(t=>t.type==='expense'&&!t.goalId&&String(t.date||'').startsWith(X.period)&&!refundOut(t,X.period)&&(isLoanTx(t)?name==='Préstamos'&&c.limit>0&&!txNoBalanceEffect(t):(!isBizTx(t)||c.limit>0)&&(parent[t.category]||t.category)===name))
+  const txs=txNow().map(refundNorm).filter(t=>t.type==='expense'&&!t.goalId&&String(t.date||'').startsWith(X.period)&&!refundOut(t,X.period)&&(isLoanTx(t)?name==='Préstamos'&&c.limit>0&&!txNoBalanceEffect(t):(!isBizTx(t)||c.limit>0)&&(parent[t.category]||t.category)===name))
     .sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
   h+=`<div class="bc-sec">Movimientos de ${esc(_bxMonthOnly(X.period))}<small>${txs.length}</small></div>`;
   if(!txs.length)h+=`<p class="bx-muted">Sin gastos en ${esc(mname)}.</p>`;
@@ -14697,6 +14719,7 @@ async function saveDebt(){
   // encima de ese mismo ajuste — nunca lo pisa.
   const manualPaid=M($('d-paid').value)||0;
   if(manualPaid<0||manualPaid>amt+0.004){toast('Lo pagado debe estar entre $0 y el monto',false);return} // r105
+  if(!eid&&noFuture($('d-start').value))return; // r108: su movimiento lleva esta fecha
   if(hasInstallments&&!(parseInt($('d-inst-months').value)>0)){toast('Escribe el número de meses',false);return}
   if($('d-due').value&&$('d-start').value&&$('d-due').value<$('d-start').value){toast('La fecha límite no puede ser antes del inicio',false);return}
   const mov=hasInterest&&M($('d-capital').value)>0?M($('d-capital').value):amt; // r106
@@ -14822,7 +14845,7 @@ async function execPP(){
   const{v,al,left}=ppAlloc();
   if(!isValidAmount(v)){toast('Monto requerido (mayor a 0)',false);return}
   if(left>0){toast('El monto es mayor a lo pendiente',false);return}
-  const k=_psK,accId=$('pp-acc').value,dt=$('pp-dt').value||td_(),tm=$('pp-tm').value||tnow_();
+  const k=_psK,accId=$('pp-acc').value,dt=$('pp-dt').value||td_(),tm=$('pp-tm').value||tnow_();if(noFuture(dt))return; // r108
   if(accId&&!(await dupGuard(al.map(x=>({type:k==='iowe'?'expense':'income',amount:x.a,date:dt,accountId:accId})))))return; // r105
   al.forEach(x=>applyDebtPay(k,x.d.id,x.a,accId,dt,tm));
   cM('mo-ppay');renderDebts(k);renderLoansMetrics();renderDash();updateNW();
@@ -15098,7 +15121,7 @@ function plSavedAt(p,at){const k=plPots(p,at);return k?k.saved:!at?M(p.saved):M(
 function plCalc(p,at){ // at (opcional): cómo iba el plan ese día
   const byId=new Map(S.transactions.map(t=>[t.id,t])),ids=new Set(p.items.map(i=>i.id)),g={'':[]};p.items.forEach(i=>g[i.id]=[]);
   Object.entries(p.links).forEach(([tid,it])=>{const t=byId.get(tid);if(t&&(!at||t.date<=at)&&(t.type==='expense'||isRefundTx(t))&&!isApart(t))g[ids.has(it)?it:''].push(t)});
-  const sum=a=>M(a.reduce((x,t)=>x+plVal(t),0));
+  const sum=a=>M(a.reduce((x,t)=>x+(isSched(t)?0:plVal(t)),0));
   Object.values(g).forEach(a=>a.sort((x,y)=>x.date<y.date?1:-1));
   const rows=p.items.map(i=>({...i,est:M(i.est),txs:g[i.id],real:sum(g[i.id])})),loose={txs:g[''],real:sum(g[''])};
   const est=M(rows.reduce((a,r)=>a+r.est,0)),real=M(rows.reduce((a,r)=>a+r.real,0)+loose.real);
@@ -15238,8 +15261,8 @@ function plSetDue(k,v,el){
   const w=el&&el.closest('.pl-it').querySelector('.pl-stw');if(w)w.innerHTML=plState(p,plCalc(p).rows.find(r=>r.id===k));else plRefresh();
 }
 function plSetDone(k,v){const i=plItem(k);if(!i)return;if(v)i.done=1;else delete i.done;plSave();plRefresh();rcRefresh()}
-function plDue(from,to){ // pagos con fecha que faltan
-  const out=[];plAll().forEach(p=>{if(p.closed)return;plCalc(p).rows.forEach(r=>{if(!r.due||!(r.left>0.004)||r.due>to||r.due<from)return;const key='plan|'+p.id+'|'+r.id+'|'+r.due;if((S.recurDone||{})[key])return;
+function plDue(from,to){ // pagos con fecha que faltan (r108: menos lo ya programado)
+  const out=[];plAll().forEach(p=>{if(p.closed)return;plCalc(p).rows.forEach(r=>{r.left=Math.max(0,M(r.left-r.txs.reduce((x,t)=>x+(isSched(t)?plVal(t):0),0)));if(!r.due||!(r.left>0.004)||r.due>to||r.due<from)return;const key='plan|'+p.id+'|'+r.id+'|'+r.due;if((S.recurDone||{})[key])return;
     out.push({p,r,key,date:r.due,left:r.left,name:r.name+' ('+p.name+')'})})});
   return out;
 }
@@ -15323,10 +15346,10 @@ function plStart(p){ // los planes de la r95 no guardaban cuándo se crearon: se
 const plLast=p=>p.end||p.date||'';
 const plEnd=p=>p.closed&&(!plLast(p)||p.closed<plLast(p))?p.closed:plLast(p); // cerrado antes de su fecha: cuenta ese día
 const plDone=p=>!!p.closed||(!!plEnd(p)&&plEnd(p)<td_());
-function plSpentIn(p,pre){return M(S.transactions.reduce((a,t)=>a+(t.id in p.links&&String(t.date).startsWith(pre)&&!refundOut(t,pre)?plVal(t):0),0))}
+function plSpentIn(p,pre){return M(txNow().reduce((a,t)=>a+(t.id in p.links&&String(t.date).startsWith(pre)&&!refundOut(t,pre)?plVal(t):0),0))}
 function plMonth(k){
   const t0=td_(),a=k+'-01',last=rcAddDays(invAddMonth(k,1)+'-01',-1),b=last<t0?last:t0;
-  const all=M(realTxs(S.transactions).reduce((x,t)=>x+(t.type==='expense'&&t.date.startsWith(k)&&!refundOut(t,k)?M(t.amount):0),0)),rows=[];
+  const all=M(realTxs(txNow()).reduce((x,t)=>x+(t.type==='expense'&&t.date.startsWith(k)&&!refundOut(t,k)?M(t.amount):0),0)),rows=[];
   plAll().forEach(p=>{
     const at=plStart(p),spent=plSpentIn(p,k);if(!spent&&(at>last||(plEnd(p)&&plEnd(p)<a)))return;
     // Lo que tocaba: lo que faltaba al empezar el mes (o al crear el plan) entre los meses que quedaban.
@@ -17574,8 +17597,8 @@ function cardDue(a){
   if(!inv||!inv.payDate||!(inv.pending>0.5))return null;const pd=ymdLocal(inv.payDate),dd=rcDiff(pd,td_());
   if(dd>5)return null;const key='card|'+a.id+'|'+pd;if((S.recurDone||{})[key])return null;
   if(dd<0){let mi=null;try{mi=tdcMinInfo(a)}catch(e){}if(mi&&mi.covered)return null} // r73: mínimo cubierto, no está vencida
-  const lt=poLater(a,pd),pp=lt?null:poActivePay(a),amt=lt?poMinLeft(a):pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),M(inv.pending))):M(inv.pending); // r72: plan para liquidar
-  return amt>0.5?{pd,dd,key,pp,amt}:null;
+  const lt=poLater(a,pd),pp=lt?null:poActivePay(a),amt=lt?poMinLeft(a):pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),M(inv.pending))):M(inv.pending),left=M(amt-schedTake(schedCardPays(a.id),pd,amt)); // r72: plan para liquidar; r108: menos lo programado
+  return left>0.5?{pd,dd,key,pp,amt:left}:null;
 }
 function pdItems(){
   const t0=td_();const from=rcAddDays(t0,-45),to=rcAddDays(t0,2);const items=[];
@@ -17692,10 +17715,10 @@ function rcSugNo(i){const s=rcSuggest()[i];if(!s)return;S.recurDone=S.recurDone|
 // ==================== FLUJO: ¿ME ALCANZA? ====================
 function flowCashAccs(){return S.accounts.filter(a=>a.type!=='credit'&&!a.archived)}
 // r87: un bono ya recibido este mes no se vuelve a sumar (se reconoce por su nombre)
-function bonusGot(b,yy){
+function bonusGot(b,yy,now){
   const n=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();const nm=n(b.name);if(!nm)return false;
   const k=yy+'-'+String(b.month).padStart(2,'0');
-  return S.transactions.some(t=>t.type==='income'&&t.date.startsWith(k)&&[t.description,t.category,t.subcategory].some(x=>n(x).includes(nm)));
+  return (now?txNow():S.transactions).some(t=>t.type==='income'&&t.date.startsWith(k)&&[t.description,t.category,t.subcategory].some(x=>n(x).includes(nm)));
 }
 // Lo que gastas en un día normal con débito y efectivo: últimos 3 meses o, si eres nuevo, desde tu primer movimiento.
 // Fuera: lo que Flujo ya cuenta aparte, lo de un plan y las compras grandes de una sola vez (r103).
@@ -17718,11 +17741,29 @@ function debtQuotas(d,to){
     if(ymd<=st)continue;c++;if(left>0){left--;continue}if(ymd>to)break;if(ymd>=back)out.push(ymd)}
   return out.map(ymd=>({ymd,q}));
 }
+// r108: movimientos ya capturados con fecha futura. pay = pagos de tarjeta programados, que cubren la factura que vence.
+function schedCardPays(id){return S.transactions.filter(t=>isSched(t)&&_tdcIsPay(t,id)).sort((x,y)=>x.date.localeCompare(y.date)).map(t=>({d:t.date,v:M(t.amount)}))}
+function schedTake(L,by,max){let u=0;L.forEach(x=>{if(x.d>by||!(max-u>0.004))return;const v=Math.min(x.v,max-u);x.v=M(x.v-v);u=M(u+v)});return u}
+// Lo que las compras programadas con tarjeta agregan al periodo que cierra en el corte número g (1 = el siguiente).
+function schedCharges(a,g){
+  const k=periodKeyForDate(td_(),a.cutDay)+g-1,ps=ymdLocal(_tdcKeyStart(k,a.cutDay));
+  return M(S.transactions.reduce((x,t)=>!isSched(t)?x:t.msi&&t.type==='expense'?(t.accountId===a.id?x+M(msiPeriodAmount(t,ps,a.cutDay)||0):x):isTdcCharge(t,a.id)&&periodKeyForDate(t.date,a.cutDay)===k?x+M(t.amount):x,0));
+}
+function flowSched(to,add,cash,noPlans){
+  const inPlan=new Set();if(noPlans)plAll().forEach(p=>Object.keys(p.links).forEach(id=>inPlan.add(id)));
+  S.transactions.forEach(t=>{
+    if(!isSched(t)||t.date>to||t.thirdPartyRef||inPlan.has(t.id))return;
+    const own=Object.entries(txBalSums([t])).filter(([id])=>cash.has(id));if(!own.length)return;
+    const o=t.type==='transfer'&&!t.accountId2?txPartner(t):null;if(o&&cash.has(o.accountId)||own.length>1)return; // entre tus cuentas
+    add(t.date,own[0][1]/100,t.description||t.category||'Movimiento',isCardPay(t)?'Tarjeta':t.type==='transfer'?'Transferencia':t.category||'',own[0][0]);
+  });
+}
 function flowEvents(from,to,noPlans){
   const t0=td_();const cash=new Set(flowCashAccs().map(a=>a.id));const ev=[];
   const firstCash=(flowCashAccs().find(a=>a.type==='debit')||flowCashAccs()[0]||{}).id;
   const live=new Set(S.accounts.filter(a=>!a.archived).map(a=>a.id));
   const add=(date,amount,label,kind,acc,est)=>{if(acc&&!live.has(acc))acc=firstCash;if(date<t0)date=t0;if(date>to)return;ev.push({date,amount:M(amount),label,kind,acc,cash:acc?cash.has(acc):true,est:!!est})};
+  flowSched(to,add,cash,noPlans); // r108
   rcStates(rcAddDays(t0,-45),to)
     .filter(x=>x.st==='pend'&&!(x.r.kind==='income'&&x.ymd<t0)) // r103: un ingreso que no llegó no se da por hecho
     .forEach(x=>add(x.ymd,(x.r.kind==='income'?1:-1)*x.r.amount,x.r.name,'Recurrente',x.r.accountId||firstCash,x.r.variable));
@@ -17743,15 +17784,17 @@ function flowEvents(from,to,noPlans){
     const pp=poActivePay(a);const ppAmt=pp!=null?M(Math.min(Math.max(0,M(pp-M(inv.paid||0))),Math.max(0,M(inv.pending)))):null;
     // r87: factura vencida con el mínimo cubierto: lo que faltó ya no vence, pasa a la siguiente factura
     let mi=null;try{mi=tdcMinInfo(a)}catch(e){}const carry=pp==null&&pd<t0&&mi&&mi.covered?Math.max(0,M(inv.pending)):0;
-    if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt=plan!=null?plan:poLater(a,pd)?poMinLeft(a):carry>0?0:(ppAmt!=null?ppAmt:inv.pending);if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name+(plan==null&&poLater(a,pd)?' (mínimo)':plan==null&&ppAmt!=null?' (plan)':''),kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
+    const SP=schedCardPays(a.id); // r108
+    if(!(S.recurDone||{})['card|'+key]&&pd>=rcAddDays(t0,-10)){const amt0=plan!=null?plan:poLater(a,pd)?poMinLeft(a):carry>0?0:(ppAmt!=null?ppAmt:inv.pending),amt=M(amt0-schedTake(SP,pd,amt0));if(amt>0)ev.push({date:pd<t0?t0:pd,amount:-M(amt),label:'Pago '+a.name+(plan==null&&poLater(a,pd)?' (mínimo)':plan==null&&ppAmt!=null?' (plan)':''),kind:'Tarjeta',acc:firstCash,cash:true,est:false,card:a.id,cardKey:key,plan:plan!=null})}
     // siguiente pago: el del plan si hay; si no, promedio de lo facturado en las últimas 3 facturas
     // r103: si este periodo ya compraste más que tu promedio, cuenta lo que ya compraste; y todos los pagos que quepan en el plazo
     const rest=plan!=null&&pp==null&&!(S.recurDone||{})['card|'+key]?Math.max(0,M(M(inv.pending)-plan)):carry; // r104: lo que decides no pagar pasa a la siguiente
     let avg=0,now=0;if(pp==null)try{const R=tdcStatements(a),L=(R&&R.list||[]).filter(s=>s.cut<new Date()).slice(0,3),ps=R?ymdLocal(_tdcKeyStart(R.kNow,a.cutDay)):'';
-      now=M(R&&R.open?R.open.charges-(R.open.op||0)+S.transactions.reduce((x,t)=>t.msi&&t.type==='expense'&&t.accountId===a.id?x+M(msiPeriodAmount(t,ps,a.cutDay)||0):x,0):0);
+      now=M(R&&R.open?R.open.charges-(R.open.op||0)+txNow().reduce((x,t)=>t.msi&&t.type==='expense'&&t.accountId===a.id?x+M(msiPeriodAmount(t,ps,a.cutDay)||0):x,0):0);
       avg=L.length?M(L.reduce((x,s)=>x+s.charges-(s.op||0)+s.msi,0)/L.length):now}catch(e){}
     for(let g=1;g<7;g++){const nd=ymdLocal(addMonthsLocal(dateLocal(pd),g,a.payDay));if(nd>to)break;
-      let est=pp!=null?pp:g===1?M(Math.max(avg,now)+rest):avg;if(g===1)est=Math.max(0,M(est+Math.min(0,M(inv.rawPending||0)))); // r100: menos tu saldo a favor
+      const sc_=pp==null?schedCharges(a,g):0;let est=pp!=null?pp:g===1?M(Math.max(avg,now+sc_)+rest):Math.max(avg,sc_);if(g===1)est=Math.max(0,M(est+Math.min(0,M(inv.rawPending||0)))); // r100: menos tu saldo a favor
+      est=M(est-schedTake(SP,nd,est)); // r108
       if(est>0)ev.push({date:nd,amount:-est,label:'Pago '+a.name+(pp!=null?' (plan)':' (estimado)'),kind:'Tarjeta',acc:firstCash,cash:true,est:true})}
   });
   if(secOn('investments'))try{ipFlowEvents(t0,to,add,firstCash)}catch(e){}
@@ -18043,7 +18086,7 @@ function ipDrawList(investments){
   if(_chIPL){try{_chIPL.destroy()}catch(e){}_chIPL=null}
   const cv=$('ch-ipl');if(!cv||typeof Chart==='undefined')return;
   const nowK=td_().slice(0,7);const from=invAddMonth(nowK,-11);const ser=ipSeries(investments,from,nowK);
-  const real=ser.map(x=>M(S.transactions.filter(t=>t.type==='income'&&t.date.startsWith(x.k)&&fhIsReal(t)).reduce((a,t)=>a+M(t.amount),0)));
+  const real=ser.map(x=>M(txNow().filter(t=>t.type==='income'&&t.date.startsWith(x.k)&&fhIsReal(t)).reduce((a,t)=>a+M(t.amount),0)));
   const inc=anC('inc'),nw=anC('nw');const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}
   const ds=[{type:'bar',label:'Retiros de inversiones',data:ser.map(x=>x.wd),backgroundColor:hexA(inc,.75),borderRadius:4,maxBarThickness:18,order:2},{type:'bar',label:'Tu ingreso real',data:real,backgroundColor:hexA(nw,.55),borderRadius:4,maxBarThickness:18,order:3}];
   if(ser.some(x=>x.eInc!=null))ds.push({type:'line',label:'Retiros esperados',data:ser.map(x=>x.eInc),borderColor:inc,borderDash:[5,4],borderWidth:2,pointRadius:2.5,order:1});
@@ -19300,7 +19343,7 @@ async function execDP(){
   const d0=Store.getDebtById(k,id);if(!d0)return;
   const remaining=M(Math.max(0,d0.amount-(d0.paid||0)));
   if(v>remaining){toast(`No puedes ${k==='iowe'?'pagar':'cobrar'} más del restante: ${fmt(remaining)}`,false);return}
-  const accId=$('dpay-acc').value;const dt=$('dpay-dt').value||td_();const tm=$('dpay-tm').value||tnow_();
+  const accId=$('dpay-acc').value;const dt=$('dpay-dt').value||td_();const tm=$('dpay-tm').value||tnow_();if(noFuture(dt))return; // r108
   if(accId&&!(await dupGuard([{type:k==='iowe'?'expense':'income',amount:v,date:dt,accountId:accId}])))return; // r72
   const d=applyDebtPay(k,id,v,accId,dt,tm);if(!d)return;
   cM('mo-dpay');renderDebts(k);renderLoansMetrics();renderDash();updateNW();
@@ -19333,7 +19376,7 @@ async function execGab(){
   if(!isValidAmount(v)){toast('Monto requerido (mayor a 0)',false);return}
   const g=Store.getGoalById(id);if(!g)return;
   const newSaved=M((g.saved||0)+v);
-  const accId=$('gab-acc').value;const accId2=$('gab-acc2').value;const dt=$('gab-dt').value||td_();const tm=$('gab-tm').value||tnow_();
+  const accId=$('gab-acc').value;const accId2=$('gab-acc2').value;const dt=$('gab-dt').value||td_();const tm=$('gab-tm').value||tnow_();if(noFuture(dt))return; // r108
   if(accId&&accId2&&accId===accId2){toast('La cuenta de origen y la de destino no pueden ser la misma',false);return}
   const src_=accId&&Store.getAccountById(accId);
   if(src_&&!accId2&&src_.type!=='credit'){ // r102: se queda en la misma cuenta, apartado
@@ -19562,7 +19605,7 @@ function poState(a){
   const lim=M(a.limit||0);
   if(!(lim>0)&&M(a.balance||0)>0)return{noInfo:true};
   const debt=lim>0?M(lim-M(a.balance||0)):M(-M(a.balance||0));
-  const msiTx=S.transactions.filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi);
+  const msiTx=txNow().filter(t=>t.accountId===a.id&&t.type==='expense'&&t.msi);
   const msiRem=M(msiTx.reduce((x,t)=>x+msiStatus(t).remainingBalance,0));
   const rev=M(Math.max(0,debt-msiRem));
   const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -19880,8 +19923,8 @@ function tdcMinInfo(a,R){
   const stmt=M(Math.max(0,inv.noDebtInfo?inv.spend:(inv.rawPending+paid)));
   if(!(stmt>0.004))return null;
   const cd=a.cutDay,from=ymdLocal(inv.prevCut),to=ymdLocal(inv.lastCut);
-  const msiB=M(S.transactions.filter(t=>t.type==='expense'&&t.msi&&t.accountId===a.id).reduce((x,t)=>x+msiPeriodAmount(t,from,cd),0));
-  const intB=M(S.transactions.filter(t=>t.accountId===a.id&&isTdcIntTx(t)&&t.date>=from&&t.date<to).reduce((x,t)=>x+M(t.amount),0));
+  const msiB=M(txNow().filter(t=>t.type==='expense'&&t.msi&&t.accountId===a.id).reduce((x,t)=>x+msiPeriodAmount(t,from,cd),0));
+  const intB=M(txNow().filter(t=>t.accountId===a.id&&isTdcIntTx(t)&&t.date>=from&&t.date<to).reduce((x,t)=>x+M(t.amount),0));
   const pct=a.minPayPct>0?a.minPayPct:0,fix=a.minPayFixed>0?a.minPayFixed:0;
   let min,src;
   if(pct||fix){min=Math.max(fix,M(stmt*pct/100));src='config'}
@@ -19901,7 +19944,7 @@ function tdcIntInfoAll(a,R){
     if(!s.due)return;const dueStr=ymdLocal(s.due);if(dueStr>=today)return; // todavía se puede pagar sin intereses
     const real=M(s.amount+X);if(!(real>0.5))return; // misma base que «Factura pendiente»
     const cutStr=ymdLocal(s.cut);
-    const paid=M(S.transactions.filter(t=>t.date>=cutStr&&t.date<=dueStr&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0));
+    const paid=M(txNow().filter(t=>t.date>=cutStr&&t.date<=dueStr&&_tdcIsPay(t,a.id)).reduce((x,t)=>x+M(t.amount),0));
     const unpaid=M(real-paid);if(!(unpaid>0.5))return;
     const nextCutStr=ymdLocal(_tdcKeyStart(s.k+2,cd));
     out.push({k:s.k,s,cutStr,dueStr,real,paid,unpaid,nextCutStr,billed:nextCutStr<=today,key:a.id+'|'+nextCutStr,date:rcAddDays(nextCutStr,-1)});
@@ -19912,10 +19955,10 @@ function tdcIntInfoAll(a,R){
 function tdcIntEstimate(a,x,rate){
   const r=Number(rate)||0;if(!(r>0)||!x)return null;
   const id=a.id,from=x.cutStr,to=x.nextCutStr,prevStart=ymdLocal(x.s.start);
-  const intIn=S.transactions.filter(t=>t.accountId===id&&isTdcIntTx(t)&&t.date>=prevStart&&t.date<from).reduce((s,t)=>s+M(t.amount),0);
+  const intIn=txNow().filter(t=>t.accountId===id&&isTdcIntTx(t)&&t.date>=prevStart&&t.date<from).reduce((s,t)=>s+M(t.amount),0);
   let B=M(x.real-intIn);
   const ev={};const add=(d,v)=>{ev[d]=M((ev[d]||0)+v)};
-  S.transactions.forEach(t=>{
+  txNow().forEach(t=>{
     if(!t||!t.date||t.date<from||t.date>=to)return;
     if(isTdcCharge(t,id)&&!t.msi&&!isTdcIntTx(t))add(t.date,M(t.amount));
     else if(_tdcIsPay(t,id))add(t.date,-M(t.amount));
