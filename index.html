@@ -4516,7 +4516,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r112'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r113'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -9453,7 +9453,7 @@ function renderDash(){
     // fila por cada mes histórico, no solo el actual.
     const curPeriod=`${yr}-${String(mo+1).padStart(2,'0')}`;
     const _bx=bxStats(0),budgetsThisMonth=_bx.cats.filter(c=>c.limit>0&&isPro()).map(c=>({category:c.cat.name,bgt:{limit:c.limit},sp:c.spent})); // r101
-    if(_bx.tot>0)budgetsThisMonth.unshift({tot:1,category:'',bgt:{limit:_bx.tot},sp:_bx.spentAll}); // r112
+    if(_bx.tot>0)budgetsThisMonth.unshift({tot:1,category:'',bgt:{limit:_bx.tot},sp:_bx.spentReal}); // r112
     if(!budgetsThisMonth.length)return[`<div class="card card-click" onclick="go('budget')"><div class="slbl">${$t("{0} Presupuesto del mes",slblBadge('📅','#22d3ee'))}</div><div style="color:var(--t3);font-size:13px;text-align:center;padding:8px">${$t("Sin presupuestos configurados")}</div></div>`];
     const items=budgetsThisMonth.map(({category,bgt,sp,tot})=>{const p=Math.max(0,Math.min(100,sp/bgt.limit*100)).toFixed(0);return`<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${tot?$t("Total del mes"):(`${getCatIcon(category)} ${esc(CN(category))}`)}</span><span style="font-family:'DM Mono',monospace;color:${p>90?'var(--red)':p>70?'var(--yel)':'var(--t2)'}">${fmt(sp)}/${fmt(bgt.limit)}</span></div><div class="pw"><div class="pb" style="width:${p}%;background:${p>90?'var(--redg)':p>70?'var(--yelg)':'var(--acg)'}"></div></div></div>`});
     return[`<div class="card card-click" onclick="go('budget')"><div class="slbl">${$t("{0} Presupuesto del mes",slblBadge('📅','#22d3ee'))}</div><div class="g2">${items.join('')}</div></div>`];
@@ -13608,7 +13608,7 @@ function finHealth(){
   const early=now.getDate()<5;
   const X=bxStats(early?-1:0);
   if(X.own&&(X.lim>0||X.tot>0)){
-    let w=0,acc=0;const bad=[],_L=X.tot>0?[{limit:X.tot,spent:X.spentAll,cat:{name:$t("Total del mes")}}]:X.cats.filter(c=>c.limit>0); // r112: con un total se califica el total
+    let w=0,acc=0;const bad=[],_L=X.tot>0?[{limit:X.tot,spent:X.spentReal,cat:{name:$t("Total del mes")}}]:X.cats.filter(c=>c.limit>0); // r112: con un total se califica el total
     _L.forEach(c=>{
       let s;
       if(X.isCur){
@@ -13626,7 +13626,7 @@ function finHealth(){
     const mname=_bxMonthName(X.period,true);
     bad.sort((a,b)=>b.v-a.v);
     parts.bud={score:Math.round(acc/w),
-      detail:(early?`${$t("El mes apenas empieza: se califica {0}.",esc(mname))} `:'')+(X.tot>0?$t("Llevas \x3Cb>{0}\x3C/b> de {1}.",fmt(X.spentAll),fmt(X.tot)):bad.length?$t("{0} de {1} categorías van {2}.",bad.length,X.cats.filter(c=>c.limit>0).length,X.isCur?$t("arriba del ritmo"):$t("pasadas de su límite")):$t("Todas tus categorías {0}.",X.isCur?$t("van dentro del ritmo del mes"):$t("quedaron dentro de su límite"))),
+      detail:(early?`${$t("El mes apenas empieza: se califica {0}.",esc(mname))} `:'')+(X.tot>0?$t("Llevas \x3Cb>{0}\x3C/b> de {1}.",fmt(X.spentReal),fmt(X.tot)):bad.length?$t("{0} de {1} categorías van {2}.",bad.length,X.cats.filter(c=>c.limit>0).length,X.isCur?$t("arriba del ritmo"):$t("pasadas de su límite")):$t("Todas tus categorías {0}.",X.isCur?$t("van dentro del ritmo del mes"):$t("quedaron dentro de su límite"))),
       tip:bad.length?bad.slice(0,3).map(b=>`${X.tot>0?$t("Total del mes"):esc(CN(b.n))}: ${_f0(b.v)} ${b.over?$t("arriba del límite"):$t("arriba del ritmo")}`).join(' · '):$t("Sigue así.")};
   }else{
     const mname=_bxMonthName(X.period,true);
@@ -14152,7 +14152,7 @@ function _f0(v){return fmt(Math.round(v||0)).replace(/\.00(?=\D*$)/,'')}
 // principal, gasto por mes y subcategoría, e ingreso por mes.
 function _bxSpend(){
   const parent={};S.categories.forEach(c=>{if(c.type==='expense')(c.subs||[]).forEach(s=>{if(!(s in parent))parent[s]=c.name})});
-  const exp={},sub={},inc={},lb={};
+  const exp={},sub={},inc={},lb={},real={};
   const apLim=(c,p)=>{const k=c+p;if(!(k in lb)){const b=budgetForPeriod(c,p);lb[k]=!!(b&&b.limit>0)}return lb[k]};
   for(const t0 of txNow()){
     if(!t0||!t0.date||t0.goalId||t0.thirdPartyRef)continue;const t=refundNorm(t0);const p=String(t.date).slice(0,7);if(refundOut(t,p))continue;const a=M(t.amount)||0; // r101: guardar para un objetivo no es gastar
@@ -14160,12 +14160,12 @@ function _bxSpend(){
     if((ln||bz)&&(t.type!=='expense'||txNoBalanceEffect(t)||!apLim(ln?'Préstamos':'Inversiones',p)))continue;
     if(t.type==='expense'){
       const top=ln?'Préstamos':parent[t.category]||t.category||'';
-      const E=exp[p]||(exp[p]={});E[top]=(E[top]||0)+a;
+      const E=exp[p]||(exp[p]={});E[top]=(E[top]||0)+a;if(!ln&&!bz)real[p]=(real[p]||0)+a;
       const sn=t.subcategory||(parent[t.category]?t.category:'');
       if(sn){const U=sub[p]||(sub[p]={});U[sn]=(U[sn]||0)+a}
     }else if(t.type==='income'){inc[p]=(inc[p]||0)+a}
   }
-  return{exp,sub,inc,parent};
+  return{exp,sub,inc,parent,real};
 }
 // r112: límite total del mes. S.budTot={'2026-12':8000}: vale desde ese mes hasta que se cambie; 0 = se quitó desde ahí.
 function bxTot(p){let k='';for(const x in S.budTot||{})if(/^\d{4}-\d\d$/.test(x)&&x<=p&&x>k)k=x;return k?Math.max(0,M(S.budTot[k])||0):0}
@@ -14209,19 +14209,19 @@ function bxStats(off){
   });
   const L=cats.filter(c=>c.limit>0);
   const lim=L.reduce((a,c)=>a+c.limit,0),limBase=L.reduce((a,c)=>a+c.base,0),spentL=L.reduce((a,c)=>a+c.spent,0);
-  const spentAll=Object.values(E).reduce((a,v)=>a+v,0),tot=bxTot(period);
+  const spentAll=Object.values(E).reduce((a,v)=>a+v,0),tot=bxTot(period),spentReal=M(SM.real[period]||0);
   const goal=Store.getBudgetGoal(period);
   const expInc=goal?(M(goal.expectedIncome)||0):0,savPct=goal?(M(goal.savingsPct)||0):0,savAmt=M(expInc*savPct/100);
   const incGot=SM.inc[period]||0;
   const hist=[];
   for(let i=5;i>=0;i--){
     const p=_pkey(new Date(yr,mo-i,1));const EE=SM.exp[p]||{};const own=_bxHasOwn(p);let hl=0,hs=0;
-    const ht=bxTot(p);if(ht>0){hl=ht;hs=Object.values(EE).reduce((a,v)=>a+v,0)}
+    const ht=bxTot(p);if(ht>0){hl=ht;hs=M(SM.real[p]||0)}
     else if(own)expCats.forEach(c=>{const b=budgetForPeriod(c.name,p);if(b&&b.limit>0){hl+=b.limit;hs+=EE[c.name]||0}});
     else hs=Object.values(EE).reduce((a,v)=>a+v,0);
     hist.push({p,lim:hl,spent:hs,own:own&&hl>0,done:p<cur,off:o-i});
   }
-  return{tot,alt,period,prev,cur,yr,mo,dim,isCur,isPast,isFut,day,el,daysLeft,SM,cats,lim,limBase,spentL,spentAll,goal,expInc,savPct,savAmt,incGot,hist,own:_bxHasOwn(period),off:o};
+  return{tot,spentReal,alt,period,prev,cur,yr,mo,dim,isCur,isPast,isFut,day,el,daysLeft,SM,cats,lim,limBase,spentL,spentAll,goal,expInc,savPct,savAmt,incGot,hist,own:_bxHasOwn(period),off:o};
 }
 function budgetJump(o){_budgetOffset=o;renderBudget()}
 function bxSetFilter(f){_bxFilter=f;renderBudget()}
@@ -14336,7 +14336,7 @@ function bxAltHTML(X){
 }
 
 function bxHeroHTML(X){
-  if(X.tot>0)X={...X,lim:X.tot,spentL:X.spentAll}; // r112: con un total, manda el total
+  if(X.tot>0)X={...X,lim:X.tot,spentL:X.spentReal,spentAll:X.spentReal}; // r112: con un total, manda el total
   const mname=_bxMonthName(X.period,true);
   if(X.lim<=0){
     return`<div class="an-hero bx-hero"><div class="bx-h-lbl">${$t("Gastado en {0}",esc(mname))}</div><div class="bx-h-val">${fmt(X.spentAll)}</div>
@@ -14545,7 +14545,7 @@ function openBudgetWizard(alt){
   $('bw-alt-w').style.display=_bwAlt?'':'none';
   $('bw-alt-name').value=_bwAlt?(plan.name||''):'';
   $('bw-save').textContent=_bwAlt?$t("Guardar plan"):$t("Guardar");
-  {const a=[1,2,3].map(i=>{const q=period.split('-').map(Number);return Object.values(X.SM.exp[_pkey(new Date(q[0],q[1]-1-i,1))]||{}).reduce((s,v)=>s+v,0)}).filter(v=>v>0),av=a.length?a.reduce((s,v)=>s+v,0)/a.length:0; // r112
+  {const a=[1,2,3].map(i=>{const q=period.split('-').map(Number);return X.SM.real[_pkey(new Date(q[0],q[1]-1-i,1))]||0}).filter(v=>v>0),av=a.length?a.reduce((s,v)=>s+v,0)/a.length:0; // r112
     $('bw-total').closest('.fg').style.display=_bwAlt?'none':'';$('bw-total').value=X.tot||'';
     $('bw-tot-hint').innerHTML=av>0?`${$t("Promedio de los últimos 3 meses:")} <button type="button" class="bw-sug" onclick="$('bw-total').value=${_bxRound(av)};bwSum()">${_f0(av)}</button>`:''}
   const goal=_bwAlt?{expectedIncome:plan.expectedIncome,savingsPct:plan.savingsPct}:Store.getBudgetGoal(period);const pg=goal?null:_bxPrevGoal(period);
@@ -20418,7 +20418,7 @@ function buildAlerts(){
     // meses viejos.
     const curPeriod=`${yr}-${String(mo+1).padStart(2,'0')}`;
     const _bx=bxStats(0);
-    if(_bx.tot>0){const r=_bx.spentAll/_bx.tot,q=((fmt(_bx.spentAll)+'/')+fmt(_bx.tot)); // r112
+    if(_bx.tot>0){const r=_bx.spentReal/_bx.tot,q=((fmt(_bx.spentReal)+'/')+fmt(_bx.tot)); // r112
       if(r>1)alerts.push({k:(('bgt|*|'+curPeriod)+'|over'),type:'warn',msg:($t("⚠️ Te pasaste de tu presupuesto del mes ({0})",q)),action:"go('budget')"});
       else if(r>0.8)alerts.push({k:(('bgt|*|'+curPeriod)+'|80'),type:'info',msg:($t("📊 Llevas {0}% de tu presupuesto del mes",(r*100).toFixed(0))),action:"go('budget')"})}
     _bx.cats.filter(x=>x.limit>0&&isPro()).forEach(x=>{
