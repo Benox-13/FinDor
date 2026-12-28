@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=c00ccc9d"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=e94e5d84"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -2297,6 +2297,9 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .px-go{width:100%;height:50px;justify-content:center;font-size:15.5px}.px-m{text-align:center;font-size:13px;color:var(--t3);margin-top:12px}
 .px-b{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--bdr2);border-radius:14px;background:var(--bg2);padding:14px 16px;margin-bottom:16px}.px-b b{display:block;font-size:14.5px}.px-b small{color:var(--t2);font-size:13px;line-height:1.4;display:block;margin-top:2px}.px-b .btn{flex-shrink:0}
 .px-w{font-weight:650;font-size:15px;margin:0 0 6px}.px-d{margin:0 0 16px;color:var(--t2);font-size:14.5px;line-height:1.5}.px-n{margin:12px 0 0;color:var(--t3);font-size:12.5px;line-height:1.5;text-align:center}
+.px-c{width:100%;border-collapse:collapse;margin-top:22px;font-size:13.5px;line-height:1.35}.px-c caption{text-align:left;font-weight:650;font-size:15px;padding-bottom:8px}
+.px-c th,.px-c td{padding:10px 6px;border-top:1px solid var(--bdr);text-align:center;font-weight:400;font-size:13.5px;text-transform:none;letter-spacing:0;width:25%}.px-c thead th{border-top:0;font-weight:650;font-size:13px;color:var(--t2)}.px-c tbody th{text-align:left;padding-left:0;width:auto;color:var(--txt)}.px-c tbody tr:last-child>*{border-bottom:0}
+.px-c tr>:last-child{color:var(--act);font-weight:600}.px-c td:nth-child(2){color:var(--t2)}
 .px-p{width:100%;text-align:left;font:inherit;color:var(--txt);cursor:pointer;display:flex;align-items:center;gap:12px;border:1px solid var(--bdr2);border-radius:14px;padding:15px 16px;margin-bottom:10px;background:var(--bg2)}.px-p.on{border:2px solid var(--act);padding:14px 15px}.px-p i{width:20px;height:20px;border-radius:50%;border:2px solid var(--t3);flex-shrink:0}.px-p.on i{border:6px solid var(--act)}.px-p span{flex:1;font-size:15px;font-weight:650}.px-p small{display:block;font-weight:400;color:var(--t2);font-size:13px;margin-top:2px}.px-p b{font-family:var(--f-disp);font-weight:500;font-size:22px}
 .px-p+.px-p{margin-top:0}#pro-plans+.px-go,#fc-list+.px-go{margin-top:10px}
 .px-k{margin-left:auto;font-size:11px;font-weight:650;color:var(--act);border:1px solid currentColor;border-radius:99px;padding:1px 8px}
@@ -2414,6 +2417,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div><div class="pt" id="dtitle">Dashboard</div><div class="ps" id="ddate"></div></div>
     <button class="btn bp" onclick="openTxM()">+ Nueva transacción</button>
   </div>
+  <div id="d-trial"></div>
   <div id="d-nw-hero"></div>
   <div id="d-pend"></div>
   <div id="d-metrics" class="g4" style="margin-bottom:16px">
@@ -3031,6 +3035,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div id="pro-plans" role="radiogroup" aria-label="Elige tu plan"></div>
       <button type="button" class="btn bp px-go" onclick="proGo()">Continuar</button>
       <p class="px-n">IVA incluido. Se renueva solo; te avisamos 5 días antes y cancelas cuando quieras.</p>
+      <div id="pro-cmp"></div>
     </div>
   </div>
 </div>
@@ -4525,7 +4530,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r115'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r116'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6820,7 +6825,7 @@ async function accPull(){
   if(isPro()!==p0)accRefresh();else renderMyPlan();
 }
 function accRefresh(){refreshAllUI();const p=document.querySelector('.page.on');if(p&&p.id==='page-custom-section')proPage('custom-section');else if(p&&!document.querySelector('.mo.op'))go(p.id.slice(5))}
-const PRO_FREE_CARDS=1,PRO_FREE_SUBS=5;
+const PRO_FREE_CARDS=1,PRO_FREE_SUBS=3;
 const PRO_PLANS=[[$t("anual"),$t("Anual"),599,50,28],['semestral',$t("Semestral"),349,58,16],[$t("mensual"),$t("Mensual"),69,0,0]];
 let PRO_CHECKOUT=null; // función que abre el pago; se conecta cuando exista el cobro
 const PRO_SEC={
@@ -6851,11 +6856,21 @@ function proPage(page){
 let _proSel=$t("anual");
 function openPro(why){
   $('pro-why').textContent=why==='card'?$t("En Básico puedes tener una tarjeta de crédito."):why==='subs'?$t("En Básico puedes tener hasta {0} suscripciones.",PRO_FREE_SUBS):'';
-  $('pro-why').style.display=$('pro-why').textContent?'':'none';_proSel=$t("anual");proDraw();oM('mo-pro');return false}
+  $('pro-why').style.display=$('pro-why').textContent?'':'none';_proSel=$t("anual");proDraw();$('pro-cmp').innerHTML=proCmpHTML();oM('mo-pro');return false}
 function proDraw(){$('pro-plans').innerHTML=PRO_PLANS.map(([k,l,p,m,d])=>`<button type="button" role="radio" aria-checked="${_proSel===k}" class="px-p${_proSel===k?' on':''}" onclick="proPick('${k}')"><i></i><span>${l}${m?`<small>${$t("${0} al mes · ahorras {1} %",m,d)}</small>`:''}</span><b>$${p}</b></button>`).join('')}
+const proCmp=()=>[[$t("Cuentas y movimientos"),$t("Sin límite"),$t("Sin límite")],[$t("Tarjetas de crédito"),'1',$t("Sin límite")],[$t("Suscripciones"),$t("Hasta {0}",PRO_FREE_SUBS),$t("Sin límite")],[$t("Presupuesto"),$t("Total del mes"),$t("También por categoría")],[$t("Análisis"),$t("Resumen del mes"),$t("Completo")],
+  [$t("Compras a meses e intereses"),0,1],[$t("Flujo, objetivos y planes"),0,1],[$t("Préstamos, hijos y vehículos"),0,1],[$t("Inversiones, negocios y bienes"),0,1],[$t("Secciones que tú creas"),0,1],[$t("Importar desde Excel"),0,1]];
+function proCmpHTML(){const c=v=>v===0?`<span role="img" aria-label="${$t("No incluido")}">—</span>`:v===1?`<span role="img" aria-label="${$t("Incluido")}">✓</span>`:v;
+  return`<table class="px-c"><caption>${$t("Qué incluye cada plan")}</caption><thead><tr><th></th><th scope="col">${$t("Básico")}</th><th scope="col">${$t("Pro")}</th></tr></thead><tbody>${proCmp().map(r=>`<tr><th scope="row">${r[0]}</th><td>${c(r[1])}</td><td>${c(r[2])}</td></tr>`).join('')}</tbody></table>`}
 function proPick(k){_proSel=k;proDraw();$('pro-plans').querySelector('.on').focus()}
 function proGo(){if(!PRO_CHECKOUT){toast($t("El pago todavía no está disponible."),false);return}PRO_CHECKOUT(_proSel)}
-function renderMyPlan(){
+// Días de calendario que le quedan a la prueba; null si no está en prueba. Usa el reloj del servidor.
+function trialDays(){const a=accGet();if(!a||a.why!=='prueba'||!(accLeft(a)>0))return null;const d=t=>dateLocal(ymdLocal(new Date(t)));return Math.round((d(Date.parse(a.until))-d(Date.now()+(a.skew||0)))/864e5)}
+function renderTrial(){
+  const e=$('d-trial');if(!e)return;const n=trialDays();
+  e.innerHTML=n===null||n>3?'':`<div class="px-b"><div><b>${n<1?$t("Tu prueba de Pro termina hoy"):n===1?$t("Tu prueba de Pro termina mañana"):$t("Tu prueba de Pro termina en {0} días",n)}</b><small>${$t("Después pasas a Básico, que es gratis. No se borra nada.")}</small></div><button type="button" class="btn bp" onclick="openPro()">${$t("Ver planes")}</button></div>`;
+}
+function renderMyPlan(){renderTrial();
   const e=$('my-plan');if(!e)return;const a=accGet();e.style.display=a?'':'none';if(!a)return;
   const f=a.until?dateLocal(ymdLocal(new Date(a.until))).toLocaleDateString(LOC,{day:'numeric',month:'long'}):'';
   $('my-plan-t').textContent=!isPro()?$t("Básico"):a.why==='prueba'?$t("Prueba de Pro"):$t("Pro");
@@ -9237,6 +9252,7 @@ function heroCountUp(){
   }catch(e){}
 }
 function renderDash(){
+  renderTrial();
   try{renderDashPend()}catch(e){console.warn('pendientes',e)}
   const now=new Date();
   const _dt=$('dtitle');if(_dt)_dt.innerHTML=dashGreeting();
