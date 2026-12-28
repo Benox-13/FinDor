@@ -2231,6 +2231,32 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 [data-skin=papel][data-theme=dark] .bn-fab{box-shadow:0 8px 18px -6px rgba(0,0,0,.7)}
 [data-skin=papel][data-theme=dark] .nw{background:linear-gradient(135deg,#1C5A53,#12403B)}
 [data-skin=papel][data-theme=dark] .pd-n{color:var(--bg)}
+
+/* ===== r110: acceso ===== */
+:root{--au-l:rgba(15,42,46,.28);--au-l2:rgba(15,42,46,.2)}
+[data-theme=dark]{--au-l:rgba(214,232,222,.26);--au-l2:rgba(214,232,222,.17)}
+#auth-screen{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;overflow:auto;-webkit-overflow-scrolling:touch}
+#auth-splash{margin:auto}#auth-splash .au-brand{justify-content:center;margin-bottom:8px}
+.au{width:100%;max-width:420px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+.au-brand{display:flex;align-items:center;gap:11px;margin:0 4px 20px}
+.au-brand .logo-icon{width:38px;height:38px}
+.au-brand b{font-family:var(--f-disp);font-weight:500;font-size:22px;letter-spacing:-.3px}
+.au-card{position:relative;padding:30px 26px 26px;border:1px solid var(--au-l);border-radius:16px;background:linear-gradient(transparent 20%,var(--bg2) 96%) 0 0/100% 190px no-repeat,repeating-radial-gradient(circle at 104% -6%,rgba(var(--ac-rgb),.10) 0 1px,transparent 1px 6px) 0 0/100% 190px no-repeat,var(--bg2);box-shadow:inset 0 0 0 5px var(--bg2),inset 0 0 0 6px var(--au-l2),var(--sha2)}
+.au h1{font-family:var(--f-disp);font-weight:500;font-size:29px;line-height:1.12;letter-spacing:-.5px;margin:0 0 22px;color:var(--txt)}
+.au-sub{font-size:14.5px;line-height:1.45;color:var(--t2);margin:-16px 0 22px}.au-sub:empty{display:none}.au-sub b{color:var(--txt);font-weight:600;overflow-wrap:anywhere}
+.au-f{margin-bottom:16px}.au-f>div:first-child{display:flex;justify-content:space-between;align-items:center;min-height:24px;margin-bottom:5px}
+.au-f label.l{font-size:13.5px;font-weight:600;color:var(--txt)}
+.au-lk,.au-foot a,.au-foot button{color:var(--act);font:600 13.5px var(--f-ui);background:none;border:0;padding:10px 0 10px 12px;margin:-10px 0;min-height:36px;cursor:pointer;text-decoration:none}
+.au-in{position:relative}.au-in .fc{height:50px;font-size:16px;width:100%}.au-in .fc.p{padding-right:84px}
+.au-see{position:absolute;right:3px;top:3px;height:44px;min-width:44px;padding:0 13px;border:0;background:none;color:var(--act);font:600 13.5px var(--f-ui);cursor:pointer}
+.au-h{font-size:12.5px;line-height:1.4;color:var(--t3);margin-top:7px}.au-h.ok{color:var(--inc)}.au-h.ok::before{content:"✓ "}
+.au-msg{font-size:13.5px;line-height:1.45;color:var(--inc);margin:0 0 14px}.au-msg.bad{color:var(--red)}
+.au .btn.go,.au .btn.sec{width:100%;height:50px;font-size:15.5px;justify-content:center}.au .btn.sec{height:48px;font-size:14.5px;margin-top:10px}.au .btn:disabled{opacity:.7}
+.au-ck{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--t2);margin:4px 0 18px;cursor:pointer}
+.au-ck input{width:20px;height:20px;margin:0;accent-color:var(--ac);flex-shrink:0}.au-ck a{color:var(--act);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.au-foot{text-align:center;margin-top:20px;font-size:14.5px;color:var(--t2)}.au-foot button{font-size:14.5px;padding:8px 4px}
+.au-seal{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ac);box-shadow:inset 0 0 0 3px var(--bg2),inset 0 0 0 4px rgba(var(--ac-rgb),.45);color:var(--act);margin-bottom:18px}
+@media (max-height:640px){.au{margin:0 auto}}
 </style>
 </head>
 <body>
@@ -2246,32 +2272,29 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
      principal en el HTML — si no, cuando ese bloque corre de forma
      síncrona (ej. si Supabase no cargó), $('auth-screen') todavía no
      existiría en el DOM. -->
-<div id="auth-screen" data-state="checking" style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
-  <!-- r64: mientras se revisa si ya hay una sesión guardada se muestra esto,
-       no el formulario (antes el formulario aparecía ~2 s y luego entraba solo). -->
+<div id="auth-screen" data-state="checking">
+  <!-- r64: mientras se revisa si ya hay una sesión guardada se muestra esto, no el formulario. -->
   <div id="auth-splash" role="status" aria-live="polite">
-    <div style="font-size:40px;margin-bottom:8px">💰</div>
-    <div style="font-size:20px;font-weight:600">Fînance</div>
+    <div class="au-brand"><div class="logo-icon" data-ic="wallet" data-size="22"></div><b>Fînance</b></div>
     <div class="auth-spin" aria-hidden="true"></div>
     <div style="font-size:13px;color:var(--t3)">Abriendo…</div>
   </div>
-  <div id="auth-form-wrap" style="width:100%;max-width:360px">
-    <div style="text-align:center;margin-bottom:28px">
-      <div style="font-size:40px;margin-bottom:8px">💰</div>
-      <div style="font-size:20px;font-weight:600">Fînance</div>
-      <div style="font-size:13px;color:var(--t3)" id="auth-subtitle">Inicia sesión para continuar</div>
-    </div>
-    <div class="card" style="padding:20px">
-      <div class="fg" id="auth-email-wrap"><label class="fl">Correo</label><input class="fc" type="email" id="auth-email" placeholder="tu@email.com" autocomplete="username"></div>
-      <div class="fg" id="auth-pass-wrap"><label class="fl" id="auth-pass-lbl">Contraseña</label><input class="fc" type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password"></div>
-      <div class="fg" id="auth-pass2-wrap" style="display:none"><label class="fl" id="auth-pass2-lbl">Confirmar contraseña</label><input class="fc" type="password" id="auth-pass2" placeholder="••••••••" autocomplete="new-password"></div>
-      <div id="auth-error" style="display:none;color:var(--red);font-size:12px;margin-bottom:10px"></div>
-      <div id="auth-info" style="display:none;color:var(--inc);font-size:12px;margin-bottom:10px"></div>
-      <button class="btn bp" style="width:100%" id="auth-submit-btn" onclick="authSubmit()">Iniciar sesión</button>
-    </div>
-    <div style="text-align:center;margin-top:12px;font-size:12px" id="auth-forgot-wrap"><a href="javascript:void(0)" onclick="setAuthMode('forgot')" style="color:var(--act)">¿Olvidaste tu contraseña?</a></div>
-    <div style="text-align:center;margin-top:14px;font-size:12px" id="auth-toggle-wrap"><span style="color:var(--t3)">¿No tienes cuenta? </span><a href="javascript:void(0)" onclick="setAuthMode('signup')" style="color:var(--act)">Crear cuenta</a></div>
-    <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--t3)">Cada cuenta solo puede ver su propia información.</div>
+  <div id="auth-form-wrap" class="au">
+    <div class="au-brand"><div class="logo-icon" data-ic="wallet" data-size="22"></div><b>Fînance</b></div>
+    <form class="au-card" onsubmit="authSubmit();return false" novalidate>
+      <div class="au-seal" id="auth-seal" style="display:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg></div>
+      <h1 id="auth-title">Inicia sesión</h1>
+      <p class="au-sub" id="auth-subtitle"></p>
+      <div class="au-f" id="auth-email-wrap"><div><label class="l" for="auth-email">Correo</label></div><div class="au-in"><input class="fc" type="email" id="auth-email" placeholder="tu@correo.com" autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>
+      <div class="au-f" id="auth-pass-wrap"><div><label class="l" for="auth-pass" id="auth-pass-lbl">Contraseña</label><button type="button" class="au-lk" id="auth-forgot-wrap" onclick="setAuthMode('forgot')">¿La olvidaste?</button></div><div class="au-in"><input class="fc p" type="password" id="auth-pass" autocomplete="current-password" placeholder=""><button type="button" class="au-see" onclick="togglePw('auth-pass',this)" aria-label="Mostrar la contraseña">Ver</button></div><div class="au-h" id="auth-pass-hint" style="display:none">8 caracteres o más</div></div>
+      <label class="au-ck" id="auth-terms-wrap" style="display:none"><input type="checkbox" id="auth-terms"><span>Acepto los <a id="auth-l-terms" target="_blank" rel="noopener">Términos</a> y el <a id="auth-l-priv" target="_blank" rel="noopener">Aviso de privacidad</a>, y que se guarden mis datos financieros.</span></label>
+      <div id="auth-error" class="au-msg bad" role="alert" style="display:none"></div>
+      <div id="auth-info" class="au-msg" role="status" style="display:none"></div>
+      <button type="submit" class="btn bp go" id="auth-submit-btn">Entrar</button>
+      <button type="button" class="btn bg_ sec" id="auth-resend-btn" style="display:none" onclick="authResend()">Reenviar correo</button>
+      <button type="button" class="btn bg_ sec" id="auth-other-btn" style="display:none" onclick="setAuthMode('signup')">Usar otro correo</button>
+    </form>
+    <div class="au-foot" id="auth-toggle-wrap"></div>
   </div>
 </div>
 <script>try{if(!window.__AUTH_HAS_SAVED)document.getElementById('auth-screen').setAttribute('data-state','form')}catch(e){}</script>
@@ -2670,6 +2693,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <button class="btn bg_ sm" id="prof-edit-btn" onclick="toggleProfileEdit()">✎ Modificar</button>
         <button class="btn bp sm" id="prof-save-btn" style="display:none" onclick="saveProfileFull()">Guardar</button>
         <button class="btn bg_ sm" id="prof-cancel-btn" style="display:none" onclick="toggleProfileEdit()">Cancelar</button>
+        <button class="btn bg_ sm" id="prof-pw-btn" onclick="openPwM()">Contraseña</button>
         <button class="btn bd sm" onclick="authLogout()">Cerrar sesión</button>
       </div>
     </div>
@@ -2723,8 +2747,12 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="card danger-zone">
       <div class="dz-t"><span class="h-ic" data-ic="alert" data-size="15"></span>Zona de riesgo</div>
       <div class="sr" style="border:none;padding:0">
-        <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="trash"></div><div><div class="si-l" style="color:var(--red)">Borrar todo</div><div class="si-s">Acción irreversible</div></div></div>
+        <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="trash"></div><div><div class="si-l" style="color:var(--red)">Borrar mis datos</div><div class="si-s">Tu cuenta se queda, vacía</div></div></div>
         <button class="btn bd sm" onclick="oM('mo-nuke')">Borrar</button>
+      </div>
+      <div class="sr" id="dz-acc" style="border:none;border-top:1px solid var(--bdr);padding:14px 0 0;margin-top:14px">
+        <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="user"></div><div><div class="si-l" style="color:var(--red)">Borrar mi cuenta</div><div class="si-s">Tus datos y tu acceso</div></div></div>
+        <button class="btn bd sm" onclick="openDelAcc()">Borrar</button>
       </div>
     </div>
   </div>
@@ -2933,6 +2961,30 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 </div>
 
 <!-- Verificación de contraseña antes de borrar -->
+<div class="mo" id="mo-pw">
+  <div class="md" style="max-width:420px">
+    <div class="mh"><span class="mttl">Cambiar contraseña</span><button class="btn bg_ ico sm" onclick="cM('mo-pw')">✕</button></div>
+    <div class="mbody">
+      <div class="au-f"><div><label class="l" for="pw-cur">Contraseña actual</label><button type="button" class="au-lk" onclick="pwForgot(this)">¿La olvidaste?</button></div><div class="au-in"><input class="fc p" type="password" id="pw-cur" autocomplete="current-password" placeholder=""><button type="button" class="au-see" onclick="togglePw('pw-cur',this)" aria-label="Mostrar la contraseña">Ver</button></div></div>
+      <div class="au-f"><div><label class="l" for="pw-new">Contraseña nueva</label></div><div class="au-in"><input class="fc p" type="password" id="pw-new" autocomplete="new-password" placeholder="" onkeydown="if(event.key==='Enter')savePw()"><button type="button" class="au-see" onclick="togglePw('pw-new',this)" aria-label="Mostrar la contraseña">Ver</button></div><div class="au-h" id="pw-hint">8 caracteres o más</div></div>
+      <div id="pw-error" class="au-msg bad" role="alert" style="display:none"></div><div id="pw-info" class="au-msg" role="status" style="display:none"></div>
+      <div class="au-h">Se cerrará la sesión en tus otros dispositivos.</div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-pw')">Cancelar</button><button class="btn bp sm" id="pw-btn" onclick="savePw()">Guardar</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-delacc">
+  <div class="md" style="max-width:420px">
+    <div class="mh"><span class="mttl">Borrar mi cuenta</span><button class="btn bg_ ico sm" onclick="cM('mo-delacc')">✕</button></div>
+    <div class="mbody">
+      <p style="font-size:14.5px;line-height:1.5;color:var(--t2);margin:0 0 14px">Se borran para siempre tus cuentas, movimientos, objetivos y tu acceso, en todos tus dispositivos. No se puede deshacer.</p>
+      <button class="btn bg_" style="width:100%;justify-content:center;height:48px;margin-bottom:18px" onclick="exportData()">Descargar una copia antes</button>
+      <div class="au-f"><div><label class="l" for="da-pass">Escribe tu contraseña para confirmar</label></div><div class="au-in"><input class="fc p" type="password" id="da-pass" autocomplete="current-password" placeholder=""><button type="button" class="au-see" onclick="togglePw('da-pass',this)" aria-label="Mostrar la contraseña">Ver</button></div></div>
+      <div id="da-error" class="au-msg bad" role="alert" style="display:none"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-delacc')">Cancelar</button><button class="btn bd sm" id="da-btn" onclick="deleteMyAccount()">Borrar mi cuenta</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-nuke-pw">
   <div class="md" style="max-width:380px">
     <div class="mh"><span class="mttl">Confirma tu contraseña</span><button class="btn bg_ ico sm" onclick="cM('mo-nuke-pw')">✕</button></div>
@@ -4394,7 +4446,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-27 · r109'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r110'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6097,33 +6149,65 @@ async function authInit(){
 // el SQL de políticas RLS en las 18 tablas — sin eso, cualquier cuenta
 // podría ver los datos de las demás.
 let authMode='login';
+let _pendMail='',_sentLast=0,_sentTimer=null,_signupOpen=null;
+// r110: mientras no haya textos legales publicados, la casilla no aparece. El registro no debe abrirse sin ellos.
+const LEGAL={terms:'',privacy:''};
+const AUTH_UI={ // título, texto, botón, pie
+  login:['Inicia sesión','','Entrar',['¿No tienes cuenta?','Crear cuenta','signup']],
+  signup:['Crea tu cuenta','','Crear cuenta',['¿Ya tienes cuenta?','Iniciar sesión','login']],
+  forgot:['Recupera tu acceso','Te enviaremos un enlace para crear una contraseña nueva.','Enviar enlace',['','Volver a iniciar sesión','login']],
+  reset:['Elige tu contraseña nueva','','Guardar contraseña',['','Cancelar','cancel']],
+  sent:['Revisa tu correo','','',['¿Ya lo confirmaste?','Iniciar sesión','login']],
+  closed:['El registro abre pronto','Todavía no se pueden crear cuentas nuevas. Si ya tienes una, entra como siempre.','Iniciar sesión',null]
+};
+function authMsg(id,t){const e=$(id);e.textContent=t||'';e.style.display=t?'block':'none'}
+function togglePw(id,b){const i=$(id),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Ocultar':'Ver';b.setAttribute('aria-label',show?'Ocultar la contraseña':'Mostrar la contraseña');i.focus()}
+function pwReset(id){const i=$(id);i.value='';if(i.type!=='password'){i.type='password';const b=i.parentNode.querySelector('.au-see');b.textContent='Ver';b.setAttribute('aria-label','Mostrar la contraseña')}}
+function pwHint(i,h){const e=$(h);e.classList.toggle('ok',$(i).value.length>=8)}
+function authFoot(k){if(k==='cancel')authCancelReset();else setAuthMode(k)}
 function setAuthMode(mode){
-  authMode=mode;
-  $('auth-error').style.display='none';
-  $('auth-info').style.display='none';
-  const signup=mode==='signup',forgot=mode==='forgot',reset=mode==='reset';
-  $('auth-email-wrap').style.display=reset?'none':'block';
-  $('auth-pass-wrap').style.display=forgot?'none':'block';
-  $('auth-pass2-wrap').style.display=(signup||reset)?'block':'none';
-  $('auth-pass-lbl').textContent=reset?'Nueva contraseña':'Contraseña';
-  $('auth-pass2-lbl').textContent=reset?'Confirmar nueva contraseña':'Confirmar contraseña';
-  $('auth-pass').autocomplete=(signup||reset)?'new-password':'current-password';
-  $('auth-subtitle').textContent=signup?'Crea tu cuenta para empezar':forgot?'Te enviaremos un enlace para crear una nueva contraseña':reset?'Elige tu nueva contraseña':'Inicia sesión para continuar';
-  $('auth-submit-btn').textContent=signup?'Crear cuenta':forgot?'Enviar enlace':reset?'Guardar contraseña':'Iniciar sesión';
-  $('auth-forgot-wrap').style.display=mode==='login'?'block':'none';
-  $('auth-toggle-wrap').innerHTML=signup
-    ?'<span style="color:var(--t3)">¿Ya tienes cuenta? </span><a href="javascript:void(0)" onclick="setAuthMode(\'login\')" style="color:var(--act)">Iniciar sesión</a>'
-    :forgot
-      ?'<a href="javascript:void(0)" onclick="setAuthMode(\'login\')" style="color:var(--act)">← Volver a iniciar sesión</a>'
-      :reset
-        ?'<a href="javascript:void(0)" onclick="authCancelReset()" style="color:var(--act)">Cancelar</a>'
-        :'<span style="color:var(--t3)">¿No tienes cuenta? </span><a href="javascript:void(0)" onclick="setAuthMode(\'signup\')" style="color:var(--act)">Crear cuenta</a>';
-  if(forgot)refreshForgotBtn();else $('auth-submit-btn').disabled=false;
+  const U=AUTH_UI[mode]||AUTH_UI.login,on=(id,v,d)=>{$(id).style.display=v?(d||'block'):'none'};
+  authMode=mode;authMsg('auth-error','');authMsg('auth-info','');pwReset('auth-pass');
+  const form=['login','signup','forgot'].includes(mode),pass=['login','signup','reset'].includes(mode),fresh=mode==='signup'||mode==='reset';
+  $('auth-title').textContent=U[0];
+  if(mode==='sent')$('auth-subtitle').innerHTML='Enviamos un enlace a <b>'+esc(_pendMail)+'</b>. Ábrelo para entrar. Si no lo ves, busca en spam. Si ya tenías una cuenta, inicia sesión.';
+  else $('auth-subtitle').textContent=U[1];
+  on('auth-seal',mode==='sent','grid');on('auth-email-wrap',form);on('auth-pass-wrap',pass);on('auth-pass-hint',fresh);on('auth-forgot-wrap',mode==='login');
+  on('auth-terms-wrap',mode==='signup'&&LEGAL.terms&&LEGAL.privacy,'flex');$('auth-terms').checked=false;
+  if(LEGAL.terms){$('auth-l-terms').href=LEGAL.terms;$('auth-l-priv').href=LEGAL.privacy}
+  $('auth-pass-lbl').textContent=mode==='reset'?'Contraseña nueva':'Contraseña';
+  $('auth-pass').autocomplete=fresh?'new-password':'current-password';pwHint('auth-pass','auth-pass-hint');
+  on('auth-submit-btn',mode!=='sent','inline-flex');$('auth-submit-btn').textContent=U[2];$('auth-submit-btn').disabled=false;
+  on('auth-resend-btn',mode==='sent','inline-flex');on('auth-other-btn',mode==='sent','inline-flex');
+  $('auth-toggle-wrap').innerHTML=U[3]?(U[3][0]?U[3][0]+' ':'')+`<button type="button" onclick="authFoot('${U[3][2]}')">${U[3][1]}</button>`:'';
+  if(mode==='forgot')refreshForgotBtn();
+  if(mode==='sent')refreshResend();
+  if(mode==='signup')signupCheck();
+}
+// ¿El registro está abierto? Lo dice la configuración pública de Supabase; si no contesta, se deja el formulario.
+async function signupCheck(){
+  if(_signupOpen===null){try{const r=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY}});if(r.ok)_signupOpen=!(await r.json()).disable_signup}catch(e){}}
+  if(_signupOpen===false&&authMode==='signup')setAuthMode('closed');
+}
+function refreshResend(){
+  const b=$('auth-resend-btn');if(_sentTimer){clearInterval(_sentTimer);_sentTimer=null}
+  const tick=()=>{const ms=_sentLast?60000-(Date.now()-_sentLast):0;
+    if(authMode!=='sent'||ms<=0){if(_sentTimer){clearInterval(_sentTimer);_sentTimer=null}b.disabled=false;b.textContent='Reenviar correo'}
+    else{b.disabled=true;b.textContent=`Reenviar en ${Math.ceil(ms/1000)} s`}};
+  _sentTimer=setInterval(tick,1000);tick();
+}
+async function authResend(){
+  if(!sb||!_pendMail)return;const b=$('auth-resend-btn');authMsg('auth-error','');authMsg('auth-info','');b.disabled=true;b.textContent='Enviando…';
+  let err=null;try{const r=await sb.auth.resend({type:'signup',email:_pendMail,options:{emailRedirectTo:location.origin+location.pathname}});err=r&&r.error}catch(e){err=e}
+  if(err&&/fetch|network|timeout|rate limit|too many|429/i.test(String(err.message)+' '+String(err.status)+' '+String(err.code))){b.disabled=false;b.textContent='Reenviar correo';authMsg('auth-error',authErrText(err));return}
+  _sentLast=Date.now();refreshResend();authMsg('auth-info','Listo, revisa tu correo.'); // la misma respuesta exista o no la cuenta
 }
 function authSubmit(){
   if(authMode==='signup')authSignup();
   else if(authMode==='forgot')authForgot();
   else if(authMode==='reset')authResetPassword();
+  else if(authMode==='closed')setAuthMode('login');
+  else if(authMode==='sent')authResend();
   else authLogin();
 }
 // ==================== RECUPERAR CONTRASEÑA ====================
@@ -6180,9 +6264,8 @@ function cleanAuthUrl(){try{history.replaceState(null,'',location.pathname)}catc
 async function authResetPassword(){
   if(_resetBusy)return;
   const errEl=$('auth-error');errEl.style.display='none';
-  const pass=$('auth-pass').value,pass2=$('auth-pass2').value;
+  const pass=$('auth-pass').value;
   if(pass.length<8){errEl.textContent='La contraseña debe tener al menos 8 caracteres.';errEl.style.display='block';return}
-  if(pass!==pass2){errEl.textContent='Las contraseñas no coinciden.';errEl.style.display='block';return}
   if(!sb)return;
   _resetBusy=true;
   const btn=$('auth-submit-btn');btn.disabled=true;btn.textContent='Guardando...';
@@ -6204,11 +6287,11 @@ async function authResetPassword(){
     let uid=data&&data.user&&data.user.id;
     if(!uid){const g=await sb.auth.getSession();uid=g&&g.data&&g.data.session&&g.data.session.user.id}
     cleanAuthUrl();
-    $('auth-pass').value='';$('auth-pass2').value='';
+    pwReset('auth-pass');
     setAuthMode('login');
     if(uid){
       if(!(await claimLocalData(uid,true)))return;
-      currentUserId=uid;$('auth-screen').style.display='none';toast('Contraseña actualizada');fullSync();
+      currentUserId=uid;_authEmail=(data&&data.user&&data.user.email)||_authEmail;$('auth-screen').style.display='none';toast('Contraseña actualizada');fullSync();
     }
   }finally{_resetBusy=false;if(authMode==='reset'){btn.disabled=false;btn.textContent='Guardar contraseña'}}
 }
@@ -6216,30 +6299,30 @@ async function authCancelReset(){
   _recoveryMode=false;
   try{if(sb)await sb.auth.signOut()}catch(e){}
   cleanAuthUrl();
-  $('auth-email').value='';$('auth-pass').value='';$('auth-pass2').value='';
+  $('auth-email').value='';pwReset('auth-pass');
   setAuthMode('login');
 }
 async function authSignup(){
   const email=$('auth-email').value.trim();
   const pass=$('auth-pass').value;
-  const pass2=$('auth-pass2').value;
   const errEl=$('auth-error');errEl.style.display='none';
   const infoEl=$('auth-info');infoEl.style.display='none';
   if(!email||!pass){errEl.textContent='Escribe tu correo y contraseña.';errEl.style.display='block';return}
   if(pass.length<8){errEl.textContent='La contraseña debe tener al menos 8 caracteres.';errEl.style.display='block';return}
-  if(pass!==pass2){errEl.textContent='Las contraseñas no coinciden.';errEl.style.display='block';return}
+  if(LEGAL.terms&&!$('auth-terms').checked){errEl.textContent='Para crear tu cuenta hay que aceptar los Términos y el Aviso de privacidad.';errEl.style.display='block';return}
   const btn=$('auth-submit-btn');btn.disabled=true;btn.textContent='Creando cuenta...';
   if(!sb){errEl.textContent='No hay conexión a Supabase ahora mismo.';errEl.style.display='block';btn.disabled=false;btn.textContent='Crear cuenta';return}
-  const {data,error}=await sb.auth.signUp({email,password:pass}).catch(e=>({data:null,error:e}));
+  const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}}).catch(e=>({data:null,error:e}));
   btn.disabled=false;btn.textContent='Crear cuenta';
   // r109: la misma respuesta exista o no la cuenta
   const known=error?/already registered|user_already_exists/i.test(String(error.message)+' '+String(error.code)):!!data&&!data.session&&!!data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length;
+  if(error&&/signup_disabled|signups? (are |is )?(not allowed|disabled)/i.test(String(error.message)+' '+String(error.code))){_signupOpen=false;setAuthMode('closed');return}
   if(error&&!known){
     errEl.textContent=authErrText(error);
     errEl.style.display='block';
     return;
   }
-  $('auth-pass').value='';$('auth-pass2').value='';
+  pwReset('auth-pass');
   if(!known&&data.session){
     // El proyecto de Supabase tiene desactivada la confirmación por
     // correo — entra directo, igual que un login normal.
@@ -6250,9 +6333,7 @@ async function authSignup(){
   } else {
     // El proyecto pide confirmar el correo antes de poder entrar (esto se
     // controla en Supabase, no aquí — ver Authentication → Settings).
-    setAuthMode('login'); // r107: primero, porque oculta los avisos
-    infoEl.textContent='Revisa tu correo para confirmar tu cuenta. Si ya tenías una, inicia sesión o recupera tu contraseña.';
-    infoEl.style.display='block';
+    _pendMail=email;_sentLast=Date.now();setAuthMode('sent');
   }
 }
 
@@ -6272,9 +6353,10 @@ async function authLogin(){
   const errEl=$('auth-error');errEl.style.display='none';
   if(!email||!pass){errEl.textContent='Escribe tu correo y contraseña.';errEl.style.display='block';return}
   const btn=$('auth-submit-btn');btn.disabled=true;btn.textContent='Entrando...';
-  if(!sb){errEl.textContent='No hay conexión a Supabase ahora mismo.';errEl.style.display='block';btn.disabled=false;btn.textContent='Iniciar sesión';return}
+  if(!sb){errEl.textContent='No hay conexión a Supabase ahora mismo.';errEl.style.display='block';btn.disabled=false;btn.textContent='Entrar';return}
   const {data,error}=await sb.auth.signInWithPassword({email,password:pass}).catch(e=>({data:null,error:e}));
-  btn.disabled=false;btn.textContent='Iniciar sesión';
+  btn.disabled=false;btn.textContent='Entrar';
+  if(error&&/not confirmed|email_not_confirmed/i.test(String(error.message)+' '+String(error.code))){_pendMail=email;_sentLast=0;setAuthMode('sent');$('auth-subtitle').innerHTML='Falta confirmar <b>'+esc(email)+'</b>. Abre el enlace que te enviamos o pide otro.';return}
   if(error){
     errEl.textContent=authErrText(error);
     errEl.style.display='block';
@@ -6287,6 +6369,44 @@ async function authLogin(){
   fullSync();
 }
 
+// ==================== r110: CONTRASEÑA Y CUENTA ====================
+function needSession(){if(sb&&currentUserId&&_authEmail&&navigator.onLine)return true;toast('Necesitas internet y tu sesión iniciada',false);return false}
+function openPwM(){if(!needSession())return;pwReset('pw-cur');pwReset('pw-new');pwHint('pw-new','pw-hint');authMsg('pw-error','');authMsg('pw-info','');$('pw-btn').disabled=false;oM('mo-pw')}
+async function pwForgot(b){
+  if(!needSession())return;b.disabled=true;authMsg('pw-error','');let err=null;
+  try{const r=await sb.auth.resetPasswordForEmail(_authEmail,{redirectTo:location.origin+location.pathname});err=r&&r.error}catch(e){err=e}
+  b.disabled=false;if(err)authMsg('pw-error',authErrText(err));else authMsg('pw-info','Te enviamos un enlace a '+_authEmail+' para crear una contraseña nueva.');
+}
+// Comprueba la contraseña volviendo a entrar con el mismo correo; también renueva el permiso para acciones delicadas.
+async function checkPw(pass){let r;try{r=await sb.auth.signInWithPassword({email:_authEmail,password:pass})}catch(e){r={error:e}}
+  if(!r.error)return '';return /Invalid login credentials|invalid_credentials/i.test(String(r.error.message)+' '+String(r.error.code))?'La contraseña actual no es correcta.':authErrText(r.error)}
+async function savePw(){
+  const cur=$('pw-cur').value,nw=$('pw-new').value,b=$('pw-btn'),bad=t=>{authMsg('pw-error',t);b.disabled=false;b.textContent='Guardar'};
+  if(b.disabled)return;authMsg('pw-error','');authMsg('pw-info','');
+  if(!cur)return bad('Escribe tu contraseña actual.');
+  if(nw.length<8)return bad('La contraseña debe tener al menos 8 caracteres.');
+  if(nw===cur)return bad('La nueva contraseña debe ser distinta a la anterior.');
+  if(!needSession())return;
+  b.disabled=true;b.textContent='Guardando…';
+  const e=await checkPw(cur);if(e)return bad(e);
+  let r;try{r=await sb.auth.updateUser({password:nw})}catch(x){r={error:x}}
+  if(r.error)return bad(/different from the old|same_password/i.test(String(r.error.message)+' '+String(r.error.code))?'La nueva contraseña debe ser distinta a la anterior.':authErrText(r.error));
+  try{await sb.auth.signOut({scope:'others'})}catch(x){}
+  pwReset('pw-cur');pwReset('pw-new');b.disabled=false;b.textContent='Guardar';cM('mo-pw');toast('Contraseña actualizada');
+}
+function openDelAcc(){if(!needSession())return;pwReset('da-pass');authMsg('da-error','');$('da-btn').disabled=false;$('da-btn').textContent='Borrar mi cuenta';oM('mo-delacc')}
+async function deleteMyAccount(){
+  const p=$('da-pass').value,b=$('da-btn'),bad=t=>{authMsg('da-error',t);b.disabled=false;b.textContent='Borrar mi cuenta'};
+  if(b.disabled)return;authMsg('da-error','');if(!p)return bad('Escribe tu contraseña.');if(!needSession())return;
+  b.disabled=true;b.textContent='Borrando…';
+  const e=await checkPw(p);if(e)return bad(e);
+  let r;try{r=await sb.rpc('delete_my_account')}catch(x){r={error:x}}
+  // Si la respuesta se perdió, la cuenta pudo haberse borrado: se comprueba antes de decir que falló.
+  if(r.error){let gone=false;try{const u=await sb.auth.getUser();gone=!!(u.error&&/user_not_found|does not exist|403/i.test(String(u.error.message)+' '+String(u.error.code)+' '+String(u.error.status)))}catch(x){}
+    if(!gone){console.warn('Borrar cuenta:',r.error);return bad('No se pudo borrar la cuenta. No se cambió nada; inténtalo de nuevo en un momento.')}}
+  _loggingOut=true;currentUserId=null;try{await sb.auth.signOut({scope:'local'})}catch(x){}
+  dropSavedSession();wipeDeviceData();
+}
 let _loggingOut=false;
 // r109: ¿todo lo de este dispositivo está en la nube? Compara registro por registro; ante cualquier duda responde que no.
 async function cloudHasAll(){
@@ -6337,7 +6457,7 @@ async function authLogout(){
 
 // Permite iniciar sesión con Enter en vez de solo clic
 document.addEventListener('DOMContentLoaded',()=>{
-  ['auth-email','auth-pass','auth-pass2'].forEach(id=>{const el=$(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')authSubmit()})});
+  $('auth-pass').addEventListener('input',()=>pwHint('auth-pass','auth-pass-hint'));$('pw-new').addEventListener('input',()=>pwHint('pw-new','pw-hint'));setAuthMode(authMode);
 });
 
 authInit();
@@ -6482,7 +6602,7 @@ function sparklineSVG(vals,color,w=180,h=56){
 // llame oM()/cM() seguidas para el mismo id.
 let _openModalCount=0;
 // ---- r83: ventanas ----
-const MO_NODIRTY=new Set(['mo-plan','mo-plan-an','mo-emoji','mo-dupr','mo-chpick','mo-chrep','mo-import','mo-nuke','mo-nuke-pw','mo-diag','mo-runway','mo-tdcst','mo-bzgrp']);
+const MO_NODIRTY=new Set(['mo-pw','mo-delacc','mo-plan','mo-plan-an','mo-emoji','mo-dupr','mo-chpick','mo-chrep','mo-import','mo-nuke','mo-nuke-pw','mo-diag','mo-runway','mo-tdcst','mo-bzgrp']);
 let _moStack=[];
 const moTop=()=>{_moStack=_moStack.filter(x=>x.el.classList.contains('op'));return _moStack.length?_moStack[_moStack.length-1].el:null};
 function moOpened(el){
