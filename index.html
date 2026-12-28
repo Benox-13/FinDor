@@ -4525,7 +4525,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r114'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r115'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7318,7 +7318,7 @@ const Store = {
     // r49: si cambia el monto de una compra a MSI, la mensualidad se recalcula
     // (antes se quedaba la vieja: 12,000→6,000 seguía cobrando 1,000 al mes).
     if(updated.msi&&!('msi' in patch)&&M(updated.amount)!==M(old.amount)&&updated.msi.months>0){
-      updated.msi={...updated.msi,monthly:M(updated.amount)/updated.msi.months};
+      updated.msi={...updated.msi,monthly:msiMonthly(updated.amount,updated.msi.months)};
     }
     const msiFree=!!old.msi&&(!updated.msi||updated.type!=='expense'||updated.accountId!==old.accountId); // r100
     if(msiFree&&updated.msi)updated.msi={months:updated.msi.months,monthly:updated.msi.monthly,advancePaid:0};
@@ -9921,7 +9921,7 @@ function onAccChange(){
 }
 function togMsi(){if($('tx-msi').checked&&!isPro()){const e=editingTxId&&Store.getTransactionById(editingTxId);if(!(e&&e.msi)){$('tx-msi').checked=false;openPro()}}$('msi-opts').style.display=$('tx-msi').checked?'block':'none';if($('tx-msi').checked)calcMsiPay()}
 function setMsiMo(n){$('tx-msi-mo').value=n;calcMsiPay()}
-function calcMsiPay(){const a=M($('tx-amt').value)||0;const m=Math.max(1,parseInt($('tx-msi-mo').value,10)||3);$('msi-pay').value=fmt(a/m)}
+function calcMsiPay(){const a=M($('tx-amt').value)||0;const m=Math.max(1,parseInt($('tx-msi-mo').value,10)||3);const e=editingTxId&&Store.getTransactionById(editingTxId);$('msi-pay').value=fmt(e&&e.msi&&e.msi.months===m&&M(e.amount)===a?e.msi.monthly:msiMonthly(a,m))}
 
 // ==================== IMPORTAR EXCEL ====================
 // Reutiliza Store.addTransaction() para cada fila importada — así cada
@@ -10207,7 +10207,7 @@ async function saveTx(){
     // r53: MSI también se puede activar, cambiar o quitar al editar. Se
     // conserva cualquier adelanto ya pagado (es dinero real que ya salió).
     const _oldMsi=existing&&existing.msi;
-    if(msiOn){patch.msi={months:msiMo,monthly:amt/msiMo,advancePaid:M(_oldMsi?(_oldMsi.advancePaid!=null?_oldMsi.advancePaid:(_oldMsi.paidAmt||0)):0)};if(_oldMsi&&Array.isArray(_oldMsi.advances))patch.msi.advances=_oldMsi.advances}
+    if(msiOn){patch.msi={months:msiMo,monthly:_oldMsi&&_oldMsi.monthly>0&&_oldMsi.months===msiMo&&M(existing.amount)===M(amt)?_oldMsi.monthly:msiMonthly(amt,msiMo),advancePaid:M(_oldMsi?(_oldMsi.advancePaid!=null?_oldMsi.advancePaid:(_oldMsi.paidAmt||0)):0)};if(_oldMsi&&Array.isArray(_oldMsi.advances))patch.msi.advances=_oldMsi.advances}
     else if(_oldMsi)patch.msi=null;
     Store.updateTransaction(editingTxId,patch);
     cM('mo-tx');renderTxP();renderDash();toast($t("Transacción actualizada"));saveBtn.disabled=false;return;
@@ -10250,7 +10250,7 @@ async function saveTx(){
     // calcula solo con la fecha de compra y el día de corte de la
     // tarjeta, ver msiStatus()). "advancePaid" solo guarda dinero REAL
     // adelantado voluntariamente (ver openMsiAdvanceM/execMsiAdvance).
-    msi:msiOn?{months:msiMo,monthly:amt/msiMo,advancePaid:0}:null};
+    msi:msiOn?{months:msiMo,monthly:msiMonthly(amt,msiMo),advancePaid:0}:null};
   Store.addTransaction(tx);
   cM('mo-tx');renderDash();renderTxP();toast($t("Transacción guardada"));saveBtn.disabled=false;
 }
@@ -12183,8 +12183,8 @@ function accMsiRead(){
   return[...$('ac-msi-rows').children].map(r=>{
     const v=k=>r.querySelector(($t("[data-k={0}]",k))).value.trim(),a=M(v('a'))||0,n=Number(v('n')),m=Number(v('m'));
     if(!v('d')&&!v('a')&&!v('n')&&!v('m'))return null;
-    const ok=a>0&&Number.isInteger(n)&&Number.isInteger(m)&&n>=1&&m>=1&&m<=120&&n<=m,mo=ok?a/m:0;
-    return{d:v('d'),a,n,m,ok,mo,left:ok?M(a-n*M(mo)):0,last:ok?M(n===m?a-(m-1)*M(mo):mo):0,next:ok&&n<m?M(n+1===m?a-n*M(mo):mo):0};
+    const ok=a>0&&Number.isInteger(n)&&Number.isInteger(m)&&n>=1&&m>=1&&m<=120&&n<=m,mo=ok?msiMonthly(a,m):0;
+    return{d:v('d'),a,n,m,ok,mo,left:ok&&n<m?M(a-n*M(mo)):0,last:ok?M(n===m?a-(m-1)*M(mo):mo):0,next:ok&&n<m?M(n+1===m?a-n*M(mo):mo):0};
   }).filter(Boolean);
 }
 function accMsiCalc(){
@@ -13146,6 +13146,7 @@ function msiAdvanceEvents(t){
   if(tot-acc>0.004)out.push({date:td_(),amount:M(tot-acc)});
   return out;
 }
+function msiMonthly(amt,months){const n=Math.max(1,parseInt(months,10)||1),a=M(amt)||0,x=a/n,c=Math.ceil(x-1e-9);return n>1&&a-(n-1)*c>0.004?c:x}
 function msiSchedule(t){
   const acc=Store.getAccountById(t.accountId);const cd=acc&&acc.cutDay;
   if(!cd)return null;
