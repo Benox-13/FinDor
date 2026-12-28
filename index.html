@@ -7,15 +7,13 @@
 
 <!-- ==================== PWA (Fase 5) ==================== -->
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0a0b10">
+<!-- r109: la página solo puede cargar código de estas direcciones y solo habla con Supabase -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://szcsmczfclwvepbczjfj.supabase.co wss://szcsmczfclwvepbczjfj.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#E8EEE8">
 <script>
-/* Estilo visual elegido en este dispositivo (Configuración → Aspecto → Estilo).
-   Se aplica antes de pintar para que no haya parpadeo.
-   Sin elección guardada, el estilo por defecto es Papel moneda; Clásico se guarda como 'clasico'. */
-(function(){try{var k=localStorage.getItem('finance_v4_skin');if(k===null)k='papel';var M={papel:'light',titanio:'dark',cobalto:'light'};
-if(k&&M[k]){var r=document.documentElement;r.setAttribute('data-skin',k);r.setAttribute('data-theme',M[k]);
-var F={papel:'family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700',titanio:'family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700',cobalto:'family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700'};
-var l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts';l.href='https://fonts.googleapis.com/css2?'+F[k]+'&display=swap';document.head.appendChild(l);}}catch(e){}})();
+/* Papel moneda, claro u oscuro (Configuración → Aspecto). Se aplica antes de pintar para que no haya parpadeo. */
+(function(){var r=document.documentElement,k='';try{k=localStorage.getItem('finance_v4_skin')||''}catch(e){}
+var d=k==='papel-oscuro'||k==='titanio';r.setAttribute('data-skin','papel');r.setAttribute('data-theme',d?'dark':'light');if(d)document.querySelector('meta[name=theme-color]').content='#0B1719'})();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
@@ -27,10 +25,10 @@ var l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts';l.href
 <meta name="apple-mobile-web-app-title" content="Fînance">
 <!-- ========================================================= -->
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js" integrity="sha384-FcQlsUOd0TJjROrBxhJdUhXTUgNJQxTMcxZe6nHbaEfFL1zjQ+bq/uRoBQxb0KMo" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>
 /* ============ DESIGN TOKENS — MoneyCoach inspired ============ */
 :root{
@@ -86,16 +84,8 @@ var l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts';l.href
      que se lee directamente se vuelve legible. */
   --inc:#1a8157;--exp:#e90014;--yel:#a66400;--blu:#006df1;--pur:#9e42f6;--red:#e90014;
 }
-[data-accent=blue]{--ac:#4e9eff;--ac2:#2979f5;--acg:linear-gradient(135deg,#4e9eff,#2979f5);--ac-rgb:78,158,255}
-[data-accent=purple]{--ac:#c084fc;--ac2:#a855f7;--acg:linear-gradient(135deg,#c084fc,#a855f7);--ac-rgb:192,132,252}
-[data-accent=orange]{--ac:#ff8a65;--ac2:#ff5722;--acg:linear-gradient(135deg,#ff8a65,#ff5722);--ac-rgb:255,138,101}
-[data-accent=pink]{--ac:#f472b6;--ac2:#ec4899;--acg:linear-gradient(135deg,#f472b6,#ec4899);--ac-rgb:244,114,182}
 /* Variantes de --act (texto legible) por acento, solo en modo claro —
    en modo oscuro --act ya sigue a --ac automáticamente (ver arriba). */
-[data-theme=light][data-accent=blue]{--act:#006df1}
-[data-theme=light][data-accent=purple]{--act:#9c3efa}
-[data-theme=light][data-accent=orange]{--act:#da3400}
-[data-theme=light][data-accent=pink]{--act:#df117d}
 
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--txt);font-family:'Sora',sans-serif;font-size:14px;min-height:100vh;display:flex;overflow:hidden}
@@ -669,84 +659,9 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 [data-skin=papel] .an-seg .p2b.on{background:var(--txt);color:var(--bg2)}
 [data-skin=papel] .tx-amt,[data-skin=papel] .mv{font-weight:500}
 
-/* ================= TITANIO (oscuro) =================
-   Grafito con tinta marfil y un solo acento latón. La tarjeta de patrimonio
-   es una tarjeta de metal cepillado con filo dorado. */
-[data-skin=titanio]{
-  --f-ui:'Inter Tight',system-ui,sans-serif;--f-disp:'Instrument Serif',Georgia,serif;--f-num:'Inter Tight',system-ui,sans-serif;--w-disp:400;
-  --bg:#0D0E11;--bg2:#141519;--bg3:#1A1C21;--bg4:#22252B;--bg5:#2B2F36;
-  --bdr:rgba(255,255,255,.07);--bdr2:rgba(255,255,255,.14);
-  --txt:#ECE9E2;--t2:#A8A399;--t3:#8D897F;
-  --ac:#D2B878;--ac2:#B8975A;--acg:linear-gradient(135deg,#DCC48C,#B8975A);--act:#D2B878;--ac-rgb:210,184,120;--on-ac:#17120A;
-  --inc:#8CC5AE;--exp:#E58C78;--red:#E58C78;--yel:#DDB75D;--blu:#8FB1D9;--pur:#B7A3D9;
-  --r:16px;--r2:11px;--r3:22px;
-  --sha:0 18px 40px -20px rgba(0,0,0,.8);--sha2:0 1px 0 rgba(255,255,255,.03) inset,0 10px 24px -16px rgba(0,0,0,.7);
-  --p1:#D2B878;--p2:#8CC5AE;--p3:#E58C78;--p4:#8FB1D9;--p5:#B7A3D9;--p6:#C9C3B4;--p7:#7FA89A;--p8:#C98F9E;
-  --c-inc:#8CC5AE;--c-exp:#E58C78;--c-nw:#D2B878;
-}
-[data-skin=titanio] .nw-hero,[data-skin=titanio] .an-hero{
-  background:
-    repeating-linear-gradient(100deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),
-    linear-gradient(135deg,#202228 0%,#131418 52%,#1d1f25 100%);
-  border:1px solid rgba(210,184,120,.34);border-radius:20px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 18px 40px -22px rgba(0,0,0,.9)}
-[data-skin=titanio] .nw-hero{padding:30px 32px}
-[data-skin=titanio] .nw-hero-val,[data-skin=titanio] .an-hero-val{font-size:56px;letter-spacing:-1px;line-height:1.02}
-[data-skin=titanio] .an-hero-val{font-size:52px}
-[data-skin=titanio] .nw-hero-label,[data-skin=titanio] .an-hero-lbl{color:var(--ac);letter-spacing:.2px}
-[data-skin=titanio] .logo-icon{background:var(--acg);color:#17120A;box-shadow:none}
-[data-skin=titanio] .bp{box-shadow:none;font-weight:600}
-[data-skin=titanio] .bp:hover{box-shadow:none}
-[data-skin=titanio] .bn-fab{box-shadow:0 10px 24px -8px rgba(210,184,120,.55)}
-[data-skin=titanio] .p2b.on,[data-skin=titanio] .an-seg .p2b.on{background:var(--bg5);color:var(--ac)}
-[data-skin=titanio] .pt{font-size:32px}
 
-/* ================= COBALTO (claro) =================
-   Tipografía grande y directa. Un solo bloque de color: la tarjeta de
-   patrimonio, en azul cobalto sólido. */
-[data-skin=cobalto]{
-  --f-ui:'Hanken Grotesk',system-ui,sans-serif;--f-disp:'Bricolage Grotesque','Hanken Grotesk',sans-serif;--f-num:'Bricolage Grotesque','Hanken Grotesk',sans-serif;--w-disp:700;
-  --bg:#EEF0F4;--bg2:#FFFFFF;--bg3:#F4F5F8;--bg4:#E7E9EF;--bg5:#DCE0E8;
-  --bdr:rgba(11,12,15,.08);--bdr2:rgba(11,12,15,.15);
-  --txt:#0B0C0F;--t2:#434957;--t3:#5F6573;
-  --ac:#2440FF;--ac2:#1A30E0;--acg:linear-gradient(135deg,#3552FF,#1F38F0);--act:#2440FF;--ac-rgb:36,64,255;--on-ac:#FFFFFF;
-  --inc:#0A7F52;--exp:#D92D20;--red:#D92D20;--yel:#9A5B00;--blu:#2440FF;--pur:#7A3FE0;
-  --r:20px;--r2:12px;--r3:28px;
-  --sha:0 16px 40px -20px rgba(11,12,15,.25);--sha2:0 1px 2px rgba(11,12,15,.04),0 8px 24px -16px rgba(11,12,15,.18);
-  --p1:#2440FF;--p2:#0A7F52;--p3:#F2A900;--p4:#D92D20;--p5:#7A3FE0;--p6:#00A3C4;--p7:#E4572E;--p8:#6B7280;
-  --c-inc:#0A7F52;--c-exp:#D92D20;--c-nw:#2440FF;
-}
-[data-skin=cobalto] .nw-hero,[data-skin=cobalto] .an-hero{background:#2440FF;border:0;color:#fff;border-radius:28px;box-shadow:0 22px 44px -22px rgba(36,64,255,.7)}
-[data-skin=cobalto] .nw-hero{padding:30px 32px}
-[data-skin=cobalto] .nw-hero-val,[data-skin=cobalto] .an-hero-val{color:#fff;font-size:54px;font-weight:800;letter-spacing:-2.2px;line-height:1}
-[data-skin=cobalto] .nw-hero-label,[data-skin=cobalto] .an-hero-lbl,[data-skin=cobalto] .an-hero-sub{color:rgba(255,255,255,.82)}
-[data-skin=cobalto] .nw-hero-delta{color:#fff!important}
-[data-skin=cobalto] .an-hero .an-hero-val{color:#fff!important}
-[data-skin=cobalto] .an-hero{overflow:hidden}
-[data-skin=cobalto] .an-strip{background:var(--bg2);border-top:0;margin:0;border-radius:0}
-[data-skin=cobalto] .an-strip .m_+.m_{border-left-color:var(--bdr)!important}
-[data-skin=cobalto] .logo-icon{background:#2440FF;color:#fff;box-shadow:none;border-radius:12px}
-[data-skin=cobalto] .bp{box-shadow:none;border-radius:999px;padding-left:18px;padding-right:18px}
-[data-skin=cobalto] .bp:hover{box-shadow:none;filter:brightness(1.08)}
-[data-skin=cobalto] .bn-fab{box-shadow:0 12px 24px -8px rgba(36,64,255,.6)}
-[data-skin=cobalto] .ni.on{background:#2440FF;color:#fff}
-[data-skin=cobalto] .ni.on .ic-wrap{background:rgba(255,255,255,.18);color:#fff}
-[data-skin=cobalto] .p2b,[data-skin=cobalto] .tab{border-radius:999px}
-[data-skin=cobalto] .p2b.on,[data-skin=cobalto] .an-seg .p2b.on{background:#0B0C0F;color:#fff;box-shadow:none}
-[data-skin=cobalto] .pt{font-size:30px;letter-spacing:-.8px}
-[data-skin=cobalto] .an-h{font-size:22px;letter-spacing:-.5px}
-[data-skin=cobalto] .card{border-color:transparent;box-shadow:var(--sha2)}
 
 /* ---- Selector de estilo (Configuración → Aspecto) ---- */
-.skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.skin-opt{display:flex;flex-direction:column;gap:10px;padding:10px;border:1.5px solid var(--bdr2);border-radius:var(--r);background:var(--bg2);cursor:pointer;text-align:left;color:var(--txt)}
-.skin-opt[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
-.skin-opt b{font-size:13px;font-weight:600;font-family:var(--f-ui)}
-.skin-opt span.s{font-size:11.5px;color:var(--t3);line-height:1.35}
-.skin-prev{height:64px;border-radius:10px;border:1px solid rgba(128,128,128,.25);position:relative;overflow:hidden}
-.skin-prev i{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:4px;opacity:.9}
-.skin-prev u{position:absolute;left:10px;top:10px;width:46%;height:12px;border-radius:3px;opacity:.95;text-decoration:none}
-[data-skin] .ss-clasico{display:none}
 
 /* ============ r27: Dashboard con otra composición ============ */
 .nw-hero.v2{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch;padding:24px 24px 18px}
@@ -807,14 +722,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 }
 /* Cada estilo le da su carácter a la tarjeta de patrimonio */
 [data-skin=papel] .nw-hero.v2{--hero-line:#0E6B63;--hero-area:rgba(14,107,99,.13);--hero-halo:rgba(14,107,99,.2)}
-[data-skin=titanio] .nw-hero.v2{--hero-line:#D2B878;--hero-area:rgba(210,184,120,.14);--hero-halo:rgba(210,184,120,.22);--hero-grid:rgba(255,255,255,.14)}
-[data-skin=cobalto] .nw-hero.v2{--hero-line:#fff;--hero-area:rgba(255,255,255,.2);--hero-halo:rgba(255,255,255,.3);--hero-grid:rgba(255,255,255,.35)}
-[data-skin=cobalto] .nw-hero.v2 .nwh-foot{color:rgba(255,255,255,.85)}
-[data-skin=cobalto] .nw-hero.v2 .nwh-foot b,[data-skin=cobalto] .nw-hero.v2 .nwh-note{color:#fff!important}
-[data-skin=cobalto] .qa-ic{background:#EEF1FF}
-[data-skin=cobalto] .rail-chip,[data-skin=cobalto] .qa{border-color:transparent;box-shadow:var(--sha2)}
 [data-skin=papel] .rail-chip,[data-skin=papel] .qa{box-shadow:var(--sha2)}
-[data-skin=titanio] .rail-chip{background:linear-gradient(160deg,#1c1e24,#14151a)}
 
 /* ============ r28: Cuentas y Transacciones con otra composición ============ */
 .acard{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;--ac-c:var(--ac);--on-c:#fff}
@@ -852,10 +760,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .tx-day .tx-row:last-child{border-bottom:0}
 .tx-day .tx-icon{width:40px;height:40px;border-radius:50%}
 @media (max-width:680px){.tx-strip b{font-size:13px}.tx-strip>div{padding:10px 10px}.tx-day .tx-row{padding:11px 12px}}
-[data-skin=cobalto] .tx-day,[data-skin=cobalto] .tx-strip,[data-skin=cobalto] .acard{border-color:transparent;box-shadow:var(--sha2)}
-[data-skin=cobalto] .tx-day .tx-date-hdr{background:#F4F6FB}
 [data-skin=papel] .tx-day,[data-skin=papel] .tx-strip,[data-skin=papel] .acard{box-shadow:var(--sha2)}
-[data-skin=titanio] .tx-day .tx-date-hdr{background:#15171c}
 
 .acard.t-cash{--ac-c:#1f8a64}.acard.t-debit{--ac-c:#2c6bd0}.acard.t-credit{--ac-c:#7442c8}
 .acard-face{min-height:140px}
@@ -885,8 +790,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .fin-bn{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px}
 .fin-bn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.fin-bn b{font-family:var(--f-num,'DM Mono',monospace)}
 .fin-bn-add{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-top:10px}
-@media (max-width:680px){.fin-bn-add{grid-template-columns:1fr 1fr}.fin-bn-add .btn{grid-column:1/-1}}
-[data-skin=cobalto] .rw{border-color:transparent;box-shadow:var(--sha2)}[data-skin=papel] .rw{box-shadow:var(--sha2)}
+@media (max-width:680px){.fin-bn-add{grid-template-columns:1fr 1fr}.fin-bn-add .btn{grid-column:1/-1}}[data-skin=papel] .rw{box-shadow:var(--sha2)}
 
 /* ============ r30: secciones desplegables en Configuración ============ */
 details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;padding:0 0 9px;border-bottom:1px solid var(--bdr);-webkit-tap-highlight-color:transparent}
@@ -966,14 +870,12 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .pl-card .gr-ov{stroke:var(--exp)!important}
 .goal-btn{margin-top:12px}.goal-btn .btn{width:auto;min-width:120px}
 @media (max-width:420px){.goal-ring{width:70px;height:70px}.goal-em{font-size:24px}}
-[data-skin=cobalto] .sub-card,[data-skin=cobalto] .goal-card,[data-skin=cobalto] .goal-sum{border-color:transparent;box-shadow:var(--sha2)}
 [data-skin=papel] .sub-card,[data-skin=papel] .goal-card,[data-skin=papel] .goal-sum{box-shadow:var(--sha2)}
 
 /* r31: lista de presupuesto en una sola tarjeta */
 .bgt-list{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
 .bgt-row{padding:14px 16px}.bgt-row+.bgt-row{border-top:1px solid var(--bdr)}
-.bgt-row.is-over{background:rgba(255,95,109,.06)}
-[data-skin=cobalto] .bgt-list{border-color:transparent;box-shadow:var(--sha2)}[data-skin=papel] .bgt-list{box-shadow:var(--sha2)}
+.bgt-row.is-over{background:rgba(255,95,109,.06)}[data-skin=papel] .bgt-list{box-shadow:var(--sha2)}
 
 /* ============ r32: Préstamos, Vehículos e Inversiones ============ */
 .debt-card{padding:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);cursor:pointer;transition:border-color .15s}
@@ -1002,7 +904,6 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .asset-tags{display:flex;flex-wrap:wrap;gap:6px}
 .gain-chip{font-family:var(--f-num,'DM Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
 .gain-chip.up{background:rgba(48,214,147,.14);color:var(--inc)}.gain-chip.down{background:rgba(255,95,109,.14);color:var(--exp)}
-[data-skin=cobalto] .debt-card,[data-skin=cobalto] .asset-card{border-color:transparent;box-shadow:var(--sha2)}
 [data-skin=papel] .debt-card,[data-skin=papel] .asset-card{box-shadow:var(--sha2)}
 .goal-sum+.g3{margin-top:0}
 
@@ -1073,7 +974,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .cfg-main .acc-body{padding:14px 0 16px}
 .cfg-main .ss>.sr{padding:13px 0}
 .cfg-main .ss>.sr:last-child{border-bottom:none}
-.cfg-main .ss>div:not(.sr):not(.skin-grid):last-child{padding-bottom:14px}
+.cfg-main .ss>div:not(.sr):last-child{padding-bottom:14px}
 .cfg-main .ss>.btn{margin-bottom:14px}
 .cfg-main>.btn.bp.sm,#cfg-aspecto>.btn.bp.sm{width:100%;justify-content:center;padding:13px;margin-bottom:8px}
 @media (min-width:900px){#cfg-aspecto>.btn.bp.sm{width:auto}}
@@ -1081,19 +982,6 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .danger-zone{border:1px solid rgba(255,95,109,.28)!important;background:rgba(255,95,109,.05)!important;margin-bottom:20px}
 .dz-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--red);margin-bottom:10px}
 /* Selector de estilo */
-.skin-grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:14px 0 4px}
-@media (min-width:900px){.skin-grid{grid-template-columns:repeat(4,1fr)}}
-.skin-opt{padding:8px;gap:9px;transition:border-color .15s,box-shadow .15s}
-.skin-opt[aria-pressed=true]{border-color:var(--act);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.2)}
-.skin-opt b{padding:0 4px}
-.skin-opt span.s{padding:0 4px 4px}
-.skin-prev{height:auto;aspect-ratio:16/10;padding:10px 11px 8px;display:flex;flex-direction:column;justify-content:space-between}
-.skin-prev em{font-style:normal;font-size:10px;opacity:.6;letter-spacing:.2px;font-family:var(--f-ui,'Sora',sans-serif)}
-.skin-prev strong{font-size:22px;line-height:1;letter-spacing:-.4px;margin-top:2px}
-.skin-prev svg{width:100%;height:24px;display:block;margin-top:auto}
-.skin-prev i,.skin-prev u{display:none}
-.skin-opt{position:relative}
-.skin-opt[aria-pressed=true]::after{content:'En uso';position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--act);color:var(--bg)}
 /* Categorías en dos columnas con cabecera */
 #cfg-categorias>.ph{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;align-items:center}
 @media (max-width:680px){
@@ -1217,7 +1105,6 @@ textarea.fc{min-height:92px;resize:vertical;line-height:1.45}
 .hist-sum .m_ .ml{font-size:11.5px;font-weight:500;text-transform:none;letter-spacing:0;margin-bottom:6px;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hist-sum .m_ .mv{font-size:16px!important;font-family:var(--f-num,'DM Mono',monospace);font-weight:600;white-space:nowrap}
 @media(max-width:480px){.hist-sum{gap:6px}.hist-sum .m_{padding:11px 9px}.hist-sum .m_ .mv{font-size:14.5px!important}}
-[data-skin=cobalto] .bz-hero{--bz-mid:#fff}
 .hist-tbl th{text-transform:none;letter-spacing:0;font-size:12px}
 @media (max-width:680px){
   .hist-tbl thead{display:none}
@@ -1398,14 +1285,9 @@ details.more:focus-within{border-color:var(--act,var(--bdr2))}
 .bx-hero{padding:24px 26px 22px;margin-bottom:14px;position:relative}
 .bx-h-lbl{font-size:13px;color:var(--t2)}
 [data-skin=papel] .bx-h-lbl{font-family:var(--f-disp);font-style:italic;font-size:14px}
-[data-skin=titanio] .bx-h-lbl{color:var(--ac)}
 .bx-h-val{font-family:var(--f-disp,var(--f-num));font-weight:var(--w-disp,600);font-size:46px;line-height:1.05;letter-spacing:-.8px;margin:6px 0 6px;font-variant-numeric:tabular-nums lining-nums;color:var(--txt)}
 [data-skin=papel] .bx-h-val{font-variation-settings:"opsz" 144}
 .bx-h-val.neg{color:var(--exp)}
-[data-skin=cobalto] .bx-hero{--txt:#fff;--t2:rgba(255,255,255,.86);--t3:rgba(255,255,255,.74);--bg4:rgba(255,255,255,.22);--inc:#fff;--yel:#FFD36B;--exp:#FFC2B8}
-[data-skin=cobalto] .bx-h-val{font-weight:800;letter-spacing:-2px}
-[data-skin=cobalto] .bx-hero .bp{background:#fff;color:#2440FF;border-color:#fff}
-[data-skin=cobalto] .bx-hero .bg_{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
 .bx-h-sub{font-size:14px;color:var(--t2);line-height:1.5}
 .bx-h-sub b{color:var(--txt);font-family:var(--f-num);font-weight:600;font-variant-numeric:tabular-nums}
 .bx-meter{position:relative;margin:30px 0 9px;height:12px;border-radius:999px;background:var(--bg4)}
@@ -1865,10 +1747,6 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   .iv-real3{gap:8px}
   .iv-real3 b{font-size:15px}
 }
-[data-skin=cobalto] .iv-hero{--yel:#FFD36B}
-[data-skin=cobalto] .iv-hero .bx-h-val.iv-pos{color:#fff}
-[data-skin=cobalto] .iv-hero .iv-warn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
-[data-skin=cobalto] .iv-hero .iv-warn b{color:#fff}
 
 /* ============ r61: Vehículos rediseñados ============ */
 .vh-stack{height:12px}
@@ -2236,7 +2114,6 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 </style>
 <style id="r81-bienes">
 /* r81: Cobalto — las tarjetas de resumen llevan el fondo azul (antes: letra blanca sobre blanco). */
-[data-skin=cobalto] .bx-hero{background:#2440FF;border:0;color:#fff;border-radius:28px;box-shadow:0 22px 44px -22px rgba(36,64,255,.7);--bdr:rgba(255,255,255,.28);--bdr2:rgba(255,255,255,.4)}
 /* Dashboard: «Bienes» del desglose lleva a la sección (área de toque más grande que el texto). */
 .nwh-note>span,.nwh-link{white-space:nowrap}
 .nwh-link{background:none;border:0;padding:8px 2px;margin:-8px -2px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -2267,7 +2144,6 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .as-hv b.iv-neg{color:var(--exp)}
 .as-comp{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden;margin:18px 0 7px}
 .as-comp span{background:var(--as-bar,var(--ac));min-width:4px}
-[data-skin=cobalto] .as-hero{--as-bar:#fff}
 .as-legend{font-size:12px;color:var(--t2);line-height:1.6}
 .as-legend span{white-space:nowrap}
 .as-hfoot{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;margin-top:14px;padding-top:10px;border-top:1px solid var(--bdr);color:var(--t2)}
@@ -2331,11 +2207,30 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .bl-r{text-align:right;margin-left:auto;white-space:nowrap;font-family:'DM Mono',monospace}
 </style>
 <style id="r87-contraste">
-html[data-skin="cobalto"] .an-hero .an-excl,html[data-skin="cobalto"] .an-hero .an-excl :is(.nwh-link,.an-excl-h,.an-excl-r b,.an-excl-r span,.an-excl-s){color:#fff}
-html[data-skin="cobalto"] .an-hero .an-excl em{color:#fff}
-html[data-skin="cobalto"] .an-hero .an-chip{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
-html[data-skin="cobalto"] .an-hero .an-chip.on{background:#fff;border-color:#fff;color:#0b1a8f}
-html[data-skin="cobalto"] .iv-hero .fl-seg .p2b:not(.on){color:#1b1b1f}
+
+/* ===== PAPEL MONEDA, modo oscuro (r109) ===== */
+[data-skin=papel][data-theme=dark]{color-scheme:dark;
+  --bg:#0B1719;--bg2:#122225;--bg3:#182B2E;--bg4:#203639;--bg5:#2A4346;
+  --bdr:rgba(214,232,222,.09);--bdr2:rgba(214,232,222,.17);
+  --txt:#E9F0E8;--t2:#AFC2BB;--t3:#8CA39D;
+  --ac:#6CC5B4;--ac2:#4EA999;--acg:linear-gradient(135deg,#7BD0C0,#4EA999);--act:#7BD0C0;--ac-rgb:108,197,180;--on-ac:#08201D;
+  --inc:#7BD0C0;--exp:#F0937D;--red:#F0937D;--yel:#E0BC6A;--blu:#8FBDE0;--pur:#B9A4E3;
+  --sha:0 18px 40px -20px rgba(0,0,0,.8);--sha2:0 1px 0 rgba(233,240,232,.03) inset,0 10px 24px -16px rgba(0,0,0,.7);
+  --p1:#6CC5B4;--p2:#F0937D;--p3:#E0BC6A;--p4:#8FBDE0;--p5:#B9A4E3;--p6:#93C29F;--p7:#E3A78F;--p8:#A5B4BA;
+  --c-inc:#6CC5B4;--c-exp:#F0937D;--c-nw:#8FBDE0;
+}
+[data-skin=papel][data-theme=dark] .nw-hero,[data-skin=papel][data-theme=dark] .an-hero{
+  border-color:rgba(214,232,222,.26);
+  background-image:
+    repeating-radial-gradient(circle at 104% -8%,rgba(108,197,180,.10) 0 1px,transparent 1px 6px),
+    repeating-radial-gradient(circle at -6% 112%,rgba(240,147,125,.07) 0 1px,transparent 1px 8px);
+  box-shadow:inset 0 0 0 5px var(--bg2),inset 0 0 0 6px rgba(214,232,222,.18),var(--sha2)}
+[data-skin=papel][data-theme=dark] .nw-hero.v2{--hero-line:#6CC5B4;--hero-area:rgba(108,197,180,.15);--hero-halo:rgba(108,197,180,.22);--hero-grid:rgba(233,240,232,.14)}
+[data-skin=papel][data-theme=dark] .bp{border-color:#7BD0C0}
+[data-skin=papel][data-theme=dark] .bp:hover{background:#7BD0C0}
+[data-skin=papel][data-theme=dark] .bn-fab{box-shadow:0 8px 18px -6px rgba(0,0,0,.7)}
+[data-skin=papel][data-theme=dark] .nw{background:linear-gradient(135deg,#1C5A53,#12403B)}
+[data-skin=papel][data-theme=dark] .pd-n{color:var(--bg)}
 </style>
 </head>
 <body>
@@ -2835,26 +2730,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 
   <div id="cfg-aspecto" style="display:none">
-    <div class="ss"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Estilo</h3>
-      <div class="skin-grid" id="skin-grid" role="group" aria-label="Estilo visual">
-        <button type="button" class="skin-opt" data-skin-opt="" onclick="setSkin('')"><div class="skin-prev" style="background:#0a0b10;color:#f0f1f5"><em style="color:#f0f1f5">Saldo</em><strong style="font-family:'DM Mono',monospace;font-weight:500">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#30d693" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Clásico</b><span class="s">El diseño de siempre, oscuro o claro.</span></button>
-        <button type="button" class="skin-opt" data-skin-opt="papel" onclick="setSkin('papel')"><div class="skin-prev" style="background:#E8EEE8;color:#0F2A2E"><em style="color:#0F2A2E">Saldo</em><strong style="font-family:'Fraunces',Georgia,serif;font-weight:500">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#0E6B63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Papel moneda</b><span class="s">Claro. Papel verdoso, tinta y marco de billete.</span></button>
-        <button type="button" class="skin-opt" data-skin-opt="titanio" onclick="setSkin('titanio')"><div class="skin-prev" style="background:#0D0E11;color:#ECE9E2"><em style="color:#ECE9E2">Saldo</em><strong style="font-family:'Instrument Serif',Georgia,serif;font-weight:400">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#D2B878" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Titanio</b><span class="s">Oscuro. Grafito, marfil y acento latón.</span></button>
-        <button type="button" class="skin-opt" data-skin-opt="cobalto" onclick="setSkin('cobalto')"><div class="skin-prev" style="background:#EEF0F4;color:#0B0C0F"><em style="color:#0B0C0F">Saldo</em><strong style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700">$24,580</strong><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L18 13 L36 15 L55 7 L76 10 L100 2" fill="none" stroke="#2440FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Cobalto</b><span class="s">Claro. Tipografía grande y azul cobalto.</span></button>
-      </div>
-      <div style="font-size:12px;color:var(--t3);margin-top:10px">Papel moneda, Titanio y Cobalto traen sus propios colores; el tema y el acento solo aplican al Clásico.</div>
-    </div>
-    <div class="ss ss-clasico"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
-      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="moon"></div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" checked onchange="applyTheme()"><span class="sl"></span></label></div>
-    </div>
-    <div class="ss ss-clasico"><h3><span class="h-ic" data-ic="palette" data-size="15"></span>Color de acento</h3>
-      <div style="display:flex;gap:10px;padding:4px 0">
-        <div class="swatch sel" data-a="green" style="background:#6ee7b7" onclick="setAccent('green',this)"></div>
-        <div class="swatch" data-a="blue" style="background:#60a5fa" onclick="setAccent('blue',this)"></div>
-        <div class="swatch" data-a="purple" style="background:#a78bfa" onclick="setAccent('purple',this)"></div>
-        <div class="swatch" data-a="orange" style="background:#fb923c" onclick="setAccent('orange',this)"></div>
-        <div class="swatch" data-a="pink" style="background:#f472b6" onclick="setAccent('pink',this)"></div>
-      </div>
+    <div class="ss"><h3><span class="h-ic" data-ic="moon" data-size="15"></span>Tema</h3>
+      <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="moon"></div><div><div class="si-l">Modo oscuro</div></div></div><label class="sw"><input type="checkbox" id="cfg-dark" onchange="setDark(this.checked)"><span class="sl"></span></label></div>
     </div>
     <div class="ss"><h3><span class="h-ic" data-ic="card" data-size="15"></span>Transacciones</h3>
       <div class="sr"><div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-n" data-ic="calendar"></div><div><div class="si-l">Balance por día</div><div class="si-s">Muestra el balance de la cuenta al final de cada día — solo cuando filtras la lista a una sola cuenta</div></div></div><label class="sw"><input type="checkbox" id="cfg-daily-balance" onchange="setShowDailyBalance(this.checked)"><span class="sl"></span></label></div>
@@ -4517,7 +4394,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-26 · r108'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-27 · r109'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4980,7 +4857,7 @@ function prefsNow(){
       theme:S.settings.theme||'dark',accent:S.settings.accent||'green',
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
-      skin:S.settings.skin||(function(){try{return localStorage.getItem('finance_v4_skin')}catch(e){return null}})()||'papel',
+      skin:S.settings.skin||skinKey(),
       dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},pots:S.pots||{},potAsk:S.potAsk||{}}));
 }
 // r107: las preferencias viajan en un solo bloque. Antes ganaba el último equipo en subir y se perdía lo que el
@@ -5038,7 +4915,7 @@ function prefsToS(p){
   const L=prefsNow(),D=k=>p[k]!==undefined&&!_pSame(p[k],L[k]);let ch=false;const put=(k,f)=>{if(D(k)){f(p[k]);ch=true}};
   ['name','email','photo','theme','accent','dateFormat','timeFormat','showDailyBalance'].forEach(k=>put(k,v=>{S.settings[k]=v}));
   if(p._cur&&p._cur!==S.settings.currency){S.settings.currency=p._cur;ch=true}
-  put('skin',v=>{S.settings.skin=v;try{const w=v==='clasico'?'':v;if(w!==currentSkin())applySkin(w,true)}catch(e){}});
+  put('skin',v=>{S.settings.skin=v;try{if(skinNorm(v)!==skinKey()){applySkin(v);skinRedraw()}S.settings.skin=skinKey()}catch(e){}});
   put('dashboardWidgets',v=>{S.dw=v});put('notifications',v=>{S.notif=normNotif(v)});put('finProfile',v=>{S.finProfile=normFin(v)});
   ['budgetRollover','budgetAlts','invLimits','recurring','recurDone','cardPlan','payoffPlans','dupIgnore','hiddenSecs','tdcRates','tdcInt','tdcIntFrom','nwAssetsFrom','nwInvFrom','invPlans','invGoals','invBiz','plans'].forEach(k=>put(k,v=>{S[k]=v}));
   return ch;
@@ -5491,7 +5368,7 @@ async function pullFromSupabase(){
     if(_lk.length){_lk.forEach(id=>enqueueTxSync(id,'upsert'));setTimeout(processSyncQueue,0)}
     tdcIntSweep(); // r73: intereses de tarjeta, ya con lo que hizo otro dispositivo
     // Estilo guardado en la nube: se aplica en este dispositivo. Si la nube aún no lo tiene, se sube el actual.
-    try{const cs=S.settings.skin;if(cs){const want=cs==='clasico'?'':cs;if(want!==currentSkin())applySkin(want,true)}if(setRow&&!setRow.preferences?.skin)pushSettings()}catch(e){}
+    try{const cs=S.settings.skin;if(cs){if(skinNorm(cs)!==skinKey()){applySkin(cs);skinRedraw()}S.settings.skin=skinKey()}if(setRow&&!setRow.preferences?.skin)pushSettings()}catch(e){}
     refreshAllUI();
     toast('Datos sincronizados desde la nube');
     shrinkExistingPhoto();
@@ -6104,7 +5981,7 @@ function reloadApp(){location.reload()}
 function wipeDeviceData(){
   retryableWrites={};syncQueue=[];lastSyncErrors={};_ownerMem='';
   S=defaultAppState(); // en memoria también, para que ningún guardado tardío reviva datos ajenos
-  try{Object.keys(localStorage).filter(k=>k.startsWith('finance_v4')).forEach(k=>localStorage.removeItem(k))}catch(e){console.warn('No se pudo limpiar el almacenamiento local:',e)}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('finance_v4')&&k!=='finance_v4_skin').forEach(k=>localStorage.removeItem(k))}catch(e){console.warn('No se pudo limpiar el almacenamiento local:',e)}
   reloadApp();
 }
 // La pantalla de login (z-index 99999) tapa los avisos normales (z-index 200): este los sube por encima mientras se responde.
@@ -6304,7 +6181,7 @@ async function authResetPassword(){
   if(_resetBusy)return;
   const errEl=$('auth-error');errEl.style.display='none';
   const pass=$('auth-pass').value,pass2=$('auth-pass2').value;
-  if(pass.length<6){errEl.textContent='La contraseña debe tener al menos 6 caracteres.';errEl.style.display='block';return}
+  if(pass.length<8){errEl.textContent='La contraseña debe tener al menos 8 caracteres.';errEl.style.display='block';return}
   if(pass!==pass2){errEl.textContent='Las contraseñas no coinciden.';errEl.style.display='block';return}
   if(!sb)return;
   _resetBusy=true;
@@ -6349,20 +6226,21 @@ async function authSignup(){
   const errEl=$('auth-error');errEl.style.display='none';
   const infoEl=$('auth-info');infoEl.style.display='none';
   if(!email||!pass){errEl.textContent='Escribe tu correo y contraseña.';errEl.style.display='block';return}
-  if(pass.length<6){errEl.textContent='La contraseña debe tener al menos 6 caracteres.';errEl.style.display='block';return}
+  if(pass.length<8){errEl.textContent='La contraseña debe tener al menos 8 caracteres.';errEl.style.display='block';return}
   if(pass!==pass2){errEl.textContent='Las contraseñas no coinciden.';errEl.style.display='block';return}
   const btn=$('auth-submit-btn');btn.disabled=true;btn.textContent='Creando cuenta...';
   if(!sb){errEl.textContent='No hay conexión a Supabase ahora mismo.';errEl.style.display='block';btn.disabled=false;btn.textContent='Crear cuenta';return}
   const {data,error}=await sb.auth.signUp({email,password:pass}).catch(e=>({data:null,error:e}));
   btn.disabled=false;btn.textContent='Crear cuenta';
-  if(error){
+  // r109: la misma respuesta exista o no la cuenta
+  const known=error?/already registered|user_already_exists/i.test(String(error.message)+' '+String(error.code)):!!data&&!data.session&&!!data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length;
+  if(error&&!known){
     errEl.textContent=authErrText(error);
     errEl.style.display='block';
     return;
   }
-  if(!data.session&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){errEl.textContent='Ya existe una cuenta con ese correo.';errEl.style.display='block';return} // r107
   $('auth-pass').value='';$('auth-pass2').value='';
-  if(data.session){
+  if(!known&&data.session){
     // El proyecto de Supabase tiene desactivada la confirmación por
     // correo — entra directo, igual que un login normal.
     if(!(await claimLocalData(data.user.id,true)))return;
@@ -6373,7 +6251,7 @@ async function authSignup(){
     // El proyecto pide confirmar el correo antes de poder entrar (esto se
     // controla en Supabase, no aquí — ver Authentication → Settings).
     setAuthMode('login'); // r107: primero, porque oculta los avisos
-    infoEl.textContent='Cuenta creada — revisa tu correo y confirma tu cuenta antes de iniciar sesión.';
+    infoEl.textContent='Revisa tu correo para confirmar tu cuenta. Si ya tenías una, inicia sesión o recupera tu contraseña.';
     infoEl.style.display='block';
   }
 }
@@ -6384,7 +6262,6 @@ function authErrText(e){
   if(/Invalid login credentials|invalid_credentials/i.test(m))return 'Correo o contraseña incorrectos.';
   if(/not confirmed|email_not_confirmed/i.test(m))return 'Primero confirma tu cuenta con el correo que te enviamos.';
   if(/rate limit|too many|429/i.test(m))return 'Demasiados intentos. Espera unos minutos.';
-  if(/already registered|user_already_exists/i.test(m))return 'Ya existe una cuenta con ese correo.';
   if(/weak|password should/i.test(m))return 'La contraseña es demasiado débil. Usa una más larga.';
   if(/email/i.test(m))return 'Escribe un correo válido.';
   return 'Algo falló. Inténtalo de nuevo en un momento.';
@@ -6411,9 +6288,26 @@ async function authLogin(){
 }
 
 let _loggingOut=false;
+// r109: ¿todo lo de este dispositivo está en la nube? Compara registro por registro; ante cualquier duda responde que no.
+async function cloudHasAll(){
+  if(!sb||!currentUserId||!localOwnerOK()||!navigator.onLine||importFlag()||_importRunning||pendingChangesCount())return false;
+  const recs=k=>(S[k]||[]).flatMap(x=>x.records||[]);
+  const L={accounts:S.accounts,transactions:S.transactions,debts:[...(S.debts_owed||[]),...(S.debts_iowe||[])],goals:S.goals,subscriptions:S.subscriptions,vehicles:S.vehicles,vehicle_records:recs('vehicles'),investments:S.investments,investment_records:recs('investments'),children:S.children,assets:S.assets,custom_sections:S.customSections,custom_section_records:recs('customSections')};
+  const N={categories:S.categories,budgets:S.budgets,child_budgets:S.childBudgets}; // aquí el id puede cambiar al subir: se compara cuántos hay
+  for(const t of Object.keys(L)){
+    const l=(L[t]||[]).filter(x=>x&&x.id);if(!l.length)continue;
+    const {data,error}=await fetchAllRows(t,{softDelete:!['children','assets'].includes(t)});if(error||!data)return false;
+    const ids=new Set(data.map(r=>r.id));if(l.some(x=>!ids.has(x.id)))return false;
+  }
+  for(const t of Object.keys(N)){const n=(N[t]||[]).length;if(!n)continue;const {data,error}=await fetchAllRows(t,{softDelete:t!=='child_budgets'});if(error||(data||[]).length<n)return false}
+  const {data,error}=await sb.from('settings').select('*').eq('user_id',currentUserId);
+  return !error&&!!(data||[]).length&&!pendingChangesCount();
+}
+// Otra pestaña cerró sesión y vació el dispositivo: esta también suelta los datos, para no volver a guardarlos.
+window.addEventListener('storage',e=>{if(e.key===OWNER_KEY&&e.oldValue&&!e.newValue){currentUserId=null;wipeDeviceData()}});
 async function authLogout(){
   if(_loggingOut)return;
-  const ok=await confirm_('¿Cerrar sesión?','Tus datos se quedan en este dispositivo. Si después entra otra cuenta, se borrarán de aquí (lo sincronizado en la nube no se pierde).','Cerrar sesión');
+  const ok=await confirm_('¿Cerrar sesión?','Tus datos se quitan de este dispositivo y siguen guardados en tu cuenta.','Cerrar sesión');
   if(!ok)return;
   _loggingOut=true;
   try{
@@ -6429,9 +6323,13 @@ async function authLogout(){
       if(!go)return;
     }
     // 3) Salir: sin id de usuario ya no se intenta escribir en la nube
+    let clean=false;if(!pend&&navigator.onLine)toast('Cerrando sesión…');if(!pend)try{clean=await Promise.race([cloudHasAll(),new Promise(r=>setTimeout(()=>r(false),15000))])}catch(e){}
+    if(pendingChangesCount())clean=false;
     currentUserId=null;
     try{if(sb)await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,navigator.onLine?4000:500))])}catch(e){console.warn('signOut:',e)}
     dropSavedSession(); // r107: sin internet la librería no la quita
+    if(clean){wipeDeviceData();return}
+    if(!pend)toast('No se pudo comprobar que todo esté en la nube: tus datos se quedaron en este dispositivo',false);
   }finally{_loggingOut=false}
   showAuthForm();
   $('auth-email').value='';$('auth-pass').value='';
@@ -8326,7 +8224,7 @@ function showRowMenu(triggerEl,items){
   const top=Math.min(rect.bottom+4,window.innerHeight-items.length*40-16);
   const left=Math.max(8,Math.min(rect.right-170,window.innerWidth-178));
   menu.style.cssText=`position:fixed;top:${top}px;left:${left}px;min-width:170px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:0 10px 28px rgba(0,0,0,.4);z-index:9999;overflow:hidden;padding:4px`;
-  menu.innerHTML=items.map((it,i)=>`<button type="button" data-i="${i}" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px;background:none;border:none;border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;color:${it.danger?'var(--red)':'var(--t1)'}"><span style="width:16px;text-align:center">${it.icon||''}</span>${esc(it.label)}</button>`).join('');
+  menu.innerHTML=items.map((it,i)=>`<button type="button" data-i="${i}" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px;background:none;border:none;border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;color:${it.danger?'var(--red)':'var(--t1)'}"><span style="width:16px;text-align:center">${esc(it.icon||'')}</span>${esc(it.label)}</button>`).join('');
   document.body.appendChild(menu);
   menu.querySelectorAll('button[data-i]').forEach(btn=>{
     btn.addEventListener('click',(e)=>{e.stopPropagation();const it=items[+btn.dataset.i];closeRowMenu();it.onClick();});
@@ -8493,7 +8391,7 @@ function billingCardHTML(a){
   const _mi=a.cutDay?(()=>{try{return tdcMinInfo(a,_R)}catch(e){return null}})():null;
   const _minPaidLate=daysToPayment!==null&&daysToPayment<0&&!!(_mi&&_mi.covered);
   const urgencyColor=daysToPayment!==null?(_minPaidLate?'var(--yel)':daysToPayment<=3?'var(--exp)':daysToPayment<=7?'var(--yel)':'var(--inc)'):'var(--t3)';
-  return`<div class="bc" style="--hc:${a.color||'var(--ac)'}">
+  return`<div class="bc" style="--hc:${esc(a.color||'var(--ac)')}">
     <!-- Card header -->
     <div class="bc-head">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
@@ -9201,7 +9099,7 @@ function renderDash(){
     const anyHidden=cashDebit.some(a=>a.balanceHidden);
     return[`<div class="card dcard-half card-click" onclick="go('accounts')">
       <div class="slbl">${slblBadge('🏦','#30d693')} Cuentas</div>
-      ${cashDebit.length?cashDebit.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:${a.color||'var(--ac)'};flex-shrink:0"></div><span style="font-size:13px">${esc(a.name)}${a.locked?' 🔒':''}</span></div><span style="font-family:'DM Mono',monospace;font-size:13px;color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</span></div>`).join(''):'<div style="color:var(--t3);font-size:13px;padding:8px 0">Sin cuentas de efectivo/débito</div>'}
+      ${cashDebit.length?cashDebit.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:${esc(a.color||'var(--ac)')};flex-shrink:0"></div><span style="font-size:13px">${esc(a.name)}${a.locked?' 🔒':''}</span></div><span style="font-family:'DM Mono',monospace;font-size:13px;color:${a.balanceHidden?'var(--t3)':M(a.balance)>=0?'var(--inc)':'var(--exp)'}">${accBalanceLabel(a)}</span></div>`).join(''):'<div style="color:var(--t3);font-size:13px;padding:8px 0">Sin cuentas de efectivo/débito</div>'}
       ${cashDebit.length?`<div style="display:flex;justify-content:space-between;padding-top:9px;margin-top:3px;font-weight:600"><span style="font-size:13px">Total</span><span style="font-family:'DM Mono',monospace;font-size:13px;color:${cashDebitTotal>=0?'var(--inc)':'var(--exp)'}">${anyHidden?'••••••':fmt(cashDebitTotal)}</span></div>`:''}
     </div>`];
   };
@@ -9215,7 +9113,7 @@ function renderDash(){
         const periodSpend=tdcPeriodSpend(a);
         return`<div style="padding:8px 0;border-bottom:1px solid var(--bdr)">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:${a.color||'var(--pur)'};flex-shrink:0"></div><span style="font-size:13px">${esc(a.name)}${a.locked?' 🔒':''}</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:${esc(a.color||'var(--pur)')};flex-shrink:0"></div><span style="font-size:13px">${esc(a.name)}${a.locked?' 🔒':''}</span></div>
             <span style="font-size:11px;color:var(--t3)">${a.limit?'Límite: '+fmt(a.limit):''}</span>
           </div>
           <div style="display:flex;justify-content:space-between;margin-top:4px">
@@ -9270,7 +9168,7 @@ function renderDash(){
     const ag=S.goals.filter(g=>g.saved<g.target);
     return[`<div class="card dcard-half card-click" onclick="go('goals')">
       <div class="slbl">${slblBadge('🎯','#facc15')} Objetivos</div>
-      ${ag.length?ag.map(g=>{const p=Math.min(100,g.saved/g.target*100).toFixed(0);return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${g.icon} ${esc(g.name)}</span><span style="font-family:'DM Mono',monospace;color:var(--t2)">${p}%</span></div><div class="pw"><div class="pb" style="width:${p}%;background:var(--ac)"></div></div></div>`}).join(''):'<div style="color:var(--t3);font-size:13px;padding:8px 0">Sin objetivos activos</div>'}
+      ${ag.length?ag.map(g=>{const p=Math.min(100,g.saved/g.target*100).toFixed(0);return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${esc(g.icon)} ${esc(g.name)}</span><span style="font-family:'DM Mono',monospace;color:var(--t2)">${p}%</span></div><div class="pw"><div class="pb" style="width:${p}%;background:var(--ac)"></div></div></div>`}).join(''):'<div style="color:var(--t3);font-size:13px;padding:8px 0">Sin objetivos activos</div>'}
     </div>`];
   };
   const buildBudget=()=>{
@@ -9365,7 +9263,7 @@ function ensureCategory(name,type){
   if(!c)c=Store.addCategory({name,icon:'💰',type});
   return c;
 }
-function getCatIcon(catName){const c=S.categories.find(c=>c.name===catName||c.subs?.includes(catName));return c?c.icon:'💸'}
+function getCatIcon(catName){const c=S.categories.find(c=>c.name===catName||c.subs?.includes(catName));return c?esc(c.icon):'💸'}
 function getCatParent(sub){const c=S.categories.find(c=>c.subs?.includes(sub));return c?c.name:null}
 function getCatType(catName){const c=S.categories.find(c=>c.name===catName||c.subs?.includes(catName));return c?c.type:null}
 
@@ -12270,7 +12168,7 @@ function accountSummaryHTML(a){
   const inc=_mt.filter(t=>t.type==='income').reduce((s,t)=>s+M(t.amount),0);
   const exp=_mt.filter(t=>t.type==='expense').reduce((s,t)=>s+M(t.amount),0);
   const recent=accTxs.slice(0,8);
-  return`<div class="det-hero" style="--hc:${a.color||'var(--ac)'}">
+  return`<div class="det-hero" style="--hc:${esc(a.color||'var(--ac)')}">
     <div class="dh-row">
       <div class="dh-main">
         <span class="bdg ${tc[a.type]||'bdg-n'}">${tl[a.type]||a.type}</span>
@@ -13794,7 +13692,7 @@ function renderAnalysisVehiclesInvestments(){
     iser=invSumSeries(invs,fromK,nowK);
     cards.push(`<div class="card"><div class="bx-card-h"><h3>Inversiones</h3><small>resultado <b class="iv-${invCls(res)}">${invSigned(res)}</b>${dep>0?' · '+invPct(res/dep*100):''}</small></div>
       <div class="cht" style="height:170px"><canvas id="ch-inv-an"></canvas></div>
-      <div class="bx-leg" style="margin-top:10px">${rows.sort((a,b)=>b.s.res-a.s.res).map(x=>`<span style="--c:${x.v.color||'var(--t3)'}">${esc(x.v.name)}</span><b class="iv-${invCls(x.s.res)}">${invSigned(x.s.res)}</b>`).join('')}</div>
+      <div class="bx-leg" style="margin-top:10px">${rows.sort((a,b)=>b.s.res-a.s.res).map(x=>`<span style="--c:${esc(x.v.color||'var(--t3)')}">${esc(x.v.name)}</span><b class="iv-${invCls(x.s.res)}">${invSigned(x.s.res)}</b>`).join('')}</div>
       <button class="btn bg_ sm" style="width:100%;margin-top:10px" onclick="go('investments')">Ver inversiones</button></div>`);
   } else cards.push(`<div class="card"><div class="bx-card-h"><h3>Inversiones</h3></div><p class="bx-muted" style="margin:0">Sin inversiones registradas.</p></div>`);
   el.innerHTML=cards.join('');
@@ -14136,7 +14034,7 @@ function bxAltHTML(X){
   const rows=[['Límites',_f0(X.lim),_f0(altLim)],[leftLbl,sg(X.lim-X.spentL),sg(altLim-altSpent)],['Sin asignar',sg(unMain),sg(unAlt)],['Ahorro meta',_f0(X.savAmt),_f0(altSav)],['Categorías excedidas',String(overMain),String(overAlt)]];
   const catRows=X.cats.filter(c=>c.limit>0||c.altLimit>0).map(c=>{
     const d=Math.abs(c.limit-c.altLimit)>0.004;const ov=c.altLimit>0&&c.spent>c.altLimit+0.004;
-    return`<div class="bx-cr${d?' dif':''}"><span>${c.cat.icon||''} ${esc(c.cat.name)}</span><b>${c.limit>0?_f0(c.limit):'—'}</b><b class="${ov?'neg':''}">${c.altLimit>0?_f0(c.altLimit):'—'}</b><b class="g">${_f0(c.spent)}</b></div>`;
+    return`<div class="bx-cr${d?' dif':''}"><span>${esc(c.cat.icon||'')} ${esc(c.cat.name)}</span><b>${c.limit>0?_f0(c.limit):'—'}</b><b class="${ov?'neg':''}">${c.altLimit>0?_f0(c.altLimit):'—'}</b><b class="g">${_f0(c.spent)}</b></div>`;
   }).join('');
   return`<div class="card bx-altc">
     <div class="bx-card-h"><h3>Comparar con «${esc(A.name)}»</h3><div class="bx-acts"><button type="button" class="btn bg_ sm" onclick="openBudgetWizard(true)">Editar</button><button type="button" class="btn bp sm" onclick="bxUseAlt()">Usar este plan</button></div></div>
@@ -14242,7 +14140,7 @@ function bxCatCard(X,c){
   }
   const roll=c.roll>0&&c.st!=='plan'?`<div class="bx-roll">↩ +${fmt(c.roll)} que sobró el mes pasado</div>`:'';
   return`<button type="button" class="bx-cat bxs-${c.st}" data-c="${esc(c.cat.name)}" onclick="openBCat(this.dataset.c)">
-    <div class="bx-c-top"><span class="bx-ic">${c.cat.icon||'•'}</span><span class="bx-nm">${esc(c.cat.name)}</span><span class="bx-st">${st}</span></div>
+    <div class="bx-c-top"><span class="bx-ic">${esc(c.cat.icon||'•')}</span><span class="bx-nm">${esc(c.cat.name)}</span><span class="bx-st">${st}</span></div>
     <div class="bx-c-big">${big}</div>${bar}${roll}
     ${fl||fr?`<div class="bx-c-foot">${fl}${fr}</div>`:''}
   </button>`;
@@ -14257,7 +14155,7 @@ function bxCatsHTML(X){
   const shown=vis.filter(c=>_bxFilter==='all'||(_bxFilter==='att'?isAtt(c):c.st==='free'));
   const chip=(k,t,n)=>`<button type="button" class="p2b${_bxFilter===k?' on':''}" aria-pressed="${_bxFilter===k}" onclick="bxSetFilter('${k}')">${t}<small>${n}</small></button>`;
   const fil=nAtt||nFree?`<div class="bx-fil">${chip('all','Todas',vis.length)}${nAtt?chip('att','Necesitan atención',nAtt):''}${nFree?chip('free','Sin límite',nFree):''}</div>`:'';
-  const idleH=idle.length&&_bxFilter==='all'?`<div class="bx-idle"><span>Sin gastos ni límite:</span>${idle.map(c=>`<button type="button" data-c="${esc(c.cat.name)}" onclick="openBCat(this.dataset.c)">${c.cat.icon||''} ${esc(c.cat.name)}</button>`).join('')}</div>`:'';
+  const idleH=idle.length&&_bxFilter==='all'?`<div class="bx-idle"><span>Sin gastos ni límite:</span>${idle.map(c=>`<button type="button" data-c="${esc(c.cat.name)}" onclick="openBCat(this.dataset.c)">${esc(c.cat.icon||'')} ${esc(c.cat.name)}</button>`).join('')}</div>`:'';
   return`<div class="bx-sec"><h3>Categorías</h3>${fil}</div>
     ${shown.length?`<div class="bx-cats">${shown.map(c=>bxCatCard(X,c)).join('')}</div>`:`<p class="bx-muted">Todavía no hay gastos en ${esc(_bxMonthName(X.period,true))}.</p>`}${idleH}`;
 }
@@ -15665,7 +15563,6 @@ function cfgTab(t,el){
   $('cfg-'+t).style.display='block';
   document.querySelectorAll('#cfg-tabs .tab').forEach(b=>b.classList.remove('on'));el.classList.add('on');
   try{el.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
-  if(t==='aspecto')loadSkinFonts();
   if(t==='categorias'){renderSecToggles();renderCats()}
   if(t==='dashboard')renderDashOrderList();
   if(t==='historial')renderNWHistory();
@@ -15694,7 +15591,7 @@ function diagStatus(){
 function diagReport(){
   const st=diagStatus().map(([k,v])=>`${k}: ${v}`).join('\n');
   const log=readErrLog();
-  const errs=log.length?log.map((e,i)=>`#${i+1} ${e.t} [${e.kind}]${e.n>1?' ×'+e.n:''}${e.page?' (pantalla: '+e.page+')':''}\n${e.msg}${e.where?'\n'+e.where:''}${e.stack?'\n'+e.stack:''}`).join('\n\n'):'Sin errores registrados.';
+  const errs=log.length?log.map((e,i)=>`#${i+1} ${e.t} [${esc(e.kind)}]${e.n>1?' ×'+e.n:''}${e.page?' (pantalla: '+e.page+')':''}\n${e.msg}${e.where?'\n'+e.where:''}${e.stack?'\n'+e.stack:''}`).join('\n\n'):'Sin errores registrados.';
   return`Informe de diagnóstico — Fînance\n${new Date().toISOString()}\n\n${st}\n\nERRORES RECIENTES\n${errs}\n\n(No incluye tus datos financieros ni tu correo.)`;
 }
 function renderDiag(){
@@ -15730,13 +15627,12 @@ function renderSettings(){
   $('prof-save-btn').style.display=$('prof-cancel-btn').style.display='none';
   $('prof-edit-hint').style.display='none';
   renderProfStats();
-  $('cfg-dark').checked=!S.settings.theme||S.settings.theme==='dark';
+  $('cfg-dark').checked=uiIsDark();
   $('cfg-name').value=S.settings.name||'';$('cfg-cur').value=S.settings.currency||'MXN';
   $('cfg-datefmt').value=S.settings.dateFormat||'dmy';$('cfg-timefmt').value=S.settings.timeFormat||'24h';
   if($('cfg-daily-balance'))$('cfg-daily-balance').checked=!!S.settings.showDailyBalance;
   const dw=S.dw;['txs','cats','accs','goals','budget','upcoming','subs','debts'].forEach(k=>{const el=$('w-'+k);if(el)el.checked=!!dw[k]});
   const nt=S.notif||{};['bgt','dbt','sub','gol','tdc','inv','veh','rec'].forEach(k=>{const el=$('n-'+k);if(el)el.checked=nt[k]!==false});
-  document.querySelectorAll('.swatch[data-a]').forEach(s=>{s.classList.toggle('sel',s.dataset.a===(S.settings.accent||'green'))});
 }
 function renderProfStats(){
   const el=$('pf-stats');if(!el)return;
@@ -15859,8 +15755,6 @@ function renderLoansHistory(){
     return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr2)"><div><div style="font-size:13px;font-weight:500">${esc(t.description)}</div><div style="font-size:11px;color:var(--t3)">${esc(fmtDate(t.date))}${t.time?' '+esc(fmtTime(t.time)):''} · ${isIowe?'Debo':'Me deben'}${acc?' · '+esc(acc.name):' · sin cuenta ligada'}</div></div><div style="font-family:'DM Mono',monospace;color:${clr};font-size:13px">${t.type==='expense'?'-':t.type==='income'?'+':''}${fmt(t.amount)}</div></div>`;
   }).join('');
 }
-function applyTheme(){const d=$('cfg-dark').checked;document.documentElement.setAttribute('data-theme',d?'dark':'light');S.settings.theme=d?'dark':'light';save();pushSettings();if(currentSkin())applySkin(currentSkin(),false);}
-function setAccent(a,el){document.documentElement.setAttribute('data-accent',a==='green'?'':a);document.querySelectorAll('.swatch[data-a]').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');S.settings.accent=a;save();pushSettings();}
 const DASH_ORDER_LABELS={txs:'Últimas transacciones',cats:'Gastos por categoría',accs:'Cuentas',tdc:'Tarjetas de crédito',subs:'Suscripciones',debts:'Préstamos',goals:'Objetivos',budget:'Presupuesto del mes',upcoming:'Próximos pagos',health:'Salud financiera'};
 // Orden por defecto: primero las tarjetas grandes (altura completa), y al
 // final las de media altura (accs=Cuentas+Tarjetas, debts, goals) — así
@@ -16178,46 +16072,33 @@ async function resumeImport(){
 
 
 // ==================== ESTILOS VISUALES (r25) ====================
-const SKINS={papel:{mode:'light',bg:'#E8EEE8',fonts:'family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700'},
-  titanio:{mode:'dark',bg:'#0D0E11',fonts:'family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700'},
-  cobalto:{mode:'light',bg:'#EEF0F4',fonts:'family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600;700'}};
-function currentSkin(){return document.documentElement.getAttribute('data-skin')||''}
+// r109: un solo estilo, Papel moneda. La elección claro u oscuro viaja en la preferencia «skin».
+function skinKey(){return uiIsDark()?'papel-oscuro':'papel'}
+// Lo que se guardó con los estilos que ya no existen: Titanio y el Clásico oscuro pasan a oscuro; lo demás, a claro.
+function skinNorm(v){return v==='papel-oscuro'||v==='titanio'||(v==='clasico'&&(!S.settings||S.settings.theme!=='light'))?'papel-oscuro':'papel'}
 function cssv(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}catch(e){return ''}}
-// ¿La interfaz está en modo oscuro? (con un estilo nuevo manda el modo del estilo)
-function uiIsDark(){
-  if(currentSkin())return document.documentElement.getAttribute('data-theme')!=='light';
-  return !S.settings.theme||S.settings.theme==='dark';
-}
+function uiIsDark(){return document.documentElement.getAttribute('data-theme')==='dark'}
 const _PAL_DEF=['#6ee7b7','#60a5fa','#f87171','#fbbf24','#a78bfa','#fb923c','#f472b6','#34d399','#38bdf8','#e879f9'];
 function anPalette(def){const p=[];for(let i=1;i<=8;i++){const v=cssv('--p'+i);if(v)p.push(v)}return p.length?p.concat(p):(def||_PAL_DEF)}
 function anC2(k,def){return cssv('--c-'+k)||def}
 function anC(k){const v=cssv('--c-'+k);return v||({inc:'#34d399',exp:'#f87171',nw:'#60a5fa'})[k]}
 function hexA(h,a){h=(h||'').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);if(isNaN(n))return h;return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
-function applySkin(k,persist){
-  const root=document.documentElement,d=SKINS[k];
-  if(d){
-    root.setAttribute('data-skin',k);root.setAttribute('data-theme',d.mode);
-    if(!document.getElementById('skin-fonts-'+k)){const l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts-'+k;l.href='https://fonts.googleapis.com/css2?'+d.fonts+'&display=swap';document.head.appendChild(l)}
-  }else{
-    root.removeAttribute('data-skin');root.setAttribute('data-theme',(S.settings&&S.settings.theme)||'dark');k='';
-  }
-  if(persist){try{localStorage.setItem('finance_v4_skin',k||'clasico')}catch(e){}}
-  try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?d.bg:(root.getAttribute('data-theme')==='light'?'#f2f4f8':'#0a0b10'))}catch(e){}
-  document.querySelectorAll('[data-skin-opt]').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-skin-opt')===k?'true':'false'));
+function applySkin(v){
+  const k=skinNorm(v),d=k==='papel-oscuro',root=document.documentElement;
+  root.setAttribute('data-theme',d?'dark':'light');
+  try{localStorage.setItem('finance_v4_skin',k)}catch(e){}
+  try{document.querySelector('meta[name=theme-color]').setAttribute('content',d?'#0B1719':'#E8EEE8')}catch(e){}
+  const c=$('cfg-dark');if(c)c.checked=d;
 }
-function loadSkinFonts(){try{Object.keys(SKINS).forEach(k=>{if(!document.getElementById('skin-fonts-'+k)){const l=document.createElement('link');l.rel='stylesheet';l.id='skin-fonts-'+k;l.href='https://fonts.googleapis.com/css2?'+SKINS[k].fonts+'&display=swap';document.head.appendChild(l)}})}catch(e){}}
-function setSkin(k){
-  applySkin(k,true);
-  // Se guarda también en la nube (ajustes) para que Mac y iPhone compartan el estilo.
-  try{S.settings.skin=k||'clasico';save();pushSettings()}catch(e){}
-  // Redibuja la pantalla actual para que las gráficas tomen los colores del estilo.
-  try{const pg=document.querySelector('.page.on');if(pg){const id=pg.id.replace(/^page-/,'');if(id&&id!=='custom-section')go(id)}}catch(e){}
-  toast('Estilo aplicado');
+// Redibuja la pantalla actual para que las gráficas tomen los colores del modo.
+function skinRedraw(){try{const pg=document.querySelector('.page.on');if(pg){const id=pg.id.replace(/^page-/,'');if(id&&id!=='custom-section'&&id!=='settings')go(id)}}catch(e){}}
+function setDark(on){
+  applySkin(on?'papel-oscuro':'papel');
+  try{S.settings.skin=skinKey();save();pushSettings()}catch(e){} // Mac y iPhone comparten el modo
+  skinRedraw();
 }
 // ==================== INIT ====================
-if(S.settings?.theme)document.documentElement.setAttribute('data-theme',S.settings.theme);
-if(S.settings?.accent&&S.settings.accent!=='green')document.documentElement.setAttribute('data-accent',S.settings.accent);
-{const _sk=S.settings&&S.settings.skin;if(_sk)applySkin(_sk==='clasico'?'':_sk,true);else if(currentSkin())applySkin(currentSkin(),false);else applySkin('',false)}
+if(S.settings&&S.settings.skin){applySkin(S.settings.skin);S.settings.skin=skinKey()}
 const nm=new Date();
 // r83: tocar fuera, ✕, Cancelar y Escape pasan por moTryClose (pregunta si hay cambios sin guardar).
 // Solo cuenta si el toque EMPEZÓ fuera: seleccionar texto y soltar afuera ya no cierra la ventana.
@@ -16480,10 +16361,10 @@ function renderVehicles(){
     const fk=vFirstKey(v);const f2=fk<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):fk;
     const sr=vSeries(v,f2,nowK).map(x=>x.tot);const m=vSeries(v,nowK,nowK)[0];
     const F=vFin(v);const W=vWallet(v);const R=vNextRem(v);
-    return`<div class="asset-card card-click" style="--vc:${v.color||'var(--ac)'}" onclick="openVehicleDetail('${v.id}')">
+    return`<div class="asset-card card-click" style="--vc:${esc(v.color||'var(--ac)')}" onclick="openVehicleDetail('${v.id}')">
       <div class="asset-top"><span class="asset-ic">${v.icon?esc(v.icon):ft.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${sub||ft.label}${v.plate?' · '+esc(v.plate):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" aria-label="Más opciones de ${esc(v.name)}" onclick="showRowMenu(this,[{label:'+ Registro',icon:'＋',onClick:()=>openVRec('${v.id}')},{label:'Editar',icon:'✎',onClick:()=>openVehicleM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVehicle('${v.id}')}])">⋮</button></div></div>
       <div class="iv-cres"><span>Este mes</span><b>${fmt(m.tot)}</b>${m.qty>0?`<em class="vh-q">${M(m.qty)} ${ft.energyUnit}</em>`:''}</div>
-      ${sr.length>1&&sr.some(x=>x!==sr[0])?`<div class="iv-spark">${sparklineSVG(sr,v.color||anC('nw'),200,40)}</div>`:''}
+      ${sr.length>1&&sr.some(x=>x!==sr[0])?`<div class="iv-spark">${sparklineSVG(sr,esc(v.color)||anC('nw'),200,40)}</div>`:''}
       ${F&&F.total?`<div class="vh-fin"><div class="iv-lim-t"><span>Mensualidad ${Math.min(F.paid,F.total)} de ${F.total}</span><b>${F.left?'faltan '+F.left:'liquidado'}</b></div><div class="bx-meter iv-meter"><i style="width:${F.pct.toFixed(1)}%"></i></div></div>`:''}
       <div class="iv-cmeta">${W?`<span>Saldo ${esc(v.wallet.station)} <b class="${W.bal<0?'iv-neg':''}">${fmt(W.bal)}</b></span>`:''}${R?`<span class="${vRemDays(R)<=15?'vh-due':''}">${esc(R.name)} ${vRemTxt(R)}</span>`:''}</div>
     </div>`;
@@ -16793,7 +16674,7 @@ function openVRec(vid,editId=null){
   // Fill type select
   $('vr-type').innerHTML=V_REC_TYPES.map(t=>`<option value="${t}">${V_TYPE_LABELS[t]}</option>`).join('');
   $('vr-acc').innerHTML='<option value="">Selecciona una cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
-  $('vr-cat').innerHTML='<option value="">Selecciona una categoría</option>'+S.categories.filter(c=>c.type==='expense').map(c=>`<option value="${esc(c.name)}">${c.icon} ${esc(c.name)}</option>`).join('');
+  $('vr-cat').innerHTML='<option value="">Selecciona una categoría</option>'+S.categories.filter(c=>c.type==='expense').map(c=>`<option value="${esc(c.name)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
   if(editId){
     const r=v.records?.find(x=>x.id===editId);if(!r)return;
     $('vr-dt').value=r.dt;$('vr-tm').value=r.tm||'00:00:00';$('vr-type').value=r.type;$('vr-qty').value=r.qty||'';
@@ -17102,10 +16983,10 @@ function renderInvestments(){
     const sr=invSeries(v,fk2,nowK);let c=fk2>fk?invSeries(v,fk,invAddMonth(fk2,-1)).reduce((a,x)=>a+x.res,0):0;
     const cum=sr.map(x=>(c+=x.res));
     const lim=invLimit(v.id);const mdep=lim?invMonthDeposits(v):0;
-    return`<div class="asset-card card-click iv-card" style="--vc:${v.color||'var(--ac)'}" onclick="openInvestmentDetail('${v.id}')">
+    return`<div class="asset-card card-click iv-card" style="--vc:${esc(v.color||'var(--ac)')}" onclick="openInvestmentDetail('${v.id}')">
       <div class="asset-top"><span class="asset-ic">${it.icon}</span><div class="asset-main"><div class="asset-n">${esc(v.name)}</div><div class="asset-m">${esc(it.label)}${s.first?' · desde '+invMonthLbl(s.first.slice(0,7)):''}</div></div><div onclick="event.stopPropagation()"><button class="btn bg_ ico sm" title="Más opciones" aria-label="Más opciones de ${esc(v.name)}" onclick="showRowMenu(this,[{label:'Actualizar valor',icon:'＄',onClick:()=>openIVal('${v.id}')},{label:'Editar',icon:'✎',onClick:()=>openInvestmentM('${v.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delInvestment('${v.id}')}])">⋮</button></div></div>
       ${s.n?`<div class="iv-cres"><span>Resultado</span><b class="iv-${invCls(s.res)}">${invSigned(s.res)}</b>${s.pct!==null?`<em class="iv-${invCls(s.res)}">${invPct(s.pct)}</em>`:''}</div>
-      ${cum.length>1&&cum.some(x=>x!==cum[0])?`<div class="iv-spark">${sparklineSVG(cum,v.color||anC('nw'),200,40)}</div>`:''}
+      ${cum.length>1&&cum.some(x=>x!==cum[0])?`<div class="iv-spark">${sparklineSVG(cum,esc(v.color)||anC('nw'),200,40)}</div>`:''}
       ${v.type==='negocio'?`<div class="iv-cmeta"><span>Caja <b>${fmt(bzCashAt(v,td_()))}</b></span><span>${bzReimbPend(v).length?`Te deben <b>${fmt(M(bzReimbPend(v).reduce((a,x)=>a+x.amount,0)))}</b>`:`Por cobrar <b>${fmt(bzPend(v).cobTot)}</b>`}</span></div>`:`<div class="iv-cmeta"><span>Valor hoy <b>${fmt(s.value)}</b></span><span>Depositado <b>${fmt(s.dep)}</b></span></div>`}
       ${lim?`<div class="iv-lim ${mdep>lim?'over':mdep>=lim*.8?'risk':''}"><div class="iv-lim-t"><span>Depósitos este mes</span><b>${fmt(mdep)} de ${fmt(lim)}</b></div><div class="bx-meter iv-meter ${mdep>lim?'over':mdep>=lim*.8?'risk':''}"><i style="width:${Math.min(100,lim>0?mdep/lim*100:0).toFixed(1)}%"></i></div></div>`:''}
       <div class="iv-age ${s.stale?'stale':''}">${invAgeTxt(s)}</div>`
@@ -17403,7 +17284,7 @@ function onIrTypeChange(){
     $('ir-cat').innerHTML='';
   } else {
     $('ir-cat-g').style.display='';
-    $('ir-cat').innerHTML='<option value="">Selecciona una categoría</option>'+S.categories.filter(c=>c.type===txType).map(c=>`<option value="${esc(c.name)}">${c.icon} ${esc(c.name)}</option>`).join('');
+    $('ir-cat').innerHTML='<option value="">Selecciona una categoría</option>'+S.categories.filter(c=>c.type===txType).map(c=>`<option value="${esc(c.name)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
   }
 }
 
@@ -17858,11 +17739,11 @@ function renderFlow(){
   const sel=_flowSel&&byD[_flowSel]?byD[_flowSel]:null;
   h+=`<div class="card"><div class="bx-card-h"><h3>Calendario</h3><div class="bx-mo"><button onclick="flowMonthNav(-1)" aria-label="Mes anterior" ${_flowMonth<=0?'disabled':''}>‹</button><span class="mlbl">${invCap(invMonthLbl(k,true))}</span><button onclick="flowMonthNav(1)" aria-label="Mes siguiente" ${_flowMonth>=2?'disabled':''}>›</button></div></div>
     <div class="fl-cal"><span class="fl-h">L</span><span class="fl-h">M</span><span class="fl-h">M</span><span class="fl-h">J</span><span class="fl-h">V</span><span class="fl-h">S</span><span class="fl-h">D</span>${cells}</div>
-    ${sel?`<div class="fl-day"><div class="fl-day-h">${invCap(dateLocal(_flowSel).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}))}</div>${sel.map(e=>`<div><span><b>${esc(e.label)}</b><small>${e.kind}${!e.cash?' · se carga a tu tarjeta':''}${e.est?' · aproximado':''}</small></span><em class="${e.amount>0?'iv-pos':'iv-neg'}">${e.amount>0?'+':'−'}${fmt(Math.abs(e.amount))}</em>${e.cardKey?`<button class="btn bg_ sm" onclick="flowPlan('${e.cardKey}')">${e.plan?'Cambiar monto':'¿Cuánto pagarás?'}</button>`:''}</div>`).join('')}</div>`:`<p class="bx-muted" style="margin:10px 0 0">Toca un día para ver qué entra y qué sale. Lo que se cobra a tu tarjeta no baja tu efectivo ese día; cuenta en el pago de la tarjeta.</p>`}
+    ${sel?`<div class="fl-day"><div class="fl-day-h">${invCap(dateLocal(_flowSel).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}))}</div>${sel.map(e=>`<div><span><b>${esc(e.label)}</b><small>${esc(e.kind)}${!e.cash?' · se carga a tu tarjeta':''}${e.est?' · aproximado':''}</small></span><em class="${e.amount>0?'iv-pos':'iv-neg'}">${e.amount>0?'+':'−'}${fmt(Math.abs(e.amount))}</em>${e.cardKey?`<button class="btn bg_ sm" onclick="flowPlan('${e.cardKey}')">${e.plan?'Cambiar monto':'¿Cuánto pagarás?'}</button>`:''}</div>`).join('')}</div>`:`<p class="bx-muted" style="margin:10px 0 0">Toca un día para ver qué entra y qué sale. Lo que se cobra a tu tarjeta no baja tu efectivo ese día; cuenta en el pago de la tarjeta.</p>`}
   </div>`;
   // próximos movimientos (lista)
   const nx=P.ev.slice(0,12);
-  h+=`<div class="card"><div class="bx-card-h"><h3>Lo que viene</h3><small>próximos ${_flowDays} días</small></div>${nx.length?`<div class="fl-list">${nx.map(e=>`<div><span class="fl-ld">${dateLocal(e.date).getDate()} ${dateLocal(e.date).toLocaleDateString('es-MX',{month:'short'}).replace('.','')}</span><span><b>${esc(e.label)}</b><small>${e.kind}${!e.cash?' · tarjeta':''}${e.est?' · aproximado':''}</small></span><em class="${e.amount>0?'iv-pos':!e.cash?'':'iv-neg'}">${e.amount>0?'+':'−'}${fmt(Math.abs(e.amount))}</em>${e.cardKey?`<button class="btn bg_ sm" onclick="flowPlan('${e.cardKey}')">${e.plan?'Cambiar':'¿Cuánto?'}</button>`:''}</div>`).join('')}</div>${P.ev.length>12?`<p class="bx-muted" style="margin:8px 0 0">Y ${P.ev.length-12} más en el calendario.</p>`:''}`:'<p class="bx-muted" style="margin:0">Nada programado. Agrega tu sueldo y tus gastos fijos en Recurrentes.</p>'}</div>`;
+  h+=`<div class="card"><div class="bx-card-h"><h3>Lo que viene</h3><small>próximos ${_flowDays} días</small></div>${nx.length?`<div class="fl-list">${nx.map(e=>`<div><span class="fl-ld">${dateLocal(e.date).getDate()} ${dateLocal(e.date).toLocaleDateString('es-MX',{month:'short'}).replace('.','')}</span><span><b>${esc(e.label)}</b><small>${esc(e.kind)}${!e.cash?' · tarjeta':''}${e.est?' · aproximado':''}</small></span><em class="${e.amount>0?'iv-pos':!e.cash?'':'iv-neg'}">${e.amount>0?'+':'−'}${fmt(Math.abs(e.amount))}</em>${e.cardKey?`<button class="btn bg_ sm" onclick="flowPlan('${e.cardKey}')">${e.plan?'Cambiar':'¿Cuánto?'}</button>`:''}</div>`).join('')}</div>${P.ev.length>12?`<p class="bx-muted" style="margin:8px 0 0">Y ${P.ev.length-12} más en el calendario.</p>`:''}`:'<p class="bx-muted" style="margin:0">Nada programado. Agrega tu sueldo y tus gastos fijos en Recurrentes.</p>'}</div>`;
   // recurrentes
   const L=rcList();
   h+=`<div class="bx-sec"><h3>Recurrentes</h3><button class="btn bp sm" onclick="openRcM()">+ Recurrente</button></div>
@@ -19166,7 +19047,7 @@ function secCfgTab(t,el){
 
 function renderSecCfgLists(){
   const sec=Store.getCustomSectionById(currentSecId);if(!sec)return;
-  $('seccfg-members-list').innerHTML=(sec.members||[]).map(m=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bdr)"><span style="font-size:13px">${esc(m)}</span><button class="btn bd ico sm" onclick="delSecMember('${esc(m)}')">✕</button></div>`).join('')||'<div style="color:var(--t3);font-size:13px;padding:8px 0">Sin elementos</div>';
+  $('seccfg-members-list').innerHTML=(sec.members||[]).map(m=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bdr)"><span style="font-size:13px">${esc(m)}</span><button class="btn bd ico sm" data-m="${esc(m)}" onclick="delSecMember(this.dataset.m)">✕</button></div>`).join('')||'<div style="color:var(--t3);font-size:13px;padding:8px 0">Sin elementos</div>';
 }
 
 function addSecMember(){
@@ -19205,7 +19086,7 @@ function openSecRecordM(editId=null){
   // Categorías GLOBALES (antes venían de sec.categories, una lista propia y
   // aislada por sección — la misma categoría "Comida" en dos secciones
   // distintas terminaba duplicada y sin relación entre sí).
-  $('sr-cat').innerHTML='<option value="">Sin categoría</option>'+S.categories.filter(c=>c.type==='expense').map(c=>`<option value="${esc(c.name)}">${c.icon} ${esc(c.name)}</option>`).join('');
+  $('sr-cat').innerHTML='<option value="">Sin categoría</option>'+S.categories.filter(c=>c.type==='expense').map(c=>`<option value="${esc(c.name)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
   $('sr-acc').innerHTML='<option value="">No descontar de cuenta</option>'+selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('');
   if(editId){
     const r=(sec.records||[]).find(x=>x.id===editId);if(!r)return;
@@ -20325,7 +20206,7 @@ function alertMark(list){
   const lim=rcAddDays(t,-400);Object.keys(R).forEach(k=>{if(k.indexOf('gol|')!==0&&R[k]<lim)delete R[k]});
   save();pushSettings();
 }
-function alertOpen(i){const a=_alerts[i];if(!a)return;alertMark([a]);toggleNotifPanel(false);(new Function(a.action))()}
+function alertOpen(i){const a=_alerts[i];if(!a)return;alertMark([a]);toggleNotifPanel(false);a.action.split(';').forEach(c=>{const m=/^(go|openInvestmentDetail|openVehicleDetail)\('([\w-]*)'\)$/.exec(c.trim());if(m)({go,openInvestmentDetail,openVehicleDetail})[m[1]](m[2])})}
 function alertReadAll(){alertMark(_alerts.filter(a=>!a.read));checkNotifications()}
 function checkNotifications(){
   _alerts=buildAlerts();
