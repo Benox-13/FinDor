@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=faee42a5"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=c00ccc9d"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -1819,6 +1819,9 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 #page-analysis .an-sec>.card{margin-bottom:14px}
 .an-excl{padding:12px 24px 16px;border-top:1px solid var(--bdr);font-size:12.5px;color:var(--t2)}
 .an-excl:empty{display:none}
+.am-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.am-row label{flex:1 1 0;min-width:0;font-size:12px;color:var(--t2)}.am-row label:first-child{flex:1 1 calc(100% - 52px)}.am-row label:nth-of-type(2){flex-grow:1.8}.am-row .fc{margin-top:4px;padding-left:10px;padding-right:8px}.am-row .btn{width:44px;height:44px;padding:0;justify-content:center;margin-bottom:2px}
+#ac-msi-rows:not(:empty){margin-bottom:10px}.am-pre{margin-top:10px;font-size:14px;font-weight:600}.am-pre:empty{display:none}
 .rc-kind{margin-top:10px}.rc-kind label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}.rc-kind select{margin:0 0 4px}
 .an-opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.an-chip{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--bdr);background:var(--bg2);color:var(--t2);font:inherit;cursor:pointer}.an-chip.on{border-color:var(--ac);color:var(--txt);font-weight:600}@media (pointer:coarse){.an-chip{min-height:44px}}.an-opt+.an-excl-h{margin-top:12px}
 .an-excl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -3224,6 +3227,12 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <label><input type="radio" name="ac-op" value="cur"> Compras de este periodo: llegan en la próxima factura</label>
         <label><input type="radio" name="ac-op" value="inv"> Factura ya cortada que me falta pagar</label>
       </div>
+      <div id="ac-msi" style="display:none;margin:0 0 14px">
+        <div class="fl">Compras a meses que ya tenías</div>
+        <div id="ac-msi-rows"></div>
+        <button type="button" class="btn bg_ sm" onclick="accMsiAdd()">+ Agregar compra a meses</button>
+        <div id="ac-msi-pre" class="am-pre" aria-live="polite"></div>
+      </div>
       <div class="fs-h">Apariencia</div>
       <div class="fg"><label class="fl">Color</label>
         <div id="ac-colors" style="display:flex;gap:7px;margin-top:4px">
@@ -4516,7 +4525,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r113'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r114'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -7044,17 +7053,17 @@ function incOwed(t,a,e){
   return t.msi?(n>=t.msi.months?0:Math.max(0,M(M(t.amount)-Math.max(0,n)*M(t.msi.monthly)))):n>0?0:M(t.amount);
 }
 // Si este movimiento pudo estar en la deuda inicial, el punto de partida que lo incluye; si no, null.
-function incFit(t,id,same){
+function incFit(t,id){
   const a=id&&Store.getAccountById(id),e=a&&(S.accBase||{})[id],born=e&&(e.b||a.born);
-  if(!e||a.type!=='credit'||!(M(a.limit)>0)||!born||!(same?t.date===born:t.date<born)||(e.inc||[]).includes(t.id)||/Adelanto de pago a meses sin intereses/.test(t.notes||''))return null;
+  if(!e||a.type!=='credit'||!(M(a.limit)>0)||!born||!(t.date<born)||(e.inc||[]).includes(t.id)||/Adelanto de pago a meses sin intereses/.test(t.notes||''))return null;
   const D=(_cts(a.limit)-e.c+(e.adj||[]).reduce((x,y)=>x+y.v,0))/100;if(!(D>0.004))return null;
   const n={...e,b:born,inc:[...(e.inc||[]),t.id],t:new Date().toISOString()};
   // una compra a meses solo estaba incluida si lo que le falta cabe en lo que debías
-  if((t.msi||same)&&S.transactions.filter(x=>(x.msi||same)&&x.id!==t.id&&isInc(x,id)).reduce((s_,x)=>s_+incOwed(x,a,n),incOwed(t,a,n))>D+0.004)return null;
+  if(t.msi&&S.transactions.filter(x=>x.msi&&x.id!==t.id&&isInc(x,id)).reduce((s_,x)=>s_+incOwed(x,a,n),incOwed(t,a,n))>D+0.004)return null;
   return n;
 }
-function incMark(t,same){
-  [t.accountId,t.accountId2].forEach(id=>{const n=incFit(t,id,same);if(n){S.accBase[id]=n;pushSettings()}});
+function incMark(t){
+  [t.accountId,t.accountId2].forEach(id=>{const n=incFit(t,id);if(n){S.accBase[id]=n;pushSettings()}});
 }
 function incDrop(tid){Object.entries(S.accBase||{}).forEach(([id,e])=>{if((e.inc||[]).includes(tid))S.accBase[id]={...e,inc:e.inc.filter(x=>x!==tid),t:new Date().toISOString()}})}
 // r108: un movimiento cuenta desde su día; antes solo está programado. Todo lo que calcula cifras de hoy usa txNow();
@@ -7255,11 +7264,11 @@ const Store = {
   // ---------------- TRANSACTIONS ----------------
   getTransactions(){ return S.transactions; },
   getTransactionById(id){ return S.transactions.find(t=>t.id===id); },
-  addTransaction(data,inc){
+  addTransaction(data){
     const tx={id:uid(),...data};
     subLinkTx(tx); // r103
     S.transactions.push(tx);
-    incMark(tx,inc); // r106
+    incMark(tx); // r106
     this.applyBalance(tx);
     save();
     // Si esta transacción nace ligada a un préstamo o meta (debtId/goalId),
@@ -10242,8 +10251,7 @@ async function saveTx(){
     // tarjeta, ver msiStatus()). "advancePaid" solo guarda dinero REAL
     // adelantado voluntariamente (ver openMsiAdvanceM/execMsiAdvance).
     msi:msiOn?{months:msiMo,monthly:amt/msiMo,advancePaid:0}:null};
-  const inc=incFit(tx,accId,true)?await confirm_($t("¿Ya estaba incluida en lo que debías?"),'',$t("Sí"),'No'):false; // r106: mismo día en que creaste la tarjeta
-  Store.addTransaction(tx,inc);
+  Store.addTransaction(tx);
   cM('mo-tx');renderDash();renderTxP();toast($t("Transacción guardada"));saveBtn.disabled=false;
 }
 
@@ -12157,7 +12165,38 @@ function accOpenUI(){
   const show=$('ac-type').value==='credit'&&debt>0.004&&M($('ac-lim').value)>0&&$('ac-bal').value!==''&&(!a||accOpenAsk(a));
   $('ac-open').style.display=show?'':'none';
   if(show){const cb=a&&accCardBase(a),o=cb?M(cb.opening+cb.adj.reduce((s_,x)=>s_-(x.op?x.v:0),0)):debt;$('ac-open-l').textContent=a?($t("Al crearla ya debías {0}. ¿Qué era?",fmt(o))):($t("Ya debes {0} en esta tarjeta. ¿Qué es?",fmt(debt)))}
+  const ms=show&&!a&&accMsiCut()>0;$('ac-msi').style.display=ms?'':'none';if(ms)accMsiPre();
   return show;
+}
+// r114: compras a meses anteriores a la tarjeta, como vienen en el estado de cuenta: monto original y «pago n de m».
+// La fecha se calcula para que el pago n caiga en la última factura cortada; por ser anterior al alta, ya está en la deuda.
+function accMsiCut(){const n=Number($('ac-cutday').value);return Number.isInteger(n)&&n>=1&&n<=31?n:0}
+function accMsiAdd(){
+  if(!isPro())return openPro();
+  const r=document.createElement('div');r.className='am-row';
+  r.innerHTML=`<label>${$t("Descripción")}<input class="fc" data-k="d" type="text" maxlength="80"></label><button type="button" class="btn bg_ ico sm" aria-label="${$t("Quitar")}">✕</button><label>${$t("Monto original")}<input class="fc" data-k="a" type="number" min="0" step="0.01" inputmode="decimal"></label><label>${$t("Pago número")}<input class="fc" data-k="n" type="number" min="1" step="1" inputmode="numeric" placeholder="6"></label><label>${$t("De")}<input class="fc" data-k="m" type="number" min="1" step="1" inputmode="numeric" placeholder="12"></label>`;
+  r.oninput=accMsiPre;r.querySelector('button').onclick=()=>{r.remove();accMsiPre()};
+  $('ac-msi-rows').appendChild(r);r.querySelector('input').focus();
+}
+// Filas escritas; las vacías se ignoran. left: lo que falta después de la última factura cortada.
+function accMsiRead(){
+  return[...$('ac-msi-rows').children].map(r=>{
+    const v=k=>r.querySelector(($t("[data-k={0}]",k))).value.trim(),a=M(v('a'))||0,n=Number(v('n')),m=Number(v('m'));
+    if(!v('d')&&!v('a')&&!v('n')&&!v('m'))return null;
+    const ok=a>0&&Number.isInteger(n)&&Number.isInteger(m)&&n>=1&&m>=1&&m<=120&&n<=m,mo=ok?a/m:0;
+    return{d:v('d'),a,n,m,ok,mo,left:ok?M(a-n*M(mo)):0,last:ok?M(n===m?a-(m-1)*M(mo):mo):0,next:ok&&n<m?M(n+1===m?a-n*M(mo):mo):0};
+  }).filter(Boolean);
+}
+function accMsiCalc(){
+  const L=accMsiRead(),inv=(document.querySelector('#ac-open input:checked')||{}).value==='inv',D=M((M($('ac-lim').value)||0)-(M($('ac-bal').value)||0));
+  const sum=k=>L.reduce((x,y)=>x+y[k],0);
+  return{L,inv,ok:L.every(x=>x.ok),over:sum('left')+(inv?sum('last'):0)>D+0.004,bill:M(D-sum('left')+(inv?0:sum('next')))};
+}
+function accMsiPre(){const c=accMsiCalc();$('ac-msi-pre').textContent=!c.L.length||!c.ok||c.over?'':c.inv?($t("Factura pendiente: {0}",fmt(c.bill))):($t("Próxima factura: {0}",fmt(c.bill)))}
+function accMsiSave(id,L,cd){
+  const cat=S.categories.some(c=>c.name==='Otros gastos')?'Otros gastos':'',k0=periodKeyForDate(td_(),cd);
+  L.forEach(x=>{const d=_tdcKeyStart(k0-x.n,cd);d.setDate(d.getDate()+14);
+    Store.addTransaction({type:'expense',amount:x.a,date:ymdLocal(d),time:'12:00:00',description:x.d||'Compra a meses',category:cat,accountId:id,notes:'',msi:{months:x.m,monthly:x.mo,advancePaid:0}})});
 }
 function onAccTypeChg(){
   accOpenUI();
@@ -12193,7 +12232,7 @@ function openAccM(editId=null){
   $('ac-bal-lbl').textContent=isCr?$t("Crédito disponible ahora"):(editId?$t("Saldo actual"):$t("Saldo inicial"));
   $('ac-bal-hint').style.display=isCr?'block':'none';
   document.querySelectorAll('#ac-colors .swatch').forEach(s=>{s.classList.toggle('sel',s.dataset.c===accColor)});
-  {const e=editId&&(S.accBase||{})[editId],v=editId&&!(e&&e.od)?'inv':'cur';document.querySelectorAll('#ac-open input').forEach(i=>{i.checked=i.value===v});$('ac-bal').oninput=$('ac-lim').oninput=accOpenUI;accOpenUI()}
+  {const e=editId&&(S.accBase||{})[editId],v=editId&&!(e&&e.od)?'inv':'cur';document.querySelectorAll('#ac-open input').forEach(i=>{i.checked=i.value===v});$('ac-msi-rows').innerHTML='';$('ac-bal').oninput=$('ac-lim').oninput=$('ac-cutday').oninput=$('ac-open').onchange=accOpenUI;accOpenUI()}
   oM('mo-acc');
 }
 
@@ -12323,6 +12362,9 @@ async function saveAcc(){
   const minPay=isCredit?{minPayPct,minPayFixed}:{};
   if(isCredit&&!isPro()){const e0=eid&&Store.getAccountById(eid);if(!(e0&&e0.type==='credit')&&proCards(eid)>=PRO_FREE_CARDS)return openPro('card')} // r112
   const opAsk=accOpenUI(),opCur=(document.querySelector('#ac-open input:checked')||{}).value!=='inv';
+  const ms=opAsk&&!eid&&cutDay?accMsiCalc():null; // r114
+  if(ms&&!ms.ok){toast($t("Revisa las compras a meses: monto original y número de pago, por ejemplo 6 de 12"),false);return}
+  if(ms&&ms.over){toast($t("Las compras a meses suman más de lo que debes en la tarjeta"),false);return}
   // r73: tasa de interés anual (preferencias, sin SQL). Vacío = sin tasa.
   let tdcRate=null;
   if(isCredit){const rr=$('ac-rate').value.trim();if(rr!==''){tdcRate=parseFloat(rr);if(!Number.isFinite(tdcRate)||tdcRate<=0||tdcRate>300){toast($t("La tasa de interés anual debe estar entre 0 y 300"),false);return}tdcRate=Math.round(tdcRate*100)/100}}
@@ -12347,7 +12389,7 @@ async function saveAcc(){
   } else {
     if(isCredit)minPay.minPayTouched=minPayPct!==null||minPayFixed!==null;
     const _na=Store.addAccount({name,balance:M($('ac-bal').value)||0,type:$('ac-type').value,limit:M($('ac-lim').value)||0,color:accColor,cutDay,payDay,...minPay});
-    if(_na){if(opAsk)accOpenSet(_na.id,opCur);keepRate(_na.id)}
+    if(_na){if(opAsk)accOpenSet(_na.id,opCur);if(ms&&ms.L.length)accMsiSave(_na.id,ms.L,cutDay);keepRate(_na.id)}
     toast($t("Cuenta agregada"));
   }
   cM('mo-acc');renderAccounts();renderDash();populateTxAccFilter();
