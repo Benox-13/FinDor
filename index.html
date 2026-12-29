@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=e94e5d84"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=0d414394"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -1004,8 +1004,8 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .cfg-main>.btn.bp.sm,#cfg-aspecto>.btn.bp.sm{width:100%;justify-content:center;padding:13px;margin-bottom:8px}
 @media (min-width:900px){#cfg-aspecto>.btn.bp.sm{width:auto}}
 #prof-edit-fields .ss{margin-bottom:16px}
-.danger-zone{border:1px solid rgba(255,95,109,.28)!important;background:rgba(255,95,109,.05)!important;margin-bottom:20px}
-.dz-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--red);margin-bottom:10px}
+.danger-zone{border:1px solid rgba(255,95,109,.28)!important;background:rgba(255,95,109,.05)!important;margin-bottom:20px;padding-top:12px!important;padding-bottom:12px!important}#dz-body{padding-bottom:8px}
+.dz-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--red);width:100%;min-height:44px;padding:0;margin:0;background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}.dz-t[aria-expanded=true]{margin-bottom:6px}.dz-t[aria-expanded=true] .acc-chev{transform:rotate(180deg)}
 /* Selector de estilo */
 /* Categorías en dos columnas con cabecera */
 #cfg-categorias>.ph{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;align-items:center}
@@ -2797,7 +2797,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
          irreversible nunca quede al mismo nivel visual que exportar/
          importar, siguiendo el mismo principio que usan apps como YNAB. -->
     <div class="card danger-zone">
-      <div class="dz-t"><span class="h-ic" data-ic="alert" data-size="15"></span>Zona de riesgo</div>
+      <button type="button" class="dz-t" id="dz-btn" aria-expanded="false" aria-controls="dz-body" onclick="dzToggle()"><span class="h-ic" data-ic="alert" data-size="15"></span>Zona de riesgo<span class="acc-chev" data-ic="chevDown" data-size="16"></span></button>
+      <div id="dz-body" hidden>
       <div class="sr" style="border:none;padding:0">
         <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="trash"></div><div><div class="si-l" style="color:var(--red)">Borrar mis datos</div><div class="si-s">Tu cuenta se queda, vacía</div></div></div>
         <button class="btn bd sm" onclick="oM('mo-nuke')">Borrar</button>
@@ -2805,6 +2806,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
       <div class="sr" id="dz-acc" style="border:none;border-top:1px solid var(--bdr);padding:14px 0 0;margin-top:14px">
         <div style="display:flex;align-items:center;gap:12px"><div class="ic-badge ic-badge-r" data-ic="user"></div><div><div class="si-l" style="color:var(--red)">Borrar mi cuenta</div><div class="si-s">Tus datos y tu acceso</div></div></div>
         <button class="btn bd sm" onclick="openDelAcc()">Borrar</button>
+      </div>
       </div>
     </div>
   </div>
@@ -3051,13 +3053,23 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-pw')">Cancelar</button><button class="btn bp sm" id="pw-btn" onclick="savePw()">Guardar</button></div>
   </div>
 </div>
+<div class="mo" id="mo-dz">
+  <div class="md" style="max-width:380px">
+    <div class="mh"><span class="mttl">Zona de riesgo</span><button class="btn bg_ ico sm" onclick="cM('mo-dz')" aria-label="Cerrar">✕</button></div>
+    <div class="mbody">
+      <div class="au-f"><div><label class="l" for="dz-pass">Escribe tu contraseña para abrirla</label></div><div class="au-in"><input class="fc p" type="password" id="dz-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')dzUnlock()"><button type="button" class="au-see" onclick="togglePw('dz-pass',this)" aria-label="Mostrar la contraseña">Ver</button></div></div>
+      <div id="dz-error" class="au-msg bad" role="alert" style="display:none"></div>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-dz')">Cancelar</button><button class="btn bp sm" id="dz-go" onclick="dzUnlock()">Abrir</button></div>
+  </div>
+</div>
 <div class="mo" id="mo-delacc">
   <div class="md" style="max-width:420px">
     <div class="mh"><span class="mttl">Borrar mi cuenta</span><button class="btn bg_ ico sm" onclick="cM('mo-delacc')">✕</button></div>
     <div class="mbody">
       <p style="font-size:14.5px;line-height:1.5;color:var(--t2);margin:0 0 14px">Se borran para siempre tus cuentas, movimientos, objetivos y tu acceso, en todos tus dispositivos. No se puede deshacer.</p>
       <button class="btn bg_" style="width:100%;justify-content:center;height:48px;margin-bottom:18px" onclick="exportData()">Descargar una copia antes</button>
-      <div class="au-f"><div><label class="l" for="da-pass">Escribe tu contraseña para confirmar</label></div><div class="au-in"><input class="fc p" type="password" id="da-pass" autocomplete="current-password" placeholder=""><button type="button" class="au-see" onclick="togglePw('da-pass',this)" aria-label="Mostrar la contraseña">Ver</button></div></div>
+      <div id="da-pw"><div class="au-f"><div><label class="l" for="da-pass">Escribe tu contraseña para confirmar</label></div><div class="au-in"><input class="fc p" type="password" id="da-pass" autocomplete="current-password" placeholder=""><button type="button" class="au-see" onclick="togglePw('da-pass',this)" aria-label="Mostrar la contraseña">Ver</button></div></div></div>
       <div id="da-error" class="au-msg bad" role="alert" style="display:none"></div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-delacc')">Cancelar</button><button class="btn bd sm" id="da-btn" onclick="deleteMyAccount()">Borrar mi cuenta</button></div>
@@ -4530,7 +4542,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r116'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r117'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6466,7 +6478,7 @@ async function pwForgot(b){
 }
 // Comprueba la contraseña volviendo a entrar con el mismo correo; también renueva el permiso para acciones delicadas.
 async function checkPw(pass){let r;try{r=await sb.auth.signInWithPassword({email:_authEmail,password:pass})}catch(e){r={error:e}}
-  if(!r.error)return '';return /Invalid login credentials|invalid_credentials/i.test(((String(r.error.message)+' ')+String(r.error.code)))?$t("La contraseña actual no es correcta."):authErrText(r.error)}
+  if(!r.error)return '';return /Invalid login credentials|invalid_credentials/i.test(((String(r.error.message)+' ')+String(r.error.code)))?'La contraseña actual no es correcta.':authErrText(r.error)}
 async function savePw(){
   const cur=$('pw-cur').value,nw=$('pw-new').value,b=$('pw-btn'),bad=t=>{authMsg('pw-error',t);b.disabled=false;b.textContent=$t("Guardar")};
   if(b.disabled)return;authMsg('pw-error','');authMsg('pw-info','');
@@ -6481,12 +6493,27 @@ async function savePw(){
   try{await sb.auth.signOut({scope:'others'})}catch(x){}
   pwReset('pw-cur');pwReset('pw-new');b.disabled=false;b.textContent=$t("Guardar");cM('mo-pw');toast($t("Contraseña actualizada"));
 }
-function openDelAcc(){if(!needSession())return;pwReset('da-pass');authMsg('da-error','');$('da-btn').disabled=false;$('da-btn').textContent=$t("Borrar mi cuenta");oM('mo-delacc')}
+// r117: la zona de riesgo se abre con la contraseña y se cierra a los 5 minutos o al salir de ahí.
+// Mientras está abierta no se vuelve a pedir; si se cierra con una ventana de borrado abierta, esa ventana la pide.
+let _dzTill=0,_dzTm=null,_dzBusy=0;
+const dzOpen=()=>Date.now()<_dzTill;
+function dzPaint(){const o=dzOpen();$('dz-body').hidden=!o;$('dz-btn').setAttribute('aria-expanded',o)}
+function dzLock(){_dzTill=0;_dzBusy++;clearTimeout(_dzTm);dzPaint();if($('mo-delacc').classList.contains('op'))$('da-pw').style.display=''}
+function dzToggle(){if(dzOpen())return dzLock();if(!needSession())return;pwReset('dz-pass');authMsg('dz-error','');$('dz-go').disabled=false;$('dz-go').textContent=$t("Abrir");oM('mo-dz');setTimeout(()=>$('dz-pass').focus(),80)}
+async function dzUnlock(){
+  const p=$('dz-pass').value,b=$('dz-go'),bad=t=>{authMsg('dz-error',t);b.disabled=false;b.textContent=$t("Abrir")};
+  if(b.disabled)return;authMsg('dz-error','');if(!p)return bad($t("Escribe tu contraseña."));if(!needSession())return;
+  b.disabled=true;b.textContent=$t("Verificando...");const n=++_dzBusy,e=await checkPw(p);
+  if(n!==_dzBusy||!$('mo-dz').classList.contains('op'))return; // se canceló mientras se comprobaba
+  if(e)return bad(e==='La contraseña actual no es correcta.'?$t("Contraseña incorrecta."):e);
+  pwReset('dz-pass');cM('mo-dz');_dzTill=Date.now()+3e5;clearTimeout(_dzTm);_dzTm=setTimeout(dzLock,3e5);dzPaint();
+}
+function openDelAcc(){if(!needSession())return;$('da-pw').style.display=dzOpen()?'none':'';pwReset('da-pass');authMsg('da-error','');$('da-btn').disabled=false;$('da-btn').textContent=$t("Borrar mi cuenta");oM('mo-delacc')}
 async function deleteMyAccount(){
   const p=$('da-pass').value,b=$('da-btn'),bad=t=>{authMsg('da-error',t);b.disabled=false;b.textContent=$t("Borrar mi cuenta")};
-  if(b.disabled)return;authMsg('da-error','');if(!p)return bad($t("Escribe tu contraseña."));if(!needSession())return;
+  const okd=dzOpen();if(b.disabled)return;authMsg('da-error','');if(!okd){$('da-pw').style.display='';if(!p)return bad($t("Escribe tu contraseña."))}if(!needSession())return;
   b.disabled=true;b.textContent=$t("Borrando…");
-  const e=await checkPw(p);if(e)return bad(e);
+  if(!okd){const e=await checkPw(p);if(e)return bad(e)}
   let r;try{r=await sb.rpc('delete_my_account')}catch(x){r={error:x}}
   // Si la respuesta se perdió, la cuenta pudo haberse borrado: se comprueba antes de decir que falló.
   if(r.error){let gone=false;try{const u=await sb.auth.getUser();gone=!!(u.error&&/user_not_found|does not exist|403/i.test(((((String(u.error.message)+' ')+String(u.error.code))+' ')+String(u.error.status))))}catch(x){}
@@ -8579,6 +8606,7 @@ function go(page){
   }
   const _cur=document.querySelector('.page.on');const _curId=_cur?_cur.id.replace(/^page-/,''):null;
   if(_curId)_saveScroll(('page:'+_curId));
+  if(_dzTill)dzLock();
   if(page!=='analysis')_anOpt={...AN_DEF}; // r89
   let _fromNav=false;try{const ev=window.event;_fromNav=!!(ev&&ev.target&&ev.target.closest&&ev.target.closest('.ni,.bn-item'))}catch(e){}
   const _keep=(_curId===page)||_fromNav;
@@ -12481,7 +12509,7 @@ function tpAccountNotes(accId){
   return shown+(ops.length>3?`<div style="font-size:11px;color:var(--t3);margin-top:2px">${$t("y {0} operación{1} pendiente{2} más (en Transacciones › Operaciones con terceros)",ops.length-3,ops.length-3===1?'':'es',ops.length-3===1?'':'s')}</div>`:'');
 }
 
-function openAccountDetail(id){_saveScroll('list:accounts');currentAccountDetailId=id;renderAccounts();_scTop()}
+function openAccountDetail(id){_potsShown='';_saveScroll('list:accounts');currentAccountDetailId=id;renderAccounts();_scTop()}
 function closeAccountDetail(){currentAccountDetailId=null;renderAccounts();_restoreScroll('list:accounts')}
 // Contenido del detalle de una cuenta: para tarjetas de crédito se
 // reutiliza la misma vista de Facturación (billingCardHTML); para
@@ -12816,9 +12844,9 @@ function potAskUse(on){const p=potGet($('potd-id').value),g=potFor(p);$('potd-ac
 function potDo(dir){
   const id=$('potd-id').value,p=potGet(id),v=M($('potd-amt').value)||0;if(!p)return;
   if(dir==='back'&&potFor(p)&&v>0&&v<=potBal(id)+0.004){_potBack=v;potAskUse(true);return}
-  if(potMove(id,v,dir)){potRefresh();openPot(id);toast(dir==='in'?$t("Dinero apartado"):$t("Dinero disponible"))}
+  if(potMove(id,v,dir)){potRefresh();cM('mo-potd');toast(dir==='in'?$t("Dinero apartado"):$t("Dinero disponible"))}
 }
-function potBackUse(use){const id=$('potd-id').value;if(potMove(id,_potBack,'back',use)){potRefresh();openPot(id);toast($t("Dinero disponible"))}else potAskUse(false)}
+function potBackUse(use){const id=$('potd-id').value;if(potMove(id,_potBack,'back',use)){potRefresh();cM('mo-potd');toast($t("Dinero disponible"))}else potAskUse(false)}
 async function potDelMove(txId){
   const t=Store.getTransactionById(txId),id=potIdOf(t);if(!id)return;
   if(t.transferDirection!=='in'&&potBal(id)<M(t.amount)-0.004){toast($t("Ya regresaste parte de ese dinero: borra primero ese regreso."),false);return}
@@ -12831,9 +12859,11 @@ async function potDel(id){
   p.del=true;potSave(p);cM('mo-potd');potRefresh();toast($t("Apartado eliminado"));
 }
 function potMenu(btn){const id=$('potd-id').value;showRowMenu(btn,[{label:$t("Editar"),icon:'✎',onClick:()=>openPotM(id)},{label:$t("Eliminar"),icon:'✕',danger:true,onClick:()=>potDel(id)}])}
+let _potsShown='';
+function potsToggle(id,b){const o=_potsShown!==id;_potsShown=o?id:'';$('acc-pots').hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?$t("Ocultar"):$t("Ver")}
 function accPotsHTML(a){
   const L=potsOfAcc(a.id);if(!L.length)return'';const f=v=>a.balanceHidden?'••••••':fmt(v);
-  return`<div class="card det-moves" style="margin-bottom:12px"><div class="dm-head"><div class="dm-t">${$t("Apartado")} <b style="font-family:var(--f-num,'DM Mono',monospace)">${f(potsTotal(a.id))}</b></div></div>${L.map(p=>`<button type="button" class="bc-row" onclick="openPot('${esc(p.id)}')"><span>${esc(p.name)}</span><b>${f(potBal(p.id))} ›</b></button>`).join('')}</div>`;
+  return`<div class="card det-moves" style="margin-bottom:12px"><div class="dm-head"><div class="dm-t">${$t("Apartado")} <b style="font-family:var(--f-num,'DM Mono',monospace)">${f(potsTotal(a.id))}</b></div><button type="button" class="btn bg_ sm" id="acc-pots-btn" aria-controls="acc-pots" aria-expanded="${_potsShown===a.id}" onclick="potsToggle('${esc(a.id)}',this)">${_potsShown===a.id?$t("Ocultar"):$t("Ver")}</button></div><div id="acc-pots"${_potsShown===a.id?'':' hidden'}>${L.map(p=>`<button type="button" class="bc-row" onclick="openPot('${esc(p.id)}')"><span>${esc(p.name)}</span><b>${f(potBal(p.id))} ›</b></button>`).join('')}</div></div>`;
 }
 // ---- objetivos ----
 function goalOldDeposits(g){return S.transactions.filter(t=>t.goalId===g.id&&t.type==='expense'&&t.accountId&&(x=>x&&x.type!=='credit')(Store.getAccountById(t.accountId)))}
@@ -15918,6 +15948,7 @@ async function delCat(id){
 
 // ==================== SETTINGS ====================
 function cfgTab(t,el){
+  if(_dzTill)dzLock();
   ['perfil','aspecto','dashboard','categorias','notif','historial'].forEach(s=>{$(('cfg-'+s)).style.display='none'});
   $(('cfg-'+t)).style.display='block';
   document.querySelectorAll('#cfg-tabs .tab').forEach(b=>b.classList.remove('on'));el.classList.add('on');
@@ -16182,7 +16213,12 @@ function importData(e){
 // incorrecta. _nukePendingType guarda cuál de las dos acciones se está
 // confirmando ('local' o 'everything').
 let _nukePendingType=null;
-function askNukePassword(type){
+async function askNukePassword(type){
+  if(type!=='import'&&dzOpen()&&sb&&currentUserId){
+    const all=type==='everything',n=all?0:Object.keys(retryableWrites).length+syncQueue.length;cM('mo-nuke');
+    if(!await confirm_(all?$t("¿Borrar todos tus datos?"):$t("¿Borrar los datos de este dispositivo?"),all?$t("Se borran de este dispositivo y de la nube, para siempre. No se puede deshacer."):n?$t("Hay {0} cambios sin subir a la nube que se perderán.",n):$t("Lo que está en la nube se queda igual."),$t("Borrar")))return;
+    if(dzOpen())return all?nukeEverything():nukeLocalOnly();
+  }
   if(!sb||!currentUserId){
     toast($t("No se puede verificar tu contraseña sin conexión a Supabase."),false);
     return;
