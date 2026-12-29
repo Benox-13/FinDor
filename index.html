@@ -113,10 +113,10 @@ var d=k==='papel-oscuro'||k==='titanio';r.setAttribute('data-skin','papel');r.se
    en modo oscuro --act ya sigue a --ac automáticamente (ver arriba). */
 
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--txt);font-family:'Sora',sans-serif;font-size:14px;min-height:100vh;display:flex;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Sora',sans-serif;font-size:14px;min-height:100vh;min-height:100dvh;display:flex;overflow:hidden}
 
 /* ============ SIDEBAR ============ */
-#sb{width:228px;min-width:228px;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;height:100vh;overflow-y:auto}
+#sb{width:228px;min-width:228px;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow-y:auto}
 .logo{padding:20px 18px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bdr)}
 .logo-icon{width:36px;height:36px;border-radius:10px;background:var(--acg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(var(--ac-rgb),.35)}
 .logo-text{font-family:'DM Serif Display',serif;font-size:19px;color:var(--txt);letter-spacing:-.3px;line-height:1.1}
@@ -135,7 +135,7 @@ body{background:var(--bg);color:var(--txt);font-family:'Sora',sans-serif;font-si
 .nw .amt{font-family:'DM Mono',monospace;font-size:20px;color:#fff;font-weight:500}
 
 /* ============ MAIN ============ */
-#main{flex:1;min-width:0;height:100vh;overflow-y:auto;overflow-x:hidden;background:var(--bg)}
+#main{flex:1;min-width:0;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;background:var(--bg)}
 .page{display:none;padding:28px 32px;animation:fi .2s ease}
 .page.on{display:block}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -227,7 +227,7 @@ tr:hover td{background:var(--bg3);transition:background .12s}
 .mo.op{opacity:1;pointer-events:auto}
 .mo .md{transform:scale(.96) translateY(6px);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 .mo.op .md{transform:scale(1) translateY(0)}
-.md{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r3);width:100%;max-width:510px;max-height:92vh;overflow-y:auto;overflow-x:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.md{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r3);width:100%;max-width:510px;max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .mh{padding:20px 24px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
 .mttl{font-family:'DM Serif Display',serif;font-size:20px}
 .mbody{padding:20px 24px}.mfoot{padding:16px 24px;border-top:1px solid var(--bdr);display:flex;gap:8px;justify-content:flex-end}
@@ -944,7 +944,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 /* r33: en el teléfono los formularios suben desde abajo como una hoja */
 @media (max-width:680px){
   .mo{align-items:flex-end;padding:0}
-  .mo .md{max-width:none;max-height:92dvh;max-height:92vh;border-radius:24px 24px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(60px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .mo .md{max-width:none;max-height:92vh;max-height:92dvh;border-radius:24px 24px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(60px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
   .mo.op .md{transform:translateY(0)}
   .mh{position:relative;padding-top:26px}
   .mh::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;border-radius:2px;background:var(--bdr2);transform:translateX(-50%)}
@@ -1562,7 +1562,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .tdi-est b{font-family:'DM Mono',monospace;color:var(--t2)}
 .ts-int{color:var(--yel)}
 /* r72: movimientos duplicados */
-.dup-box{max-width:460px;max-height:86vh;overflow-y:auto}
+.dup-box{max-width:460px;max-height:86vh;max-height:86dvh;overflow-y:auto}
 .dup-box .cs_ p{margin:0 0 10px}
 .dup-list{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .dup-it{border:1px solid var(--bdr);border-radius:var(--r2);background:var(--bg3);padding:10px 12px;font-size:12.5px;color:var(--t2);line-height:1.45;min-width:0}
@@ -4688,7 +4688,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r129'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r130'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
