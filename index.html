@@ -2307,13 +2307,13 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .bw-tot{max-width:420px;margin-bottom:18px}.basico .bw-tot{margin-bottom:0}
 /* r120: Hijos */
 .ck-n{font-family:var(--f-num,'DM Mono',monospace);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-#page-children .ph .ck-acts{flex:0 0 auto;flex-basis:auto;flex-wrap:nowrap}#page-children .ph .ck-acts .btn{flex:0 0 auto}
+#page-children .ph .ck-acts{flex:0 0 auto;flex-basis:auto;flex-wrap:nowrap}#page-children .ph .ck-acts{align-items:stretch}#page-children .ph .ck-acts .btn{flex:0 0 auto;height:auto;min-height:40px}#page-children .ph .ck-acts .btn.ico{width:44px}
 .ck-hero{margin-bottom:12px}.ck-sub{font-size:13.5px;color:var(--t2);margin-top:4px;line-height:1.45}.ck-hr{display:flex;justify-content:space-between;align-items:center;gap:14px}.ck-hr>div{min-width:0}
 .ck-ring{flex:none}.ck-ring text{font-family:var(--f-num,'DM Mono',monospace);font-weight:600}
 .ck-bar{height:8px;border-radius:4px;background:var(--bg4);display:flex;gap:2px;overflow:hidden;margin:7px 0 5px}.ck-bar.big{height:14px;margin-top:14px}.ck-bar i{display:block;height:100%;background:var(--act)}
 .ck-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:none}.ck-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--t2);margin-top:10px}
-.ck-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:12px}
-.ck-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;font:inherit;color:inherit;cursor:pointer;margin:0}.ck-row:hover{border-color:var(--bdr2)}.ck-off{opacity:.75;margin-bottom:10px}.ck-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ck-rt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ck-rt>b{font-size:17px;overflow:hidden;text-overflow:ellipsis}.ck-rt small{white-space:nowrap}.ck-rl{font-size:14.5px}.ck-rl .ck-n{font-size:18px}.ck-row small{font-size:13px;color:var(--t2);overflow-wrap:anywhere}.ck-rt small{overflow-wrap:normal}.ck-go{color:var(--t3);font-size:20px}
+.ck-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:12px}
+.ck-row{-webkit-appearance:none;appearance:none;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;font:inherit;color:inherit;cursor:pointer;margin:0}.ck-row:hover{border-color:var(--bdr2)}.ck-off{opacity:.75;margin-bottom:10px}.ck-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ck-rt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}.ck-rt>b{font-size:17px;max-width:100%;overflow-wrap:anywhere}.ck-rl{font-size:14.5px}.ck-rl .ck-n{font-size:18px}.ck-row small{font-size:13px;color:var(--t2);overflow-wrap:anywhere}.ck-rt small{overflow-wrap:normal}.ck-go{color:var(--t3);font-size:20px}
 .ck-av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--act) 18%,var(--bg2));color:var(--txt);font:500 21px var(--f-num,inherit)}
 #page-children .ph.ck-dh{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:12px;justify-content:flex-start}.ck-id{flex:1;min-width:0}.ck-id .pt{overflow:hidden;text-overflow:ellipsis}#page-children .ck-dh .btn{flex:0 0 auto;width:auto}
 .ck-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ck-nav b{font-size:14.5px;font-weight:600;min-width:150px;text-align:center}
@@ -2327,7 +2327,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .ck-chart{max-width:560px;margin:4px auto 0}
 .ck-mh{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 @media(min-width:1000px){.ck-g{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}}
-#page-children .ck-dh .btn.det-back,#page-children .ck-dh .btn.ico{width:44px;min-width:44px;height:44px;padding:0;justify-content:center}.ck-chart{max-width:440px}
+#page-children .ck-dh .btn.det-back,#page-children .ck-dh .btn.ico{width:44px;min-width:44px;height:44px;padding:0;justify-content:center}.ck-chart{max-width:390px}
 #page-children .tabs.ch4 .tab{font-size:13px;justify-content:center}@media(max-width:360px){#page-children .tabs.ch4 .tab{font-size:12px;letter-spacing:-.2px}}
 @media(max-width:360px){.ck-hr .ck-ring{width:62px;height:62px}.ck-hr .bx-h-val{font-size:32px}}.ck-rec .ck-n{margin-left:auto}
 </style>
@@ -4568,7 +4568,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r120'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r121'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
