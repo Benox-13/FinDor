@@ -3020,11 +3020,11 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 <!-- Verificación de contraseña antes de borrar -->
 <div class="mo" id="mo-fcard">
   <div class="md" style="max-width:440px">
-    <div class="mh"><span class="mttl">Tu tarjeta en Básico</span><button class="btn bg_ ico sm" onclick="cM('mo-fcard')" aria-label="Cerrar">✕</button></div>
+    <div class="mh"><span class="mttl" id="fc-ttl"></span><button class="btn bg_ ico sm" onclick="cM('mo-fcard')" aria-label="Cerrar">✕</button></div>
     <div class="mbody">
-      <p class="px-d">Elige con cuál registras compras. Las demás se ven y se pueden pagar.</p>
-      <div id="fc-list" role="radiogroup" aria-label="Tu tarjeta en Básico"></div>
-      <button type="button" class="btn bp px-go" onclick="fcSave()">Usar esta tarjeta</button>
+      <p class="px-d" style="margin-bottom:6px"><b id="fc-b"></b></p><p class="px-d" id="fc-d"></p>
+      <div id="fc-list" role="radiogroup"></div>
+      <button type="button" class="btn bp px-go" id="fc-go" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="fcSave()"></button>
       <button type="button" class="btn bg_ px-go" style="margin-top:10px" onclick="cM('mo-fcard');openPro()">Actualizar a Pro</button>
     </div>
   </div>
@@ -4543,7 +4543,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r118'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r119'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5785,6 +5785,7 @@ async function pushAllToSupabase(opts){
     S.transactions.forEach(t=>{if(t.accountId)t.accountId=fixAcc(t.accountId);if(t.accountId2)t.accountId2=fixAcc(t.accountId2);});
     Object.keys(accIdMap).forEach(o=>{['balLog','accBase','potHide'].forEach(k=>{if((S[k]||{})[o]){S[k][accIdMap[o]]=S[k][o];delete S[k][o]}})}); // r83
     Object.values(S.pots||{}).forEach(p=>{p.accId=fixAcc(p.accId)});
+    Object.keys(S.freeCard||{}).forEach(k=>{S.freeCard[k]=fixAcc(S.freeCard[k])});
     S.debts_owed.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.debts_iowe.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.subscriptions.forEach(s=>{if(s.accountId)s.accountId=fixAcc(s.accountId);});
@@ -6723,7 +6724,7 @@ const moTop=()=>{_moStack=_moStack.filter(x=>x.el.classList.contains('op'));retu
 function moOpened(el){
   delete el.dataset.dirty;el.querySelectorAll('.ferr').forEach(x=>fieldErrClear(x._f));
   const from=document.activeElement;
-  _moStack=_moStack.filter(x=>x.el!==el);_moStack.push({el,from:from&&from!==document.body?from:null});
+  moTop();_moStack=_moStack.filter(x=>x.el!==el);el.style.zIndex=Math.max(99,..._moStack.map(x=>+x.el.style.zIndex||100))+1;_moStack.push({el,from:from&&from!==document.body?from:null});
   // Cursor en el primer campo solo con mouse y teclado: en el celular abriría el teclado y taparía la ventana.
   if(!window.matchMedia||!matchMedia($t("(hover:hover) and (pointer:fine)")).matches)return;
   setTimeout(()=>{
@@ -6896,7 +6897,7 @@ function proGo(){if(!PRO_CHECKOUT){toast($t("El pago todavía no está disponibl
 function trialDays(){const a=accGet();if(!a||a.why!=='prueba'||!(accLeft(a)>0))return null;const d=t=>dateLocal(ymdLocal(new Date(t)));return Math.round((d(Date.parse(a.until))-d(Date.now()+(a.skew||0)))/864e5)}
 function renderTrial(){
   const e=$('d-trial');if(!e)return;const n=trialDays();
-  e.innerHTML=n===null||n>3?'':`<div class="px-b"><div><b>${n<1?$t("Tu prueba de Pro termina hoy"):n===1?$t("Tu prueba de Pro termina mañana"):$t("Tu prueba de Pro termina en {0} días",n)}</b><small>${$t("Después pasas a Básico, que es gratis. No se borra nada.")}</small></div><button type="button" class="btn bp" onclick="openPro()">${$t("Ver planes")}</button></div>`;
+  e.innerHTML=n===null||n>3?'':`<div class="px-b"><div><b>${n<1?$t("Tu prueba de Pro termina hoy"):n===1?$t("Tu prueba de Pro termina mañana"):$t("Tu prueba de Pro termina en {0} días",n)}</b><small>${$t("Después pasas a Básico, que es gratis. No se borra nada.")}</small>${['cash','debit','credit'].some(t=>S.accounts.filter(a=>a.type===t&&!a.archived).length>PRO_FREE_ACCS[t])?`<small>${$t("Ahí solo podrás usar 1 cuenta de efectivo, 1 de débito y 1 tarjeta; tú eliges cuáles.")}</small>`:''}</div><button type="button" class="btn bp" onclick="openPro()">${$t("Ver planes")}</button></div>`;
 }
 function renderMyPlan(){renderTrial();
   const e=$('my-plan');if(!e)return;const a=accGet();e.style.display=a?'':'none';if(!a)return;
@@ -6906,15 +6907,24 @@ function renderMyPlan(){renderTrial();
   $('my-plan-b').style.display=!isPro()||a.why==='prueba'?'':'none';
 }
 const proAccFull=(t,x)=>S.accounts.filter(a=>a.type===t&&!a.archived&&a.id!==x).length>=(PRO_FREE_ACCS[t]||0);
-// En Básico solo una tarjeta acepta compras; la persona elige cuál. Las demás se ven y se pueden pagar.
-const proCardList=()=>S.accounts.filter(a=>a.type==='credit'&&!a.archived);
-function freeCardId(){const L=proCardList(),id=(S.freeCard||{}).id;return L.length<2?(L[0]||{}).id:L.some(a=>a.id===id)?id:''}
-function cardBlocked(accId){
-  if(isPro())return false;const a=Store.getAccountById(accId);if(!a||a.type!=='credit'||accId===freeCardId())return false;
-  _fcSel=freeCardId()||accId;fcDraw();oM('mo-fcard');return true}
-let _fcSel='';
-function fcDraw(){$('fc-list').innerHTML=proCardList().map(a=>`<button type="button" role="radio" aria-checked="${_fcSel===a.id}" class="px-p${_fcSel===a.id?' on':''}" data-id="${esc(a.id)}" onclick="_fcSel=this.dataset.id;fcDraw();$('fc-list').querySelector('.on').focus()"><i></i><span>${esc(a.name)}</span></button>`).join('')}
-function fcSave(){if(!_fcSel)return;S.freeCard={id:_fcSel};save();pushSettings();cM('mo-fcard');toast($t("Tarjeta elegida"))}
+// En Básico solo una cuenta de cada tipo acepta movimientos; la persona elige cuál. Las demás se ven, las tarjetas se pueden pagar y el dinero se puede pasar a la elegida.
+function freeAccId(t){const L=S.accounts.filter(a=>a.type===t&&!a.archived),id=(S.freeCard||{})[t==='credit'?'id':t];return L.length<2?(L[0]||{}).id:L.some(a=>a.id===id)?id:''}
+const freeCardId=()=>freeAccId('credit');
+// to: cuenta destino de una transferencia. De una cuenta de más solo puede salir dinero hacia la elegida.
+function accBlocked(accId,to){
+  if(isPro())return false;const a=Store.getAccountById(accId);if(!a||accId===freeAccId(a.type))return false;
+  if(to&&a.type!=='credit'){const b=Store.getAccountById(to);if(b&&b.type!=='credit'&&to===freeAccId(b.type))return false}
+  _fcType=a.type;_fcSel=freeAccId(a.type)||accId;const c=a.type==='credit';
+  const n=S.accounts.filter(x=>x.type===a.type&&!x.archived).length;
+  $('fc-ttl').textContent=c?$t("Elige tu tarjeta"):a.type==='debit'?$t("Elige tu cuenta de débito"):$t("Elige tu cuenta de efectivo");$('fc-list').setAttribute('aria-label',$('fc-ttl').textContent);
+  $('fc-b').textContent=c?$t("Básico incluye solo 1 tarjeta de crédito y tú tienes {0}.",n):a.type==='debit'?$t("Básico incluye solo 1 cuenta de débito y tú tienes {0}.",n):$t("Básico incluye solo 1 cuenta de efectivo y tú tienes {0}.",n);
+  $('fc-d').textContent=c?$t("Elige la que vas a seguir usando. Con las demás ya no podrás registrar compras: solo verlas y pagarlas. No se borra nada."):$t("Elige la que vas a seguir usando. En las demás ya no podrás registrar movimientos: solo verlas y pasar su dinero a esta. No se borra nada.");
+  fcDraw();oM('mo-fcard');return true}
+let _fcSel='',_fcType='credit';
+function fcDraw(){$('fc-list').innerHTML=S.accounts.filter(a=>a.type===_fcType&&!a.archived).map(a=>`<button type="button" role="radio" aria-checked="${_fcSel===a.id}" class="px-p${_fcSel===a.id?' on':''}" data-id="${esc(a.id)}" onclick="_fcSel=this.dataset.id;fcDraw();$('fc-list').querySelector('.on').focus()"><i></i><span>${esc(a.name)}</span></button>`).join('');$('fc-go').textContent=$t("Usar solo {0}",(Store.getAccountById(_fcSel)||{}).name||'')}
+function fcSave(){if(!_fcSel)return;const c=_fcType==='credit';S.freeCard={...(S.freeCard||{}),[c?'id':_fcType]:_fcSel};save();pushSettings();cM('mo-fcard');
+  const x=$('tx-acc'),a=$('mo-tx').classList.contains('op')&&!editingTxId&&txType!=='transfer'&&Store.getAccountById(x.value);if(a&&a.type===_fcType&&a.id!==_fcSel){x.value=_fcSel;onAccChange()} // el movimiento a medio escribir pasa a la elegida
+  toast(c?$t("Tarjeta elegida"):$t("Cuenta elegida"))}
 const proSubs=()=>S.subscriptions.filter(s=>(s.status||'active')!=='cancelled').length;
 // Funciones que agregan o cambian algo de Pro. En Básico abren «Actualizar a Pro»; ver y borrar siguen libres.
 const PRO_FN=['openRcM','openRcReg','rcToggle','openGoalM','openGabM','openPlanF','openPlanTx','openPlanPick','newGoalMenu','openPotM','openDebtTypePicker','openDebtM','openPPay','openMerge','openMoveDebt','openDPayM',
@@ -9044,6 +9054,7 @@ async function execBillingPay(){
   const srcId=$('bpay-src').value;
   const src=S.accounts.find(a=>a.id===srcId);
   if(!srcId||!src){toast($t("Selecciona la cuenta de origen"),false);return}
+  if(accBlocked(srcId))return; // r119
   if(!(await dupGuard([{type:'transfer',amount:amt,date,accountId:srcId,accountId2:accId}])))return; // r72
   // BUG REAL ENCONTRADO: esto registraba el pago como un INGRESO en la
   // tarjeta y un GASTO suelto en la cuenta de origen — dos transacciones
@@ -10204,7 +10215,7 @@ async function saveTx(){
   if(txType==='transfer'&&!isTpMode()&&!$('tx-acc2').value){toast($t("Selecciona la cuenta destino"),false);return}
   if(txType==='transfer'&&!isTpMode()&&$('tx-acc2').value===accId){toast($t("La cuenta destino debe ser otra"),false);return} // r99
   const time=$('tx-time').value||tnow_();
-  if(txType!=='income'){const e0=editingTxId&&Store.getTransactionById(editingTxId);if(!(e0&&e0.accountId===accId&&e0.type===txType)&&cardBlocked(accId))return} // r112
+  {const e0=editingTxId&&Store.getTransactionById(editingTxId),a0=Store.getAccountById(accId),d0=txType==='transfer'&&!isTpMode()?$('tx-acc2').value:'',a1=d0&&Store.getAccountById(d0);if(!(e0&&e0.accountId===accId&&e0.type===txType)&&(!(txType==='income'&&a0&&a0.type==='credit')&&accBlocked(accId,d0)||a1&&a1.type!=='credit'&&accBlocked(d0)))return} // r112, r119
   const msiOn=$('tx-msi').checked&&txType==='expense';
   const msiMoRaw=$('tx-msi-mo').value;
   const msiMo=parseInt(msiMoRaw,10);
@@ -14895,7 +14906,7 @@ async function renewSub(id){
   const acc=Store.getAccountById(s.accountId);
   if(acc&&acc.locked){toast($t("\"{0}\" está bloqueada — no se pueden registrar movimientos en ella.",acc.name),false);return}
   if(!acc||acc.archived){toast($t("Elige otra cuenta para esta suscripción"),false);openSubM(id);return}
-  if(cardBlocked(s.accountId))return; // r112
+  if(accBlocked(s.accountId))return; // r112, r119
   const daysUntilDue=daysUntil(s.nextDate);
   const early=daysUntilDue>2;
   const msg=early
