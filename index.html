@@ -660,11 +660,11 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
   --bdr:rgba(15,42,46,.11);--bdr2:rgba(15,42,46,.20);
   --txt:#0F2A2E;--t2:#3B5659;--t3:#587073;
   --ac:#0E6B63;--ac2:#0A524C;--acg:linear-gradient(135deg,#127A71,#0A524C);--act:#0E6B63;--ac-rgb:14,107,99;--on-ac:#F8FAF6;
-  --inc:#0E6B63;--exp:#B63A26;--red:#B63A26;--yel:#93640F;--blu:#1F5F8B;--pur:#65479A;
+  --inc:#0F7A48;--exp:#B63A26;--red:#B63A26;--yel:#93640F;--blu:#1F5F8B;--pur:#65479A;
   --r:14px;--r2:9px;--r3:18px;
   --sha:0 10px 30px -14px rgba(15,42,46,.28);--sha2:0 1px 0 rgba(15,42,46,.05),0 8px 22px -14px rgba(15,42,46,.22);
   --p1:#0E6B63;--p2:#B63A26;--p3:#C79A3B;--p4:#1F5F8B;--p5:#65479A;--p6:#5C8A6B;--p7:#D07A5E;--p8:#7A8C95;
-  --c-inc:#0E6B63;--c-exp:#B63A26;--c-nw:#1F5F8B;
+  --c-inc:#0F7A48;--c-exp:#B63A26;--c-nw:#1F5F8B;
 }
 [data-skin=papel] .nw-hero,[data-skin=papel] .an-hero{
   background-color:var(--bg2);border:1px solid rgba(15,42,46,.28);border-radius:14px;
@@ -2243,10 +2243,10 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
   --bdr:rgba(214,232,222,.09);--bdr2:rgba(214,232,222,.17);
   --txt:#E9F0E8;--t2:#AFC2BB;--t3:#8CA39D;
   --ac:#6CC5B4;--ac2:#4EA999;--acg:linear-gradient(135deg,#7BD0C0,#4EA999);--act:#7BD0C0;--ac-rgb:108,197,180;--on-ac:#08201D;
-  --inc:#7BD0C0;--exp:#F0937D;--red:#F0937D;--yel:#E0BC6A;--blu:#8FBDE0;--pur:#B9A4E3;
+  --inc:#74D69B;--exp:#F0937D;--red:#F0937D;--yel:#E0BC6A;--blu:#8FBDE0;--pur:#B9A4E3;
   --sha:0 18px 40px -20px rgba(0,0,0,.8);--sha2:0 1px 0 rgba(233,240,232,.03) inset,0 10px 24px -16px rgba(0,0,0,.7);
   --p1:#6CC5B4;--p2:#F0937D;--p3:#E0BC6A;--p4:#8FBDE0;--p5:#B9A4E3;--p6:#93C29F;--p7:#E3A78F;--p8:#A5B4BA;
-  --c-inc:#6CC5B4;--c-exp:#F0937D;--c-nw:#8FBDE0;
+  --c-inc:#74D69B;--c-exp:#F0937D;--c-nw:#8FBDE0;
 }
 [data-skin=papel][data-theme=dark] .nw-hero,[data-skin=papel][data-theme=dark] .an-hero{
   border-color:rgba(214,232,222,.26);
@@ -2475,6 +2475,11 @@ div.cf-r{cursor:default}.cf-l>.cf-r:not([style*="display:none"]):not([style*="di
 @media (max-width:480px){.bx-nav{gap:6px}.bx-nav .bx-mo{flex:1 1 auto;min-width:0;padding-left:2px;padding-right:2px}.bx-nav .bx-mo button{padding:0;width:32px;min-width:32px}.bx-nav .mlbl{font-size:13.5px;white-space:nowrap;min-width:0;letter-spacing:-.1px}.bx-nav .btn.sm:not(.bx-more){padding-left:11px;padding-right:11px}}
 .debt-act .btn{white-space:nowrap}.debt-foot>span{min-width:0}
 .fl-list b,.fl-day b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* ============ r129: color con significado ============ */
+.lx-a.out{color:var(--exp)}.lx-a.tr{color:var(--blu)}
+.tn{--h:var(--t3);background:color-mix(in srgb,var(--h) var(--tnp,20%),var(--bg2))!important}
+[data-skin=papel-oscuro]{--tnp:30%}
+.tn-or{--h:#E8833A}.tn-or2{--h:#E9A820}.tn-ye{--h:#E3C21C}.tn-te{--h:#2E9AA0}.tn-bl{--h:#3F86CF}.tn-re{--h:#DE5D50}.tn-in{--h:#5B73D6}.tn-pu{--h:#9361CC}.tn-br{--h:#A9774A}.tn-pi{--h:#D9629A}.tn-gr{--h:#2BA567}.tn-gy{--h:#71858A}.tn-tr{--h:#2F78AE;color:var(--blu)!important}
 </style>
 </head>
 <body>
@@ -4683,7 +4688,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r128'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r129'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -9614,6 +9619,11 @@ function ensureCategory(name,type){
   if(!c)c=Store.addCategory({name,icon:'💰',type});
   return c;
 }
+// Tono del icono: fijo por categoría. Primero por su emoji (igual en los 3 idiomas); si no está en la lista, por su nombre.
+const CAT_TN={'🛒':'or','🍽️':'or','🏠':'te','💡':'ye','🚗':'bl','💊':'re','👕':'in','🎬':'pu','📚':'bl','🐾':'br','🎁':'pi','🏦':'gy','🧒':'or2','👶':'or2','💼':'gr','🧾':'gr','📈':'gr','💰':'gr'},CAT_TL=['te','ye','bl','re','pu','br','pi','in'];
+function catTint(n){const c=S.categories.find(c=>c.name===n||c.subs?.includes(n));if(!c)return'';let k=CAT_TN[c.icon];if(!k&&c.type==='income')k='gr';if(!k){let h=0;for(const x of String(c.name))h=(h*31+x.codePointAt(0))>>>0;k=CAT_TL[h%CAT_TL.length]}return($t("tn tn-{0}",k))}
+function txTint(t){return t.type==='transfer'?$t("tn tn-tr"):catTint(t.category)}
+function txClr(t){return t.type==='income'?'var(--inc)':t.type==='expense'?'var(--exp)':'var(--blu)'}
 function getCatIcon(catName){const c=S.categories.find(c=>c.name===catName||c.subs?.includes(catName));return c?esc(c.icon):'💸'}
 function getCatParent(sub){const c=S.categories.find(c=>c.subs?.includes(sub));return c?c.name:null}
 function getCatType(catName){const c=S.categories.find(c=>c.name===catName||c.subs?.includes(catName));return c?c.type:null}
@@ -11989,9 +11999,9 @@ function renderTxP(){
     // ahí se deja sin signo, como siempre.
     const sign=t.type==='expense'?'-':t.type==='income'?'+':t.type==='transfer'?(t.transferDirection==='in'?'+':t.transferDirection==='out'?'-':accId?(trfIn(t,accId)?'+':'-'):''):'';
     if(isSched(t))metaParts.unshift(`<span class="tx-sch">${$t("Programado")}</span>`);
-    const clr=t.type==='income'||t.type==='transfer'&&sign==='+'?'var(--inc)':'var(--txt)',kind=isLoanTx(t)?$t("Préstamo"):cp?$t("Pago de tarjeta"):dp?$t("Ingreso y pago de tarjeta"):t.type==='transfer'?'Transferencia':'';
+    const clr=txClr(t),kind=isLoanTx(t)?$t("Préstamo"):cp?$t("Pago de tarjeta"):dp?$t("Ingreso y pago de tarjeta"):t.type==='transfer'?'Transferencia':'';
     const menu=`[{label:'Editar',icon:'✎',onClick:()=>openTxM('${t.id}')},${spCanSplit(t)?`{label:'${t.splitId?$t("Editar división"):$t("Dividir en categorías…")}',icon:'✂',onClick:()=>openSplit('${t.id}')},`:''}${t.type==='expense'&&!isApart(t)&&!isBetTx(t)?`{label:'Me devolvieron dinero',icon:'↩',onClick:()=>openRefund('${t.id}')},`:''}{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delTx('${t.id}')}]`;
-    return`<div class="tx-row${isSched(t)?' tx-sched':''}" data-txid="${esc(t.id)}" onclick="txMore(this)"><div class="tx-icon">${getCatIcon(t.category)}</div><button type="button" class="tx-main" aria-expanded="false"><div class="tx-desc">${esc(DS(t))}</div><div class="tx-meta${dp?' tx-dpm':''}">${kind?`<span class="tx-k">${kind}</span> · `:''}${metaParts.join(' · ')}</div></button><div class="tx-amt" style="color:${clr}">${sign==='-'?'−':sign}${fmt(t.amount)}</div><button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="event.stopPropagation();showRowMenu(this,${menu})">⋮</button></div>`;
+    return`<div class="tx-row${isSched(t)?' tx-sched':''}" data-txid="${esc(t.id)}" onclick="txMore(this)"><div class="tx-icon ${txTint(t)}">${getCatIcon(t.category)}</div><button type="button" class="tx-main" aria-expanded="false"><div class="tx-desc">${esc(DS(t))}</div><div class="tx-meta${dp?' tx-dpm':''}">${kind?`<span class="tx-k">${kind}</span> · `:''}${metaParts.join(' · ')}</div></button><div class="tx-amt" style="color:${clr}">${sign==='-'?'−':sign}${fmt(t.amount)}</div><button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="event.stopPropagation();showRowMenu(this,${menu})">⋮</button></div>`;
   };
   // r56: un movimiento dividido se ve como UN renglón (con sus partes
   // desplegables) cuando todas sus partes están en la vista; si un filtro
@@ -12011,7 +12021,7 @@ function renderTxP(){
     const o=parts.find(p=>p.id===t.splitId)||parts[0];
     const tot=parts.reduce((x,p)=>x+M(p.amount),0);
     const a=Store.getAccountById(o.accountId);
-    const clr=o.type==='income'?'var(--inc)':'var(--txt)';
+    const clr=txClr(o);
     const ord=parts.slice().sort((x,y)=>(x.id===t.splitId?-1:y.id===t.splitId?1:M(y.amount)-M(x.amount)));
     const meta=[$t("Dividido en {0}",parts.length),a?esc(a.name):$t("Sin cuenta")];if(isSched(o))meta.unshift(`<span class="tx-sch">${$t("Programado")}</span>`);
     return`<div class="sp-grp"><div class="tx-row${isSched(o)?' tx-sched':''}"><div class="tx-icon">✂</div><button type="button" class="tx-main sp-tg" aria-expanded="false" onclick="spToggle(this)"><div class="tx-desc">${esc(DS(o))}</div><div class="tx-meta">${meta.join(' · ')}</div></button><div style="text-align:right;flex-shrink:0"><div class="tx-amt" style="color:${clr}">${o.type==='expense'?'−':'+'}${fmt(tot)}</div></div><button class="btn bg_ ico sm" title="${$t("Más opciones")}" style="margin-left:4px" onclick="showRowMenu(this,[{label:'Editar división',icon:'✂',onClick:()=>openSplit('${o.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>spDeleteGroup('${t.splitId}')}])">⋮</button></div>
@@ -12436,8 +12446,8 @@ function dShort(iso){const d=dateLocal(iso);if(!iso||isNaN(d))return '';return d
 // Un movimiento en una lista corta: al tocarlo te lleva a él en Movimientos.
 function txMini(t,accId,hid){
   const pay=t.type==='transfer'&&accId&&(Store.getAccountById(accId)||{}).type==='credit'&&trfIn(t,accId);
-  const s=t.type==='expense'?'−':t.type==='income'?'+':t.type==='transfer'?(trfIn(t,accId)?'+':'−'):'',c=t.type==='income'||s==='+'?' in':'';
-  return`<button type="button" class="lx-r" onclick="showTxFound('${esc(t.id)}')"><span class="lx-i">${t.type==='transfer'?icon('swap',17):getCatIcon(t.category)}</span><span class="lx-m"><b>${esc(DS(t))}</b><small>${dShort(t.date)} · ${pay?$t("Pago"):t.type==='transfer'?$t("Transferencia"):esc(CN(t.category))||$t("Sin categoría")}</small></span><span class="lx-a${c}">${hid?HX_HID:s+fmt(t.amount)}</span></button>`;
+  const s=t.type==='expense'?'−':t.type==='income'?'+':t.type==='transfer'?(trfIn(t,accId)?'+':'−'):'',c=t.type==='income'?' in':t.type==='expense'?' out':' tr';
+  return`<button type="button" class="lx-r" onclick="showTxFound('${esc(t.id)}')"><span class="lx-i ${txTint(t)}">${t.type==='transfer'?icon('swap',17):getCatIcon(t.category)}</span><span class="lx-m"><b>${esc(DS(t))}</b><small>${dShort(t.date)} · ${pay?$t("Pago"):t.type==='transfer'?$t("Transferencia"):esc(CN(t.category))||$t("Sin categoría")}</small></span><span class="lx-a${c}">${hid?HX_HID:s+fmt(t.amount)}</span></button>`;
 }
 function lxCard(title,rows,more){return`<div class="lx-h"><h3>${title}</h3>${more||''}</div>${rows?`<div class="lx">${rows}</div>`:`<div class="lx lx-0">${$t("Sin movimientos todavía")}</div>`}`}
 function openAccountDetail(id){_potsShown='';_saveScroll('list:accounts');currentAccountDetailId=id;renderAccounts();_scTop()}
@@ -14674,7 +14684,7 @@ function renderSubs(){
     // botón "Renovar" cortan la propagación.
     const dlTxt=dl<0?$t("Vencido"):dl===0?$t("Hoy"):dl===1?$t("Mañana"):($t("en {0} días",dl));
     const due=status==='active'&&dl!==null&&dl<=0,when=status==='active'?(s.nextDate?(((dShort(s.nextDate)+' · ')+dlTxt.charAt(0).toLowerCase())+dlTxt.slice(1)):$t("sin fecha de cobro")):(status==='paused'?$t("Pausada"):$t("Cancelada"));
-    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic">${esc(s.icon)}</span><button type="button" class="sub-main"><span class="sub-n">${esc(s.name)}${kidsBadge}</span><span class="sub-m${dl!==null&&dl<0&&status==='active'?' iv-neg':''}">${when}</span></button><div class="sub-amt"><b>${fmt(s.cost)}</b>${s.freq==='monthly'?'':`<span>${s.freq==='annual'?$t("al año"):$t("a la semana")}</span>`}</div><div class="sub-act" onclick="event.stopPropagation()">${due?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">${$t("Renovar")}</button>`:''}<button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
+    return`<div class="sub-row card-click${status!=='active'?' is-off':''}" onclick="openSubHistory('${s.id}')"><span class="sub-ic ${s.category?catTint(s.category):''}">${esc(s.icon)}</span><button type="button" class="sub-main"><span class="sub-n">${esc(s.name)}${kidsBadge}</span><span class="sub-m${dl!==null&&dl<0&&status==='active'?' iv-neg':''}">${when}</span></button><div class="sub-amt"><b>${fmt(s.cost)}</b>${s.freq==='monthly'?'':`<span>${s.freq==='annual'?$t("al año"):$t("a la semana")}</span>`}</div><div class="sub-act" onclick="event.stopPropagation()">${due?`<button type="button" class="btn bg_ sm sub-renew" onclick="renewSub('${s.id}')">${$t("Renovar")}</button>`:''}<button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="showRowMenu(this,${menuJson})">⋮</button></div></div>`;
   };
   // Barra de reparto: qué parte de lo que pagas al mes se lleva cada suscripción
   const _mc=x=>x.freq==='monthly'?x.cost:x.freq==='annual'?x.cost/12:x.cost*52/12;
@@ -15610,7 +15620,7 @@ function renderCats(){
   const rows=all.filter(r=>!catIsSys(r.c)),sys=all.filter(r=>catIsSys(r.c));
   const mx=Math.max(1,...rows.map(r=>r.s.avg));
   const rowHTML=({c,s})=>{const subs=new Set(c.subs||[]).size;
-    return`<button class="cat-row" onclick="openCatD('${c.id}')"><span class="cat-ic">${esc(c.icon||'•')}</span>
+    return`<button class="cat-row" onclick="openCatD('${c.id}')"><span class="cat-ic ${catTint(c.name)}">${esc(c.icon||'•')}</span>
       <span class="cat-main"><b>${esc(CN(c.name))}</b><small>${s.n?s.n+(s.n===1?` ${$t("movimiento")}`:` ${$t("movimientos")}`):$t("Sin movimientos")}${subs?((' · '+subs)+(subs===1?` ${$t("subcategoría")}`:` ${$t("subcategorías")}`)):''}</small>
         ${s.avg>0?`<span class="cat-ub"><i style="width:${Math.min(100,Math.max(2,s.avg/mx*100)).toFixed(1)}%;background:var(--act)"></i></span>`:''}</span>
       <span class="cat-num">${s.avg>0?`<b>${fmt(s.avg)}</b><small>${$t("al mes")}</small>`:s.mon>0?`<b>${fmt(s.mon)}</b><small>${$t("este mes")}</small>`:''}</span><span class="cat-chev" aria-hidden="true">›</span></button>`};
@@ -16797,7 +16807,7 @@ function renderVehicleDetail(id){
       const sub=[r.type==='charge'&&M(r.qty)>0?(((M(r.qty)+' ')+unit)+(M(r.qty)>0&&M(r.cost)>0?(((' · '+fmt(M(r.cost)/M(r.qty)))+'/')+unit):'')):'',r.notes?esc(r.notes):'',M(r.km)>0?(Math.round(r.km).toLocaleString('es-MX')+' km'):'',r.txId?$t("en tus cuentas"):vIsWalletCharge(v,r)?'monedero':''].filter(Boolean).join(' · ');
       return`<div class="iv-row"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString(LOC,{month:'short'})}</small></div>
         <div class="iv-mid"><span class="iv-t"><i class="vh-dot" style="background:${vCol(r.type)}"></i>${V_TYPE_SHORT[r.type]||r.type}</span>${sub?`<small>${sub}</small>`:''}</div>
-        <div class="iv-amt">${fmt(r.cost)}</div>
+        <div class="iv-amt iv-neg">${fmt(r.cost)}</div>
         <button class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Opciones del registro")}" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openVRec('${id}','${r.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delVRec('${id}','${r.id}')}])">⋮</button></div>`;
     }).join('')}</div>`)).join(''):`<div class="card iv-mgroup"><div class="bx-note" style="margin:0;padding:8px 2px">${$t("Sin registros en este periodo.")}</div></div>`;
 }
@@ -19251,7 +19261,7 @@ function renderSecRecords(){
   const recs=(sec.records||[]).filter(r=>(!currentSecMemberFilter||r.member===currentSecMemberFilter)&&(!cf||r.cat===cf)&&(!q||has(r.desc)||has(r.note)||has(r.member)||has(r.cat))).sort((a,b)=>String(b.dt).localeCompare(String(a.dt)));
   if(!recs.length){tb.innerHTML=currentSecMemberFilter||cf||q?`<div class="lx lx-0">${$t("Sin resultados para este filtro")}</div>`:emptyState('📁',$t("Sin registros en {0}",sec.name),$t("Agrega tu primer registro en esta sección para empezar a llevar el control."),$t("+ Nuevo registro"),$t("openSecRecordM()"));return}
   const G={};recs.forEach(r=>{const k=String(r.dt).slice(0,7);(G[k]=G[k]||[]).push(r)});
-  tb.innerHTML=Object.keys(G).sort().reverse().map(k=>`<div class="lx-h"><h3 class="cap1">${dateLocal((k+'-01')).toLocaleDateString(LOC,{month:'long',year:'numeric'})}</h3><span class="lx-t">${fmt(G[k].reduce((a,r)=>a+M(r.amt||0),0))}</span></div><div class="lx">${G[k].map(r=>`<div class="lx-r cs-r" onclick="openSecRecordM('${esc(r.id)}')"><span class="lx-i">${esc(sec.icon)}</span><button type="button" class="lx-m"><b>${esc(r.desc)||esc(CN(r.cat))||'—'}</b><small>${[dShort(r.dt),esc(r.member),esc(CN(r.cat))].filter(Boolean).join(' · ')}</small>${r.note?`<small>${esc(r.note)}</small>`:''}</button><span class="lx-a">${fmt(r.amt)}</span><button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="event.stopPropagation();showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openSecRecordM('${esc(r.id)}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delSecRec('${esc(r.id)}')}])">⋮</button></div>`).join('')}</div>`).join('');
+  tb.innerHTML=Object.keys(G).sort().reverse().map(k=>`<div class="lx-h"><h3 class="cap1">${dateLocal((k+'-01')).toLocaleDateString(LOC,{month:'long',year:'numeric'})}</h3><span class="lx-t">${fmt(G[k].reduce((a,r)=>a+M(r.amt||0),0))}</span></div><div class="lx">${G[k].map(r=>`<div class="lx-r cs-r" onclick="openSecRecordM('${esc(r.id)}')"><span class="lx-i">${esc(sec.icon)}</span><button type="button" class="lx-m"><b>${esc(r.desc)||esc(CN(r.cat))||'—'}</b><small>${[dShort(r.dt),esc(r.member),esc(CN(r.cat))].filter(Boolean).join(' · ')}</small>${r.note?`<small>${esc(r.note)}</small>`:''}</button><span class="lx-a out">${fmt(r.amt)}</span><button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="event.stopPropagation();showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openSecRecordM('${esc(r.id)}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delSecRec('${esc(r.id)}')}])">⋮</button></div>`).join('')}</div>`).join('');
 }
 
 function openSecM(editId=null){
