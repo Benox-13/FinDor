@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=f46de303"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=50ec82c4"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -2480,6 +2480,12 @@ div.cf-r{cursor:default}.cf-l>.cf-r:not([style*="display:none"]):not([style*="di
 .tn{--h:var(--t3);background:color-mix(in srgb,var(--h) var(--tnp,20%),var(--bg2))!important}
 [data-skin=papel-oscuro]{--tnp:30%}
 .tn-or{--h:#E8833A}.tn-or2{--h:#E9A820}.tn-ye{--h:#E3C21C}.tn-te{--h:#2E9AA0}.tn-bl{--h:#3F86CF}.tn-re{--h:#DE5D50}.tn-in{--h:#5B73D6}.tn-pu{--h:#9361CC}.tn-br{--h:#A9774A}.tn-pi{--h:#D9629A}.tn-gr{--h:#2BA567}.tn-gy{--h:#71858A}.tn-tr{--h:#2F78AE;color:var(--blu)!important}
+/* ============ r131: Objetivos ============ */
+.g-tabs{margin:4px 0 14px}.g-res{border:1px solid var(--bdr2);border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--bg2)}
+.g-r{padding:14px 16px;font-size:15px;line-height:1.4}.g-r b{font-family:var(--f-num,'DM Mono',monospace);font-size:20px;font-weight:600;white-space:nowrap}.g-r b::first-letter{text-transform:none}.g-r small{display:block;font-size:13px;color:var(--t2);margin-top:2px}
+.g-c{padding:13px 16px;background:var(--bg3);font-size:14px;line-height:1.45}.g-r+.g-c{border-top:1px solid var(--bdr)}.g-c p{margin:0;color:var(--txt)}.g-c p.ok{color:var(--inc)}.g-c p.no{color:var(--exp)}.g-c .btn{margin-top:10px;min-height:40px}.g-c small{display:block;font-size:13px;color:var(--t2);margin-top:8px}
+.goal-ask{margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr)}.goal-ask b{color:var(--txt)}.goal-ask span{display:block}.goal-ask .ok,.goal-ask .ok b{color:var(--inc)}.goal-ask .no,.goal-ask .no b{color:var(--exp)}
+.goal-top{align-items:center}.goal-act{display:flex;align-items:center;gap:4px;white-space:nowrap}.goal-v{margin-top:2px}
 </style>
 </head>
 <body>
@@ -3763,13 +3769,23 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mh"><span class="mttl" id="goal-ttl">Objetivo</span><button class="btn bg_ ico sm" onclick="cM('mo-goal')">✕</button></div>
     <div class="mbody">
       <input type="hidden" id="g-eid">
-      <div class="fg"><label class="fl">Nombre</label><input class="fc" type="text" id="g-name" placeholder="Ej: Fondo de emergencia"></div>
+      <div class="fg"><label class="fl" for="g-name">Nombre</label><input class="fc" type="text" id="g-name" placeholder="Ej: Fondo de emergencia"></div>
       <div class="g2">
-        <div class="fg"><label class="fl">Meta ($)</label><input class="fc" type="number" id="g-tgt" placeholder="0.00" step="0.01"></div>
-        <div class="fg"><label class="fl">Ahorrado ($)</label><input class="fc" type="number" id="g-sav" placeholder="0.00" step="0.01"></div>
+        <div class="fg"><label class="fl" for="g-tgt">Meta ($)</label><input class="fc" type="number" id="g-tgt" placeholder="0.00" step="0.01" min="0" oninput="goalCalc()"></div>
+        <div class="fg"><label class="fl" for="g-sav">Ahorrado ($)</label><input class="fc" type="number" id="g-sav" placeholder="0.00" step="0.01" oninput="goalCalc()"></div>
       </div>
-      <details class="more"><summary>Más opciones (fecha límite, emoji)</summary><div class="more-b">
-      <div class="fg"><label class="fl">Fecha límite</label><input class="fc" type="date" id="g-due"></div>
+      <div class="tabs g-tabs" role="tablist"><button type="button" class="tab on" role="tab" id="g-md" onclick="goalMode('date')">Tengo una fecha</button><button type="button" class="tab" role="tab" id="g-mm" onclick="goalMode('month')">Sé cuánto ahorrar</button></div>
+      <div class="fg" id="g-due-w"><label class="fl" for="g-due">Fecha límite</label><input class="fc" type="date" id="g-due" oninput="goalCalc()" onchange="goalCalc()"></div>
+      <div class="fg" id="g-mon-w" style="display:none"><label class="fl" for="g-mon">Cuánto ahorras al mes ($)</label><input class="fc" type="number" id="g-mon" placeholder="0.00" step="0.01" min="0" oninput="goalCalc()"></div>
+      <div id="g-res" class="g-res" aria-live="polite" style="display:none"></div>
+      <details class="more" id="g-cap"><summary>Calcula cuánto podrías ahorrar</summary><div class="more-b">
+      <div class="fg"><label class="fl" for="g-inc">Tu ingreso al mes ($)</label><input class="fc" type="number" id="g-inc" placeholder="0.00" step="0.01" min="0" oninput="goalCalc()"></div>
+      <div class="g2">
+        <div class="fg"><label class="fl" for="g-fix">Gastos fijos ($)</label><input class="fc" type="number" id="g-fix" placeholder="Renta, servicios…" step="0.01" min="0" oninput="goalCalc()"></div>
+        <div class="fg"><label class="fl" for="g-oth">Lo demás ($)</label><input class="fc" type="number" id="g-oth" placeholder="Comida, salidas…" step="0.01" min="0" oninput="goalCalc()"></div>
+      </div>
+      </div></details>
+      <details class="more"><summary>Más opciones (emoji)</summary><div class="more-b">
       <div class="fg"><label class="fl">Emoji <button type="button" class="btn bg_ sm emo-b" style="margin-left:6px" onclick="openEmojiPicker('g-icon')">🙂 Elegir</button></label><input class="fc" type="text" id="g-icon" placeholder="🎯" maxlength="2"></div>
       </div></details>
     </div>
@@ -4688,7 +4704,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r130'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r131'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5151,7 +5167,7 @@ function prefsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||skinKey(),lang:S.settings.lang||LANG,
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},budTot:S.budTot||{},freeCard:S.freeCard||{},potHide:S.potHide||{},pots:S.pots||{},potAsk:S.potAsk||{}}));
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},budTot:S.budTot||{},freeCard:S.freeCard||{},potHide:S.potHide||{},goalM:S.goalM||{},pots:S.pots||{},potAsk:S.potAsk||{}}));
 }
 // r107: las preferencias viajan en un solo bloque. Antes ganaba el último equipo en subir y se perdía lo que el
 // otro había agregado. Ahora cada equipo recuerda la última copia que compartió con la nube (base): sube solo lo que
@@ -5211,7 +5227,7 @@ function prefsToS(p){
   put('skin',v=>{S.settings.skin=v;try{if(skinNorm(v)!==skinKey()){applySkin(v);skinRedraw()}S.settings.skin=skinKey()}catch(e){}});
   put('lang',v=>{S.settings.lang=v;langSync()});
   put('dashboardWidgets',v=>{S.dw=v});put('notifications',v=>{S.notif=normNotif(v)});put('finProfile',v=>{S.finProfile=normFin(v)});
-  ['budgetRollover','budgetAlts','invLimits','recurring','recurDone','cardPlan','payoffPlans','dupIgnore','hiddenSecs','tdcRates','tdcInt','tdcIntFrom','nwAssetsFrom','nwInvFrom','invPlans','invGoals','invBiz','plans','budTot','freeCard','potHide'].forEach(k=>put(k,v=>{S[k]=v}));
+  ['budgetRollover','budgetAlts','invLimits','recurring','recurDone','cardPlan','payoffPlans','dupIgnore','hiddenSecs','tdcRates','tdcInt','tdcIntFrom','nwAssetsFrom','nwInvFrom','invPlans','invGoals','invBiz','plans','budTot','freeCard','potHide','goalM'].forEach(k=>put(k,v=>{S[k]=v}));
   return ch;
 }
 const prefsFull=()=>({...prefsNow(),_cur:S.settings.currency||'MXN'});
@@ -5606,7 +5622,7 @@ async function pullFromSupabase(){
     const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
     const newIBz=(_pr.invBiz&&typeof _pr.invBiz==='object')?_pr.invBiz:(S.invBiz||{});
     const newPlans=(_pr.plans&&typeof _pr.plans==='object')?_pr.plans:(S.plans||{}); // r95
-    const newBudTot=_po('budTot'),newFreeCard=_po('freeCard'),newPotHide=_po('potHide'); // r112
+    const newBudTot=_po('budTot'),newFreeCard=_po('freeCard'),newPotHide=_po('potHide'),newGoalM=_po('goalM'); // r112
     const newInvLim=(setRow?.preferences?.invLimits&&typeof setRow.preferences.invLimits==='object')?setRow.preferences.invLimits:(S.invLimits||{});
 
     // --- net worth history ---
@@ -5650,7 +5666,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;S.assets=newAssets;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.nwInvFrom=newNwIF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;S.plans=newPlans;S.budTot=newBudTot;S.freeCard=newFreeCard;S.potHide=newPotHide;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.nwInvFrom=newNwIF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;S.plans=newPlans;S.budTot=newBudTot;S.freeCard=newFreeCard;S.potHide=newPotHide;S.goalM=newGoalM;
     S.nwHistory=newNwHistory;
     const _ab=accBasePull(_pr.accBase); // r84: el saldo sale de los movimientos, no del número guardado
     const _lk=healTxLinks(),_pp=potsPull(_pr); // r102
@@ -6963,7 +6979,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},potHide:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},potHide:{},goalM:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -7164,7 +7180,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},potHide:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},potHide:{},goalM:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -8229,7 +8245,7 @@ const Store = {
     return g;
   },
   deleteGoal(id){
-    S.goals=S.goals.filter(g=>g.id!==id);
+    S.goals=S.goals.filter(g=>g.id!==id);if((S.goalM||{})[id]){delete S.goalM[id];pushSettings()}
     Object.values(S.pots||{}).forEach(p=>{if(p.goalId===id){p.goalId='';potSave(p)}}); // r102: el dinero sigue apartado
     save();
     if(sb&&currentUserId&&isUUID(id))queueSoftDelete('goals',id,'borrar meta');
@@ -9213,7 +9229,7 @@ function healthGaugeSVG(score){
 function normFin(f){
   f=f&&typeof f==='object'?f:{};
   const n=v=>{v=parseFloat(v);return isFinite(v)&&v>0?Math.round(v*100)/100:0};
-  return{income:n(f.income),goalMonths:n(f.goalMonths),manualExpense:n(f.manualExpense),
+  return{income:n(f.income),goalMonths:n(f.goalMonths),manualExpense:n(f.manualExpense),fixed:n(f.manualExpense)>=n(f.fixed)?n(f.fixed):0,
     bonuses:(Array.isArray(f.bonuses)?f.bonuses:[]).map(b=>({id:String((b&&b.id)||uid()),name:String((b&&b.name)||$t("Bono")).slice(0,40),amount:n(b&&b.amount),month:Math.min(12,Math.max(1,parseInt(b&&b.month)||12))})).filter(b=>b.amount>0)};
 }
 const _MES_L=[$t("enero"),$t("febrero"),$t("marzo"),$t("abril"),$t("mayo"),$t("junio"),$t("julio"),$t("agosto"),$t("septiembre"),$t("octubre"),$t("noviembre"),$t("diciembre")];
@@ -13242,10 +13258,10 @@ function anExclHTML(raw){
   return`${anOptHTML()}<div class="an-excl-h"><span>${$t("No se cuentan como gasto ni ingreso:")}</span></div><div class="an-excl-r">${rows}</div>`;
 }
 // Promedio de los últimos 3 meses completos con movimientos reales.
-function anAvg3(){
+function anAvg3(min){ // min (opcional): primer mes que se puede usar
   const now=new Date();const out=[];const _R=realTxs(S.transactions,{bets:false,gains:false}).filter(t=>t.type!=='transfer');
   for(let i=1;i<=6&&out.length<3;i++){
-    const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=((d.getFullYear()+'-')+String(d.getMonth()+1).padStart(2,'0'));
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=((d.getFullYear()+'-')+String(d.getMonth()+1).padStart(2,'0'));if(min&&k<min)break;
     const tx=_R.filter(t=>t.date.startsWith(k)&&!refundOut(t,k));if(!tx.length)continue;
     out.push({k,inc:tx.filter(t=>t.type==='income').reduce((a,t)=>a+M(t.amount),0),exp:tx.filter(t=>t.type==='expense').reduce((a,t)=>a+M(t.amount),0),vari:tx.filter(t=>t.type==='expense'&&!t.msi&&!t.subscriptionId&&!anIsFixedTx(t)).reduce((a,t)=>a+M(t.amount),0)});
   }
@@ -15121,17 +15137,79 @@ function addDP(k,id){const d=Store.getDebtById(k,id);if(!d)return;$('dpay-k').va
 async function delD(k,id){const ok=await confirm_($t("¿Eliminar deuda?"),'');if(!ok)return;Store.deleteDebt(k,id);renderDebts(k);toast($t("Eliminado"))}
 
 // ==================== GOALS ====================
+// r131: dos caminos para una meta. Con fecha: cuánto apartar al mes (g.due). Con monto al mes: cuándo llegas (S.goalM[id]).
+let _gMode='date';
+// Meses entre hoy y una fecha: los días sueltos cuentan como un mes más (un año exacto son 12, no 13).
+function goalMonths(due){
+  const a=dateLocal(td_()),b=dateLocal(due);if(isNaN(b)||b<=a)return 0;
+  let n=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();const last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate(),day=Math.min(a.getDate(),last);
+  if(b.getDate()>day)n++;return Math.max(1,n);
+}
+const goalN=(rem,m)=>Math.max(1,Math.ceil(M(rem)/m-1e-9));
+function goalWhen(n){const d=addMonthsLocal(dateLocal(td_()),n);return d.toLocaleDateString(LOC,{month:'long',year:'numeric'})}
+const goalLeft=g=>Math.max(0,M(g.target-(g.saved||0)));
+// Lo que una meta pide al mes, tal como va hoy
+function goalAsk(g){
+  const rem=goalLeft(g);if(g.finalized||!(rem>0))return 0;
+  if(g.due){const n=goalMonths(g.due);return n?M(Math.ceil(rem/n*100-1e-6)/100):0}
+  return Math.min(rem,Math.max(0,M((S.goalM||{})[g.id])||0));
+}
+// Lo que te queda al mes: ingreso menos gastos fijos y menos lo que gastas normalmente. Con al menos un mes completo de
+// movimientos sale de ahí; si no, de lo que escribiste. except: meta que se está editando (no se resta a sí misma).
+function goalCap(except,typed){
+  let src='',rest=0,n=0;
+  if(!typed){
+    let min='';const R=realTxs(txNow(),{bets:false,gains:false}).filter(t=>t.type!=='transfer').map(t=>t.date).sort();
+    if(R.length)min=+R[0].slice(8,10)>7?invAddMonth(R[0].slice(0,7),1):R[0].slice(0,7);
+    const A=min?anAvg3(min):null;
+    if(A&&A.inc>0){src='tx';n=A.n;rest=M(A.inc-A.vari-anFixedMonthly().total)}
+  }
+  if(!src){const f=typed||normFin(S.finProfile);if(!(f.income>0)||!(f.manualExpense>0))return null;src='fin';rest=M(f.income-f.manualExpense)}
+  const others=M(Store.getGoals().reduce((a,g)=>a+(g.id===except?0:goalAsk(g)),0)+plAll().reduce((a,p)=>a+(p.closed?0:plCalc(p).monthly||0),0));
+  return{src,n,rest,others,free:M(rest-others)};
+}
+function goalTyped(){
+  const v=i=>Math.max(0,M($(i).value)||0),inc=v('g-inc'),fix=v('g-fix'),oth=v('g-oth');
+  return inc>0&&M(fix+oth)>0?{income:inc,manualExpense:M(fix+oth),fixed:fix}:null;
+}
+function goalMode(m){
+  _gMode=m;[['date','g-md'],['month','g-mm']].forEach(([k,i])=>{const b=$(i);b.classList.toggle('on',k===m);b.setAttribute('aria-selected',k===m)});
+  $('g-due-w').style.display=m==='date'?'':'none';$('g-mon-w').style.display=m==='month'?'':'none';goalCalc();
+}
+function goalUse(v){$('g-mon').value=v;goalMode('month')}
+function goalCalc(){
+  const el=$('g-res'),eid=$('g-eid').value,rem=Math.max(0,M((M($('g-tgt').value)||0)-(M($('g-sav').value)||0)));
+  const C=goalCap(eid,goalTyped()),tx=!!C&&C.src==='tx';
+  $('g-cap').style.display=tx?'none':'';
+  let ask=0,h='';
+  if(rem>0&&_gMode==='date'&&$('g-due').value){
+    const due=$('g-due').value,n=goalMonths(due);
+    if(!n)h=$t("\x3Cb>Esa fecha ya pasó\x3C/b>");
+    else{ask=M(Math.ceil(rem/n*100-1e-6)/100);h=n===1?$t("Necesitas \x3Cb>{0}\x3C/b> antes del {1}",fmt(ask),dShort(due)):`${$t("Necesitas ahorrar \x3Cb>{0}\x3C/b> al mes",fmt(ask))}<small>${$t("durante {0} meses",n)}</small>`}
+  }else if(rem>0&&_gMode==='month'&&M($('g-mon').value)>0){
+    ask=M($('g-mon').value);const n=goalN(rem,ask);
+    h=n>600?$t("\x3Cb>Con ese monto tardarías más de 50 años\x3C/b>"):`${$t("Llegas en \x3Cb>{0}\x3C/b>",goalWhen(n))}<small>${n===1?$t("en 1 mes"):$t("en {0} meses",n)}</small>`;
+  }
+  let c='';
+  if(C){
+    const f=C.free,left=`<b>${fmt(Math.max(0,f))}</b>`;
+    if(!(f>0))c=`<p class="no">${C.rest>0?$t("Lo que te queda al mes ya es para tus otras metas."):$t("Hoy no te queda dinero para ahorrar: gastas todo lo que ganas.")}</p>`;
+    else if(ask>f+.004)c=`<p class="no">${$t("Te quedan unos {0} al mes: te faltarían \x3Cb>{1}\x3C/b> cada mes.{2}",left,fmt(M(ask-f)),goalN(rem,f)<=600?` ${$t("Con lo que te queda llegarías en {0}.",goalWhen(goalN(rem,f)))}`:'')}</p>`;
+    else c=ask>0?`<p class="ok">${$t("Sí te alcanza: te quedan unos {0} al mes.",left)}</p>`:`<p>${$t("Te quedan unos {0} al mes.",left)}</p>`;
+    if(f>0&&rem>0&&(ask>f+.004||!ask))c+=`<button type="button" class="btn bg_ sm" onclick="goalUse(${Math.floor(f)>0?Math.floor(f):f})">${$t("Ahorrar {0} al mes",fmt(Math.floor(f)>0?Math.floor(f):f))}</button>`;
+    c+=`<small>${tx?(C.n===1?$t("Según tu último mes completo, después de todos tus gastos"):$t("Según tus últimos {0} meses completos, después de todos tus gastos",C.n)):$t("Según los datos que escribiste")}${C.others>0&&C.rest>0?`. ${$t("Ya descuenta {0} al mes de tus otras metas",fmt(C.others))}`:''}</small>`;
+  }
+  el.innerHTML=(h?`<div class="g-r">${h}</div>`:'')+(c?`<div class="g-c">${c}</div>`:'');el.style.display=h||c?'':'none';
+}
 function openGoalM(editId=null){
   $('g-eid').value=editId||'';
-  if(editId){
-    const g=Store.getGoalById(editId);if(!g)return;
-    Store.recalcGoalSaved(editId);
-    $('goal-ttl').textContent=$t("Editar objetivo");
-    $('g-name').value=g.name;$('g-tgt').value=g.target;$('g-sav').value=g.saved||0;$('g-due').value=g.due||'';$('g-icon').value=g.icon||'';
-  } else {
-    $('goal-ttl').textContent=$t("Nuevo objetivo");
-    ['g-name','g-tgt','g-due','g-icon'].forEach(i=>$(i).value='');$('g-sav').value='0';
-  }
+  const g=editId?Store.getGoalById(editId):null;if(editId&&!g)return;
+  if(g)Store.recalcGoalSaved(editId);
+  $('goal-ttl').textContent=g?$t("Editar objetivo"):$t("Nuevo objetivo");
+  $('g-name').value=g?g.name:'';$('g-tgt').value=g?g.target:'';$('g-sav').value=g?g.saved||0:'0';$('g-due').value=g?g.due||'':'';$('g-icon').value=g?g.icon||'':'';
+  const m=g?(S.goalM||{})[g.id]:0;$('g-mon').value=m>0&&!(g&&g.due)?m:'';
+  const f=normFin(S.finProfile);$('g-inc').value=f.income||'';$('g-fix').value=f.fixed||(f.manualExpense||'');$('g-oth').value=f.fixed&&f.manualExpense>f.fixed?M(f.manualExpense-f.fixed):'';$('g-cap').open=false;
+  goalMode(m>0&&!(g&&g.due)?'month':'date');
   oM('mo-goal');
 }
 async function saveGoal(){
@@ -15144,13 +15222,20 @@ async function saveGoal(){
   const manualSaved=M($('g-sav').value)||0;
   const txSum=eid?Store.getGoalHistory(eid).reduce((s,t2)=>s+goalContribValue(t2),0):0;
   const savedBaseline=manualSaved-txSum;
-  const obj={name:n,target:t,saved:manualSaved,savedBaseline,due:$('g-due').value,icon:$('g-icon').value||'🎯'};
+  const mon=_gMode==='month'?Math.max(0,M($('g-mon').value)||0):0,fin=$('g-cap').style.display==='none'?null:goalTyped();
+  const obj={name:n,target:t,saved:manualSaved,savedBaseline,due:_gMode==='date'?$('g-due').value:'',icon:$('g-icon').value||'🎯'};
+  let id=eid;
   if(eid){
     const ok=await confirm_($t("¿Guardar cambios?"),$t("Se actualizará este objetivo."),$t("Guardar"));
     if(!ok)return;
     Store.updateGoal(eid,obj);toast($t("Objetivo actualizado"));
   }
-  else{Store.addGoal(obj);toast($t("Objetivo creado"))}
+  else{id=Store.addGoal(obj).id;toast($t("Objetivo creado"))}
+  // Monto al mes y situación financiera viajan con las preferencias
+  let ch=false;S.goalM=S.goalM||{};
+  if(mon>0?S.goalM[id]!==mon:id in S.goalM){if(mon>0)S.goalM[id]=mon;else delete S.goalM[id];ch=true}
+  if(fin){const o=normFin(S.finProfile);if(o.income!==fin.income||o.manualExpense!==fin.manualExpense||o.fixed!==fin.fixed){S.finProfile=normFin({...o,...fin});ch=true}}
+  if(ch){save();pushSettings()}
   cM('mo-goal');renderGoals();
 }
 function renderGoals(){
@@ -15164,7 +15249,7 @@ function renderGoals(){
   const cardHTML=(g)=>{
     const reached=(g.saved||0)>=g.target;
     const p=Math.min(100,(g.saved||0)/g.target*100).toFixed(0);const rem=Math.max(0,g.target-(g.saved||0));const dl=g.due?daysUntil(g.due):null;
-    const statusBadge=g.finalized?`<span class="bdg bdg-g">${$t("✓ Finalizada")}</span>`:reached?`<span class="bdg bdg-g">${$t("🎯 Alcanzada")}</span>`:(dl!==null?`<span class="bdg ${dl<0?'bdg-r':dl<30?'bdg-y':'bdg-b'}">${dl<0?$t("Vencido"):dl===0?$t("Hoy"):($t("{0}d",dl))}</span>`:'');
+    const statusBadge=g.finalized?`<span class="bdg bdg-g">${$t("Finalizada")}</span>`:reached?`<span class="bdg bdg-g">${$t("Alcanzada")}</span>`:(dl!==null?`<span class="bdg ${dl<0?'bdg-r':dl<30?'bdg-y':'bdg-b'}">${dl<0?$t("Vencido"):dl===0?$t("Hoy"):dl===1?$t("Mañana"):($t("en {0} días",dl))}</span>`:'');
     const menuItems=g.finalized
       ?`[{label:'Reabrir',icon:'↺',onClick:()=>toggleGoalFinalized('${g.id}')},{label:'Editar',icon:'✎',onClick:()=>openGoalM('${g.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delG('${g.id}')}]`
       :`[{label:'Ver historial',icon:'🕘',onClick:()=>openGoalHistory('${g.id}')},{label:'Editar',icon:'✎',onClick:()=>openGoalM('${g.id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delG('${g.id}')}]`;
@@ -15180,17 +15265,18 @@ function renderGoals(){
     const R=34,C=2*Math.PI*R,off=C*(1-Math.min(100,(g.saved||0)/g.target*100)/100);
     // Cuánto ahorrar al mes para llegar a la fecha límite (solo si falta dinero y la fecha aún no pasa)
     let pace='';
-    if(!reached&&!g.finalized&&g.due&&dl!==null&&dl>0){const mths=Math.max(1,Math.ceil(dl/30.4));pace=`<div class="goal-pace">${$t("Para llegar a tiempo: \x3Cb>{0}\x3C/b> al mes",fmt(rem/mths))}</div>`}
+    const ask=goalAsk(g);if(ask>0&&g.due)pace=`<div class="goal-pace">${$t("Para llegar a tiempo: \x3Cb>{0}\x3C/b> al mes",fmt(ask))}</div>`;else if(ask>0&&goalN(rem,ask)<=600)pace=`<div class="goal-pace">${$t("Con \x3Cb>{0}\x3C/b> al mes llegas en {1}",fmt(ask),goalWhen(goalN(rem,ask)))}</div>`;
     try{pace+=goalInvLine(g)}catch(e){}
     pace+=goalPotsHTML(g);
-    return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="${$t("Más opciones")}" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> ${$t("de {0} · {1}%",fmt(g.target),p)}</span></div><div class="goal-m">${reached?$t("Lista para finalizar"):($t("Faltan {0}",fmt(rem)))}${g.due?(` · ${$t("límite {0}",fmtDate(g.due))}`):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
+    return`<div class="goal-card card-click${reached?' is-done':''}" onclick="openGoalHistory('${g.id}')"><div class="goal-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="gr-bg"/><circle cx="40" cy="40" r="${R}" class="gr-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><span class="goal-em">${esc(g.icon)}</span></div><div class="goal-main"><div class="goal-top"><div class="goal-n">${esc(g.name)}${g.childId?goalChildTag(g):''}</div><div class="goal-act" onclick="event.stopPropagation()">${statusBadge}<button class="btn bg_ ico sm" title="${$t("Más opciones")}" onclick="showRowMenu(this,${menuItems})">⋮</button></div></div><div class="goal-v"><b>${fmt(g.saved||0)}</b><span> ${$t("de {0} · {1}%",fmt(g.target),p)}</span></div><div class="goal-m">${reached?$t("Lista para finalizar"):($t("Faltan {0}",fmt(rem)))}${g.due?(' · '+dShort(g.due)):''}</div>${pace}<div class="goal-btn">${actionBtn}</div></div></div>`;
   };
   const _gs=active.reduce((a,g)=>a+(g.saved||0),0),_gt=active.reduce((a,g)=>a+g.target,0);
-  const goalsHead=active.length?`<div class="goal-sum"><div><span>${$t("Ahorrado en objetivos")}</span><b>${fmt(_gs)}</b></div><div><span>${$t("Meta total")}</span><b>${fmt(_gt)}</b></div><div><span>${$t("Avance")}</span><b>${_gt>0?Math.round(_gs/_gt*100):0}%</b></div></div>`:'';
+  const _pct=_gt>0?Math.round(_gs/_gt*100):0,_ask=M(active.reduce((a,g)=>a+goalAsk(g),0)),_cap=_ask>0?goalCap():null;
+  const goalsHead=active.length?hxHTML({l:$t("Ahorrado en objetivos"),v:fmt(_gs),s:$t("de {0} · {1}%",fmt(_gt),_pct),x:`<div class="sub-bar"><i style="width:${Math.min(100,_pct)}%;background:var(--act)"></i></div>${_ask>0?`<div class="hx-s goal-ask">${$t("Tus metas piden \x3Cb>{0}\x3C/b> al mes{1}",fmt(_ask),!_cap?'':!(_cap.rest>0)?`<span class="no">${$t("Hoy no te queda dinero para ahorrar")}</span>`:_cap.free>=0?`<span class="ok">${$t("Después te quedan unos \x3Cb>{0}\x3C/b>",fmt(_cap.free))}</span>`:`<span class="no">${$t("Te faltan unos \x3Cb>{0}\x3C/b> al mes",fmt(-_cap.free))}</span>`)}</div>`:''}`}):'';
   let html=active.length?(goalsHead+`<div class="g3 goal-grid">${active.map(cardHTML).join('')}</div>`):plans?'':emptyState('◎',$t("Sin objetivos activos"),$t("Crea una meta nueva o revisa tus objetivos ya finalizados abajo."),$t("+ Nuevo objetivo"),$t("newGoalMenu(this)"));
   if(plans)html+=(html?`<div class="slbl" style="margin:20px 0 10px">${$t("Planes")}</div>`:'')+plans;
   if(finalized.length){
-    html+=`<div class="slbl" style="margin:20px 0 10px;cursor:pointer" onclick="const e=document.getElementById('goals-done');e.style.display=e.style.display==='none'?'grid':'none'">${$t("✓ Finalizadas ({0}) — clic para mostrar/ocultar",finalized.length)}</div><div id="goals-done" class="g3" style="display:none">${finalized.map(cardHTML).join('')}</div>`;
+    html+=`<details class="ac-old"><summary>${$t("Finalizadas ({0})",finalized.length)}<span class="acc-chev">${icon('chevDown',16)}</span></summary><div id="goals-done" class="g3 goal-grid">${finalized.map(cardHTML).join('')}</div></details>`;
   }
   el.innerHTML=html;
 }
@@ -16439,7 +16525,7 @@ if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPla
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
 if(!S.plans||typeof S.plans!=='object'||Array.isArray(S.plans))S.plans={}; // r95
-['pots','potAsk','budTot','freeCard','potHide'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}}); // r102
+['pots','potAsk','budTot','freeCard','potHide','goalM'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}}); // r102
 S.finProfile=normFin(S.finProfile);
 try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
