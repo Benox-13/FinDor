@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=0d414394"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=@@LV@@"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -422,8 +422,8 @@ body.modal-open #bottom-nav{display:none !important}
   .dgrid>.card.dcard-half{height:150px}
   /* El menú pasa de ocupar espacio fijo en el layout a flotar por encima,
      oculto fuera de la pantalla hasta que se abre. */
-  #sb{padding-bottom:calc(92px + env(safe-area-inset-bottom));position:fixed;top:0;left:0;transform:translateX(-100%);transition:transform .25s ease;z-index:180;box-shadow:0 0 40px rgba(0,0,0,.5)}
-  #sb.open{transform:translateX(0)}
+  #sb{padding-bottom:calc(92px + env(safe-area-inset-bottom));position:fixed;top:0;left:0;transform:translateX(-100%);transition:transform .25s ease;z-index:180}
+  #sb.open{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,.5)}
   /* Espacio arriba y abajo para que el contenido no quede tapado por la
      barra inferior fija. */
   .page{padding:16px 14px calc(92px + env(safe-area-inset-bottom)) 14px;max-width:100vw;overflow-x:hidden;box-sizing:border-box}
@@ -1039,6 +1039,7 @@ details.acc[open]>summary .acc-chev{transform:rotate(180deg)}
 .det-moves{padding:6px 18px 8px}
 .dm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 8px}
 .dm-t{font-size:14px;font-weight:600}
+.pot-bar{position:relative}.pot-tg{display:flex;align-items:center;width:100%;min-height:56px;padding:0 18px;background:none;border:0;border-radius:inherit;color:inherit;font-family:inherit;text-align:left;cursor:pointer}.pot-tg[aria-expanded=true] .acc-chev{transform:rotate(180deg)}.pot-card{padding:0}.pot-card #acc-pots{padding:0 18px 8px}.pot-bar{border-radius:inherit}.pot-eye{position:absolute;right:46px;top:50%;transform:translateY(-50%)}
 .det-moves>div[style*="border-bottom"]{padding:12px 0!important}
 .det-moves>div[style*="border-bottom"]:last-child{border-bottom:none!important}
 .det-moves>div>div>div:first-child{font-size:14px!important}
@@ -3033,7 +3034,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mh"><span class="mttl">Actualizar a Pro</span><button class="btn bg_ ico sm" onclick="cM('mo-pro')" aria-label="Cerrar">✕</button></div>
     <div class="mbody">
       <p class="px-w" id="pro-why"></p>
-      <p class="px-d">Todas las secciones, tarjetas sin límite, plan para liquidar y análisis completo.</p>
+      <p class="px-d">Todas las secciones, cuentas y tarjetas sin límite, plan para liquidar y análisis completo.</p>
       <div id="pro-plans" role="radiogroup" aria-label="Elige tu plan"></div>
       <button type="button" class="btn bp px-go" onclick="proGo()">Continuar</button>
       <p class="px-n">IVA incluido. Se renueva solo; te avisamos 5 días antes y cancelas cuando quieras.</p>
@@ -4542,7 +4543,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-28 · r117'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-28 · r118'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5005,7 +5006,7 @@ function prefsNow(){
       dateFormat:S.settings.dateFormat||'dmy',timeFormat:S.settings.timeFormat||'24h',
       showDailyBalance:!!S.settings.showDailyBalance,
       skin:S.settings.skin||skinKey(),lang:S.settings.lang||LANG,
-      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},budTot:S.budTot||{},freeCard:S.freeCard||{},pots:S.pots||{},potAsk:S.potAsk||{}}));
+      dashboardWidgets:S.dw||{},notifications:normNotif(S.notif),budgetRollover:!!S.budgetRollover,finProfile:normFin(S.finProfile),budgetAlts:S.budgetAlts||{},invLimits:S.invLimits||{},recurring:S.recurring||[],recurDone:S.recurDone||{},cardPlan:S.cardPlan||{},payoffPlans:S.payoffPlans||{},dupIgnore:S.dupIgnore||{},hiddenSecs:S.hiddenSecs||{},tdcRates:S.tdcRates||{},tdcInt:S.tdcInt||{},tdcIntFrom:S.tdcIntFrom||'',nwAssetsFrom:S.nwAssetsFrom||'',nwInvFrom:S.nwInvFrom||'',alertRead:S.alertRead||{},balLog:S.balLog||{},accBase:S.accBase||{},invPlans:S.invPlans||{},invGoals:S.invGoals||{},invBiz:S.invBiz||{},plans:S.plans||{},budTot:S.budTot||{},freeCard:S.freeCard||{},potHide:S.potHide||{},pots:S.pots||{},potAsk:S.potAsk||{}}));
 }
 // r107: las preferencias viajan en un solo bloque. Antes ganaba el último equipo en subir y se perdía lo que el
 // otro había agregado. Ahora cada equipo recuerda la última copia que compartió con la nube (base): sube solo lo que
@@ -5065,7 +5066,7 @@ function prefsToS(p){
   put('skin',v=>{S.settings.skin=v;try{if(skinNorm(v)!==skinKey()){applySkin(v);skinRedraw()}S.settings.skin=skinKey()}catch(e){}});
   put('lang',v=>{S.settings.lang=v;langSync()});
   put('dashboardWidgets',v=>{S.dw=v});put('notifications',v=>{S.notif=normNotif(v)});put('finProfile',v=>{S.finProfile=normFin(v)});
-  ['budgetRollover','budgetAlts','invLimits','recurring','recurDone','cardPlan','payoffPlans','dupIgnore','hiddenSecs','tdcRates','tdcInt','tdcIntFrom','nwAssetsFrom','nwInvFrom','invPlans','invGoals','invBiz','plans','budTot','freeCard'].forEach(k=>put(k,v=>{S[k]=v}));
+  ['budgetRollover','budgetAlts','invLimits','recurring','recurDone','cardPlan','payoffPlans','dupIgnore','hiddenSecs','tdcRates','tdcInt','tdcIntFrom','nwAssetsFrom','nwInvFrom','invPlans','invGoals','invBiz','plans','budTot','freeCard','potHide'].forEach(k=>put(k,v=>{S[k]=v}));
   return ch;
 }
 const prefsFull=()=>({...prefsNow(),_cur:S.settings.currency||'MXN'});
@@ -5460,7 +5461,7 @@ async function pullFromSupabase(){
     const newIGo=(_pr.invGoals&&typeof _pr.invGoals==='object')?_pr.invGoals:(S.invGoals||{});
     const newIBz=(_pr.invBiz&&typeof _pr.invBiz==='object')?_pr.invBiz:(S.invBiz||{});
     const newPlans=(_pr.plans&&typeof _pr.plans==='object')?_pr.plans:(S.plans||{}); // r95
-    const newBudTot=_po('budTot'),newFreeCard=_po('freeCard'); // r112
+    const newBudTot=_po('budTot'),newFreeCard=_po('freeCard'),newPotHide=_po('potHide'); // r112
     const newInvLim=(setRow?.preferences?.invLimits&&typeof setRow.preferences.invLimits==='object')?setRow.preferences.invLimits:(S.invLimits||{});
 
     // --- net worth history ---
@@ -5504,7 +5505,7 @@ async function pullFromSupabase(){
     S.accounts=newAccounts;S.categories=newCategories;S.transactions=newTransactions;sortCategoriesAlpha();
     S.debts_owed=newDebtsOwed;S.debts_iowe=newDebtsIowe;S.goals=newGoals;
     S.subscriptions=newSubscriptions;S.budgets=newBudgets;S.budgetGoals=newBudgetGoals;S.children=newChildren;S.childBudgets=newChildBudgets;S.vehicles=newVehicles;S.investments=newInvestments;S.assets=newAssets;
-    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.nwInvFrom=newNwIF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;S.plans=newPlans;S.budTot=newBudTot;S.freeCard=newFreeCard;
+    S.customSections=newCustomSections;S.settings=newSettings;S.dw=newDw;S.notif=newNotif;S.budgetRollover=newRollover;S.finProfile=newFin;S.budgetAlts=newAlts;S.invLimits=newInvLim;S.recurring=newRec;S.recurDone=newRecDone;S.cardPlan=newCardPlan;S.payoffPlans=newPayoff;S.dupIgnore=newDupIg;S.hiddenSecs=newHiddenSecs;S.tdcRates=newTdcRates;S.tdcInt=newTdcInt;S.tdcIntFrom=newTdcIntFrom;S.nwAssetsFrom=newNwAF;S.nwInvFrom=newNwIF;S.alertRead={...(S.alertRead||{}),..._po('alertRead')};S.balLog=balLogMerge(S.balLog,_pr.balLog);S.invPlans=newIPl;S.invGoals=newIGo;S.invBiz=newIBz;S.plans=newPlans;S.budTot=newBudTot;S.freeCard=newFreeCard;S.potHide=newPotHide;
     S.nwHistory=newNwHistory;
     const _ab=accBasePull(_pr.accBase); // r84: el saldo sale de los movimientos, no del número guardado
     const _lk=healTxLinks(),_pp=potsPull(_pr); // r102
@@ -5782,7 +5783,7 @@ async function pushAllToSupabase(opts){
     // Reconcilia cualquier referencia a una cuenta que cambió de id
     const fixAcc=id=>accIdMap[id]||id;
     S.transactions.forEach(t=>{if(t.accountId)t.accountId=fixAcc(t.accountId);if(t.accountId2)t.accountId2=fixAcc(t.accountId2);});
-    Object.keys(accIdMap).forEach(o=>{['balLog','accBase'].forEach(k=>{if((S[k]||{})[o]){S[k][accIdMap[o]]=S[k][o];delete S[k][o]}})}); // r83
+    Object.keys(accIdMap).forEach(o=>{['balLog','accBase','potHide'].forEach(k=>{if((S[k]||{})[o]){S[k][accIdMap[o]]=S[k][o];delete S[k][o]}})}); // r83
     Object.values(S.pots||{}).forEach(p=>{p.accId=fixAcc(p.accId)});
     S.debts_owed.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
     S.debts_iowe.forEach(d=>{if(d.accountId)d.accountId=fixAcc(d.accountId);});
@@ -6811,7 +6812,7 @@ function emptyAppState(){
     settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
     dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
     notif:{bgt:true,dbt:true,sub:true,gol:true},
-    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+    vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},potHide:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
   };
 }
 // Estado inicial de una instalación nueva (con las categorías de ejemplo).
@@ -6852,7 +6853,7 @@ async function accPull(){
   if(isPro()!==p0)accRefresh();else renderMyPlan();
 }
 function accRefresh(){refreshAllUI();const p=document.querySelector('.page.on');if(p&&p.id==='page-custom-section')proPage('custom-section');else if(p&&!document.querySelector('.mo.op'))go(p.id.slice(5))}
-const PRO_FREE_CARDS=1,PRO_FREE_SUBS=3;
+const PRO_FREE_ACCS={cash:1,debit:1,credit:1},PRO_FREE_SUBS=3;
 const PRO_PLANS=[[$t("anual"),$t("Anual"),599,50,28],['semestral',$t("Semestral"),349,58,16],[$t("mensual"),$t("Mensual"),69,0,0]];
 let PRO_CHECKOUT=null; // función que abre el pago; se conecta cuando exista el cobro
 const PRO_SEC={
@@ -6882,10 +6883,10 @@ function proPage(page){
 }
 let _proSel=$t("anual");
 function openPro(why){
-  $('pro-why').textContent=why==='card'?$t("En Básico puedes tener una tarjeta de crédito."):why==='subs'?$t("En Básico puedes tener hasta {0} suscripciones.",PRO_FREE_SUBS):'';
+  $('pro-why').textContent=why==='credit'?$t("En Básico puedes tener una tarjeta de crédito."):why==='debit'?$t("En Básico puedes tener una cuenta de débito."):why==='cash'?$t("En Básico puedes tener una cuenta de efectivo."):why==='subs'?$t("En Básico puedes tener hasta {0} suscripciones.",PRO_FREE_SUBS):'';
   $('pro-why').style.display=$('pro-why').textContent?'':'none';_proSel=$t("anual");proDraw();$('pro-cmp').innerHTML=proCmpHTML();oM('mo-pro');return false}
 function proDraw(){$('pro-plans').innerHTML=PRO_PLANS.map(([k,l,p,m,d])=>`<button type="button" role="radio" aria-checked="${_proSel===k}" class="px-p${_proSel===k?' on':''}" onclick="proPick('${k}')"><i></i><span>${l}${m?`<small>${$t("${0} al mes · ahorras {1} %",m,d)}</small>`:''}</span><b>$${p}</b></button>`).join('')}
-const proCmp=()=>[[$t("Cuentas y movimientos"),$t("Sin límite"),$t("Sin límite")],[$t("Tarjetas de crédito"),'1',$t("Sin límite")],[$t("Suscripciones"),$t("Hasta {0}",PRO_FREE_SUBS),$t("Sin límite")],[$t("Presupuesto"),$t("Total del mes"),$t("También por categoría")],[$t("Análisis"),$t("Resumen del mes"),$t("Completo")],
+const proCmp=()=>[[$t("Movimientos"),$t("Sin límite"),$t("Sin límite")],[$t("Cuentas: efectivo, débito y tarjeta"),$t("1 de cada una"),$t("Sin límite")],[$t("Suscripciones"),$t("Hasta {0}",PRO_FREE_SUBS),$t("Sin límite")],[$t("Presupuesto"),$t("Total del mes"),$t("También por categoría")],[$t("Análisis"),$t("Resumen del mes"),$t("Completo")],
   [$t("Compras a meses e intereses"),0,1],[$t("Flujo, objetivos y planes"),0,1],[$t("Préstamos, hijos y vehículos"),0,1],[$t("Inversiones, negocios y bienes"),0,1],[$t("Secciones que tú creas"),0,1],[$t("Importar desde Excel"),0,1]];
 function proCmpHTML(){const c=v=>v===0?`<span role="img" aria-label="${$t("No incluido")}">—</span>`:v===1?`<span role="img" aria-label="${$t("Incluido")}">✓</span>`:v;
   return`<table class="px-c"><caption>${$t("Qué incluye cada plan")}</caption><thead><tr><th></th><th scope="col">${$t("Básico")}</th><th scope="col">${$t("Pro")}</th></tr></thead><tbody>${proCmp().map(r=>`<tr><th scope="row">${r[0]}</th><td>${c(r[1])}</td><td>${c(r[2])}</td></tr>`).join('')}</tbody></table>`}
@@ -6904,7 +6905,7 @@ function renderMyPlan(){renderTrial();
   $('my-plan-s').textContent=!isPro()?$t("Gratis"):a.why==='prueba'?$t("Termina el {0}",f):a.why==='pagado'?$t("Se renueva el {0}",f):'';
   $('my-plan-b').style.display=!isPro()||a.why==='prueba'?'':'none';
 }
-const proCards=x=>S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.id!==x).length;
+const proAccFull=(t,x)=>S.accounts.filter(a=>a.type===t&&!a.archived&&a.id!==x).length>=(PRO_FREE_ACCS[t]||0);
 // En Básico solo una tarjeta acepta compras; la persona elige cuál. Las demás se ven y se pueden pagar.
 const proCardList=()=>S.accounts.filter(a=>a.type==='credit'&&!a.archived);
 function freeCardId(){const L=proCardList(),id=(S.freeCard||{}).id;return L.length<2?(L[0]||{}).id:L.some(a=>a.id===id)?id:''}
@@ -6925,7 +6926,7 @@ function proGates(){
   w('openPayoff',id=>!!(S.payoffPlans||{})[id]);w('poShow',m=>m==='read');w('openBudgetWizard',alt=>alt!==true);
   w('openSubM',id=>!!id||proSubs()<PRO_FREE_SUBS||'subs');
   w('toggleSubStatus',(id,st)=>{const s=Store.getSubscriptionById(id);return st!=='active'||!s||s.status!=='cancelled'||proSubs()<PRO_FREE_SUBS||'subs'});
-  w('toggleAccArchived',id=>{const a=Store.getAccountById(id);return !a||!a.archived||a.type!=='credit'||proCards(id)<PRO_FREE_CARDS||'card'});
+  w('toggleAccArchived',id=>{const a=Store.getAccountById(id);return !a||!a.archived||!proAccFull(a.type,id)||a.type});
 }
 // Widgets del Dashboard que pertenecen a una sección.
 const _DW_SEC={subs:'subscriptions',debts:'loans',goals:'goals',budget:'budget'};
@@ -7004,7 +7005,7 @@ function defaultAppState(){ return {
   settings:{name:'',currency:'MXN',theme:'dark',accent:'green'},
   dw:{metrics:true,txs:true,cats:true,accs:true,tdc:true,goals:true,budget:false,upcoming:true,subs:true,debts:true,health:true},
   notif:{bgt:true,dbt:true,sub:true,gol:true},
-  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
+  vehicles:[],investments:[],assets:[],nwAssetsFrom:'',nwInvFrom:'',alertRead:{},balLog:{},accBase:{},customSections:[],budgetRollover:false,budgetAlts:{},invLimits:{},recurring:[],recurDone:{},cardPlan:{},payoffPlans:{},dupIgnore:{},hiddenSecs:{},tdcRates:{},tdcInt:{},tdcIntFrom:'',invPlans:{},invGoals:{},invBiz:{},plans:{},budTot:{},freeCard:{},potHide:{},pots:{},potAsk:{},finProfile:{income:0,goalMonths:0,manualExpense:0,bonuses:[]},nwHistory:[],budgetGoals:[],children:[],childBudgets:[]
 }; }
 
 // Carga del estado local, a prueba de datos dañados o incompletos.
@@ -12404,7 +12405,7 @@ async function saveAcc(){
     }
   }
   const minPay=isCredit?{minPayPct,minPayFixed}:{};
-  if(isCredit&&!isPro()){const e0=eid&&Store.getAccountById(eid);if(!(e0&&e0.type==='credit')&&proCards(eid)>=PRO_FREE_CARDS)return openPro('card')} // r112
+  if(!isPro()){const e0=eid&&Store.getAccountById(eid),ty=$('ac-type').value;if(!(e0&&e0.type===ty)&&proAccFull(ty,eid))return openPro(ty)} // r112, r118
   const opAsk=accOpenUI(),opCur=(document.querySelector('#ac-open input:checked')||{}).value!=='inv';
   const ms=opAsk&&!eid&&cutDay?accMsiCalc():null; // r114
   if(ms&&!ms.ok){toast($t("Revisa las compras a meses: monto original y número de pago, por ejemplo 6 de 12"),false);return}
@@ -12702,7 +12703,7 @@ function accountCardHTML(a){
         <div class="acard-name">${esc(a.name)}${a.locked?' 🔒':''}</div>
         <div class="acard-lbl">${_lbl}</div>
         <div class="acard-bal${_neg?' neg':''}">${accBalanceLabel(a)}</div>${_pt>0.004?`
-        <div class="acard-lbl">${$t("Apartado {0}",a.balanceHidden?'••••••':fmt(_pt))}</div>`:''}
+        <div class="acard-lbl">${$t("Apartado {0}",potHid(a)?'••••••':fmt(_pt))}</div>`:''}
       </div>
       ${_body.trim()?`<div class="acard-body">${_body}</div>`:''}
     </div>`;
@@ -12834,7 +12835,7 @@ function savePot(){
 }
 let _potBack=0;
 function openPot(id){
-  const p=potGet(id);if(!p)return;const a=Store.getAccountById(p.accId),g=potFor(p),hid=a&&a.balanceHidden,f=v=>hid?'••••••':fmt(v);_potBack=0;
+  const p=potGet(id);if(!p)return;const a=Store.getAccountById(p.accId),g=potFor(p),hid=potHid(a),f=v=>hid?'••••••':fmt(v);_potBack=0;
   $('potd-id').value=id;$('potd-ttl').textContent=p.name;$('potd-bal').textContent=f(potBal(id));$('potd-sub').textContent=(a?a.name:'')+(g?((' · '+(g.icon?(g.icon+' '):''))+g.name):'');$('potd-amt').value='';potAskUse(false);
   const R=((potIdx()[id]||{}).rows||[]).slice().reverse().sort((x,y)=>(y.date+(y.time||'')).localeCompare(x.date+(x.time||'')));
   $('potd-hist').innerHTML=R.length?R.map(t=>{const back=t.transferDirection==='in',use=/ uso/.test(t.notes);return`<div class="bc-row"><span>${back?$t("Regresado"):$t("Apartado")}${use&&g?(` ${$t("para {0}",esc(g.name))}`):''}<small>${fmtDate(t.date)}</small></span><b style="margin-left:auto" class="${back?'':'iv-pos'}">${back?'−':'+'}${f(M(t.amount))}</b><button type="button" class="btn bg_ ico sm" title="${$t("Eliminar")}" onclick="potDelMove('${esc(t.id)}')">✕</button></div>`}).join(''):`<p class="bx-muted" style="margin:0">${$t("Sin movimientos todavía.")}</p>`;
@@ -12860,16 +12861,18 @@ async function potDel(id){
 }
 function potMenu(btn){const id=$('potd-id').value;showRowMenu(btn,[{label:$t("Editar"),icon:'✎',onClick:()=>openPotM(id)},{label:$t("Eliminar"),icon:'✕',danger:true,onClick:()=>potDel(id)}])}
 let _potsShown='';
-function potsToggle(id,b){const o=_potsShown!==id;_potsShown=o?id:'';$('acc-pots').hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?$t("Ocultar"):$t("Ver")}
+const potHid=a=>!!(a&&(a.balanceHidden||(S.potHide||{})[a.id])); // el ojo de la cuenta oculta también lo apartado
+function potEye(id){S.potHide={...(S.potHide||{}),[id]:(S.potHide||{})[id]?0:1};save();pushSettings();potRefresh();const b=$('acc-pots-eye');if(b)b.focus({preventScroll:true})}
+function potsToggle(id,b){const o=_potsShown!==id;_potsShown=o?id:'';$('acc-pots').hidden=!o;b.setAttribute('aria-expanded',o)}
 function accPotsHTML(a){
-  const L=potsOfAcc(a.id);if(!L.length)return'';const f=v=>a.balanceHidden?'••••••':fmt(v);
-  return`<div class="card det-moves" style="margin-bottom:12px"><div class="dm-head"><div class="dm-t">${$t("Apartado")} <b style="font-family:var(--f-num,'DM Mono',monospace)">${f(potsTotal(a.id))}</b></div><button type="button" class="btn bg_ sm" id="acc-pots-btn" aria-controls="acc-pots" aria-expanded="${_potsShown===a.id}" onclick="potsToggle('${esc(a.id)}',this)">${_potsShown===a.id?$t("Ocultar"):$t("Ver")}</button></div><div id="acc-pots"${_potsShown===a.id?'':' hidden'}>${L.map(p=>`<button type="button" class="bc-row" onclick="openPot('${esc(p.id)}')"><span>${esc(p.name)}</span><b>${f(potBal(p.id))} ›</b></button>`).join('')}</div></div>`;
+  const L=potsOfAcc(a.id);if(!L.length)return'';const h=potHid(a),f=v=>h?'••••••':fmt(v),t=h?$t("Mostrar saldo"):$t("Ocultar saldo");
+  return`<div class="card det-moves pot-card" style="margin-bottom:12px"><div class="pot-bar"><button type="button" class="pot-tg" id="acc-pots-btn" aria-controls="acc-pots" aria-expanded="${_potsShown===a.id}" onclick="potsToggle('${esc(a.id)}',this)"><span class="dm-t">${$t("Apartado")} <b style="font-family:var(--f-num,'DM Mono',monospace)">${f(potsTotal(a.id))}</b></span><span class="acc-chev">${icon('chevDown',18)}</span></button>${a.balanceHidden?'':`<button type="button" class="btn bg_ ico sm pot-eye" id="acc-pots-eye" title="${t}" aria-label="${t}" onclick="potEye('${esc(a.id)}')">${icon(h?'eye-off':'eye',18)}</button>`}</div><div id="acc-pots"${_potsShown===a.id?'':' hidden'}>${L.map(p=>`<button type="button" class="bc-row" onclick="openPot('${esc(p.id)}')"><span>${esc(p.name)}</span><b>${f(potBal(p.id))} ›</b></button>`).join('')}</div></div>`;
 }
 // ---- objetivos ----
 function goalOldDeposits(g){return S.transactions.filter(t=>t.goalId===g.id&&t.type==='expense'&&t.accountId&&(x=>x&&x.type!=='credit')(Store.getAccountById(t.accountId)))}
 function goalPotsHTML(g){
   let h='';const L=Object.values(S.pots||{}).filter(p=>p.goalId===g.id),act=L.filter(p=>!p.del&&potBal(p.id)>0.004),used=M(L.reduce((a,p)=>a+potUsed(p.id),0));
-  const nm=p=>{const a=Store.getAccountById(p.accId);return a?a.name:''},amt=p=>{const a=Store.getAccountById(p.accId);return a&&a.balanceHidden?'••••••':fmt(potBal(p.id))};
+  const nm=p=>{const a=Store.getAccountById(p.accId);return a?a.name:''},amt=p=>{const a=Store.getAccountById(p.accId);return potHid(a)?'••••••':fmt(potBal(p.id))};
   if(act.length)h+=`<div class="goal-pace">${$t("Apartado {0}",act.length===1?`<button type="button" class="nwh-link" onclick="event.stopPropagation();openPot('${esc(act[0].id)}')">${amt(act[0])}</button> ${$t("en {0}",esc(nm(act[0])))}`:act.map(p=>`<button type="button" class="nwh-link" onclick="event.stopPropagation();openPot('${esc(p.id)}')">${esc(nm(p))} ${amt(p)}</button>`).join(' · '))}</div>`;
   if(used>0.004)h+=`<div class="goal-pace">${$t("Usaste \x3Cb>{0}\x3C/b>",fmt(used))}</div>`;
   if(!g.finalized&&!(S.potAsk||{})[g.id]){const O=goalOldDeposits(g),sum=M(O.reduce((a,t)=>a+M(t.amount),0));
@@ -15522,7 +15525,7 @@ function renderPlan(){
   if(p.closed)sv=plSummary(p,c);
   else if(plLast(p)&&plLast(p)<td_())sv=`<button class="btn bg_ pl-sug" onclick="plClose('${p.id}')">${$t("Cerrar plan")}</button>`;
   else if(c.dl===null||c.dl>0){const f=plFits(p),pace=plPace(c,p);
-    const K=plPots(p),kh=K&&K.L.some(x=>(Store.getAccountById(x.accId)||{}).balanceHidden),ka=K?K.L.filter(x=>!x.del):[],kt=K?(kh?'••••••':fmt(K.saved)):'';
+    const K=plPots(p),kh=K&&K.L.some(x=>potHid(Store.getAccountById(x.accId))),ka=K?K.L.filter(x=>!x.del):[],kt=K?(kh?'••••••':fmt(K.saved)):'';
     if(pace||plSavedAt(p)>0||c.toPay>0)sv=`<div class="pl-save">${pace?`<div>${pace}.</div>`:''}${f?(f.ok?`<div>${$t("Te alcanza, según tu Flujo a 60 días.")}</div>`:`<div class="neg">${$t("Según tu Flujo a 60 días, te faltarían {0}.",fmt(-f.left))}</div>`):''}${K?`<div class="pl-sv"><span>${$t("Ya aparté")}</span>${ka.length===1?`<button type="button" class="nwh-link" onclick="openPot('${esc(ka[0].id)}')">${kt}</button>`:`<b>${kt}</b>`}</div>${ka.length!==1||K.saved-K.bal>0.004?goalPotsHTML({id:p.id,finalized:true}):''}`:`<div class="pl-sv"><label for="pl-saved">${$t("Ya aparté")}</label><input class="fc" type="number" id="pl-saved" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${M(p.saved)||''}" onchange="plSetSaved(this.value)"></div>`}</div>`}
   const sug=plDateCands(p).length;
   $('pv-body').innerHTML=`${meta?`<div class="pl-meta">${meta}</div>`:''}<div class="hist-sum">${box('bal',$t("Estimado"),c.est)}${box('exp',$t("Gastado"),c.real)}${box('sav',$t("Por pagar"),c.toPay)}</div>${sv}${sug?`<button class="btn bg_ pl-sug" id="pl-sug" onclick="openPlanPick(_plId,true)">${$t("{0} en las fechas del {1}",sug===1?$t("1 gasto"):($t("{0} gastos",sug)),p.kind==='viaje'?$t("viaje"):$t("plan"))}</button>`:''}${c.rows.map(r=>item(r.id,r.name,r.est,r.real,r.txs)).join('')}${c.loose.txs.length?item('',$t("Sin concepto"),0,c.loose.real,c.loose.txs):''}`;
@@ -16554,7 +16557,7 @@ if(!S.invPlans||typeof S.invPlans!=='object'||Array.isArray(S.invPlans))S.invPla
 if(!S.invGoals||typeof S.invGoals!=='object'||Array.isArray(S.invGoals))S.invGoals={};
 if(!S.invBiz||typeof S.invBiz!=='object'||Array.isArray(S.invBiz))S.invBiz={};
 if(!S.plans||typeof S.plans!=='object'||Array.isArray(S.plans))S.plans={}; // r95
-['pots','potAsk','budTot','freeCard'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}}); // r102
+['pots','potAsk','budTot','freeCard','potHide'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}}); // r102
 S.finProfile=normFin(S.finProfile);
 try{document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))}catch(e){}
 // Unifica las claves de notificaciones de instalaciones anteriores (ver normNotif).
