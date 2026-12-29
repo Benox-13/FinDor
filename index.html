@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=@@LV@@"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=3b4b4ae2"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -725,7 +725,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 /* Carrusel de cuentas */
 .rail-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px;font-size:13px;font-weight:600;color:var(--t2)}
 .rail-head button{background:none;border:0;color:var(--act);font-size:12px;font-weight:600;cursor:pointer}
-.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px 18px;padding:2px 14px 6px;scrollbar-width:none}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;margin:0 -14px 18px;padding:2px 14px 6px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail-chip{flex:0 0 auto;width:188px;min-height:128px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px;border-radius:var(--r);border:1px solid var(--bdr);background:var(--bg2);color:var(--txt);cursor:pointer;position:relative;transition:transform .12s,border-color .15s}
 .rail-chip:hover{border-color:var(--bdr2)}
@@ -739,7 +739,7 @@ button,.btn,.ni,.bn-item,.tx-row,.card-click,.p2b,.tab{-webkit-tap-highlight-col
 .rail-v{font-family:var(--f-num,'DM Mono',monospace);font-size:19px;font-weight:600;margin-top:auto;padding-top:8px;font-variant-numeric:tabular-nums}
 .rail-bar{height:4px;border-radius:2px;background:var(--bg4);width:100%;margin-top:8px;overflow:hidden}
 .rail-bar i{display:block;height:100%;border-radius:2px;background:var(--pur)}
-@media (min-width:681px){.rail{margin:0 0 18px;padding:2px 0 6px}.rail-chip{width:210px}}
+@media (min-width:681px){.rail{margin:0 0 18px;padding:2px 0 6px;scroll-padding:0}.rail-chip{width:210px}}
 /* Barra inferior flotante en el teléfono */
 @media (max-width:680px){
   #bottom-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid var(--bdr2);border-radius:26px;padding:10px 4px 8px;background:color-mix(in srgb,var(--bg2) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 34px -12px rgba(0,0,0,.55)}
@@ -2107,7 +2107,7 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 /* 9) En pantallas táctiles, los botones chicos e interruptores reciben el toque
       en un área de ~44 px aunque se vean del mismo tamaño. */
 @media (pointer:coarse){
-  .btn.sm,.btn.ico{position:relative}
+  :where(.btn.sm,.btn.ico){position:relative}
   .btn.sm::after,.btn.ico::after,.sw::after{content:'';position:absolute;left:-4px;right:-4px;top:-8px;bottom:-8px}
   .sw::after{left:-8px;right:-8px;top:-11px;bottom:-11px}
 }
@@ -4580,7 +4580,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r122'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r123'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
