@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=7cdbd032"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=226c362c"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -2490,6 +2490,7 @@ div.cf-r{cursor:default}.cf-l>.cf-r:not([style*="display:none"]):not([style*="di
 .ln-pos .hx-v{color:var(--inc)}.ln-neg .hx-v{color:var(--exp)}
 /* ============ Análisis en pestaña (r135) ============ */
 @media (min-width:900px){.sec-tabs{max-width:420px}}.ck-g>div{min-width:0}
+.vr-ins{margin-top:10px;padding:10px 14px;border:1px solid var(--bdr);border-radius:12px;background:var(--bg3);font-size:14px;line-height:1.8}.vr-ins div{display:flex;justify-content:space-between;gap:10px}.vr-ins small{font-size:12px;color:var(--t2)}
 .vh-warn{display:block;width:100%;text-align:left;font:inherit;font-size:14px;line-height:1.5;color:var(--yel);background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:12px 16px;margin:0 0 14px;cursor:pointer;box-shadow:var(--sha2)}.vh-warn:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 .iv-nav .iv-seg .p2b.on{background:var(--bg4);color:var(--txt);font-weight:600}.iv-nav .bx-mo{box-shadow:none}.iv-nav .iv-seg{min-width:0}
 @media (max-width:480px){.iv-nav .iv-seg{flex:1 1 138px;grid-template-columns:repeat(3,minmax(0,1fr))}.iv-nav .bx-mo{flex:1 1 190px}}
@@ -4072,6 +4073,12 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <div class="fg"><label class="fl">Mensualidad</label><input class="fc" type="number" id="v-monthly" placeholder="0.00" step="0.01"></div>
         <div class="fg"><label class="fl">Número total de mensualidades</label><input class="fc" type="number" id="v-months" placeholder="60" step="1" min="1"></div>
         <div class="fg"><label class="fl">Mensualidades ya pagadas</label><input class="fc" type="number" id="v-prev" placeholder="Opcional" step="1" min="0"></div>
+        <div class="sr" style="grid-column:1/-1;padding:10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--bdr)">
+          <div class="si-l" style="font-size:13px">Incluye seguro</div>
+          <label class="sw"><input type="checkbox" id="v-ins" aria-label="Incluye seguro" onchange="togVIns()"><span class="sl"></span></label>
+        </div>
+        <div class="fg v-ins-f"><label class="fl" for="v-ins-amt">Seguro al mes</label><input class="fc" type="number" id="v-ins-amt" placeholder="0.00" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="fg v-ins-f"><label class="fl" for="v-ins-to">Termina en</label><select class="fc" id="v-ins-to"></select></div>
       </div>
     </div>
     <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-vehicle')">Cancelar</button><button class="btn bp sm" onclick="saveVehicle()">Guardar</button></div>
@@ -4157,6 +4164,31 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
   </div>
 </div>
 
+<!-- r139: cómo se paga el siguiente seguro -->
+<div class="mo" id="mo-vins">
+  <div class="md">
+    <div class="mh"><span class="mttl">Siguiente seguro</span><button class="btn bg_ ico sm" onclick="cM('mo-vins')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="vi-vid">
+      <p id="vi-q" style="font-size:14px;line-height:1.5;margin:0 0 14px"></p>
+      <div id="vi-tabs"></div>
+      <div id="vi-in" class="g2">
+        <div class="fg"><label class="fl" for="vi-amt">Seguro al mes</label><input class="fc" type="number" id="vi-amt" placeholder="0.00" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="fg"><label class="fl" for="vi-to">Termina en</label><select class="fc" id="vi-to"></select></div>
+      </div>
+      <div id="vi-ap">
+        <div class="g2">
+          <div class="fg"><label class="fl" for="vi-cost">Costo ($)</label><input class="fc" type="number" id="vi-cost" placeholder="Si ya lo pagaste" step="0.01" min="0" inputmode="decimal"></div>
+          <div class="fg"><label class="fl" for="vi-dt">Fecha</label><input class="fc" type="date" id="vi-dt"></div>
+        </div>
+        <div class="fg"><label class="fl" for="vi-acc">Cuenta</label><select class="fc" id="vi-acc"></select></div>
+      </div>
+      <p id="vi-n" style="font-size:14px;line-height:1.5;color:var(--t2);margin:4px 0 0"></p>
+    </div>
+    <div class="mfoot"><button class="btn bg_ sm" onclick="cM('mo-vins')">Cancelar</button><button class="btn bp sm" onclick="saveVIns()">Guardar</button></div>
+  </div>
+</div>
+
 <!-- VEHICLE RECORD MODAL -->
 <div class="mo" id="mo-vrec">
   <div class="md">
@@ -4164,7 +4196,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="mbody">
       <input type="hidden" id="vr-eid"><input type="hidden" id="vr-vid">
       <div class="g2">
-        <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="vr-dt"></div>
+        <div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="vr-dt" onchange="vrInsUI()"></div>
         <div class="fg"><label class="fl">Hora</label><input class="fc" type="time" id="vr-tm" step="1" title="Sirve para ordenar varios movimientos del mismo día"></div>
       </div>
       <div class="fg"><label class="fl">Tipo</label><select class="fc" id="vr-type" onchange="onVrTypeChange()"></select></div>
@@ -4173,8 +4205,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
         <input class="fc" type="number" id="vr-qty" placeholder="0" step="0.01" inputmode="decimal" oninput="vrSuggestCost()">
       </div>
       <div class="vh-chips" id="vr-st" style="display:none" aria-label="Tus estaciones"></div>
-      <div class="fg"><label class="fl">Costo ($)</label><input class="fc" type="number" id="vr-cost" placeholder="0.00" step="0.01" inputmode="decimal" oninput="_vrSug=false;$('vr-cost-h').textContent=''">
-        <div id="vr-cost-h" style="font-size:11px;color:var(--t3);margin-top:4px"></div></div>
+      <div class="fg"><label class="fl">Costo ($)</label><input class="fc" type="number" id="vr-cost" placeholder="0.00" step="0.01" inputmode="decimal" oninput="_vrSug=false;$('vr-cost-h').textContent='';vrInsUI()">
+        <div id="vr-cost-h" style="font-size:11px;color:var(--t3);margin-top:4px"></div><div id="vr-ins" class="vr-ins" style="display:none"></div></div>
       <details class="more"><summary>Más opciones (odómetro, notas)</summary><div class="more-b">
       <div class="fg"><label class="fl">Odómetro (km opcional)</label><input class="fc" type="number" id="vr-km" placeholder="Km actuales del vehículo"></div>
       <div class="fg"><label class="fl">Notas</label><input class="fc" type="text" id="vr-notes" placeholder="Estación o detalle" oninput="vrStationsUI()"></div>
@@ -4678,7 +4710,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r138'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r139'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -5526,6 +5558,7 @@ async function pullFromSupabase(){
       odo:Array.isArray(v.extra?.odo)?v.extra.odo:[],
       finAt:v.extra?.fin_at||undefined,
       paidBefore:v.extra?.paid_before||undefined,
+      ins:Array.isArray(v.extra?.ins)?v.extra.ins.map(p=>({from:p.from,to:p.to,...(p.apart?{apart:true}:{amt:centsToAmt(p.amount_cents||0)})})):[],
       loanBal:Array.isArray(v.extra?.loan_bal)?v.extra.loan_bal.map(o=>({dt:o.dt,amount:centsToAmt(o.amount_cents)})):[],
       wallet:v.extra?.wallet&&v.extra.wallet.station?{station:v.extra.wallet.station,since:v.extra.wallet.since,start:centsToAmt(v.extra.wallet.start_cents||0),topups:v.extra.wallet.topups||[],ignored:v.extra.wallet.ignored||[]}:null,
       icon:v.extra?.icon||'',
@@ -5851,6 +5884,7 @@ function vehicleToCloud(v){
   if(v.icon)more.icon=v.icon;
   if(v.finAt)more.fin_at=v.finAt; // r103
   if(v.paidBefore)more.paid_before=v.paidBefore; // r105
+  if(v.ins&&v.ins.length)more.ins=v.ins.map(p=>({from:p.from,to:p.to,...(p.apart?{apart:true}:{amount_cents:amtToCents(p.amt)})})); // r139
   const hasExtra=v.financed||v.monthlyPayment!=null||v.totalMonths!=null||Object.keys(more).length>0;
   const extra=hasExtra?{financed:!!v.financed,monthly_payment_cents:v.monthlyPayment!=null?amtToCents(v.monthlyPayment):null,total_months:v.totalMonths||null,...more}:null;
   return{id:v.id,user_id:currentUserId,name:v.name,brand:v.brand||null,model:v.model||null,
@@ -6898,7 +6932,7 @@ const FIELD_ERR={
   'mo-budget':[[/./,'bgt-cat','bgt-lim']],'mo-sub':[[/./,'sub-name','sub-cost']],'mo-debt':[[/persona/i,'d-person','d-amt','d-capital']],
   'mo-ppay':[[/monto/i,'pp-amt']],'mo-merge':[[/nombre/i,'mg-name']],'mo-goal':[[/nombre/i,'g-name','g-tgt']],'mo-plan-f':[[/nombre/i,'pl-name'],[/regreso/i,'pl-end'],[/personas/i,'pl-ppl'],[/categor/i,'pl-cat']],'mo-plan-tx':[[/monto/i,'px-amt'],[/fecha/i,'px-dt'],[/cuenta/i,'px-acc'],[/categor/i,'px-cat']],
   'mo-cat':[[/nombre|renombrar/i,'ct-name']],'mo-scat':[[/./,'sc-name']],'mo-catmv':[[/./,'mv-to']],
-  'mo-vq':[[/fecha/i,'vq-dt'],[/./,'vq-amt']],'mo-vrem':[[/qué/i,'vrm-name'],[/fecha/i,'vrm-due']],'mo-vwal':[[/estaci/i,'vw-st'],[/./,'vw-bal']],
+  'mo-vq':[[/fecha/i,'vq-dt'],[/./,'vq-amt']],'mo-vrem':[[/qué/i,'vrm-name'],[/fecha/i,'vrm-due']],'mo-vwal':[[/estaci/i,'vw-st'],[/./,'vw-bal']],'mo-vins':[[/seguro/i,'vi-amt'],[/fecha/i,'vi-dt'],[/./,'vi-cost']],
   'mo-vehicle':[[/nombre/i,'v-name']],'mo-vrec':[[/fecha/i,'vr-dt'],[/cuenta/i,'vr-acc','vr-cat']],
   'mo-investment':[[/nombre/i,'inv-name'],[/límite/i,'inv-limit'],[/valor/i,'inv-value']],'mo-ival':[[/fecha/i,'iv-dt'],[/./,'iv-amt']],
   'mo-irec':[[/fecha/i,'ir-dt'],[/cuenta/i,'ir-acc'],[/categor/i,'ir-cat']],'mo-rcreg':[[/monto/i,'rg-amt'],[/cuenta/i,'rg-acc']],
@@ -7070,7 +7104,7 @@ function fcSave(){if(!_fcSel)return;const c=_fcType==='credit';S.freeCard={...(S
 const proSubs=()=>S.subscriptions.filter(s=>(s.status||'active')!=='cancelled').length;
 // Funciones que agregan o cambian algo de Pro. En Básico abren «Actualizar a Pro»; ver y borrar siguen libres.
 const PRO_FN=['openRcM','openRcReg','rcToggle','openGoalM','openGabM','openPlanF','openPlanTx','openPlanPick','newGoalMenu','openPotM','openDebtTypePicker','openDebtM','openPPay','openMerge','openMoveDebt','openDPayM',
-  'openChildM','openChildExpense','openChildAlloc','openChildPick','openChildRecurring','openChildGoalM','openChildBudM','openVehicleM','openVRec','openVQ','openVRem','openVWal','openInvestmentM','openIVal','openIRec','openIPlan','openIGoal','openBzPay',
+  'openChildM','openChildExpense','openChildAlloc','openChildPick','openChildRecurring','openChildGoalM','openChildBudM','openVehicleM','openVRec','openVQ','openVRem','openVWal','openVIns','openInvestmentM','openIVal','openIRec','openIPlan','openIGoal','openBzPay',
   'openAssetM','openAssetVal','openSecM','openSecCfg','openSecRecordM','openTdcInt','openImportM','bcSaveLim','exportReport'];
 function proGates(){
   const w=(n,ok)=>{const f=window[n];if(typeof f!=='function'){console.warn('Pro: falta',n);return}window[n]=function(){const r=isPro()?true:ok?ok.apply(null,arguments):false;return r===true?f.apply(this,arguments):openPro(r||undefined)}};
@@ -13272,7 +13306,7 @@ function anFixedMonthly(){
   const subs=M(S.subscriptions.filter(s=>(s.status||'active')==='active').reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0));
   const debts=M(Store.getDebts('iowe').filter(d=>d.installments&&d.installments.months&&debtPaidN(d)<d.installments.months).reduce((a,d)=>a+M(d.amount/d.installments.months),0));
   let msi=0;try{msi=M(txNow().filter(t=>t.msi).reduce((a,t)=>{const st=msiStatus(t);if(!(st.remainingBalance>0))return a;const c=msiSchedule(t);return a+(c?M(c.bills[st.elapsed]||0):Math.min(M(t.msi.monthly),st.remainingBalance))},0))}catch(e){}
-  let veh=0;const vlist=[];try{(S.vehicles||[]).forEach(v=>{const F=vFin(v);if(F&&F.left>0&&F.last>0){veh+=F.last;vlist.push(v.name)}})}catch(e){}
+  let veh=0;const vlist=[];try{(S.vehicles||[]).forEach(v=>{const F=vFin(v);if(F&&F.left>0&&F.last>0){veh+=F.payAt(1);vlist.push(v.name)}})}catch(e){}
   veh=M(veh);
   return{subs,debts,msi,veh,vlist,total:M(subs+debts+msi+veh)};
 }
@@ -13663,7 +13697,7 @@ function finHealth(){
   const owe=iowe.reduce((x,d)=>x+M(d.amount-(d.paid||0)),0);
   const od=iowe.filter(d=>d.due&&daysUntil(d.due)<0);
   // r94: las tarjetas se califican en su apartado. Un crédito largo (coche) se ve, y solo baja si la mensualidad pasa del 30 % del ingreso.
-  const cred=[];(S.vehicles||[]).forEach(v=>{let F=null;try{F=vFin(v)}catch(e){}if(!F||(F.total&&F.left===0))return;const am=F.bal&&M(F.bal.amount)>0?M(F.bal.amount):F.est;if(am>0.5)cred.push({n:v.name,am,mo:M(F.last||0)})});
+  const cred=[];(S.vehicles||[]).forEach(v=>{let F=null;try{F=vFin(v)}catch(e){}if(!F||(F.total&&F.left===0))return;const am=F.bal&&M(F.bal.amount)>0?M(F.bal.amount):F.est;if(am>0.5)cred.push({n:v.name,am,mo:M(F.car||0)})});
   const cMo=M(cred.reduce((x,c)=>x+c.mo,0)),cPct=mInc>0?cMo/mInc:null,np=new Set(iowe.map(d=>personKey(d.person))).size;
   const cTxt=cred.map(c=>` ${$t("Crédito de {0}: debes \x3Cb>{1}\x3C/b>{2}.",esc(c.n),fmt(c.am),c.mo>0?` ${$t("y pagas \x3Cb>{0}\x3C/b> al mes",fmt(c.mo))}`:'')}`).join('')+(cMo>0&&cPct!=null?` ${$t("Es el \x3Cb>{0}%\x3C/b> de tu ingreso.",Math.round(cPct*100))}`:'');
   if(od.length)late=true;
@@ -16702,7 +16736,7 @@ function vRecs(v){return (v.records||[]).filter(r=>r.dt)}
 function vFirstKey(v){const r=vRecs(v);return r.length?r.reduce((a,x)=>x.dt<a?x.dt:a,r[0].dt).slice(0,7):td_().slice(0,7)}
 function vStation(r){return (r.notes||'').trim()}
 function vSeries(v,fromK,toK){
-  const by={};vRecs(v).forEach(r=>{const k=r.dt.slice(0,7);if(k<fromK||k>toK)return;const o=by[k]||(by[k]={by:{},tot:0,qty:0,n:0});o.by[r.type]=M((o.by[r.type]||0)+M(r.cost||0));o.tot=M(o.tot+M(r.cost||0));if(r.type==='charge'){o.qty+=M(r.qty||0);o.n++}});
+  const by={};vRecs(v).forEach(r=>{const k=r.dt.slice(0,7);if(k<fromK||k>toK)return;const o=by[k]||(by[k]={by:{},tot:0,qty:0,n:0});{const i=vRecIns(v,r);o.by[r.type]=M((o.by[r.type]||0)+M(r.cost||0)-i);if(i)o.by.insurance=M((o.by.insurance||0)+i)}o.tot=M(o.tot+M(r.cost||0));if(r.type==='charge'){o.qty+=M(r.qty||0);o.n++}});
   const out=[];for(let k=fromK,g=0;k<=toK&&g<600;k=invAddMonth(k,1),g++){const o=by[k]||{by:{},tot:0,qty:0,n:0};out.push({k,...o})}
   return out;
 }
@@ -16715,15 +16749,109 @@ function vAvg(list){
   let tot=0,n=0;for(let k=from;k<=to;k=invAddMonth(k,1)){n++;list.forEach(v=>vSeries(v,k,k).forEach(x=>tot+=x.tot))}
   return n?{avg:M(tot/n),n}:null;
 }
+// ---- r139: seguro dentro de la mensualidad. v.ins: periodos [{from,to,amt}] o {from,to,apart:true} si ese se pagó aparte.
+function vInsList(v){return (v.ins||[]).filter(p=>p.from&&p.to).slice().sort((a,b)=>a.from.localeCompare(b.from))}
+// Cuánto de la mensualidad del mes k es seguro. Si ya terminó y no se ha dicho cómo sigue, continúa igual.
+function vInsAt(v,k){
+  const P=vInsList(v);if(!P.length)return 0;const p=P.find(x=>k>=x.from&&k<=x.to)||(k>P[P.length-1].to?P[P.length-1]:null);
+  return p&&!p.apart?M(p.amt||0):0;
+}
+function vRecIns(v,r){return r.type==='installment'?Math.min(vInsAt(v,r.dt.slice(0,7)),M(r.cost||0)):0}
+function vInst(v){return vRecs(v).filter(r=>r.type==='installment').sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')))}
+// Cuánto baja el pago cada mes, según los últimos. Un cambio suelto no cuenta como tendencia.
+function vDrop(D){
+  D=D.slice(-5).sort((a,b)=>a-b);if(D.length<2)return 0;
+  const T=D.length===2?[D[0]]:D.length===3?[D[1]]:D.slice(1,-1);
+  return Math.max(0,M(T.reduce((a,x)=>a+x,0)/T.length));
+}
 function vFin(v){
   if(!v.financed)return null;
-  const ins=vRecs(v).filter(r=>r.type==='installment').sort((a,b)=>(a.dt+(a.tm||'')).localeCompare(b.dt+(b.tm||'')));
-  const total=parseInt(v.totalMonths)||0;const pb=v.paidBefore||0;const paid=ins.length+pb;const paidAmt=M(ins.reduce((a,r)=>a+M(r.cost||0),0)+pb*M(v.monthlyPayment||0));
-  const last=ins.length?M(ins[ins.length-1].cost||0):M(v.monthlyPayment||0);const first=ins.length?M(ins[0].cost||0):last;
-  const left=Math.max(0,total-paid);const est=M(left*last);
+  const ins=vInst(v),P=vInsList(v),mp=M(v.monthlyPayment||0),carOf=r=>M(M(r.cost||0)-vRecIns(v,r));
+  const total=parseInt(v.totalMonths)||0;const pb=v.paidBefore||0;const paid=ins.length+pb;
+  const in0=P.length&&!P[0].apart&&(!ins.length||P[0].from<=ins[0].dt.slice(0,7))?Math.min(mp,M(P[0].amt||0)):0;
+  const paidAmt=M(ins.reduce((a,r)=>a+carOf(r),0)+pb*M(mp-in0)); // solo lo del vehículo
+  const nextK=ins.length?invAddMonth(ins[ins.length-1].dt.slice(0,7),1):td_().slice(0,7);
+  const last=ins.length?M(ins[ins.length-1].cost||0):mp;
+  const car=ins.length?carOf(ins[ins.length-1]):M(mp-Math.min(mp,vInsAt(v,nextK)));
+  const old=r=>P.length>0&&r.dt.slice(0,7)<P[0].from,cmp=ins.filter(r=>!old(r)),first=ins.length?carOf(cmp[0]||ins[0]):car;
+  // el mes en que entró el seguro no se compara con el anterior
+  const drop=vDrop(ins.slice(1).map((r,i)=>old(ins[i])!==old(r)?null:M(carOf(ins[i])-carOf(r))).filter(x=>x!==null));
+  const left=Math.max(0,total-paid);
+  const carAt=i=>Math.max(0,M(car-drop*i)); // i=1: la siguiente
+  const rest=(from,to)=>{let t=0;for(let i=from;i<=to;i++)t+=carAt(i);return M(t)};
+  const est=drop>0?rest(1,left):M(left*car);
   const startK=ins.length?ins[0].dt.slice(0,7):null;const endK=startK&&total?invAddMonth(startK,Math.max(0,total-pb-1)):null;
   const bal=(v.loanBal||[]).slice().sort((a,b)=>a.dt.localeCompare(b.dt)).pop()||null;
-  return{total,paid,paidAmt,last,first,left,est,endK,bal,pct:total?Math.min(100,paid/total*100):0};
+  return{total,paid,paidAmt,last,car,first,drop,left,est,endK,nextK,bal,hasIns:P.length>0,carAt,rest,payAt:(i,k)=>M(carAt(i)+vInsAt(v,k||invAddMonth(nextK,i-1))),pct:total?Math.min(100,paid/total*100):0};
+}
+// ¿Toca decidir cómo se paga el siguiente seguro? Desde el mes en que termina y mientras falten mensualidades después.
+function vInsAsk(v){
+  const F=vFin(v),P=vInsList(v);if(!F||!F.left||!P.length)return null;
+  const p=P[P.length-1],nowK=td_().slice(0,7);const lastK=invAddMonth(F.nextK<nowK?nowK:F.nextK,F.left-1);
+  return nowK>=p.to&&lastK>p.to?{p,nk:invAddMonth(p.to,1),lastK}:null;
+}
+function vInsAskTxt(q){const m=invMonthLbl(q.p.to,true);return td_().slice(0,7)>q.p.to?$t("El seguro terminó en {0}. ¿Cómo pagas el siguiente?",m):$t("El seguro termina en {0}. ¿Cómo pagas el siguiente?",m)}
+function vInsOpts(el,from,to,cur){let h=cur?'':`<option value="">${$t("Elige el mes")}</option>`;for(let k=from,g=0;k<=to&&g<120;k=invAddMonth(k,1),g++)h+=`<option value="${k}">${invCap(invMonthLbl(k))}</option>`;el.innerHTML=h;el.value=cur||''}
+let _viT='in';
+function openVIns(vid){
+  const v=Store.getVehicleById(vid),q=v&&vInsAsk(v);if(!q)return;
+  $('vi-vid').value=vid;$('vi-q').textContent=vInsAskTxt(q);
+  const pr=vInsList(v).filter(p=>!p.apart).pop(),y=invAddMonth(q.nk,11);
+  $('vi-amt').value=pr?pr.amt:'';vInsOpts($('vi-to'),q.nk,q.lastK,y<q.lastK?y:q.lastK);
+  $('vi-cost').value='';$('vi-dt').value=td_();$('vi-dt').max=td_();
+  $('vi-acc').innerHTML=(`<option value="">${$t("Sin cuenta")}</option>${selectableAccounts().map(a=>`<option value="${a.id}">${esc(a.name)} (${accBalanceLabel(a)})</option>`).join('')}`);
+  $('vi-to').onchange=()=>vInsTab(_viT);
+  vInsTab(q.p.apart?'ap':'in');oM('mo-vins');
+}
+function vInsTab(k){
+  _viT=k;const v=Store.getVehicleById($('vi-vid').value),q=v&&vInsAsk(v);if(!q)return;
+  $('vi-tabs').innerHTML=secTabs([['in',$t("En la mensualidad")],['ap',$t("Aparte")]],k,'vInsTab');
+  $('vi-in').style.display=k==='in'?'':'none';$('vi-ap').style.display=k==='ap'?'':'none';
+  $('vi-n').textContent=k==='ap'?$t("Desde {0}, la mensualidad es solo del coche.",invMonthLbl(q.nk,true)):$('vi-to').value===q.lastK?$t("En {0} terminas de pagar el coche.",invMonthLbl(q.lastK,true)):'';
+}
+async function saveVIns(){
+  const vid=$('vi-vid').value,v=Store.getVehicleById(vid),q=v&&vInsAsk(v);if(!q){cM('mo-vins');return}
+  if(_viT==='in'){
+    const amt=M($('vi-amt').value);
+    if(!(amt>0)){toast($t("Escribe cuánto es el seguro al mes"),false);return}
+    Store.updateVehicle(vid,{ins:[...vInsList(v),{from:q.nk,to:$('vi-to').value||q.lastK,amt}]});
+  }else{
+    const raw=$('vi-cost').value,cost=M(raw),dt=$('vi-dt').value||td_(),acc=$('vi-acc').value;
+    if(raw!==''&&!(cost>0)){toast($t("Escribe cuánto costó"),false);return}
+    if(raw!==''&&dt>td_()){toast($t("La fecha no puede ser futura"),false);return}
+    if(raw===''&&acc){toast($t("Escribe cuánto costó"),false);return}
+    if(cost>0){
+      let txId=null;const tm=tnow_(),lt=vInst(v).map(r=>r.txId&&Store.getTransactionById(r.txId)).filter(Boolean).pop();
+      if(acc){
+        if(!(await dupGuard([{type:'expense',amount:cost,date:dt,accountId:acc}])))return;
+        const has=n=>S.categories.some(c=>c.type==='expense'&&c.name===n);
+        const cat=lt&&lt.category||(has('Transporte')?'Transporte':(S.categories.find(c=>c.type==='expense')||{}).name);
+        txId=Store.addTransaction({type:'expense',amount:cost,date:dt,time:tm,description:`${V_TYPE_LABELS.insurance} — ${v.name}`,category:cat,accountId:acc,notes:'Registro de vehículo'}).id;
+      }
+      Store.addVehicleRecord(vid,{dt,tm,type:'insurance',qty:0,cost,km:0,notes:'',txId});
+    }
+    Store.updateVehicle(vid,{ins:[...vInsList(v),{from:q.nk,to:invAddMonth(q.nk,11),apart:true}]});
+  }
+  cM('mo-vins');renderVehicles();toast($t("Seguro guardado"));
+}
+// En la ventana de registro: cuánto es seguro y cuánto del coche
+function vrInsUI(){
+  const el=$('vr-ins');if(!el)return;const v=Store.getVehicleById($('vr-vid').value),dt=$('vr-dt').value,cost=M($('vr-cost').value);
+  const i=v&&v.financed&&dt&&$('vr-type').value==='installment'?Math.min(vInsAt(v,dt.slice(0,7)),cost):0;
+  el.style.display=i>0?'':'none';if(!(i>0)){el.innerHTML='';return}
+  const eid=$('vr-eid').value,pv=vInst(v).filter(r=>r.id!==eid&&r.dt<dt&&r.dt.slice(0,7)>=vInsList(v)[0].from).pop(),car=M(cost-i),was=pv?M(M(pv.cost)-vRecIns(v,pv)):null;
+  el.innerHTML=`<div><span>${$t("Seguro")}</span><b>${fmt(i)}</b></div><div><span>${$t("Coche{0}",was!=null&&was!==car?` <small>${$t("antes {0}",fmt(was))}</small>`:'')}</span><b>${fmt(car)}</b></div>`;
+}
+function togVIns(){document.querySelectorAll('.v-ins-f').forEach(e=>{e.style.display=$('v-ins').checked?'':'none'})}
+// Lo que se cambió al editar el vehículo. ask(n,k): ¿los pagos ya registrados también lo incluían?
+async function vInsEdit(v,on,amt,to,ask){
+  const P=v?vInsList(v):[],c=P[P.length-1],was=!!c&&!c.apart;
+  if(!on)return was?P.length>1?[...P.slice(0,-1),{from:c.from,to:c.to,apart:true}]:[]:P;
+  if(was)return[...P.slice(0,-1),{from:c.from,to,amt}];
+  const R=v?vInst(v):[],nf=R.length?invAddMonth(R[R.length-1].dt.slice(0,7),1):td_().slice(0,7);
+  if(c){let from=nf>c.from?nf:c.from;if(from>to)from=to;return[...P.slice(0,-1),...(from>c.from?[{from:c.from,to:invAddMonth(from,-1),apart:true}]:[]),{from,to,amt}]}
+  const base=invAddMonth(to,-11),old=R.filter(r=>r.dt.slice(0,7)>=base);
+  return[{from:old.length&&nf<=to&&!(await ask(old.length,old[0].dt.slice(0,7)))?nf:base,to,amt}];
 }
 function vOdo(v){
   const pts=[...(v.odo||[]).map(o=>({dt:o.dt,km:M(o.km)})),...vRecs(v).filter(r=>M(r.km)>0).map(r=>({dt:r.dt,km:M(r.km)}))].filter(p=>p.km>0).sort((a,b)=>a.dt.localeCompare(b.dt)||a.km-b.km);
@@ -16828,7 +16956,7 @@ function renderVehicles(){
   const fromK=firstK<invAddMonth(nowK,-11)?invAddMonth(nowK,-11):firstK;
   const ser=vSumSeries(vehicles,fromK,nowK);
   const diff=A?M(mon.tot-A.avg):null;
-  const alerts=[];vehicles.forEach(v=>{(v.reminders||[]).forEach(r=>{const dd=vRemDays(r);if(dd<=15)alerts.push($t("{0} de {1} {2}",esc(r.name),esc(v.name),vRemTxt(r)))});const w=vWallet(v);if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push($t("Tu saldo de {0} ({1}) no alcanza para otra carga",esc(v.wallet.station),fmt(w.bal)))});
+  const alerts=[];vehicles.forEach(v=>{(v.reminders||[]).forEach(r=>{const dd=vRemDays(r);if(dd<=15)alerts.push($t("{0} de {1} {2}",esc(r.name),esc(v.name),vRemTxt(r)))});const iq=vInsAsk(v);if(iq)alerts.push($t("Seguro de {0}: elige cómo pagas el siguiente",esc(v.name)));const w=vWallet(v);if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push($t("Tu saldo de {0} ({1}) no alcanza para otra carga",esc(v.wallet.station),fmt(w.bal)))});
   const an=_vLT==='an',tabs=secTabs([['lista',$t("Mis vehículos")],['an',$t("Análisis")]],_vLT,'vListTab');
   let html=(`${tabs}<div class="card bx-hero iv-hero">
     <div class="bx-h-lbl">${$t("Lo que te {0} este mes",vehicles.length>1?$t("costaron tus vehículos"):($t("costó {0}",esc(vehicles[0].name))))}</div>
@@ -16943,12 +17071,13 @@ function renderVehicleDetail(id){
     cards.push(`<div class="card"><div class="bx-card-h"><h3>${$t("Financiamiento")}</h3><small>${F.paid>=F.total?$t("Liquidado"):($t("Mensualidad {0} de {1}",F.paid,F.total))}</small></div>
       <div class="bx-meter iv-meter"><i style="width:${F.pct.toFixed(1)}%"></i></div>
       <div class="bx-leg">
-        <span style="--c:var(--inc)">${$t("Pagado ({0} mensualidades)",F.paid)}</span><b>${fmt(F.paidAmt)}</b>
-        ${F.left?`<span style="--c:var(--t3)">${$t("Falta, estimado ({0} × {1})",F.left,fmt(F.last))}</span><b>${fmt(F.est)}</b>`:''}
+        <span style="--c:var(--inc)">${F.hasIns?$t("Pagado del coche"):$t("Pagado ({0} mensualidades)",F.paid)}</span><b>${fmt(F.paidAmt)}</b>
+        ${F.left?`<span style="--c:var(--t3)">${F.hasIns?F.left===1?$t("Falta del coche, 1 pago (aprox.)"):$t("Falta del coche, {0} pagos (aprox.)",F.left):F.drop>0?F.left===1?$t("Falta, 1 pago (aprox.)"):$t("Falta, {0} pagos (aprox.)",F.left):$t("Falta, estimado ({0} × {1})",F.left,fmt(F.last))}</span><b>${fmt(F.est)}</b>`:''}
         ${F.bal?`<span style="--c:${anC('nw')}">${$t("Saldo según tu banco al {0}",fmtDate(F.bal.dt))}</span><b>${fmt(F.bal.amount)}</b>`:''}
         ${F.endK&&F.left?`<span style="--c:var(--t3)">${$t("Última mensualidad")}</span><b>${invCap(invMonthLbl(F.endK,true))}</b>`:''}
       </div>
-      ${F.paid>1&&F.last!==F.first?`<p class="bx-muted" style="margin:12px 0 0">${$t("Tu mensualidad {0} de {1} a {2}. El estimado usa la más reciente.",F.last<F.first?$t("bajó"):$t("subió"),fmt(F.first),fmt(F.last))}</p>`:''}
+      ${(()=>{const i=F.left?vInsAt(v,nowK>F.nextK?nowK:F.nextK):0,p=i>0?vInsList(v).filter(x=>!x.apart).pop():null;return p?`<div class="bx-leg" style="border-top:1px solid var(--bdr);margin-top:14px;padding-top:14px"><span style="--c:${vCol('insurance')}">${$t("Seguro al mes, hasta {0}",invMonthLbl(p.to,true))}</span><b>${fmt(i)}</b></div>`:''})()}
+      ${F.paid>1&&F.car!==F.first?`<p class="bx-muted" style="margin:12px 0 0">${F.hasIns?F.car<F.first?$t("Sin el seguro, tu mensualidad bajó de {0} a {1}.",fmt(F.first),fmt(F.car)):$t("Sin el seguro, tu mensualidad subió de {0} a {1}.",fmt(F.first),fmt(F.car)):F.car<F.first?$t("Tu mensualidad bajó de {0} a {1}.",fmt(F.first),fmt(F.car)):$t("Tu mensualidad subió de {0} a {1}.",fmt(F.first),fmt(F.car))} ${F.drop>0?$t("El estimado cuenta con que siga bajando."):$t("El estimado usa la más reciente.")}</p>`:''}
       <button class="btn bg_ sm" style="margin-top:12px" onclick="openVQ('${id}','loan')">${F.bal?$t("Actualizar saldo del banco"):$t("Anotar saldo del banco")}</button></div>`);
   }
   // r81: lo que vale, desde Bienes (o invitación a agregarlo)
@@ -16957,7 +17086,7 @@ function renderVehicleDetail(id){
     if(as){
       const ash=(M(as.share)||100)/100;const AD=assetDebtInfo(as);const aval=M(as.value*ash),adebt=M(AD.amount*ash);const age=assetAgeTxt(as);
       cards.push(`<div class="card"><div class="bx-card-h"><h3>${$t("Lo que vale")}</h3>${age.txt?`<small class="${age.old?'vh-due':''}">${age.txt}</small>`:''}</div>
-        <div class="iv-pstats vh-3"><div><span>${$t("Vale hoy")}</span><b>${fmt(aval)}</b></div><div><span>${$t("Debes")}</span><b class="${adebt>0?'iv-neg':''}">${adebt>0?('−'+fmt(adebt)):fmt(0)}</b></div><div><span>${$t("Neto")}</span><b>${fmt(M(aval-adebt))}</b></div></div>
+        <div class="iv-pstats vh-3"><div><span>${$t("Vale hoy")}</span><b>${_f0(aval)}</b></div><div><span>${$t("Debes")}</span><b class="${adebt>0?'iv-neg':''}">${adebt>0?('−'+_f0(adebt)):_f0(0)}</b></div><div><span>${$t("Neto")}</span><b>${_f0(M(aval-adebt))}</b></div></div>
         <p class="bx-muted" style="margin:10px 0 0">${$t("Así cuenta en tu patrimonio{0}.",ash<1?` ${$t("(tu parte, {0}%)",M(as.share))}`:'')}</p>
         <div class="vh-btns"><button class="btn bg_ sm" onclick="go('assets');openAssetDetail('${esc(as.id)}')">${$t("Ver en Bienes")}</button><button class="btn bg_ sm" onclick="go('assets');openAssetVal('${esc(as.id)}')">${$t("Actualizar valor")}</button></div></div>`);
     }else{
@@ -16990,6 +17119,7 @@ function renderVehicleDetail(id){
    if(W){ch.push({t:($t("Saldo {0} {1}",esc(v.wallet.station),fmt(W.bal))),cls:W.bal<W.avgCharge?'vh-due':''});const nc=vWalletCandidates(v).length;if(nc)ch.push({t:nc+(nc===1?` ${$t("recarga por confirmar")}`:` ${$t("recargas por confirmar")}`),cls:'vh-due'})}
    const nr=vNextRem(v);if(nr&&vRemDays(nr)<=30)ch.push({t:((esc(nr.name)+' ')+vRemTxt(nr)),cls:vRemDays(nr)<=15?'vh-due':''});
    // lo que pide atención se ve sin entrar a Análisis
+   const q=vInsAsk(v);if(q)$('vd-stats').insertAdjacentHTML('beforeend',`<button type="button" class="vh-warn" onclick="openVIns('${id}')">${vInsAskTxt(q)}</button>`);
    const due=ch.filter(c=>c.cls);if(due.length)$('vd-stats').insertAdjacentHTML('beforeend',`<button type="button" class="vh-warn" onclick="vDetTab('an')">${due.map(c=>c.t).join('<br>')}</button>`)}
   // ---- movimientos agrupados por mes
   const inR=vRecs(v).filter(r=>r.dt.slice(0,7)>=R.fromK&&r.dt.slice(0,7)<=R.toK);
@@ -17002,7 +17132,7 @@ function renderVehicleDetail(id){
   const groups=[];shown.forEach(r=>{const k=r.dt.slice(0,7);let gq=groups[groups.length-1];if(!gq||gq.k!==k){gq={k,rows:[]};groups.push(gq)}gq.rows.push(r)});
   $('vd-moves').innerHTML=groups.length?groups.map(gq=>(`<div class="card iv-mgroup"><div class="iv-mh"><span>${invCap(invMonthLbl(gq.k,true))}</span><small>${$t("Total del mes \x3Cb>{0}\x3C/b>",fmt(totK[gq.k]||0))}</small></div>${gq.rows.map(r=>{
       const d=dateLocal(r.dt);
-      const sub=[r.type==='charge'&&M(r.qty)>0?(((M(r.qty)+' ')+unit)+(M(r.qty)>0&&M(r.cost)>0?(((' · '+fmt(M(r.cost)/M(r.qty)))+'/')+unit):'')):'',r.notes?esc(r.notes):'',M(r.km)>0?(Math.round(r.km).toLocaleString('es-MX')+' km'):'',r.txId?$t("en tus cuentas"):vIsWalletCharge(v,r)?'monedero':''].filter(Boolean).join(' · ');
+      const sub=[r.type==='charge'&&M(r.qty)>0?(((M(r.qty)+' ')+unit)+(M(r.qty)>0&&M(r.cost)>0?(((' · '+fmt(M(r.cost)/M(r.qty)))+'/')+unit):'')):'',vRecIns(v,r)>0?$t("Seguro {0}",fmt(vRecIns(v,r))):'',r.notes?esc(r.notes):'',M(r.km)>0?(Math.round(r.km).toLocaleString('es-MX')+' km'):'',r.txId?$t("en tus cuentas"):vIsWalletCharge(v,r)?'monedero':''].filter(Boolean).join(' · ');
       return`<div class="iv-row"><div class="iv-day"><b>${d.getDate()}</b><small>${d.toLocaleDateString(LOC,{month:'short'})}</small></div>
         <div class="iv-mid"><span class="iv-t"><i class="vh-dot" style="background:${vCol(r.type)}"></i>${V_TYPE_SHORT[r.type]||r.type}</span>${sub?`<small>${sub}</small>`:''}</div>
         <div class="iv-amt iv-neg">${fmt(r.cost)}</div>
@@ -17111,8 +17241,10 @@ function openVehicleM(editId=null){
     vColor=v.color||V_COLORS[0];document.querySelectorAll('#v-colors .swatch').forEach(s=>s.classList.toggle('sel',s.dataset.c===vColor));
     $('v-financed').checked=!!v.financed;
     $('v-monthly').value=v.monthlyPayment||'';$('v-months').value=v.totalMonths||'';$('v-prev').value=v.paidBefore||'';
+    {const nowK=td_().slice(0,7),P=vInsList(v),c=P[P.length-1],on=!!c&&!c.apart;$('v-ins').checked=on;$('v-ins-amt').value=on?c.amt:'';const f=on&&c.to<nowK?c.to:nowK;vInsOpts($('v-ins-to'),f,invAddMonth(nowK,24),on?c.to:'');togVIns()}
     togVFinanced();
   } else {
+    $('v-ins').checked=false;$('v-ins-amt').value='';vInsOpts($('v-ins-to'),td_().slice(0,7),invAddMonth(td_().slice(0,7),24),'');togVIns();
     ['v-name','v-brand','v-model','v-year','v-plate','v-monthly','v-months','v-prev','v-icon'].forEach(i=>$(i).value='');
     $('v-fuel').value='gasoline';vColor=V_COLORS[0];
     document.querySelectorAll('#v-colors .swatch').forEach((s,i)=>{s.classList.toggle('sel',i===0)});
@@ -17134,15 +17266,22 @@ async function saveVehicle(){
   const financed=$('v-financed').checked;
   const prev=financed?+$('v-prev').value||0:0,tot=parseInt($('v-months').value)||0; // r105
   if(prev<0||prev>tot||prev%1){toast(($t("Las mensualidades ya pagadas deben estar entre 0 y {0}",tot)),false);return}
+  const insOn=financed&&$('v-ins').checked,insAmt=M($('v-ins-amt').value),insTo=$('v-ins-to').value;
+  if(insOn){
+    if(!(insAmt>0)){toast($t("Escribe cuánto es el seguro al mes"),false);return}
+    if(insAmt>=M($('v-monthly').value)){toast($t("El seguro debe ser menor que la mensualidad"),false);return}
+    if(!insTo){toast($t("Elige en qué mes termina el seguro"),false);return}
+  }
   const obj={name,brand:$('v-brand').value,model:$('v-model').value,year:$('v-year').value,fuelType:$('v-fuel').value,plate:$('v-plate').value,icon:$('v-icon').value.trim(),color:vColor,
     financed,monthlyPayment:financed?(M($('v-monthly').value)||0):undefined,totalMonths:financed?(parseInt($('v-months').value)||0):undefined,paidBefore:prev||undefined};
   if(eid){
     const ok=await confirm_($t("¿Guardar cambios?"),$t("Se actualizará este vehículo."),$t("Guardar"));
     if(!ok)return;
     if(financed&&!(Store.getVehicleById(eid)||{}).financed)obj.finAt=td_();
+    if(financed)obj.ins=await vInsEdit(Store.getVehicleById(eid),insOn,insAmt,insTo,(n,k)=>confirm_($t("¿Separar también lo ya registrado?"),n===1?$t("Tienes 1 mensualidad registrada desde {0}. ¿Ya incluía este seguro?",invMonthLbl(k,true)):$t("Tienes {0} mensualidades registradas desde {1}. ¿Ya incluían este seguro?",n,invMonthLbl(k,true)),$t("Sí"),'No'));
     Store.updateVehicle(eid,obj);toast($t("Vehículo actualizado"));
   }
-  else{if(financed)obj.finAt=td_();Store.addVehicle(obj);toast($t("Vehículo agregado"))}
+  else{if(financed)obj.finAt=td_();if(insOn)obj.ins=await vInsEdit(null,true,insAmt,insTo);Store.addVehicle(obj);toast($t("Vehículo agregado"))}
   cM('mo-vehicle');renderVehicles();
 }
 
@@ -17204,9 +17343,10 @@ function onVrTypeChange(){
   // la sugerimos como costo por default (el usuario la puede cambiar).
   // r61: sugiere la mensualidad más reciente (baja un poco cada mes)
   if(t==='installment'&&!$('vr-cost').value){
-    const F=v?vFin(v):null;const sug=F&&F.last?F.last:v?.monthlyPayment;
+    const F=v?vFin(v):null;const sug=F&&F.last?F.payAt(1,($('vr-dt').value||td_()).slice(0,7)):v?.monthlyPayment;
     if(sug)$('vr-cost').value=sug;
   }
+  vrInsUI();
   vrStationsUI();
 }
 // r61: botones con tus estaciones y costo sugerido con el último precio
@@ -17294,6 +17434,7 @@ async function saveVRec(){
     toast($t("Registro guardado"));
   }
   cM('mo-vrec');renderVehicles();
+  {const q=!eid&&type==='installment'?vInsAsk(Store.getVehicleById(vid)):null;if(q&&dt.slice(0,7)>q.p.to)openVIns(vid)}
 }
 
 async function delVRec(vid,rid){
@@ -17967,8 +18108,8 @@ function pdItems(){
     act:`openRcReg('${x.r.id}','${x.ymd}')`,actL:$t("Registrar"),skip:`rcSkip('${x.key}')`,edit:`openRcM('${x.r.id}')`}));
   (S.subscriptions||[]).forEach(s=>{if(!secOn('subscriptions'))return;if((s.status||'active')!=='active'||!s.nextDate||s.nextDate>to)return;
     items.push({key:('sub|'+s.id),date:s.nextDate,kind:$t("Suscripción"),name:s.name,amount:M(s.cost),sign:-1,icon:'↻',act:`renewSub('${s.id}')`,actL:$t("Registrar"),edit:`go('subscriptions')`})});
-  (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;vhOcc(v,from,to).forEach(ymd=>{const D=vhDue(v);if((S.recurDone||{})[((('veh|'+v.id)+'|')+ymd)])return;
-    items.push({key:((('veh|'+v.id)+'|')+ymd),date:ymd,kind:$t("Mensualidad"),name:($t("Mensualidad {0}",v.name)),amount:D.F.last,sign:-1,icon:'🚗',act:`pdVehReg('${v.id}','${ymd}')`,actL:$t("Registrar"),skip:`rcSkip('veh|${v.id}|${ymd}')`})})});
+  (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;vhOcc(v,from,to).forEach((ymd,i)=>{const D=vhDue(v);if((S.recurDone||{})[((('veh|'+v.id)+'|')+ymd)])return;
+    items.push({key:((('veh|'+v.id)+'|')+ymd),date:ymd,kind:$t("Mensualidad"),name:($t("Mensualidad {0}",v.name)),amount:D.F.payAt(i+1,ymd.slice(0,7)),sign:-1,icon:'🚗',act:`pdVehReg('${v.id}','${ymd}')`,actL:$t("Registrar"),skip:`rcSkip('veh|${v.id}|${ymd}')`})})});
   S.accounts.filter(a=>a.type==='credit'&&!a.archived&&a.cutDay&&a.payDay).forEach(a=>{
     const cd_=cardDue(a);if(!cd_||cd_.dd<-10)return;const{pd,key,pp,amt:amtP}=cd_;
     items.push({key,date:pd,kind:$t("Tarjeta"),name:($t("Pagar {0}{1}",a.name,pp!=null?` ${$t("(plan)")}`:'')),amount:amtP,sign:-1,icon:'💳',act:`openTdcStatements('${a.id}')`,actL:$t("Ver factura"),skip:`rcSkip('${key}')`,skipL:$t("Ya pagué")});
@@ -17993,7 +18134,7 @@ function renderDashPend(){
 }
 function rcRefresh(){try{renderDashPend()}catch(e){}if($('page-flow')&&$('page-flow').classList.contains('on'))renderFlow();try{checkNotifications()}catch(e){}}
 function rcSkip(key){S.recurDone=S.recurDone||{};S.recurDone[key]='skip';rcSave();rcRefresh();toast($t("Listo, no se te vuelve a pedir"))}
-function pdVehReg(vid,ymd){openVRec(vid);$('vr-type').value='installment';$('vr-cost').value='';onVrTypeChange();$('vr-dt').value=ymd<=td_()?ymd:td_()}
+function pdVehReg(vid,ymd){openVRec(vid);$('vr-type').value='installment';$('vr-cost').value='';$('vr-dt').value=ymd<=td_()?ymd:td_();onVrTypeChange()}
 
 // ---- registrar una fecha de una regla
 function openRcReg(rid,ymd){
@@ -18131,7 +18272,7 @@ function flowEvents(from,to,noPlans){
   (S.subscriptions||[]).forEach(s=>{if(!secOn('subscriptions'))return;if((s.status||'active')!=='active'||!s.nextDate)return;let d=s.nextDate;const anchor=s.billingDay||null;
     for(let g=0;g<30&&d<=to;g++){add(d,-s.cost,s.name,$t("Suscripción"),s.accountId||firstCash);
       const D=dateLocal(d);d=s.freq==='monthly'?ymdLocal(addMonthsLocal(D,1,anchor)):s.freq==='annual'?ymdLocal(addMonthsLocal(D,12,anchor)):rcAddDays(d,7)}});
-  (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;const D=vhDue(v);if(!D)return;vhOcc(v,rcAddDays(t0,-45),to).forEach(ymd=>{if((S.recurDone||{})[((('veh|'+v.id)+'|')+ymd)])return;add(ymd,-D.F.last,($t("Mensualidad {0}",v.name)),$t("Vehículo"),vhAccount(v)||firstCash)})});
+  (S.vehicles||[]).forEach(v=>{if(!secOn('vehicles'))return;const D=vhDue(v);if(!D)return;vhOcc(v,rcAddDays(t0,-45),to).forEach((ymd,i)=>{if((S.recurDone||{})[((('veh|'+v.id)+'|')+ymd)])return;add(ymd,-D.F.payAt(i+1,ymd.slice(0,7)),($t("Mensualidad {0}",v.name)),$t("Vehículo"),vhAccount(v)||firstCash)})});
   (secOn('loans')?Store.getDebts('iowe'):[]).forEach(d=>{
     const rem=Math.max(0,M(d.amount)-M(d.paid||0));if(rem<=0)return;
     if(d.installments&&d.installments.months)debtQuotas(d,to).forEach(x=>add(x.ymd,-Math.min(x.q,rem),($t("Cuota a {0}{1}",d.person,x.ymd<t0?` ${$t("(vencido)")}`:'')),$t("Deuda"),firstCash));
@@ -18552,7 +18693,7 @@ function assetDebtInfo(a){
     if(!F)return{amount:0,src:'ninguna',note:''};
     if(F.total&&F.left===0)return{amount:0,src:'ninguna',note:$t("Crédito liquidado: {0} de {1} mensualidades pagadas.",F.total,F.total)};
     if(F.bal&&M(F.bal.amount)>0)return{amount:M(F.bal.amount),src:'vehiculo-saldo',note:$t("Saldo para liquidar que capturaste en Vehículos el {0}.",fmtDate(F.bal.dt))};
-    if(F.total)return{amount:M(F.est),src:'vehiculo-est',note:$t("Faltan {0} de {1} mensualidades de {2}. Es más exacto si escribes el saldo para liquidar en Vehículos.",F.left,F.total,fmt(F.last))};
+    if(F.total)return{amount:M(F.est),src:'vehiculo-est',note:F.drop>0||F.hasIns?$t("Faltan {0} de {1} mensualidades. Es un aproximado: es más exacto si escribes el saldo para liquidar en Vehículos.",F.left,F.total):$t("Faltan {0} de {1} mensualidades de {2}. Es más exacto si escribes el saldo para liquidar en Vehículos.",F.left,F.total,fmt(F.last))};
     return{amount:0,src:'ninguna',note:$t("Captura en Vehículos cuántas mensualidades son para calcular lo que debes.")};
   }
   const d=M(a.debt||0);
@@ -18661,7 +18802,7 @@ function assetYear(){
   (S.assets||[]).forEach(a=>{const sh=(M(a.share)||100)/100,p=assetProject(a),D=assetDebtInfo(a);let d=D.amount;
     R.v0+=a.value*sh;R.v1+=(p===null?a.value:p)*sh;R.d0+=d*sh;
     if(d>0){let F=null;if(D.src!=='manual')try{F=vFin(Store.getVehicleById(a.vehicleId))}catch(e){F=null}
-      if(F&&F.total>0&&F.left>0)d=d*Math.max(0,F.left-12)/F.left;else R.man=true}
+      if(F&&F.total>0&&F.left>0)d=D.src==='vehiculo-est'&&F.est>0?F.rest(13,F.left):d*Math.max(0,F.left-12)/F.left;else R.man=true}
     R.d1+=d*sh});
   ['v0','v1','d0','d1'].forEach(k=>{R[k]=M(R[k])});return R;
 }
@@ -20644,6 +20785,7 @@ function buildAlerts(){
         if(dd<0)alerts.push({k:(((((('rem|'+v.id)+'|')+r.id)+'|')+r.due)+'|late'),type:'warn',msg:($t("🚗 {0} de {1}: venció el {2}",r.name,v.name,fmtDate(r.due))),action:`go('vehicles');openVehicleDetail('${v.id}')`});
         else if(dd<=15)alerts.push({k:(((((('rem|'+v.id)+'|')+r.id)+'|')+r.due)+'|soon'),type:dd<=3?'warn':'info',msg:($t("🚗 {0} de {1} {2} ({3})",r.name,v.name,vRemTxt(r),fmtDate(r.due))),action:`go('vehicles');openVehicleDetail('${v.id}')`});
       });
+      {const iq=vInsAsk(v);if(iq)alerts.push({k:((('ins|'+v.id)+'|')+iq.p.to),type:'info',msg:($t("🚗 Seguro de {0}: elige cómo pagas el siguiente",v.name)),action:`go('vehicles');openVehicleDetail('${v.id}')`})}
       let w=null;try{w=vWallet(v)}catch(e){}
       if(w&&w.avgCharge&&w.bal<w.avgCharge)alerts.push({k:((((('wal|'+v.id)+'|')+(v.wallet.since||''))+'|')+w.tops.length),type:'info',msg:($t("💳 Saldo de {0}: {1}, no alcanza para otra carga",v.wallet.station,fmt(w.bal))),action:`go('vehicles');openVehicleDetail('${v.id}')`});
     });
