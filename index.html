@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=953ec06d"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=5b63687d"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -2483,7 +2483,7 @@ div.cf-r{cursor:default}.cf-l>.cf-r:not([style*="display:none"]):not([style*="di
 #page-loans .sub-ic{color:var(--act);font-weight:600;font-size:16px;border-radius:50%;width:40px;height:40px}#page-loans .sub-grp{margin-top:18px}#page-loans .sub-row:not(:has(.sub-act)){grid-template-columns:auto 1fr auto}#page-loans .ac-old{margin-top:10px}#page-loans .ac-old .sub-grp:first-of-type{margin-top:6px}#page-loans .ac-old+.ac-old{margin-top:4px}#page-loans .sub-amt .in{color:var(--inc)}#page-loans .sub-amt .out{color:var(--exp)}#ln-hero .hx-v span,#ln-hero .hx-s span{font-family:inherit}
 #page-loans button.sub-main:focus-visible{outline:2px solid var(--act);outline-offset:3px;border-radius:6px}
 .ln-dt .ck-cat:first-child,.ln-an .ck-h+.ck-cat{border-top:0}.ln-dt .ck-ct>span+span{text-align:right;font-weight:400}
-.ln-an{display:flex;flex-direction:column}.ln-an>div{display:contents}.ln-an .ln-y{order:9}@media(min-width:1000px){.ln-an{display:grid}.ln-an>div{display:block}#ln-det .ck-g>div+div>.ac-old{margin-top:0}}
+.ln-of{color:var(--t2);font-weight:400}@media(min-width:1000px){#ln-det .ck-g>div+div>.ac-old{margin-top:0}}
 .ln-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 10px}.ln-bars>div{text-align:center;min-width:0}.ln-bars .u,.ln-bars .d{display:flex;flex-direction:column;align-items:center}.ln-bars .u{justify-content:flex-end;border-bottom:1px solid var(--bdr2)}.ln-bars i{display:block;width:52%;max-width:64px;border-radius:4px 4px 0 0;background:var(--inc)}.ln-bars .d i{border-radius:0 0 4px 4px;background:var(--exp)}.ln-bars em{font-style:normal;font-size:13px;color:var(--inc);line-height:20px;white-space:nowrap}.ln-bars .d em{color:var(--exp)}.ln-bars small{font-size:13px;color:var(--t2)}
 .ln-sr{display:flex;align-items:center;min-height:48px;margin:0 0 6px}.ln-sr .si-l{font-size:14px}.ln-msg{min-height:130px;line-height:1.5;resize:vertical}.ln-w{width:100%;min-height:48px;justify-content:center;margin-top:10px;font-size:15px}#d-amt[readonly]{opacity:.7}@media (max-width:480px){#ln-det .hx-b .btn:only-child{max-width:none}}
 @media(max-width:680px){#page-loans .sub-m{white-space:normal}}
@@ -4678,7 +4678,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r135'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r136'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -16057,13 +16057,52 @@ function lnWho(k){
   const P=lnPeople(k).map(a=>({a,v:M(a.reduce((s,d)=>s+lnRem(d),0))})).sort((p,q)=>q.v-p.v),mx=P.length?P[0].v:1;
   return P.map(p=>`<div class="ck-cat"><div class="ck-ct"><span>${esc(p.a[0].person)}</span><span class="ck-n">${fmt(p.v)}</span></div><div class="ck-bar"><i style="width:${(p.v/mx*100).toFixed(1)}%"></i></div><div class="ck-cs"><span>${lnState(k,p.a)}</span></div></div>`).join('');
 }
+// Lo que quedaba por pagar al cierre de cada mes (r136). El último mes es exactamente lo que falta hoy.
+function lnTrend(){
+  const now=td_().slice(0,7),E=[],cap=d=>{const m=String(d||'').slice(0,7);return m&&m<now?m:now};
+  ['owed','iowe'].forEach(k=>Store.getDebts(k).forEach(d=>{
+    const H=Store.getDebtHistory(d.id),P=H.filter(t=>t.type===(k==='owed'?'income':'expense')),pd=M(P.reduce((a,t)=>a+M(t.amount),0));
+    const m0=cap([d.start,...H.map(t=>t.date)].filter(Boolean).sort()[0]);
+    E.push({k,m:m0,v:M(M(d.amount)-M((d.paid||0)-pd))});P.forEach(t=>E.push({k,m:cap(t.date),v:-M(t.amount)}))}));
+  if(!E.length)return[];
+  const first=E.map(e=>e.m).sort()[0],from=first<invAddMonth(now,-11)?invAddMonth(now,-11):first,R=[];
+  for(let m=from;m<=now;m=invAddMonth(m,1)){const s=k=>M(Math.max(0,E.filter(e=>e.k===k&&e.m<=m).reduce((a,e)=>a+e.v,0)));R.push({k:m,owed:s('owed'),iowe:s('iowe')})}
+  R.cut=from>first;return R;
+}
+// Días entre prestar y terminar de cobrar: solo préstamos pagados con todos sus pagos registrados; con menos de 2 no se dice.
+function lnDays(){
+  const L=Store.getDebts('owed').filter(d=>d.start&&!(lnRem(d)>0)).map(d=>{const P=Store.getDebtHistory(d.id).filter(t=>t.type==='income');
+    return M(P.reduce((a,t)=>a+M(t.amount),0))+0.004<M(d.amount)?null:Math.max(0,Math.round((dateLocal(P.map(t=>t.date).sort().pop())-dateLocal(d.start))/864e5))}).filter(x=>x!==null);
+  return L.length<2?0:Math.max(1,Math.round(L.reduce((a,x)=>a+x,0)/L.length));
+}
+function lnBack(){
+  const L=Store.getDebts('owed'),t=M(L.reduce((a,d)=>a+M(d.amount),0)),b=M(L.reduce((a,d)=>a+Math.min(M(d.paid||0),M(d.amount)),0));if(!(t>0))return'';
+  const A=lnYear('owed'),n=lnDays(),y=td_().slice(0,4),old=L.some(d=>d.start&&d.start.slice(0,4)<y),it=A.int>0?$t("De eso, intereses: {0}",fmt(A.int)):'',p=lnPct(b,t);
+  const s=[n===1?$t("Tardan un día en pagarte"):n?$t("Tardan unos {0} días en pagarte",n):'',old?'':it].filter(Boolean).join(' · ');
+  return`<div class="card ck-c"><div class="ck-h"><h3>${$t("Lo que te han regresado")}</h3><small>${p}%</small></div><div class="ck-cat"><div class="ck-ct"><span class="ck-n">${fmt(b)}</span><span class="ln-of">${$t("de {0}",fmt(t))}</span></div><div class="ck-bar"><i style="width:${p}%"></i></div>${s?`<div class="ck-cs"><span>${s}</span></div>`:''}</div>${old?lnKv($t("Prestaste este año"),fmt(A.lent))+lnKv($t("Te regresaron este año"),fmt(A.back),it):''}</div>`;
+}
+// Cuándo se acaba lo que debes: solo si todo tiene fecha y esa fecha no ha pasado
+function lnEnd(){
+  const L=Store.getDebts('iowe').filter(d=>lnRem(d)>0),D=L.map(d=>lnDates(d).map(q=>q.ymd).pop()||''),e=[...D].sort().pop()||'';
+  const it=M(L.reduce((a,d)=>a+(M(d.interest)>0&&M(d.amount)>0?M(d.interest)*lnRem(d)/M(d.amount):0),0));
+  return(L.length&&D.every(Boolean)&&e>=td_()?lnKv($t("Terminas de pagar"),invMonthLbl(e.slice(0,7),true)):'')+(it>0?lnKv($t("Intereses que faltan"),fmt(it)):'');
+}
+let _chLn=null;
+function lnTrendDraw(T){
+  if(_chLn){try{_chLn.destroy()}catch(e){}_chLn=null}const cv=$('ch-ln');if(!cv||typeof Chart==='undefined')return;
+  const o=anOpts({legend:true});try{o.scales.x.ticks={maxRotation:0,autoSkip:true,autoSkipPadding:12}}catch(e){}
+  const ds=(l,k,c)=>({label:l,data:T.map(x=>x[k]),borderColor:c,backgroundColor:c,fill:{target:'origin',above:hexA(c,.08)},borderWidth:2,pointRadius:2.5,tension:0}),D=[];
+  if(T.some(x=>x.owed>0))D.push(ds($t('Te deben'),'owed',anC('inc')));if(T.some(x=>x.iowe>0))D.push(ds($t('Debes'),'iowe',anC('exp')));
+  _chLn=new Chart(cv,{type:'line',data:{labels:T.map((x,i)=>invAxisLbl(x.k,i)),datasets:D},options:o});
+}
 function renderLnAn(){
   const el=$('ln-an');if(_lnTab!=='an'){el.innerHTML='';return}
   if(!S.debts_owed.length&&!S.debts_iowe.length){el.innerHTML=emptyState('⇅',$t("Sin movimientos todavía"),$t("Cuando registres un préstamo o un pago, va a aparecer aquí para llevar el historial completo."));return}
   const sum=q=>M(Store.getDebts(q).reduce((a,d)=>a+lnRem(d),0)),o=sum('owed'),i=sum('iowe'),pos=M(o-i),{R,x}=lnMonths(4);
   const late=[x.late.owed>0?lnKv($t("Vencido que te deben"),fmt(x.late.owed)):'',x.late.iowe>0?lnKv($t("Vencido que debes"),fmt(x.late.iowe)):'',x.none.owed>0?lnKv($t("Te deben, sin fecha"),fmt(x.none.owed)):'',x.none.iowe>0?lnKv($t("Debes, sin fecha"),fmt(x.none.iowe)):''].join('');
-  const A=lnYear('owed'),B=lnYear('iowe'),it=v=>v>0?$t("De eso, intereses: {0}",fmt(v)):'',yr=(A.lent>0?lnKv($t("Prestaste"),fmt(A.lent)):'')+(A.back>0?lnKv($t("Te regresaron"),fmt(A.back),it(A.int)):'')+(B.lent>0?lnKv($t("Te prestaron"),fmt(B.lent)):'')+(B.back>0?lnKv($t("Pagaste"),fmt(B.back),it(B.int)):'');
-  el.innerHTML=`<div class="ck-g ln-an"><div>${hxHTML({l:$t("Tu posición"),v:(pos>0?'+':pos<0?'−':'')+fmt(Math.abs(pos)),cls:pos>0?'ln-pos':pos<0?'ln-neg':'',s:$t("Te deben {0}, debes {1}",fmt(o),fmt(i))})}${lnCard($t("Lo que viene"),(R.some(r=>r.in||r.out)?lnBars(R):'')+late)}${lnCard($t("Este año"),yr,' ln-y')}</div><div>${lnCard($t("Quién te debe"),lnWho('owed'))}${lnCard($t("A quién le debes"),lnWho('iowe'))}</div></div>`;
+  const T=lnTrend();
+  el.innerHTML=`<div class="ck-g ln-an"><div>${hxHTML({l:$t("Tu posición"),v:(pos>0?'+':pos<0?'−':'')+fmt(Math.abs(pos)),cls:pos>0?'ln-pos':pos<0?'ln-neg':'',s:$t("Te deben {0}, debes {1}",fmt(o),fmt(i))})}${T.length>1?`<div class="card ck-c"><div class="ck-h"><h3>${$t("Mes a mes")}</h3><small>${T.cut?$t("Últimos 12 meses"):($t("Desde {0}",invMonthLbl(T[0].k,true)))}</small></div><div class="cht" style="height:200px"><canvas id="ch-ln"></canvas></div></div>`:''}${lnCard($t("Lo que viene"),(R.some(r=>r.in||r.out)?lnBars(R):'')+late)}</div><div>${lnBack()}${lnCard($t("Quién te debe"),lnWho('owed'))}${lnCard($t("A quién le debes"),lnWho('iowe')+lnEnd())}</div></div>`;
+  lnTrendDraw(T);
 }
 // ---- Detalle ----
 function openLoan(k,id){if(!Store.getDebtById(k,id))return;_lnOpen={};if(!_ln)_saveScroll('list:loans');_ln={k,id,key:_ln&&_ln.key&&!_ln.id?_ln.key:''};renderLoanDet();_scTop()}
