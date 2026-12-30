@@ -4729,7 +4729,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r145'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r146'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6821,6 +6821,12 @@ const nuShow=(v,el)=>{ // «1234.5» → «1,234.5»
   return(neg?'-':'')+(el._nu.plain?n:n.replace(/\B(?=(\d{3})+$)/g,g))+(f!==undefined?dc+f:'');
 };
 const nuRaw=t=>{const dc=NUMF[numF()][1];let r='';for(const c of t)r+=c===dc?'.':/[\d-]/.test(c)?c:'';r=r.replace(/\.$/,'');return/\d/.test(r)?(r[0]==='.'?('0'+r):r):''};
+const NU_NO=new Set(['fin-goal','po-rate','ac-minpct','ac-rate','tdi-rate','v-rate','v-iva','vr-qty','vr-km','bw-savings-pct','as-share']); // con decimales, pero no son dinero
+function nuPut(el,x){
+  let t=nuShow(x,el);const o=el._nu,d=curC()[1],dc=NUMF[numF()][1];o.base=t;
+  if(t&&o.money&&d){const[i,f='']=t.split(dc);if(f.length<d)t=i+dc+f.padEnd(d,'0');o.base=/[1-9]/.test(f)?o.base.replace(/0+$/,''):i}
+  _VD.set.call(el,t);o.shown=t;o.raw=t?String(x).trim():'';
+}
 function nuPaste(t){ // texto pegado, venga con el formato que venga
   const dc=NUMF[numF()][1],p=[...t].filter(c=>c==='.'||c===','),l=Math.max(t.lastIndexOf('.'),t.lastIndexOf(','));if(!p.length)return t;
   const u=new Set(p),x=t[l],after=t.slice(l+1).replace(/\D/g,'').length,dec=u.size===2||p.length===1&&(x===dc||after!==3);
@@ -6828,6 +6834,8 @@ function nuPaste(t){ // texto pegado, venga con el formato que venga
 }
 function nuTyped(el,e){
   const dc=NUMF[numF()][1],o=el._nu;let t=_VD.get.call(el),p=el.selectionStart==null?t.length:el.selectionStart;
+  // seguir escribiendo al final de «12,345.00»: los ceros de relleno no estorban
+  if(o.money&&e.data&&e.data.length===1&&p===t.length&&t.slice(0,-1)===o.shown){t=o.base+e.data;p=t.length}
   if(/^[.,]$/.test(e.data||'')&&p>0){const rest=t.slice(0,p-1)+t.slice(p);if(o.int||rest.includes(dc)){t=rest;p--}else t=t.slice(0,p-1)+dc+t.slice(p)}
   else if(!/^delete/.test(e.inputType||'')&&!(e.data&&e.data.length===1)){const end=p===t.length;t=nuPaste(t);if(o.int)t=t.split(dc)[0];if(end)p=t.length}
   let c='',k=0,d=-1;[...t].forEach((x,i)=>{
@@ -6848,9 +6856,9 @@ function inUp(el){
   if(el._up||el.tagName!=='INPUT')return;const ty=el.getAttribute('type');
   if(ty==='number'){
     el._up=1;const v=_VD.get.call(el),st=el.getAttribute('step'),int=st===null?+el.max>0&&+el.max<=366:st!=='any'&&+st%1===0&&+st>0;
-    el._nu={int,dec:st==='any'?6:Math.max(2,((st||'').split('.')[1]||'').length),neg:!(el.min!==''&&+el.min>=0),plain:el.dataset.plain!==undefined};
+    el._nu={int,dec:st==='any'?6:Math.max(2,((st||'').split('.')[1]||'').length),neg:!(el.min!==''&&+el.min>=0),plain:el.dataset.plain!==undefined,money:!int&&!NU_NO.has(el.id)};
     el.type='text';el.inputMode=int?'numeric':'decimal';el.autocomplete='off';
-    Object.defineProperty(el,'value',{configurable:true,get(){return nuRaw(_VD.get.call(el))},set(x){_VD.set.call(el,nuShow(x,el))}});
+    Object.defineProperty(el,'value',{configurable:true,get(){const t=_VD.get.call(el);return t&&t===el._nu.shown?el._nu.raw:nuRaw(t)},set(x){nuPut(el,x)}});
     el.value=v;nuPh(el);
   }else if(ty==='date'||ty==='time'){
     el._up=1;if(!el.parentNode)return;const w=document.createElement('span'),t=document.createElement('span');w.className='dt-w';t.className='dt-t';t.setAttribute('aria-hidden','true');
@@ -6868,6 +6876,7 @@ const inFmtKey=()=>{const x=S.settings||{};return[x.numFormat,x.dateFormat,x.tim
 function inStart(){
   document.addEventListener('input',e=>{const el=e.target;if(el._nu)nuTyped(el,e);else if(el._dt)dtDraw(el);else if(el._emo){const t=emoOnly(_VD.get.call(el));if(t!==_VD.get.call(el))el.value=t}},true);
   document.addEventListener('change',e=>{if(e.target._dt)dtDraw(e.target)},true);
+  document.addEventListener('focusout',e=>{const el=e.target;if(el._nu&&el._nu.money&&_VD.get.call(el))nuPut(el,el.value)},true);
   inScan(document.body);_inFmt=inFmtKey();
   new MutationObserver(L=>L.forEach(m=>{m.addedNodes.forEach(inScan);const l=m.target.nodeType===1&&m.target.closest&&m.target.closest('label,.fl');if(l)curLbl(l)})).observe(document.body,{childList:true,subtree:true});
 }
@@ -17403,7 +17412,7 @@ function openVQ(vid,kind){
   const cfg={km:[$t("Actualizar kilometraje"),$t("Km en el odómetro"),O.cur?$t("Última lectura: {0} km el {1}.",Math.round(O.cur.km).toLocaleString(({dot:'es-MX',comma:'de-DE',space:'fr-FR'})[numF()]),fmtDate(O.cur.dt)):$t("Escribe los km que marca el tablero hoy.")],
     loan:[$t("Saldo del crédito"),$t("Saldo pendiente ($)"),$t("Lo que te dice tu banco o financiera que debes hoy.{0}",F&&F.bal?(` ${$t("Último: {0} el {1}.",fmt(F.bal.amount),fmtDate(F.bal.dt))}`):'')],
     wallet:[$t("Ajustar saldo del monedero"),$t("Saldo en la app hoy ($)"),$t("Escribe el saldo que ves en la app de {0}. Desde ahora se cuenta a partir de ese saldo.{1}",esc(v.wallet?.station||''),W?(` ${$t("Saldo calculado: {0}.",fmt(W.bal))}`):'')]}[kind];
-  $('vq-ttl').textContent=((cfg[0]+' — ')+v.name);$('vq-lbl').textContent=cfg[1];$('vq-help').innerHTML=cfg[2];
+  $('vq-ttl').textContent=((cfg[0]+' — ')+v.name);$('vq-lbl').textContent=cfg[1];if($('vq-amt')._nu)$('vq-amt')._nu.money=kind!=='km';$('vq-help').innerHTML=cfg[2];
   $('vq-dt-g').style.display=kind==='wallet'?'none':'';
   oM('mo-vq');setTimeout(()=>{try{$('vq-amt').focus()}catch(e){}},60);
 }
