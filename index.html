@@ -4678,7 +4678,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r136'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r137'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -12462,7 +12462,7 @@ function accountSummaryHTML(a){
   const _mt=accTxs.filter(t=>{const d=dateLocal(t.date);return d.getMonth()===mo&&d.getFullYear()===yr}).map(realPart).filter(Boolean);
   const sum=k=>_mt.filter(t=>t.type===k).reduce((s,t)=>s+M(t.amount),0);
   return (`${hxHTML({l:potsTotal(a.id)>0.004?$t("Disponible"):$t("Saldo actual"),v:accBalanceLabel(a),neg:!h&&M(a.balance)<0,s:tpAccountNotes(a.id),
-    x:`<div class="hx-b"><button type="button" class="btn bg_" onclick="openReconM('${id}')">${$t("Conciliar saldo")}</button>${a.type==='debit'&&!a.locked&&!a.archived?`<button type="button" class="btn bg_" onclick="openPotM('','${id}')">${$t("+ Apartado")}</button>`:''}</div>`})}<div class="st2"><div><span>${$t("Ingresos este mes")}</span><b class="in">${f(sum('income'))}</b></div><div><span>${$t("Gastos este mes")}</span><b class="out">${f(sum('expense'))}</b></div></div>
+    x:`${a.type==='debit'&&!a.locked&&!a.archived?`<div class="hx-b"><button type="button" class="btn bg_" onclick="openPotM('','${id}')">${$t("+ Apartado")}</button></div>`:''}`})}<div class="st2"><div><span>${$t("Ingresos este mes")}</span><b class="in">${f(sum('income'))}</b></div><div><span>${$t("Gastos este mes")}</span><b class="out">${f(sum('expense'))}</b></div></div>
   ${accPotsHTML(a)}${lxCard($t("Últimos movimientos"),accTxs.slice(0,8).map(t=>txMini(t,a.id,h)).join(''),accTxs.length?accMore(a):'')}`);
 }
 // Clic en una tarjeta de cuenta: va a Transacciones ya filtrado por esa
@@ -12532,7 +12532,7 @@ function tdcPaidSince(accountId,sinceDateStr){
 }
 function accMenu(a){ // las mismas opciones en la tarjeta de la lista y en el detalle
   const c=a.type==='credit',id=esc(a.id);
-  return`showRowMenu(this,[${c?`{label:'Conciliar con mi banco',icon:'✓',onClick:()=>openReconM('${id}')},{label:'Tasa de interés',icon:'%',onClick:()=>openAccM('${id}')},`:''}{label:'${a.locked?$t("Desbloquear movimientos"):$t("Bloquear movimientos")}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${id}')},{label:'${a.archived?$t("Desarchivar"):$t("Archivar")}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${id}')}])`;
+  return`showRowMenu(this,[${c?`{label:'Conciliar con mi banco',icon:'✓',onClick:()=>openReconM('${id}')},{label:'Tasa de interés',icon:'%',onClick:()=>openAccM('${id}')},`:`{label:'Conciliar saldo',icon:'✓',onClick:()=>openReconM('${id}')},`}{label:'${a.locked?$t("Desbloquear movimientos"):$t("Bloquear movimientos")}',icon:'${a.locked?'🔓':'🔒'}',onClick:()=>toggleAccLocked('${id}')},{label:'Editar',icon:'✎',onClick:()=>openAccM('${id}')},{label:'${a.archived?$t("Desarchivar"):$t("Archivar")}',icon:'${a.archived?'📤':'📥'}',onClick:()=>toggleAccArchived('${id}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delAcc('${id}')}])`;
 }
 function accEye(a){const t=a.balanceHidden?$t("Mostrar saldo"):$t("Ocultar saldo");return`<button type="button" class="btn bg_ ico sm" title="${t}" aria-label="${t}" onclick="toggleAccBalanceHidden('${esc(a.id)}')">${icon(a.balanceHidden?'eye-off':'eye',18)}</button>`}
 function accountCardHTML(a){
