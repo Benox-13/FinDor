@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=2dbf10cb"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=3b243698"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -2486,22 +2486,16 @@ div.cf-r{cursor:default}.cf-l>.cf-r:not([style*="display:none"]):not([style*="di
 .g-c{padding:13px 16px;background:var(--bg3);font-size:14px;line-height:1.45}.g-r+.g-c{border-top:1px solid var(--bdr)}.g-c p{margin:0;color:var(--txt)}.g-c p.ok{color:var(--inc)}.g-c p.no{color:var(--exp)}.g-c .btn{margin-top:10px;min-height:40px}.g-c small{display:block;font-size:13px;color:var(--t2);margin-top:8px}
 .goal-ask{margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr)}.goal-ask b{color:var(--txt)}.goal-ask span{display:block}.goal-ask .ok,.goal-ask .ok b{color:var(--inc)}.goal-ask .no,.goal-ask .no b{color:var(--exp)}
 .goal-top{align-items:center}.goal-act{display:flex;align-items:center;gap:4px;white-space:nowrap}.goal-v{margin-top:2px}
-/* ============ r132: Préstamos ============ */
-.ln-sw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;max-width:640px}.ln-sw button{border:1px solid var(--bdr);border-radius:16px;background:var(--bg2);color:var(--txt);padding:13px 16px;min-width:0;text-align:left;font:inherit;cursor:pointer;box-shadow:var(--sha2)}.ln-sw span{display:block;font-size:14px;color:var(--t2)}.ln-sw b{display:block;font-family:var(--f-num,'DM Mono',monospace);font-weight:500;font-size:clamp(18px,5.8vw,25px);letter-spacing:-.4px;white-space:nowrap}.ln-sw .on{background:var(--txt);border-color:var(--txt);color:var(--bg2)}.ln-sw .on span{color:inherit;opacity:.85}
-.ln-g{font-size:14px;font-weight:600;color:var(--t2);margin:18px 4px 8px}.late,.ln-g.late{color:var(--exp)}
-.ln-l{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;overflow:hidden;box-shadow:var(--sha2)}.ln-r+.ln-r,.ln-mv+.ln-mv{border-top:1px solid var(--bdr)}
-.ln-go{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;padding:13px 16px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.ln-go:hover,button.ln-mv:hover{background:var(--bg3)}.ln-go:focus-visible,.ln-mv:focus-visible{outline:2px solid var(--act);outline-offset:-3px}
-.ln-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg4);color:var(--act);font-weight:600;font-size:16px}.ln-m{min-width:0}.ln-m b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}.ln-m small{display:block;font-size:13.5px;line-height:1.35;color:var(--t2);overflow-wrap:anywhere}.ln-a{text-align:right;white-space:nowrap}.ln-a b{display:block;font-family:var(--f-num,'DM Mono',monospace);font-weight:500;font-size:18px}.ln-a small{font-size:13px;color:var(--t2)}
-.ln-bar{grid-column:2/4;height:5px;border-radius:3px;background:var(--bg4);margin-top:6px;overflow:hidden}.ln-bar i{display:block;height:100%;background:var(--act)}.ln-act{margin:-3px 16px 13px 70px;min-height:42px;font-size:14px}
-.ln-mv{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;background:none;border:0;font:inherit;color:inherit;text-align:left}button.ln-mv{cursor:pointer}.ln-mv .ln-m{flex:1}.ln-mv .ln-m b{font-weight:500;font-size:15px}.ln-dt{padding:8px 16px}
-.ln-an{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;margin-top:20px;box-shadow:var(--sha2)}.ln-an>summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;font-size:15.5px;font-weight:600;cursor:pointer;list-style:none}.ln-an>summary::-webkit-details-marker{display:none}.ln-an[open]>summary .acc-chev{transform:rotate(180deg)}
-.ln-s{border-top:1px solid var(--bdr);padding:14px 16px}.ln-s h4{margin:0 0 7px;font:italic 500 15.5px var(--f-disp,inherit);color:var(--t2)}.ln-kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:14.5px;padding:5px 0}.ln-kv>span{min-width:0;overflow-wrap:anywhere}.ln-kv>span+span{text-align:right}.ln-kv small{display:block;font-size:13px;color:var(--t2)}.ln-kv b{font-family:var(--f-num,'DM Mono',monospace);font-weight:500;font-size:16px;white-space:nowrap}
-.ln-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 8px;max-width:520px}.ln-bars>div{text-align:center;min-width:0}.ln-bars .u,.ln-bars .d{display:flex;flex-direction:column;align-items:center}.ln-bars .u{justify-content:flex-end;border-bottom:1px solid var(--bdr2)}.ln-bars i{display:block;width:52%;border-radius:4px 4px 0 0;background:var(--inc)}.ln-bars .d i{border-radius:0 0 4px 4px;background:var(--exp)}.ln-bars em{font-style:normal;font-size:13px;color:var(--inc);line-height:20px;white-space:nowrap}.ln-bars .d em{color:var(--exp)}.ln-bars small{font-size:13px;color:var(--t2)}.nb{white-space:nowrap}.no-av{grid-template-columns:minmax(0,1fr) auto}.no-av .ln-bar{grid-column:1/3}@media (max-width:480px){#ln-det .hx-b .btn:only-child{max-width:none}}
-.ln-sr{display:flex;align-items:center;min-height:48px;margin:0 0 6px}.ln-sr .si-l{font-size:14px}.ln-msg{min-height:130px;line-height:1.5;resize:vertical}.ln-w{width:100%;min-height:48px;justify-content:center;margin-top:10px;font-size:15px}#d-amt[readonly]{opacity:.7}
-@media (min-width:900px){#owed-list,#iowe-list,#ln-an,#ln-done,#ln-det-b{max-width:820px}}
-/* r133: Préstamos */
-.ln-mh{margin:0;padding:12px 16px 8px;font-size:13.5px;font-weight:600;color:var(--t2);background:var(--bg3)}.ln-mv+.ln-mh{border-top:1px solid var(--bdr)}#loans-history{padding:0;overflow:hidden}#page-loans #ln-hero{max-width:820px}#ln-det .ac-old+.ac-old{margin-top:6px}
-#ln-hero .hx-v span{font-family:inherit}
+/* ============ Préstamos (r134): las mismas piezas que Suscripciones, Bienes e Hijos ============ */
+.late,.sub-m.late{color:var(--exp)}.nb{white-space:nowrap}
+#page-loans .sub-ic{color:var(--act);font-weight:600;font-size:16px;border-radius:50%;width:40px;height:40px}#page-loans .sub-grp{margin-top:18px}#page-loans .sub-row:not(:has(.sub-act)){grid-template-columns:auto 1fr auto}#page-loans .ac-old{margin-top:10px}#page-loans .ac-old .sub-grp:first-of-type{margin-top:6px}#page-loans .ac-old+.ac-old{margin-top:4px}#page-loans .sub-amt .in{color:var(--inc)}#page-loans .sub-amt .out{color:var(--exp)}#ln-hero .hx-v span,#ln-hero .hx-s span{font-family:inherit}
+#page-loans button.sub-main:focus-visible{outline:2px solid var(--act);outline-offset:3px;border-radius:6px}
+.ln-dt .ck-cat:first-child,.ln-an .ck-h+.ck-cat{border-top:0}.ln-dt .ck-ct>span+span{text-align:right;font-weight:400}
+.ln-an{display:flex;flex-direction:column}.ln-an>div{display:contents}.ln-an .ln-y{order:9}@media(min-width:1000px){.ln-an{display:grid}.ln-an>div{display:block}#ln-det .ck-g>div+div>.ac-old{margin-top:0}}
+.ln-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 10px}.ln-bars>div{text-align:center;min-width:0}.ln-bars .u,.ln-bars .d{display:flex;flex-direction:column;align-items:center}.ln-bars .u{justify-content:flex-end;border-bottom:1px solid var(--bdr2)}.ln-bars i{display:block;width:52%;max-width:64px;border-radius:4px 4px 0 0;background:var(--inc)}.ln-bars .d i{border-radius:0 0 4px 4px;background:var(--exp)}.ln-bars em{font-style:normal;font-size:13px;color:var(--inc);line-height:20px;white-space:nowrap}.ln-bars .d em{color:var(--exp)}.ln-bars small{font-size:13px;color:var(--t2)}
+.ln-sr{display:flex;align-items:center;min-height:48px;margin:0 0 6px}.ln-sr .si-l{font-size:14px}.ln-msg{min-height:130px;line-height:1.5;resize:vertical}.ln-w{width:100%;min-height:48px;justify-content:center;margin-top:10px;font-size:15px}#d-amt[readonly]{opacity:.7}@media (max-width:480px){#ln-det .hx-b .btn:only-child{max-width:none}}
+@media(max-width:680px){#page-loans .sub-m{white-space:normal}}
+.ln-pos .hx-v{color:var(--inc)}.ln-neg .hx-v{color:var(--exp)}
 </style>
 </head>
 <body>
@@ -2863,13 +2857,16 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" role="tab" aria-selected="true" id="ln-t-owed" onclick="loansTab('owed')">Me deben</button>
       <button type="button" class="tab" role="tab" aria-selected="false" id="ln-t-iowe" onclick="loansTab('iowe')">Debo</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" id="ln-t-an" onclick="loansTab('an')">Análisis</button>
     </div>
+    <div id="ln-an"></div>
+    <div id="ln-lists">
     <div id="ln-hero"></div>
     <div id="loans-owed-panel"><div id="owed-list"></div></div>
     <div id="loans-iowe-panel" style="display:none"><div id="iowe-list"></div></div>
-    <div id="ln-an"></div>
     <div id="ln-done"></div>
-    <details class="ac-old"><summary>Historial de préstamos<span class="acc-chev" data-ic="chevDown" data-size="16"></span></summary><div id="loans-history" class="lx"></div></details>
+    <details class="ac-old"><summary>Historial de préstamos<span class="acc-chev" data-ic="chevDown" data-size="16"></span></summary><div id="loans-history"></div></details>
+    </div>
   </div>
   <div id="ln-det" style="display:none">
     <div class="det-head">
@@ -4682,7 +4679,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r133'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r134'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -6750,6 +6747,8 @@ const fmt=n=>M(n||0).toLocaleString('es-MX',{style:'currency',currency:S?.settin
 // se tocan. Son decorativos junto a texto: aria-hidden. Si un botón solo tiene
 // el ícono, el botón lleva su nombre (aria-label).
 const ICONS={
+  goIn:'<path d="M17 7 7 17"/><path d="M15.5 17H7V8.5"/>',
+  goOut:'<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
   box:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/>',
   home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
   swap:'<path d="M4 8h14"/><path d="m14.5 4.5 3.5 3.5-3.5 3.5"/><path d="M20 16H6"/><path d="m9.5 12.5-3.5 3.5 3.5 3.5"/>',
@@ -15966,7 +15965,7 @@ function renderProfAvatar(){
 
 // ==================== LOANS (Préstamos) ====================
 // ==================== PRÉSTAMOS (r132): lista por fecha, detalle en pantalla completa, recordar y análisis ====================
-let _ln=null,_lnAn=false; // _ln: {k,id} un préstamo · {k,key} una persona
+let _ln=null,_lnTab='owed'; // _ln: {k,id} un préstamo · {k,key} una persona
 const lnRem=d=>Math.max(0,M(d.amount-(d.paid||0)));
 const lnIni=n=>(String(n||'?').trim()[0]||'?').toUpperCase();
 // Lo siguiente que toca: la primera cuota sin pagar o la fecha límite. {ymd,v}; null si no tiene fecha.
@@ -15978,17 +15977,23 @@ function lnDates(d){
   return d.due?[{ymd:d.due,v:rem}]:[];
 }
 const lnNext=d=>lnDates(d)[0]||null;
-function lnWhen(ymd){const n=daysUntil(ymd);return n<0?`<span class="late">${n===-1?$t("venció ayer"):$t("venció hace {0} días",-n)}</span>`:n===0?$t("hoy"):`<span class="nb">${dShort(ymd)}</span>`}
-function lnRow(o){
-  const bar=o.pct>0&&o.pct<100?`<span class="ln-bar"><i style="width:${o.pct}%"></i></span>`:'';
-  return`<div class="ln-r"><button type="button" class="ln-go${o.av===0?' no-av':''}" onclick="${o.go}">${o.av===0?'':`<span class="ln-av">${esc(lnIni(o.n))}</span>`}<span class="ln-m"><b>${esc(o.n)}</b><small>${o.s}</small></span><span class="ln-a"><b>${fmt(o.v)}</b><small>${$t("de {0}",fmt(o.t))}</small></span>${bar}</button>${o.act||''}</div>`;
-}
+const lnRest=n=>n===0?$t("hoy"):n===1?$t("mañana"):$t("en {0} días",n);
+// «30 dic · en 10 días», «venció hace 12 días» o «sin fecha»
+function lnWhen(ymd){if(!ymd)return $t("sin fecha");const n=daysUntil(ymd);return n<0?(n===-1?$t("venció ayer"):$t("venció hace {0} días",-n)):n>300?dShort(ymd):`${dateLocal(ymd).toLocaleDateString(LOC,{day:'numeric',month:'short'}).replace(/\./g,'')} · ${lnRest(n)}`}
 const lnPct=(p,t)=>t>0?Math.min(100,Math.round(p/t*100)):0;
-function lnDebtRow(k,d,act){
-  const nx=lnNext(d),s=[esc(d.desc||''),nx?lnWhen(nx.ymd):''].filter(Boolean).join(' · ')||(lnRem(d)>0?$t("Sin fecha"):$t("Liquidado"));
-  return lnRow({n:d.person,s,v:lnRem(d)>0?lnRem(d):M(d.amount),t:d.amount,pct:lnPct(d.paid||0,d.amount),go:`openLoan('${k}','${esc(d.id)}')`,act:act&&nx&&nx.ymd<td_()?lnAct(k,`'${esc(d.id)}'`):''});
+// El mismo renglón que Suscripciones. o: {n,s,late,v,cls,ic,go,menu}
+function lnRow(o){
+  return`<div class="sub-row card-click${o.cl||''}" onclick="${o.go||''}"><span class="sub-ic" aria-hidden="true">${o.ic||esc(lnIni(o.n))}</span><button type="button" class="sub-main"><span class="sub-n">${esc(o.n)}</span><span class="sub-m${o.late?' late':''}">${o.s}</span></button><div class="sub-amt"><b${o.cls?` ${$t("class=\"{0}\"",o.cls)}`:''}>${o.v}</b></div>${o.menu?`<div class="sub-act" onclick="event.stopPropagation()"><button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="showRowMenu(this,[${o.menu}])">⋮</button></div>`:''}</div>`;
 }
-const lnAct=(k,arg)=>`<button type="button" class="btn bg_ sm ln-act" onclick="${k==='owed'?$t("openRemind({0})",arg):`openDPayM('iowe',${arg})`}">${k==='owed'?$t("Recordar"):$t("Registrar pago")}</button>`;
+function lnPay(k,keyEnc){_psK=k;_psKey=decodeURIComponent(keyEnc);openPPay()}
+function lnMenu(k,a){
+  const id=a.length===1?esc(a[0].id):'',pk=_pkAttr(personKey(a[0].person)||a[0].id);
+  return[`{label:'Registrar pago',icon:'＋',onClick:()=>${id?`openDPayM('${k}','${id}')`:`lnPay('${k}','${pk}')`}}`,k==='owed'?`{label:'Recordar',icon:'✉',onClick:()=>openRemind('${id}','${pk}')}`:'',id?`{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${id}')}`:''].filter(Boolean).join(',');
+}
+function lnDebtRow(k,d,name){
+  const act=lnRem(d)>0,nx=lnNext(d);
+  return lnRow({n:name||d.person,s:act?lnWhen(nx&&nx.ymd):esc(!name&&d.desc||'')||$t("Liquidado"),late:act&&nx&&nx.ymd<td_(),v:fmt(act?lnRem(d):d.amount),go:`openLoan('${k}','${esc(d.id)}')`,menu:act&&!name?lnMenu(k,[d]):''});
+}
 function _renderDebtsInner(k){
   const el=$(k==='owed'?'owed-list':'iowe-list'),list=Store.getDebts(k);
   if(!list.length){
@@ -15998,20 +16003,18 @@ function _renderDebtsInner(k){
     return;
   }
   // Varios préstamos con la misma persona van en un solo renglón (r43)
-  const G=new Map();list.filter(d=>lnRem(d)>0).forEach(d=>{const g=personKey(d.person)||d.id;G.has(g)?G.get(g).push(d):G.set(g,[d])});
-  const rows=[...G].map(([g,a])=>{const nx=a.map(lnNext).filter(Boolean).sort((x,y)=>x.ymd<y.ymd?-1:1)[0];return{g,a,nx:nx?nx.ymd:''}}).sort((x,y)=>(x.nx||'9999').localeCompare(y.nx||'9999')),t0=td_();
-  const html=r=>{
-    if(r.a.length===1)return lnDebtRow(k,r.a[0],true);
-    const tot=M(r.a.reduce((s,d)=>s+M(d.amount),0)),rem=M(r.a.reduce((s,d)=>s+lnRem(d),0));
-    return lnRow({n:r.a[0].person,s:[$t("{0} préstamos",r.a.length),r.nx?lnWhen(r.nx):''].filter(Boolean).join(' · '),v:rem,t:tot,pct:lnPct(tot-rem,tot),go:`openPersonSheet('${k}','${_pkAttr(r.g)}')`,act:r.nx&&r.nx<t0&&k==='owed'?`<button type="button" class="btn bg_ sm ln-act" onclick="openRemind('','${_pkAttr(r.g)}')">${$t("Recordar")}</button>`:''});
-  };
-  const sec=(t,a,c)=>a.length?`<div class="ln-g${c||''}">${t}</div><div class="ln-l">${a.map(html).join('')}</div>`:'';
-  el.innerHTML=rows.length?sec($t("Vencido"),rows.filter(r=>r.nx&&r.nx<t0),' late')+sec($t("Próximos"),rows.filter(r=>r.nx>=t0))+sec($t("Sin fecha"),rows.filter(r=>!r.nx))
+  const rows=lnPeople(k).map(a=>{const nx=a.map(lnNext).filter(Boolean).map(x=>x.ymd).sort()[0]||'';return{a,nx}}).sort((x,y)=>(x.nx||'9999').localeCompare(y.nx||'9999')),t0=td_();
+  const html=r=>r.a.length===1?lnDebtRow(k,r.a[0]):lnRow({n:r.a[0].person,s:lnWhen(r.nx),late:r.nx&&r.nx<t0,v:fmt(M(r.a.reduce((s,d)=>s+lnRem(d),0))),go:`openPersonSheet('${k}','${_pkAttr(personKey(r.a[0].person))}')`,menu:lnMenu(k,r.a)});
+  const sec=(t,a)=>a.length?`<div class="sub-grp">${t}</div><div class="sub-card">${a.map(html).join('')}</div>`:'';
+  el.innerHTML=rows.length?sec($t("Vencido"),rows.filter(r=>r.nx&&r.nx<t0))+sec($t("Próximos"),rows.filter(r=>!(r.nx&&r.nx<t0)))
     :emptyState('⇅',$t("Todo liquidado por aquí"),$t("Registra un nuevo préstamo cuando lo necesites."),$t("+ Registrar préstamo"),`openDebtM('${k}')`);
 }
+// Lo que falta, junto por persona: [[préstamos de Ana],[de Luis]…]
+function lnPeople(k){const G=new Map();Store.getDebts(k).filter(d=>lnRem(d)>0).forEach(d=>{const g=personKey(d.person)||d.id;G.has(g)?G.get(g).push(d):G.set(g,[d])});return[...G.values()]}
+const lnFold=(id,t,h,open,tog)=>`<details class="ac-old" id="${id}"${open?' open':''}${tog?` ${$t("ontoggle=\"{0}\"",tog)}`:''}><summary>${t}<span class="acc-chev">${icon('chevDown',16)}</span></summary>${h}</details>`;
 function renderLnDone(){
   const el=$('ln-done'),k=currentLoanTab,D=Store.getDebts(k).filter(d=>!(lnRem(d)>0)),op=!!el.querySelector('details[open]');
-  el.innerHTML=D.length?`<details class="ac-old"${op?' open':''}><summary>${$t("Liquidados ({0})",D.length)}<span class="acc-chev">${icon('chevDown',16)}</span></summary><div class="ln-l" id="${k}-list-done">${D.map(d=>lnDebtRow(k,d)).join('')}</div></details>`:'';
+  el.innerHTML=D.length?lnFold('ln-fin',$t("Liquidados ({0})",D.length),`<div class="sub-card" id="${k}-list-done">${D.map(d=>lnDebtRow(k,d)).join('')}</div>`,op):'';
 }
 // ---- Análisis ----
 // Cuánto tarda en pagar: solo préstamos ya pagados, con fecha límite y con todos sus pagos registrados. Con menos de 2 no se dice.
@@ -16042,22 +16045,26 @@ function lnBars(R){
   const mx=Math.max(1,...R.map(r=>Math.max(r.in,r.out))),h=v=>v>0?Math.max(4,Math.round(v/mx*44)):0,H=k=>{const m=Math.max(...R.map(r=>h(r[k])));return m?m+22:0},u=H('in'),d=H('out');
   return`<div class="ln-bars">${R.map(r=>`<div><span class="u" style="height:${u}px">${r.in>0?`<em>+${_f0(r.in)}</em><i style="height:${h(r.in)}px"></i>`:''}</span><span class="d" style="height:${d}px">${r.out>0?`<i style="height:${h(r.out)}px"></i><em>−${_f0(r.out)}</em>`:''}</span><small>${invMonthLbl(r.k).split(' ')[0]}</small></div>`).join('')}</div>`;
 }
+const lnCard=(t,h,c)=>h?`<div class="card ck-c${c||''}"><div class="ck-h"><h3>${t}</h3></div>${h}</div>`:'';
+const lnKv=(l,v,s,c)=>`<div class="ck-cat"><div class="ck-ct"><span>${l}</span><span class="ck-n${c?(' '+c):''}">${v}</span></div>${s?`<div class="ck-cs"><span>${s}</span></div>`:''}</div>`;
+// Cómo va cada persona: su costumbre, los meses sin pagar o su último pago
+function lnState(k,a){
+  const h=k==='owed'&&lnHabit(k,personKey(a[0].person));if(h)return h;
+  const l=lnLastPay(k,a),t0=td_(),nx=a.map(lnNext).filter(Boolean).map(x=>x.ymd).sort()[0],from=l||a.map(d=>d.start).filter(Boolean).sort()[0];
+  if(from&&(!nx||nx<t0)){const n=Math.floor((dateLocal(t0)-dateLocal(from))/864e5/30.4);if(n>=2)return $t("{0} meses sin un pago",n)}
+  return l?$t("Último pago: {0}",dShort(l)):$t("Todavía sin pagos");
+}
+function lnWho(k){
+  const P=lnPeople(k).map(a=>({a,v:M(a.reduce((s,d)=>s+lnRem(d),0))})).sort((p,q)=>q.v-p.v),mx=P.length?P[0].v:1;
+  return P.map(p=>`<div class="ck-cat"><div class="ck-ct"><span>${esc(p.a[0].person)}</span><span class="ck-n">${fmt(p.v)}</span></div><div class="ck-bar"><i style="width:${(p.v/mx*100).toFixed(1)}%"></i></div><div class="ck-cs"><span>${lnState(k,p.a)}</span></div></div>`).join('');
+}
 function renderLnAn(){
-  const el=$('ln-an'),k=currentLoanTab,own=k==='owed';if(!S.debts_owed.length&&!S.debts_iowe.length){el.innerHTML='';return}
-  const sum=q=>M(Store.getDebts(q).reduce((a,d)=>a+lnRem(d),0)),pos=M(sum('owed')-sum('iowe'));
-  const kv=(l,v,s,c)=>`<div class="ln-kv"><span>${l}${s?`<small>${s}</small>`:''}</span><b${c?` ${$t("class=\"{0}\"",c)}`:''}>${v}</b></div>`,sec=(t,h)=>h?`<div class="ln-s"><h4>${t}</h4>${h}</div>`:'';
-  const{R,x}=lnMonths(4),late=[x.late.owed>0?kv($t("Vencido que te deben"),fmt(x.late.owed)):'',x.late.iowe>0?kv($t("Vencido que debes"),fmt(x.late.iowe)):'',x.none.owed>0?kv($t("Te deben, sin fecha"),fmt(x.none.owed)):'',x.none.iowe>0?kv($t("Debes, sin fecha"),fmt(x.none.iowe)):''].join('');
-  const G=new Map();Store.getDebts(k).filter(d=>lnRem(d)>0).forEach(d=>{const g=personKey(d.person)||d.id;G.has(g)?G.get(g).push(d):G.set(g,[d])});
-  const P=[...G].map(([g,a])=>({g,a,v:M(a.reduce((s,d)=>s+lnRem(d),0))})).sort((p,q)=>q.v-p.v);
-  const who=P.map(p=>{const l=lnLastPay(k,p.a);return kv(esc(p.a[0].person),fmt(p.v),own&&lnHabit(k,p.g)||(l?$t("Último pago: {0}",dShort(l)):$t("Todavía sin pagos")))}).join('');
-  const t0=td_(),old=Store.getDebts(k).filter(d=>lnRem(d)>0).map(d=>{const nx=lnNext(d);if(nx&&nx.ymd>=t0)return null;const l=lnLastPay(k,[d])||d.start;if(!l)return null;const n=Math.floor((dateLocal(t0)-dateLocal(l))/864e5/30.4);return n>=2?{d,n}:null}).filter(Boolean).sort((a,b)=>b.n-a.n);
-  const Y=lnYear(k),yr=Y.lent>0||Y.back>0?kv(own?$t("Prestaste"):$t("Te prestaron"),fmt(Y.lent))+kv(own?$t("Te regresaron"):$t("Pagaste"),fmt(Y.back))+(Y.int>0?kv($t("De eso, intereses"),fmt(Y.int)):''):'';
-  el.innerHTML=`<details class="ln-an"${_lnAn?' open':''} ontoggle="_lnAn=this.open"><summary>${$t("Análisis")}<span class="acc-chev">${icon('chevDown',16)}</span></summary>
-    ${sec($t("Tu posición"),kv(pos>0?$t("Te deben más de lo que debes"):pos<0?$t("Debes más de lo que te deben"):$t("Te deben lo mismo que debes"),(pos>0?'+':pos<0?'−':'')+fmt(Math.abs(pos)),'',pos>0?'in':pos<0?'out':''))}
-    ${sec($t("Lo que viene"),(R.some(r=>r.in||r.out)?lnBars(R):'')+late)}
-    ${sec(own?$t("Quién te debe"):$t("A quién le debes"),who)}
-    ${sec($t("Sin movimiento"),old.map(o=>kv(esc(o.d.person),fmt(lnRem(o.d)),$t("{0} meses sin un pago",o.n))).join(''))}
-    ${sec($t("Este año"),yr)}</details>`;
+  const el=$('ln-an');if(_lnTab!=='an'){el.innerHTML='';return}
+  if(!S.debts_owed.length&&!S.debts_iowe.length){el.innerHTML=emptyState('⇅',$t("Sin movimientos todavía"),$t("Cuando registres un préstamo o un pago, va a aparecer aquí para llevar el historial completo."));return}
+  const sum=q=>M(Store.getDebts(q).reduce((a,d)=>a+lnRem(d),0)),o=sum('owed'),i=sum('iowe'),pos=M(o-i),{R,x}=lnMonths(4);
+  const late=[x.late.owed>0?lnKv($t("Vencido que te deben"),fmt(x.late.owed)):'',x.late.iowe>0?lnKv($t("Vencido que debes"),fmt(x.late.iowe)):'',x.none.owed>0?lnKv($t("Te deben, sin fecha"),fmt(x.none.owed)):'',x.none.iowe>0?lnKv($t("Debes, sin fecha"),fmt(x.none.iowe)):''].join('');
+  const A=lnYear('owed'),B=lnYear('iowe'),it=v=>v>0?$t("De eso, intereses: {0}",fmt(v)):'',yr=(A.lent>0?lnKv($t("Prestaste"),fmt(A.lent)):'')+(A.back>0?lnKv($t("Te regresaron"),fmt(A.back),it(A.int)):'')+(B.lent>0?lnKv($t("Te prestaron"),fmt(B.lent)):'')+(B.back>0?lnKv($t("Pagaste"),fmt(B.back),it(B.int)):'');
+  el.innerHTML=`<div class="ck-g ln-an"><div>${hxHTML({l:$t("Tu posición"),v:(pos>0?'+':pos<0?'−':'')+fmt(Math.abs(pos)),cls:pos>0?'ln-pos':pos<0?'ln-neg':'',s:$t("Te deben {0}, debes {1}",fmt(o),fmt(i))})}${lnCard($t("Lo que viene"),(R.some(r=>r.in||r.out)?lnBars(R):'')+late)}${lnCard($t("Este año"),yr,' ln-y')}</div><div>${lnCard($t("Quién te debe"),lnWho('owed'))}${lnCard($t("A quién le debes"),lnWho('iowe'))}</div></div>`;
 }
 // ---- Detalle ----
 function openLoan(k,id){if(!Store.getDebtById(k,id))return;_lnOpen={};if(!_ln)_saveScroll('list:loans');_ln={k,id,key:_ln&&_ln.key&&!_ln.id?_ln.key:''};renderLoanDet();_scTop()}
@@ -16068,13 +16075,15 @@ function closeLoan(){
   _ln=null;renderLoans();_restoreScroll('list:loans');
 }
 const lnMvName=(k,t)=>k==='owed'?(t.type==='expense'?$t("Le prestaste"):$t("Te pagó")):(t.type==='income'?$t("Te prestó"):$t("Le pagaste"));
+const lnMvIc=o=>icon(o?'goOut':'goIn',18);
 function lnMoves(k,ds){
   const many=ds.length>1,rows=ds.flatMap(d=>Store.getDebtHistory(d.id).map(t=>({d,t}))).sort((a,b)=>(((b.t.date+'T')+(b.t.time||''))).localeCompare(((a.t.date+'T')+(a.t.time||''))));
   let h=lnByMonth(rows.map(({d,t})=>{const a=txNoBalanceEffect(t)?null:Store.getAccountById(t.accountId),o=t.type==='expense';
-    return{date:t.date,h:`<button type="button" class="ln-mv" onclick="showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${esc(t.id)}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delDebtHistTx('${k}','${esc(d.id)}','${esc(t.id)}')}])"><span class="ln-m"><b>${lnMvName(k,t)}</b><small>${dShort(t.date)} · ${a?esc(a.name):$t("Sin cuenta")}${many&&d.desc?(' · '+esc(d.desc)):''}</small></span><span class="lx-a ${o?'out':'in'}">${o?'−':'+'}${fmt(t.amount)}</span></button>`}}));
+    return{date:t.date,h:lnRow({cl:' ln-mv',ic:lnMvIc(o),n:$t(lnMvName(k,t)),s:`${dShort(t.date)} · ${a?esc(a.name):$t("Sin cuenta")}${many&&d.desc?(' · '+esc(d.desc)):''}`,v:(o?'−':'+')+fmt(t.amount),cls:o?'out':'in',go:`showRowMenu(this,[{label:'Editar',icon:'✎',onClick:()=>openTxM('${esc(t.id)}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delDebtHistTx('${k}','${esc(d.id)}','${esc(t.id)}')}])`})}}));
   const base=M(ds.reduce((s,d)=>{const P=Store.getDebtHistory(d.id).filter(t=>t.type===(k==='owed'?'income':'expense')).reduce((a,t)=>a+M(t.amount),0);return s+Math.max(0,M((d.paid||0)-P))},0));
-  if(base>0.004)h+=`<div class="ln-mv"><span class="ln-m">${$t("\x3Cb>Ya pagado\x3C/b>")}<small>${$t("Sin fecha")}</small></span><span class="lx-a">${fmt(base)}</span></div>`;
-  return h?`<details class="ac-old" id="ln-mvs"${_lnOpen.mv?' open':''} ontoggle="_lnOpen.mv=this.open"><summary>${$t("Movimientos ({0})",rows.length+(base>0.004?1:0))}<span class="acc-chev">${icon('chevDown',16)}</span></summary><div class="ln-l">${h}</div></details>`:'';
+  if(base>0.004)h+=`<div class="sub-grp">${$t("Sin fecha")}</div><div class="sub-card">${lnRow({cl:' ln-mv',ic:lnMvIc(k!=='owed'),n:$t('Ya pagado'),s:'',v:fmt(base)})}</div>`;
+  // en computadora hay lugar al lado: empieza abierto
+  return h?lnFold('ln-mvs',$t("Movimientos ({0})",rows.length+(base>0.004?1:0)),h,'mv' in _lnOpen?_lnOpen.mv:innerWidth>=1000,$t("_lnOpen.mv=this.open")):'';
 }
 function renderLoanDet(){
   let ds=[],d=null;const k=_ln&&_ln.k;
@@ -16083,35 +16092,33 @@ function renderLoanDet(){
   $('ln-list').style.display=_ln?'none':'';$('ln-det').style.display=_ln?'':'none';$('page-loans').classList.toggle('in-det',!!_ln);
   if(!_ln)return;
   const own=k==='owed',tot=M(ds.reduce((s,x)=>s+M(x.amount),0)),rem=M(ds.reduce((s,x)=>s+lnRem(x),0)),pct=lnPct(tot-rem,tot),act=ds.filter(x=>lnRem(x)>0);
-  const nx=act.map(lnNext).filter(Boolean).sort((a,b)=>a.ymd<b.ymd?-1:1)[0],n=nx?daysUntil(nx.ymd):0;
-  const w=!nx?'':n<0?lnWhen(nx.ymd):n===0?$t("hoy"):n===1?$t("{0}, mañana",dShort(nx.ymd)):$t("{0}, en {1} días",dShort(nx.ymd),n),pk=_pkAttr(personKey(ds[0].person));
+  const pk=_pkAttr(personKey(ds[0].person));
   $('ln-det-t').textContent=ds[0].person;
   $('ln-det-acts').innerHTML=`<button type="button" class="btn bg_ ico sm" title="${$t("Más opciones")}" aria-label="${$t("Más opciones")}" onclick="showRowMenu(this,${d?`[{label:'Editar',icon:'✎',onClick:()=>openDebtM('${k}','${esc(d.id)}')},{label:'Cambiar de persona…',icon:'👤',onClick:()=>openMoveDebt('${k}','${esc(d.id)}')},{label:'Eliminar',icon:'✕',danger:true,onClick:()=>delD('${k}','${esc(d.id)}')}]`:`[{label:'Nuevo préstamo',icon:'＋',onClick:()=>psNewDebt()},{label:'Unir con…',icon:'👤',onClick:()=>openMerge()}]`})">⋯</button>`;
-  let h=hxHTML({l:rem>0?(own?$t("Te debe"):$t("Le debes")):$t("Liquidado"),v:fmt(rem>0?rem:tot),s:rem>0?$t("de {0}{1}",fmt(tot),w?(' · '+w):''):'',
+  let h=hxHTML({l:rem>0?(own?$t("Te debe"):$t("Le debes")):$t("Liquidado"),v:fmt(rem>0?rem:tot),s:rem>0?$t("de {0} · {1}%",fmt(tot),pct):'',
     x:`<div class="sub-bar"><i style="width:${pct}%;background:var(--act)"></i></div>${rem>0?`<div class="hx-b"><button type="button" class="btn bp" onclick="${d?`openDPayM('${k}','${esc(d.id)}')`:'openPPay()'}">${$t("Registrar pago")}</button>${own?`<button type="button" class="btn bg_" onclick="openRemind(${d?`'${esc(d.id)}'`:`'','${pk}'`})">${$t("Recordar")}</button>`:''}</div>`:''}`});
-  if(!d){
-    const row=x=>lnRow({av:0,n:x.desc||$t("Sin descripción"),s:lnRem(x)>0?(lnNext(x)?lnWhen(lnNext(x).ymd):$t("Sin fecha")):$t("Liquidado"),v:lnRem(x)>0?lnRem(x):M(x.amount),t:x.amount,pct:lnPct(x.paid||0,x.amount),go:`openLoan('${k}','${esc(x.id)}')`}),fin=ds.filter(x=>!(lnRem(x)>0));
-    if(act.length)h+=`<div class="ln-g">${$t("Préstamos")}</div><div class="ln-l">${[...act].sort((a,b)=>((lnNext(a)||{}).ymd||'9999').localeCompare((lnNext(b)||{}).ymd||'9999')).map(row).join('')}</div>`;
-    if(fin.length)h+=`<details class="ac-old"${_lnOpen.fin?' open':''} ontoggle="_lnOpen.fin=this.open"><summary>${$t("Liquidados ({0})",fin.length)}<span class="acc-chev">${icon('chevDown',16)}</span></summary><div class="ln-l" id="ln-det-done">${fin.map(row).join('')}</div></details>`;
-  }
-  h+=lnMoves(k,ds);
   if(d){
-    const I=d.installments,D=[d.desc?[$t("Concepto"),esc(d.desc)]:0,d.start?[$t("Desde"),dShort(d.start)]:0,d.due?[$t("Fecha límite"),dShort(d.due)]:0,I?[$t("Mensualidades"),$t("{0} de {1} · {2}",debtPaidN(d),I.months,fmt(d.amount/I.months))]:0,d.capital!=null?[$t("Capital"),fmt(d.capital)]:0,d.capital!=null?[$t("Intereses"),fmt(d.interest||0)]:0].filter(Boolean);
-    if(D.length)h+=`<div class="ln-g">${$t("Datos")}</div><div class="ln-l ln-dt">${D.map(x=>`<div class="ln-kv"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>`;
+    const I=d.installments,q=lnNext(d),wh=y=>rem>0?(y<td_()?`<span class="late">${lnWhen(y)}</span>`:lnWhen(y)):dShort(y);
+    const D=[d.desc?[$t("Concepto"),esc(d.desc)]:0,I&&q?[$t("Próximo pago"),wh(q.ymd)]:0,d.due?[$t("Fecha límite"),I?dShort(d.due):wh(d.due)]:0,I?[$t("Mensualidades"),$t("{0} de {1} · {2}",debtPaidN(d),I.months,fmt(d.amount/I.months))]:0,d.start?[$t("Desde"),dShort(d.start)]:0,d.capital!=null?[$t("Capital"),fmt(d.capital)]:0,d.capital!=null?[$t("Intereses"),fmt(d.interest||0)]:0].filter(Boolean);
+    if(D.length)h+=`<div class="card ck-c ln-dt">${D.map(x=>`<div class="ck-cat"><div class="ck-ct"><span>${x[0]}</span><span>${x[1]}</span></div></div>`).join('')}</div>`;
+  }else{
+    const row=x=>lnDebtRow(k,x,x.desc||$t('Sin descripción')),fin=ds.filter(x=>!(lnRem(x)>0)),nd=x=>(lnNext(x)||{}).ymd||'9999';
+    if(act.length)h+=`<div class="sub-grp">${$t("Préstamos")}</div><div class="sub-card">${[...act].sort((a,b)=>nd(a).localeCompare(nd(b))).map(row).join('')}</div>`;
+    if(fin.length)h+=lnFold('ln-det-fin',$t("Liquidados ({0})",fin.length),`<div class="sub-card" id="ln-det-done">${fin.map(row).join('')}</div>`,_lnOpen.fin,$t("_lnOpen.fin=this.open"));
   }
-  $('ln-det-b').innerHTML=h;
+  $('ln-det-b').innerHTML=`<div class="ck-g"><div>${h}</div><div>${lnMoves(k,ds)}</div></div>`;
 }
-// r133: movimientos separados por mes. rows: [{date,h}] del más nuevo al más viejo.
+// Movimientos separados por mes (r133). rows: [{date,h}] del más nuevo al más viejo.
 let _lnOpen={}; // lo que está abierto dentro del detalle
 function lnByMonth(rows){
-  let m=null;return rows.map(r=>{const k=String(r.date||'').slice(0,7);if(k===m)return r.h;m=k;const t=k?invMonthLbl(k,true):$t('Sin fecha');return`<h4 class="ln-mh">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</h4>${r.h}`}).join('');
+  const G=new Map();rows.forEach(r=>{const k=String(r.date||'').slice(0,7);G.has(k)?G.get(k).push(r.h):G.set(k,[r.h])});
+  return[...G].map(([k,a])=>{const t=k?invMonthLbl(k,true):$t('Sin fecha');return`<div class="sub-grp ln-mh">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</div><div class="sub-card">${a.join('')}</div>`}).join('');
 }
 function renderLnHero(){
-  const k=currentLoanTab,own=k==='owed',sum=q=>M(Store.getDebts(q).reduce((a,d)=>a+lnRem(d),0)),T={owed:sum('owed'),iowe:sum('iowe')},o=own?'iowe':'owed';
-  const G=new Map();Store.getDebts(k).forEach(d=>{const g=personKey(d.person)||d.id,v=lnRem(d);if(!(v>0))return;const x=G.get(g)||{n:d.person,v:0};x.v=M(x.v+v);G.set(g,x)});
-  $('ln-hero').innerHTML=hxHTML({l:own?$t("Te deben"):$t("Debes"),v:`<span id="loans-${k}-total">${fmt(T[k])}</span>`,s:`${own?$t("Debes"):$t("Te deben")} <span id="loans-${o}-total">${fmt(T[o])}</span>`,x:G.size>1?lnShare([...G.values()].sort((a,b)=>b.v-a.v),T[k]):''});
+  const k=currentLoanTab,L=Store.getDebts(k),el=$('ln-hero');if(!L.length){el.innerHTML='';return}
+  const t0=td_(),Q=L.flatMap(lnDates),s=f=>M(Q.filter(f).reduce((a,q)=>a+q.v,0)),late=s(q=>q.ymd<t0),now=s(q=>q.ymd===t0);
+  el.innerHTML=hxHTML({l:k==='owed'?$t("Te deben"):$t("Debes"),v:`<span id="loans-${k}-total">${fmt(M(L.reduce((a,d)=>a+lnRem(d),0)))}</span>`,s:late>0?$t("{0} ya venció",fmt(late)):now>0?$t("{0} vence hoy",fmt(now)):''});
 }
-const lnShare=(P,t)=>{const p=v=>((v/t*100).toFixed(0)+'%');return`<div class="sub-share"><div class="sub-bar">${P.map((x,i)=>`<i style="width:${(x.v/t*100).toFixed(2)}%;background:${HX_PAL[Math.min(i,5)]}"></i>`).join('')}</div><div class="sub-leg">${P.slice(0,4).map((x,i)=>`<span><u style="background:${HX_PAL[i]}"></u>${esc(x.n)} ${p(x.v)}</span>`).join('')}${P.length>4?`<span>${$t("+{0} más",P.length-4)}</span>`:''}</div></div>`};
 // ---- Recordar: la app solo prepara el mensaje; la persona lo envía ----
 function remindText(n,v,c,f){
   return c&&f?$t("Hola {0}, ¿cómo estás? Te recuerdo los {1} de «{2}», quedamos para el {3}. ¡Gracias!",n,v,c,f):c?$t("Hola {0}, ¿cómo estás? Te recuerdo los {1} de «{2}». ¡Gracias!",n,v,c):f?$t("Hola {0}, ¿cómo estás? Te recuerdo los {1} que te presté, quedamos para el {2}. ¡Gracias!",n,v,f):$t("Hola {0}, ¿cómo estás? Te recuerdo los {1} que te presté. ¡Gracias!",n,v);
@@ -16128,8 +16135,9 @@ function remindWa(){const t=$('rm-txt').value.trim();if(!t)return;window.open(($
 async function remindCopy(){const ok=await copyTextToClipboard($('rm-txt').value);toast(ok?$t("Mensaje copiado"):$t("No se pudo copiar"),ok);if(ok)cM('mo-remind')}
 let currentLoanTab='owed';
 function loansTab(k){
-  currentLoanTab=k;['owed','iowe'].forEach(x=>{const b=$(('ln-t-'+x));b.classList.toggle('on',x===k);b.setAttribute('aria-selected',x===k);$(($t("loans-{0}-panel",x))).style.display=x===k?'block':'none'});
-  renderDebts(k);renderLoansMetrics();
+  _lnTab=k;if(k!=='an')currentLoanTab=k;['owed','iowe','an'].forEach(x=>{const b=$(('ln-t-'+x));b.classList.toggle('on',x===k);b.setAttribute('aria-selected',x===k)});
+  $('ln-lists').style.display=k==='an'?'none':'';if(k==='an'){renderLnAn();return}
+  $('ln-an').innerHTML='';['owed','iowe'].forEach(x=>{$(($t("loans-{0}-panel",x))).style.display=x===k?'block':'none'});renderDebts(k);renderLoansMetrics();
 }
 function renderLoans(){renderLoansMetrics();renderDebts('owed');renderDebts('iowe');renderLoanDet()}
 function renderLoansMetrics(){renderLnHero();renderLoansHistory()}
@@ -16142,7 +16150,8 @@ function renderLoansHistory(){
   const txs=Store.queryTransactions({category:'Préstamos',sortBy:'date',sortDir:'desc'});
   if(!txs.length){el.innerHTML=emptyState('⇅',$t("Sin movimientos todavía"),$t("Cuando registres un préstamo o un pago, va a aparecer aquí para llevar el historial completo."));return}
   el.innerHTML=lnByMonth(txs.map(t=>{const acc=txNoBalanceEffect(t)?null:Store.getAccountById(t.accountId),o=t.type==='expense';
-    return{date:t.date,h:`<div class="ln-mv"><span class="ln-m"><b>${esc(DS(t))}</b><small>${dShort(t.date)} · ${acc?esc(acc.name):$t("Sin cuenta")}</small></span><span class="lx-a ${o?'out':'in'}">${o?'−':'+'}${fmt(t.amount)}</span></div>`}}));
+    return{date:t.date,h:lnRow({cl:' ln-mv',ic:lnMvIc(o),n:DS(t),s:`${dShort(t.date)} · ${acc?esc(acc.name):$t("Sin cuenta")}`,v:(o?'−':'+')+fmt(t.amount),cls:o?'out':'in'})}}));
+
 }
 const DASH_ORDER_LABELS={txs:$t("Últimos movimientos"),cats:$t("Gastos por categoría"),accs:$t("Cuentas"),tdc:$t("Tarjetas de crédito"),subs:$t("Suscripciones"),debts:$t("Préstamos"),goals:$t("Objetivos"),budget:$t("Presupuesto del mes"),upcoming:$t("Próximos pagos"),health:$t("Salud financiera")};
 // Orden por defecto: primero las tarjetas grandes (altura completa), y al
