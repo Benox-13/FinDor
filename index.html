@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fînance</title>
+<title>BENOX Finance</title>
 
 <!-- ==================== PWA (Fase 5) ==================== -->
 <link rel="manifest" href="./manifest.json">
@@ -16,7 +16,7 @@
 var LANGS=['es','fr','en'],LANG='es',LANG_D=null,LANG_C=null;
 try{var _l=localStorage.getItem('finance_v4_lang');if(LANGS.indexOf(_l)>=0||_l==='xx')LANG=_l}catch(e){}
 var LOC={fr:'fr-FR',en:'en-US'}[LANG]||'es-MX';document.documentElement.lang=LANG==='xx'?'es':LANG;
-if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=b513b683"><\/script>');
+if(LANG==='fr'||LANG==='en')document.write('<script src="./lang-'+LANG+'.js?v=1c45d922"><\/script>');
 function $t(k){
   var a=arguments,f=function(x){return x.replace(/\{(\d+)(?:\?([^:{}]*):([^{}]*))?\}/g,function(m,i,y,n){var v=''+a[+i+1];return y===undefined?v:(v.trim()?y:n)})};
   if(LANG==='es')return a.length>1?f(k):k;
@@ -47,7 +47,7 @@ var d=k==='papel-oscuro'||k==='titanio';r.setAttribute('data-skin','papel');r.se
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fînance">
+<meta name="apple-mobile-web-app-title" content="Benox">
 <!-- ========================================================= -->
 
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2263,7 +2263,12 @@ button.bx-pl:hover{background:var(--bg3);color:var(--txt)}
 .au{width:100%;max-width:420px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
 .au-brand{display:flex;align-items:center;gap:11px;margin:0 4px 20px}
 .au-brand .logo-icon{width:38px;height:38px}
-.au-brand b{font-family:var(--f-disp);font-weight:500;font-size:22px;letter-spacing:-.3px}
+.au-brand b{font-family:var(--f-disp);font-weight:600;font-size:22px;letter-spacing:-.2px}
+.logo-text i,.au-brand b i{font-style:normal;font-weight:400;font-family:inherit;color:var(--t2)}
+[data-skin] .logo-text,[data-skin] .au-brand b{font-weight:600}[data-skin] .logo-text i,[data-skin] .au-brand b i{font-family:var(--f-disp)}
+.bx-seal{width:44px;height:44px;flex:none;display:block}.bx-seal g{fill:none;stroke:var(--ac);stroke-width:1.5;stroke-opacity:.6}.bx-seal circle{fill:var(--ac)}.bx-seal path{fill:var(--on-ac)}
+.au-brand .bx-seal{width:48px;height:48px}
+#sb .bx-seal{width:40px;height:40px}#sb .logo-text{font-size:18px;white-space:nowrap;letter-spacing:-.3px}#sb .logo-text small{font-family:var(--f-ui);font-size:11px;letter-spacing:0;margin-top:2px}
 .au-card{position:relative;padding:30px 26px 26px;border:1px solid var(--au-l);border-radius:16px;background:linear-gradient(transparent 20%,var(--bg2) 96%) 0 0/100% 190px no-repeat,repeating-radial-gradient(circle at 104% -6%,rgba(var(--ac-rgb),.10) 0 1px,transparent 1px 6px) 0 0/100% 190px no-repeat,var(--bg2);box-shadow:inset 0 0 0 5px var(--bg2),inset 0 0 0 6px var(--au-l2),var(--sha2)}
 .au h1{font-family:var(--f-disp);font-weight:500;font-size:29px;line-height:1.12;letter-spacing:-.5px;margin:0 0 22px;color:var(--txt)}
 .au-sub{font-size:14.5px;line-height:1.45;color:var(--t2);margin:-16px 0 22px}.au-sub:empty{display:none}.au-sub b{color:var(--txt);font-weight:600;overflow-wrap:anywhere}
@@ -2518,12 +2523,12 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 <div id="auth-screen" data-state="checking">
   <!-- r64: mientras se revisa si ya hay una sesión guardada se muestra esto, no el formulario. -->
   <div id="auth-splash" role="status" aria-live="polite">
-    <div class="au-brand"><div class="logo-icon" data-ic="wallet" data-size="22"></div><b>Fînance</b></div>
+    <div class="au-brand"><svg class="bx-seal" viewBox="0 0 100 100" aria-hidden="true"><g><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(0 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(18 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(36 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(54 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(72 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(90 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(108 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(126 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(144 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(162 50 50)"/></g><circle cx="50" cy="50" r="33"/><path d="M68.8 60.63Q68.8 65.01 65.07 67.75Q61.34 70.5 53.97 70.5H33.89Q33.23 70.5 32.92 70.23Q32.6 69.96 32.6 69.52Q32.6 68.72 33.55 68.44L35.45 68.07Q36.13 67.89 36.47 67.53Q36.8 67.17 36.8 66.54V33.33Q36.8 32.77 36.48 32.44Q36.16 32.1 35.45 31.93L33.55 31.56Q32.6 31.28 32.6 30.48Q32.6 30.02 32.92 29.76Q33.23 29.5 33.89 29.5H49.21Q54.71 29.5 58.56 30.99Q62.42 32.48 64.44 35.12Q66.45 37.76 66.45 41.26Q66.45 44.18 64.82 46.47Q63.19 48.75 60.04 50.08Q56.9 51.4 52.34 51.4L53.85 50.71Q58.35 50.71 61.71 51.98Q65.07 53.26 66.93 55.5Q68.8 57.74 68.8 60.63ZM50.71 52.22H43.57V50.43H50.33Q52.9 50.43 54.67 49.42Q56.44 48.42 57.34 46.47Q58.25 44.52 58.25 41.72Q58.25 38.64 57.03 36.35Q55.82 34.06 53.56 32.78Q51.31 31.51 48.18 31.51H45.54V66.17Q45.54 67.36 46.28 67.92Q47.02 68.49 48.45 68.49H51.98Q54.58 68.49 56.38 67.49Q58.18 66.49 59.11 64.67Q60.05 62.85 60.05 60.42Q60.05 56.68 57.66 54.45Q55.27 52.22 50.71 52.22Z"/></svg><b>BENOX <i>Finance</i></b></div>
     <div class="auth-spin" aria-hidden="true"></div>
     <div style="font-size:13px;color:var(--t3)">Abriendo…</div>
   </div>
   <div id="auth-form-wrap" class="au">
-    <div class="au-brand"><div class="logo-icon" data-ic="wallet" data-size="22"></div><b>Fînance</b></div>
+    <div class="au-brand"><svg class="bx-seal" viewBox="0 0 100 100" aria-hidden="true"><g><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(0 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(18 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(36 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(54 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(72 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(90 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(108 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(126 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(144 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(162 50 50)"/></g><circle cx="50" cy="50" r="33"/><path d="M68.8 60.63Q68.8 65.01 65.07 67.75Q61.34 70.5 53.97 70.5H33.89Q33.23 70.5 32.92 70.23Q32.6 69.96 32.6 69.52Q32.6 68.72 33.55 68.44L35.45 68.07Q36.13 67.89 36.47 67.53Q36.8 67.17 36.8 66.54V33.33Q36.8 32.77 36.48 32.44Q36.16 32.1 35.45 31.93L33.55 31.56Q32.6 31.28 32.6 30.48Q32.6 30.02 32.92 29.76Q33.23 29.5 33.89 29.5H49.21Q54.71 29.5 58.56 30.99Q62.42 32.48 64.44 35.12Q66.45 37.76 66.45 41.26Q66.45 44.18 64.82 46.47Q63.19 48.75 60.04 50.08Q56.9 51.4 52.34 51.4L53.85 50.71Q58.35 50.71 61.71 51.98Q65.07 53.26 66.93 55.5Q68.8 57.74 68.8 60.63ZM50.71 52.22H43.57V50.43H50.33Q52.9 50.43 54.67 49.42Q56.44 48.42 57.34 46.47Q58.25 44.52 58.25 41.72Q58.25 38.64 57.03 36.35Q55.82 34.06 53.56 32.78Q51.31 31.51 48.18 31.51H45.54V66.17Q45.54 67.36 46.28 67.92Q47.02 68.49 48.45 68.49H51.98Q54.58 68.49 56.38 67.49Q58.18 66.49 59.11 64.67Q60.05 62.85 60.05 60.42Q60.05 56.68 57.66 54.45Q55.27 52.22 50.71 52.22Z"/></svg><b>BENOX <i>Finance</i></b></div>
     <form class="au-card" onsubmit="authSubmit();return false" novalidate>
       <div class="au-seal" id="auth-seal" style="display:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg></div>
       <h1 id="auth-title">Inicia sesión</h1>
@@ -2565,8 +2570,8 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 <!-- SIDEBAR -->
 <nav id="sb">
   <div class="logo">
-    <div class="logo-icon" data-ic="wallet" data-size="22"></div>
-    <div class="logo-text">Fînance<small>Control total de tu dinero</small></div>
+    <svg class="bx-seal" viewBox="0 0 100 100" aria-hidden="true"><g><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(0 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(18 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(36 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(54 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(72 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(90 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(108 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(126 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(144 50 50)"/><ellipse cx="50" cy="50" rx="49" ry="25" transform="rotate(162 50 50)"/></g><circle cx="50" cy="50" r="33"/><path d="M68.8 60.63Q68.8 65.01 65.07 67.75Q61.34 70.5 53.97 70.5H33.89Q33.23 70.5 32.92 70.23Q32.6 69.96 32.6 69.52Q32.6 68.72 33.55 68.44L35.45 68.07Q36.13 67.89 36.47 67.53Q36.8 67.17 36.8 66.54V33.33Q36.8 32.77 36.48 32.44Q36.16 32.1 35.45 31.93L33.55 31.56Q32.6 31.28 32.6 30.48Q32.6 30.02 32.92 29.76Q33.23 29.5 33.89 29.5H49.21Q54.71 29.5 58.56 30.99Q62.42 32.48 64.44 35.12Q66.45 37.76 66.45 41.26Q66.45 44.18 64.82 46.47Q63.19 48.75 60.04 50.08Q56.9 51.4 52.34 51.4L53.85 50.71Q58.35 50.71 61.71 51.98Q65.07 53.26 66.93 55.5Q68.8 57.74 68.8 60.63ZM50.71 52.22H43.57V50.43H50.33Q52.9 50.43 54.67 49.42Q56.44 48.42 57.34 46.47Q58.25 44.52 58.25 41.72Q58.25 38.64 57.03 36.35Q55.82 34.06 53.56 32.78Q51.31 31.51 48.18 31.51H45.54V66.17Q45.54 67.36 46.28 67.92Q47.02 68.49 48.45 68.49H51.98Q54.58 68.49 56.38 67.49Q58.18 66.49 59.11 64.67Q60.05 62.85 60.05 60.42Q60.05 56.68 57.66 54.45Q55.27 52.22 50.71 52.22Z"/></svg>
+    <div class="logo-text">BENOX <i>Finance</i><small>Control total de tu dinero</small></div>
   </div>
   <div style="padding:10px 12px 4px">
     <div class="search-wrap" style="margin-bottom:0">
@@ -4729,7 +4734,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r147'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r148'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -16004,7 +16009,7 @@ function diagReport(){
   const st=diagStatus().map(([k,v])=>`${k}: ${v}`).join('\n');
   const log=readErrLog();
   const errs=log.length?log.map((e,i)=>`#${i+1} ${e.t} [${esc(e.kind)}]${e.n>1?(' ×'+e.n):''}${e.page?(` ${$t("(pantalla: {0})",e.page)}`):''}\n${e.msg}${e.where?('\n'+e.where):''}${e.stack?('\n'+e.stack):''}`).join('\n\n'):$t("Sin errores registrados.");
-  return $t("Informe de diagnóstico — Fînance\n{0}\n\n{1}\n\nERRORES RECIENTES\n{2}\n\n(No incluye tus datos financieros ni tu correo.)",new Date().toISOString(),st,errs);
+  return $t("Informe de diagnóstico — BENOX Finance\n{0}\n\n{1}\n\nERRORES RECIENTES\n{2}\n\n(No incluye tus datos financieros ni tu correo.)",new Date().toISOString(),st,errs);
 }
 function renderDiag(){
   const st=diagStatus().map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--bdr)"><span style="color:var(--t3)">${esc(k)}</span><span style="text-align:right;word-break:break-word">${esc(v)}</span></div>`).join('');
@@ -21161,7 +21166,7 @@ function exportReport(){
   const cats=sortedCats.map(([c,v])=>`  • ${c}: ${fmt(v)}`).join('\n');
   const topTxs=[...txs].sort((a,b)=>b.amount-a.amount).slice(0,5).map(t=>`  • ${fmtDate(t.date)} ${t.description||''}: ${fmt(t.amount)}`).join('\n');
   const actS=S.subscriptions.filter(s=>(s.status||'active')==='active');
-  const report=$t("REPORTE FINANCIERO — Fînance\nGenerado: {0}\n{1}\n\nRESUMEN\n  Ingresos:      {2}\n  Gastos:        {3}\n  Cambio en tu dinero: {4}\n  Tasa de ahorro: {5}%\n\nCUENTAS\n{6}\n\nGASTOS POR CATEGORÍA\n{7}\n\nTOP 5 MOVIMIENTOS\n{8}\n\nSUSCRIPCIONES ACTIVAS: {9} ({10}/mes)\nOBJETIVOS ACTIVOS: {11}\nPRÉSTAMOS PENDIENTES: Me deben {12} · Debo {13}\n{14}",now,'═'.repeat(50),fmt(inc),fmt(exp),fmt(moneyMoves(...anRange()).total),sav,accs||`  ${$t("Sin cuentas")}`,cats||`  ${$t("Sin datos")}`,topTxs||`  ${$t("Sin movimientos")}`,actS.length,fmt(actS.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0)),S.goals.filter(g=>g.saved<g.target).length,fmt(S.debts_owed.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0)),fmt(S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0)),'═'.repeat(50));
+  const report=$t("REPORTE FINANCIERO — BENOX Finance\nGenerado: {0}\n{1}\n\nRESUMEN\n  Ingresos:      {2}\n  Gastos:        {3}\n  Cambio en tu dinero: {4}\n  Tasa de ahorro: {5}%\n\nCUENTAS\n{6}\n\nGASTOS POR CATEGORÍA\n{7}\n\nTOP 5 MOVIMIENTOS\n{8}\n\nSUSCRIPCIONES ACTIVAS: {9} ({10}/mes)\nOBJETIVOS ACTIVOS: {11}\nPRÉSTAMOS PENDIENTES: Me deben {12} · Debo {13}\n{14}",now,'═'.repeat(50),fmt(inc),fmt(exp),fmt(moneyMoves(...anRange()).total),sav,accs||`  ${$t("Sin cuentas")}`,cats||`  ${$t("Sin datos")}`,topTxs||`  ${$t("Sin movimientos")}`,actS.length,fmt(actS.reduce((a,s)=>a+(s.freq==='monthly'?s.cost:s.freq==='annual'?s.cost/12:s.cost*52/12),0)),S.goals.filter(g=>g.saved<g.target).length,fmt(S.debts_owed.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0)),fmt(S.debts_iowe.reduce((a,d)=>a+Math.max(0,d.amount-(d.paid||0)),0)),'═'.repeat(50));
   const a=document.createElement('a');a.href=('data:text/plain;charset=utf-8,'+encodeURIComponent(report));a.download=(('reporte-'+td_())+'.txt');a.click();toast($t("Reporte exportado"));
 }
 

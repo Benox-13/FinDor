@@ -1,4 +1,7 @@
-// Service Worker de Fînance — v3
+// Service Worker de BENOX Finance — v4
+//
+// Cambio de la v4: iconos y nombre nuevos (caché nueva para que no queden los anteriores) y Chart.js con la
+// misma dirección que usa la app.
 //
 // Cambios de la v3 (respecto a la v2):
 // 1) La revisión de "hay una versión nueva" (index.html?chk=...) ya no pasa por aquí:
@@ -26,7 +29,7 @@
 // 4) Un enlace con parámetros (por ejemplo el de recuperar contraseña) también abre la app
 //    sin internet.
 
-const CACHE_NAME = 'finance-shell-v3';
+const CACHE_NAME = 'finance-shell-v4';
 const NAV_TIMEOUT_MS = 3000;
 const SHELL_FILES = [
   './',
@@ -36,7 +39,7 @@ const SHELL_FILES = [
   './icon-512.png',
   './icon-512-maskable.png',
   './apple-touch-icon.png',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',
 ];
 
