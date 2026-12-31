@@ -4729,7 +4729,7 @@ window.__AUTH_HAS_SAVED=has;}catch(e){window.__AUTH_HAS_SAVED=false}})();
 // Objetivo: que un fallo inesperado (sobre todo en el iPhone, donde no hay consola) deje un aviso corto y un
 // registro que se pueda ver y copiar en Configuración → Datos → Diagnóstico. Nada de esto sube a la nube.
 // Se guarda en finance_v4_errlog (se borra con el cambio de usuario y con "Borrar todo", como el resto de lo local).
-const APP_BUILD='2026-12-29 · r146'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
+const APP_BUILD='2026-12-29 · r147'; // cambia en cada entrega: sirve para saber qué versión está corriendo (el service worker puede servir una anterior)
 const ERRLOG_KEY='finance_v4_errlog',ERRLOG_MAX=5;
 let _errLast={sig:'',t:0},_errToastAt=0;
 function errToText(x){
@@ -4825,6 +4825,8 @@ let syncQueue=[];
 try{ syncQueue=JSON.parse(localStorage.getItem('finance_v4_syncqueue')||'[]'); }catch(e){ syncQueue=[]; }
 function saveSyncQueue(){ try{localStorage.setItem('finance_v4_syncqueue',JSON.stringify(syncQueue));}catch(e){console.warn('No se pudo guardar la cola de reintentos:',e);} }
 function enqueueTxSync(txId,action){
+  // r147: si un guardado falla cuando el movimiento ya se borró, no tapa el borrado que está en la cola (lo borrado revivía).
+  if(action==='upsert'&&!Store.getTransactionById(txId))return;
   syncQueue=syncQueue.filter(q=>!(q.entity==='transaction'&&q.id===txId));
   syncQueue.push({entity:'transaction',id:txId,action,ts:Date.now()});
   saveSyncQueue();
@@ -7142,7 +7144,7 @@ async function accPull(){
 }
 function accRefresh(){refreshAllUI();const p=document.querySelector('.page.on');if(p&&p.id==='page-custom-section')proPage('custom-section');else if(p&&!document.querySelector('.mo.op'))go(p.id.slice(5))}
 const PRO_FREE_ACCS={cash:1,debit:1,credit:1},PRO_FREE_SUBS=3;
-const PRO_PLANS=[[$t("anual"),$t("Anual"),599,50,28],['semestral',$t("Semestral"),349,58,16],[$t("mensual"),$t("Mensual"),69,0,0]];
+const PRO_PLANS=[['p12',$t("Anual"),599,50,28],['p6',$t("Semestral"),349,58,16],['p1',$t("Mensual"),69,0,0]];
 let PRO_CHECKOUT=null; // función que abre el pago; se conecta cuando exista el cobro
 const PRO_SEC={
   goals:{has:()=>S.goals.length||Object.keys(S.plans||{}).length,t:$t("Ahorra para algo con nombre y fecha"),s:$t("Un viaje, un fondo de emergencia, una mudanza."),l:[$t("Aparta dinero sin que cuente como disponible"),$t("Ve cuánto te falta y cuánto toca cada mes"),$t("Arma planes de viaje, fiesta o compra grande con sus gastos")]},
@@ -7169,10 +7171,10 @@ function proPage(page){
   if(K.has())(p.querySelector('.ph')||p.firstElementChild).insertAdjacentHTML('afterend',proBannerHTML());
   else{p.classList.add('px-lock');add(proBoxHTML(K))}
 }
-let _proSel=$t("anual");
+let _proSel='p12';
 function openPro(why){
   $('pro-why').textContent=why==='credit'?$t("En Básico puedes tener una tarjeta de crédito."):why==='debit'?$t("En Básico puedes tener una cuenta de débito."):why==='cash'?$t("En Básico puedes tener una cuenta de efectivo."):why==='subs'?$t("En Básico puedes tener hasta {0} suscripciones.",PRO_FREE_SUBS):'';
-  $('pro-why').style.display=$('pro-why').textContent?'':'none';_proSel=$t("anual");proDraw();$('pro-cmp').innerHTML=proCmpHTML();oM('mo-pro');return false}
+  $('pro-why').style.display=$('pro-why').textContent?'':'none';_proSel='p12';proDraw();$('pro-cmp').innerHTML=proCmpHTML();oM('mo-pro');return false}
 function proDraw(){$('pro-plans').innerHTML=PRO_PLANS.map(([k,l,p,m,d])=>`<button type="button" role="radio" aria-checked="${_proSel===k}" class="px-p${_proSel===k?' on':''}" onclick="proPick('${k}')"><i></i><span>${l}${m?`<small>${$t("${0} al mes · ahorras {1} %",m,d)}</small>`:''}</span><b>$${p}</b></button>`).join('')}
 const proCmp=()=>[[$t("Movimientos"),$t("Sin límite"),$t("Sin límite")],[$t("Cuentas: efectivo, débito y tarjeta"),$t("1 de cada una"),$t("Sin límite")],[$t("Suscripciones"),$t("Hasta {0}",PRO_FREE_SUBS),$t("Sin límite")],[$t("Presupuesto"),$t("Total del mes"),$t("También por categoría")],[$t("Análisis"),$t("Resumen del mes"),$t("Completo")],
   [$t("Compras a meses e intereses"),0,1],[$t("Flujo, objetivos y planes"),0,1],[$t("Préstamos, hijos y vehículos"),0,1],[$t("Inversiones, negocios y bienes"),0,1],[$t("Secciones que tú creas"),0,1],[$t("Importar desde Excel"),0,1]];
@@ -19905,13 +19907,14 @@ async function saveSec(){
   if(newSec)goSection(newSec.id);
 }
 
+const SEC_TABS=new Set(['miembros','categorias','general']); // Set: el traductor no toca nombres internos
 function openSecCfg(){
   const sec=Store.getCustomSectionById(currentSecId);if(!sec)return;
   $('seccfg-id').value=sec.id;
   $('seccfg-title').textContent=($t("Configurar: {0}",sec.name));
   $('seccfg-name').value=sec.name;$('seccfg-icon').value=sec.icon||'';$('seccfg-mlabel').value=sec.memberLabel||'Miembro';
   // Reset to first tab
-  [$t("miembros"),'categorias','general'].forEach(x=>$(('seccfg-'+x)).style.display='none');
+  SEC_TABS.forEach(x=>$(('seccfg-'+x)).style.display='none');
   $('seccfg-miembros').style.display='block';
   document.querySelectorAll('#seccfg-tabs .tab').forEach((b,i)=>{b.classList.toggle('on',i===0)});
   renderSecCfgLists();
@@ -19919,7 +19922,7 @@ function openSecCfg(){
 }
 
 function secCfgTab(t,el){
-  [$t("miembros"),'categorias','general'].forEach(x=>$(('seccfg-'+x)).style.display='none');
+  SEC_TABS.forEach(x=>$(('seccfg-'+x)).style.display='none');
   $(('seccfg-'+t)).style.display='block';
   document.querySelectorAll('#seccfg-tabs .tab').forEach(b=>b.classList.remove('on'));
   if(el)el.classList.add('on');
